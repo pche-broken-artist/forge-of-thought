@@ -10,49 +10,46 @@ WHAT IT DOES
     and context_window.context_window_size, writes them to the session
     file tmp/token-counter/<session_id>.json under the engine root, and
     prints the level with the share and the window size while display
-    is on, an empty line otherwise. A missing or broken input is met
-    with silence: nothing written, an empty line, never a failure.
-    The logic and the session file are forge_counter.py's.
+    is on. A status line of your own, kept when you switched the
+    counter on, is run with the same input and printed first, the
+    counter's part after it; while display is hidden it stands alone.
+    A missing or broken input is met with silence: nothing written,
+    an empty line, never a failure. The logic, the session file and
+    the running of your own status line are forge_counter.py's.
 
 THE MANUAL
     Switching on and off. The counter is personal: it runs only for a
-    user who registers it in their own .claude/settings.local.json,
-    never in the shared .claude/settings.json. To switch it on, add:
+    user who switches it on, in their own .claude/settings.local.json,
+    never in the shared .claude/settings.json. In Claude Code type
 
-        "statusLine": {
-          "type": "command",
-          "command": "python",
-          "args": ["${CLAUDE_PROJECT_DIR}/scripts/forge-statusline.py"]
-        },
-        "hooks": {
-          "UserPromptSubmit": [{"hooks": [{"type": "command",
-            "command": "python",
-            "args": ["${CLAUDE_PROJECT_DIR}/scripts/hook-token-counter.py"]}]}],
-          "PostCompact": [{"hooks": [{"type": "command",
-            "command": "python",
-            "args": ["${CLAUDE_PROJECT_DIR}/scripts/hook-token-counter.py"]}]}]
-        }
+        ! python scripts/forge-counter.py on
 
-    To switch it off, remove those entries. A statusLine already set
-    there is replaced: Claude Code shows one status line.
+    or ask Claude to switch the counter on; `off` switches it off. A
+    status line of your own is kept: the counter shows it with its own
+    part after it. Nothing else in your settings is touched
+    (scripts/forge-counter.py says what the switch does).
 
-    The levels. least up to half of the context window; little above
-    half; a lot from the first compaction; most from the second. Each
-    is announced to you once, on entering it; Claude sees none of it.
-    At the first compaction, start a new conversation: what follows
-    costs more and Claude remembers less of what came before.
+    The levels. roomy up to half of the context window; over half
+    above half; compacted from the first compaction; compacted twice
+    from the second. Each is announced to you once, on entering it;
+    Claude sees none of it. At the first compaction, start a new
+    conversation: what follows costs more and Claude remembers less of
+    what came before. The line reads, for instance,
+        counter: compacted · 7% of 1M context window full
 
     The commands. A prompt that is exactly one of these is taken by
     the counter and never reaches Claude:
-        counter show    the level in the status line
-        counter hide    the status line empty (the default)
-        counter reset   counting starts again from the next figures
+        counter show    the level in the status line, for every
+                        session of this clone until you hide it
+        counter hide    the level out of the status line (the default)
+        counter reset   counting starts again from the next figures;
+                        the compactions and the levels announced stay
     They work only with the counter switched on; without it such a
     prompt reaches Claude as plain text.
 
     The limitation. The share is measured against the model's full
     window and lags /context by one response. With an auto-compact
-    window of your own set, the little level comes late.
+    window of your own set, the over half level comes late.
 
 WHAT IT NEEDS
     Python 3.8 or newer on PATH as `python`; Claude Code 2.1.6 or
@@ -69,10 +66,17 @@ import forge_counter  # noqa: E402
 
 def main():
     try:
-        text = sys.stdin.read()
-    except (OSError, UnicodeDecodeError):
-        text = ""
-    print(forge_counter.statusline(text))
+        raw = sys.stdin.buffer.read()
+    except OSError:
+        raw = b""
+    try:
+        out = forge_counter.wrapped_line(raw)
+    except Exception:   # the counter never fails the session (SOL.0080)
+        out = ""
+    # The line carries a middle dot; written as UTF-8 bytes whatever the
+    # system's code page, which on Windows is not UTF-8.
+    sys.stdout.buffer.write((out + "\n").encode("utf-8"))
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":
