@@ -71,9 +71,9 @@ through the intent's own definition, before anything is built
 (CLAUDE.md, Working methods, Intent-first). `/research <topic>`:
 proposed where the kind has a practice outside the forge, run on the
 principal's word. `/forge solution-design forge`: the item of the
-design. A persona from `templates/challenger-definition.md`, by the
-principal's decision and only where what it finds genuinely differs
-(CLAUDE.md, Isolated reviewers). `/check engine`: offered once the
+design. `/new-reviewer challenger <persona>`: a challenger of the
+kind's own, by the principal's decision and only where what it
+finds genuinely differs (CLAUDE.md, Isolated reviewers). `/check engine`: offered once the
 kind stands, never run on Claude's own judgement.
 
 **Course.** Stop where `.claude/skills/forge/states/$0.md` exists: a

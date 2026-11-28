@@ -5,9 +5,10 @@ argument-hint: "[check] [project-slug]"
 
 Checks live as `.claude/agents/check-<name>.md` — one isolated agent
 per check, each defined by what it verifies, said in its
-`description`; the roster is the scan of those files. Adding a check
-means adding an agent file from `templates/check-definition.md`; this command
-does not change (who creates a check, and when: CLAUDE.md, Isolated
+`description`; the roster is the scan of those files. A check is
+added by `/new-reviewer check <name>`
+(`.claude/skills/new-reviewer/SKILL.md`); this command does not
+change (who creates a check, and when: CLAUDE.md, Isolated
 reviewers).
 
 Shared behaviour: the contract skill named in each check file's
