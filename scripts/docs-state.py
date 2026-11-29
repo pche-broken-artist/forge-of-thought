@@ -37,8 +37,8 @@ WHAT IT DOES
     For every `new` or `regenerate` entry one task file is written to
     <tmp-dir>: the engine root, the page's path, the date, the version
     the page is made for (the owning project's intent beside the map),
-    the hash the page is to carry, the entry verbatim and the titles
-    of the pages it links to. The task is a `docs-writer` agent's whole
+    the hash the page is to carry, the entry verbatim and the links
+    of the pages it links to, ready to copy. The task is a `docs-writer` agent's whole
     prompt (`.claude/skills/document/SKILL.md`, step 4).
 
     An input the map names and the disk does not have, a file or a
@@ -62,6 +62,7 @@ EXAMPLES
 import argparse
 import datetime
 import hashlib
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -131,12 +132,22 @@ def set_state(lines, state):
     return out
 
 
+def link_line(page, target, titles):
+    """The link from one page to another as the writer copies it, its
+    path computed here and not by the writer, who wrote it wrong
+    (2026-11-29). A page the map has no title for is named by its path,
+    said so and given no link, since no page stands there."""
+    if not titles.get(target):
+        return f"- `{target}`: (no title in the map)"
+    return f"- [{titles[target]}]({posixpath.relpath(target, posixpath.dirname(page))})"
+
+
 def task_text(entry, root, docs_dir, date, version, digest, titles):
     rel = entry["path"][len("docs/"):]
     page = (docs_dir / rel).resolve()
     body = "\n".join(entry["lines"]).rstrip() + "\n"
     linked = docs_map.linked_paths(entry)
-    tl = "\n".join(f"- `{p}`: {titles.get(p, '(no title in the map)')}" for p in linked) or "- none"
+    tl = "\n".join(link_line(entry["path"], p, titles) for p in linked) or "- none"
     return (
         f"Target root (input paths are relative to it): `{root}`.\n"
         f"Page to write: `{page}` (this is `{entry['path']}`; relative links are computed from that place).\n"
@@ -144,7 +155,7 @@ def task_text(entry, root, docs_dir, date, version, digest, titles):
         f"Version the page is made for (the `version` of its front-matter): {version or 'none'}.\n"
         f"inputs-hash to carry in the front-matter, exactly: {digest}\n\n"
         f"Your entry from the map, verbatim:\n\n{body}\n"
-        f"Titles of the pages your entry links to, to cite them by:\n\n{tl}\n\n"
+        f"Links of the pages your entry links to, ready to copy, their paths computed from your page:\n\n{tl}\n\n"
         f"Write the page, then report in a few lines.\n"
     )
 
