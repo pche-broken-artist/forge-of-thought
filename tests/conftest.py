@@ -181,3 +181,25 @@ def cut(engine, env):
     git(["commit", "-q", "-m", "engine: lets its project go"], engine, env)
     git(["push", "-q"], engine, env)
     return proj
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    """Every way of opening a network connection from this process
+    fails with an error and is noted; the list of what was tried is
+    returned, empty when nothing tried (the token counter, SOL.0120,
+    case 46)."""
+    import socket
+    tried = []
+
+    def refuse(name):
+        def refused(*args, **kwargs):
+            tried.append(name)
+            raise OSError(f"network refused by the test: {name}")
+        return refused
+
+    monkeypatch.setattr(socket.socket, "connect", refuse("connect"))
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse("connect_ex"))
+    monkeypatch.setattr(socket, "create_connection", refuse("create_connection"))
+    monkeypatch.setattr(socket, "getaddrinfo", refuse("getaddrinfo"))
+    return tried

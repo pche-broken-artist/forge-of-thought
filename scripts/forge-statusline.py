@@ -10,12 +10,14 @@ WHAT IT DOES
     and context_window.context_window_size, writes them to the session
     file tmp/token-counter/<session_id>.json under the engine root, and
     prints the level with the share and the window size while display
-    is on. A status line of your own, kept when you switched the
-    counter on, is run with the same input and printed first, the
-    counter's part after it; while display is hidden it stands alone.
-    A missing or broken input is met with silence: nothing written,
-    an empty line, never a failure. The logic, the session file and
-    the running of your own status line are forge_counter.py's.
+    is on. A status line of your own, kept inside this script's own
+    command as --own when you switched the counter on, is run with the
+    same input and printed first, without the terminal's control
+    sequences but colours, the counter's part after it; while display
+    is hidden it stands alone. A missing or broken input is met with
+    silence: nothing written, an empty line, never a failure. The
+    counting and the session file are forge_counter.py's, the running
+    of your own status line forge_counter_wrap.py's.
 
 THE MANUAL
     Switching on and off. The counter is personal: it runs only for a
@@ -61,7 +63,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import forge_counter  # noqa: E402
+import forge_counter_wrap  # noqa: E402
 
 
 def main():
@@ -70,7 +72,7 @@ def main():
     except OSError:
         raw = b""
     try:
-        out = forge_counter.wrapped_line(raw)
+        out = forge_counter_wrap.wrapped_line(raw, forge_counter_wrap.own_from_argv(sys.argv[1:]))
     except Exception:   # the counter never fails the session (SOL.0080)
         out = ""
     # The line carries a middle dot; written as UTF-8 bytes whatever the
