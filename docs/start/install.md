@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 2726fe9beb5cadbc
+inputs-hash: d9a07310d457af14
 inputs:
   - projects/forge/recipes/readme.md#Pinned facts (not rendered)
   - CLAUDE.md#Portability
@@ -17,11 +17,15 @@ inputs:
   - scripts/forge-config.py
   - scripts/forge_repos.py
   - scripts/forge-status.py
+  - scripts/forge-ci.py
+  - scripts/forge-github.py
   - scripts/doc2md.py
   - scripts/forge_tools.py
   - scripts/md2video.py
   - scripts/forge-engine.py
   - .claude/skills/test/SKILL.md
+  - .claude/skills/ingest/SKILL.md
+  - .claude/skills/forge/SKILL.md
 ---
 
 # Install what the forge needs
@@ -47,9 +51,9 @@ not, is this:
   They are written to run unchanged on Linux and macOS.
 - The engine's tests run in CI, that is automatically at every push,
   on Linux and Windows. Among what they cover are the git scripts,
-  the [ledger](../reference/glossary.md) (made from a project's
-  documents), the [light check](../reference/glossary.md) and the
-  judgement of the git hook over a command.
+  the [ledger](../reference/glossary.md) (the state of a project, made
+  from its documents), the [light check](../reference/glossary.md) and
+  the judgement of the git hook over a command.
 - The conversions of documents are tested only for their failure
   without the tool.
 - The per-prompt hook is a writing rule until a run says otherwise:
@@ -173,16 +177,18 @@ waiting for your prompt.
 
 ### 6. Add the optional tools when you want what they serve
 
-Nothing of this step is needed for the first run. Every tool below is
-resolved from PATH and installed by no script of the forge: you
-install it yourself, once. What each script needs is listed on
-[Scripts](../reference/scripts.md).
+Nothing of this step is needed for the first run. Every command-line
+tool below is resolved from PATH. No script of the forge installs any
+of them: you install each yourself, once. What each script needs is
+listed on [Scripts](../reference/scripts.md).
 
 - **markitdown**: for the conversion of Word, PowerPoint, PDF and
-  Excel documents to Markdown, done by `doc2md.py`. Install it with
+  Excel documents to Markdown when `/ingest` registers them as
+  sources. The conversion runs through `doc2md.py`. Install
+  markitdown with
   `pip install "markitdown[docx,pptx,pdf,xlsx,xls]"`.
-- **pandoc**: for the Word and PowerPoint files that `/render` makes
-  through `md2docx.py` and `md2pptx.py`. Install it with
+- **pandoc**: for the plain Word and PowerPoint files that `/render`
+  makes through `md2docx.py` and `md2pptx.py`. Install it with
   `winget install JohnMacFarlane.Pandoc` on Windows, with
   `brew install pandoc` on macOS, with your package manager on Linux.
 - **Pillow and ffmpeg**: for the video format of a
@@ -212,20 +218,27 @@ install it yourself, once. What each script needs is listed on
   that you have signed in once, in the tool itself. How the tool is
   installed and signed in is said by the tool's own documentation.
   The forge carries no key and no account.
-- **`gh`**, the command-line tool of GitHub, on PATH and logged in:
-  for the line that says what waits on GitHub outside git, that is
-  the open pull requests and the discussions nobody of the repository
-  has answered. Without `gh` that line says that it could not read,
-  and why.
+- **`gh`**, the command-line tool of GitHub, on PATH and logged in.
+  Without it the lines of the state map say that they could not read,
+  and why, and everything that does not need it works. The state map
+  is what `/forge` reports on where a project stands. `gh` serves:
+  - the lines of the state map that say what waits on GitHub outside
+    git: the open pull requests, the open issues and the discussions
+    nobody of the repository has answered;
+  - the line of the state map that says how what GitHub ran on the
+    last commit of the origin's branch ended;
+  - the reading of that result after a push;
+  - `/github`, which reads an issue or a discussion and posts a
+    reply.
 - **pytest**: for a contributor only. `python -m pip install pytest`
   is the one thing a contributor installs beyond `python` to run the
   engine's tests (see [Run the tests](../use/run-the-tests.md)). A
   user of the engine never runs the tests and installs nothing for
   them.
 
-You should now see each tool you installed found by its name in a
-terminal. For markitdown, `python scripts/doc2md.py --list-tools`
-checks that it is reachable.
+You should now see each command-line tool you installed found by its
+name in a terminal. For markitdown,
+`python scripts/doc2md.py --list-tools` checks that it is reachable.
 
 ## What you have afterwards
 
@@ -251,21 +264,25 @@ What comes next is the first setup: [Set up the forge](setup.md).
   tool and how it is installed. No script installs it: install it
   yourself (step 6).
 - **The run on a second engine is refused.** The script refuses, with
-  the reason, a tool that is not on PATH or that is older than the
+  the reason, a tool that is missing or that is older than the
   version its row asks for (1.1.1 for `antigravity`).
-- **The line on GitHub says it could not read.** `gh` is missing or
-  not logged in, the origin is not GitHub, or there is no network.
+- **A line on GitHub says it could not read.** `gh` is missing or
+  not logged in, the origin is not on GitHub, or there is no network.
   The line says which, and the rest of the report goes on.
+- **`/github` refuses.** It gives the reason, in `gh`'s own words
+  where something kept `gh` from answering. Nothing is written or
+  posted.
 - **`No module named pytest`.** The tests did not run. Install the
   runner with `python -m pip install pytest`.
 
 ## A worked example
 
 The sequence as it is typed where Claude Code is installed by the
-line for macOS and Linux. A line in angle brackets is a placeholder:
+line for macOS and Linux. Words in angle brackets are a placeholder:
 what stands there depends on your system. The symlink line is typed
-only where the system has `python3` alone. On Windows the Claude Code
-line is the Windows line of step 3.
+only where the system has `python3` alone. On Debian or Ubuntu the
+package of step 2 takes its place. On Windows the Claude Code line is
+the Windows line of step 3.
 
 ```
 <install git, by your system's own means>
@@ -298,5 +315,5 @@ follows.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

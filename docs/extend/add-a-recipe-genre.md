@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: e3d3c430faebde3c
+inputs-hash: 9b0ec46c186aabbc
 inputs:
   - .claude/skills/recipe/SKILL.md
   - .claude/skills/recipe/genres/presentation.md
@@ -97,6 +97,9 @@ decides is a placeholder in angle brackets.
 | `## Format` | only where the render has a file beside it: the format, what the plain file needs and what the published file needs |
 | `## Template` | the literal shape of the render, with placeholders, always Markdown |
 
+A path under `output:` is read relative to the project root. A
+leading slash makes it relative to the root of the engine.
+
 A recipe without a `## Format` section ends at the Markdown render.
 The section itself is never copied into the render. The base shape
 names the formats and says how the file of each is made:
@@ -123,7 +126,7 @@ into a genre:
 - **The language question.** The checklist closes with it. Claude
   proposes the language of the project from its project file
   (`project.md`) and asks. The answer is one language, or several
-  where the template carries `languages:`. The recipe declares it.
+  where the genre allows them. The recipe declares it.
 - **The composition.** The recipe is composed from the template of
   the genre. Unused placeholders and the comments of the template are
   deleted. The line that names the template stays.
@@ -197,10 +200,10 @@ on.
 4. Type `/render <recipe>`, with the name the recipe was written
    under.
 
-   You should now see the render `renders/<recipe>.md`, or one
-   render per language where the recipe declares languages, and
-   beside it the file of the format where the recipe has a
-   `## Format` section.
+   You should now see the render `renders/<recipe>.md`, or the file
+   its `output:` names, or one render per language where the recipe
+   declares languages. Where the recipe has a `## Format` section,
+   the file of the format is there too.
 
 A published file is made by `/publish`, not by this run.
 
@@ -310,5 +313,5 @@ history `recipes/<recipe>.history.md` and the render
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

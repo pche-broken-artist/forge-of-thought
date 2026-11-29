@@ -1,13 +1,13 @@
 ---
 project: forge
 render: release-notes
-generated: 2026-11-17
+generated: 2026-11-29
 recipe: recipes/release-notes.md v0.15
 inputs:
   - projects/forge/10-intent.history.md
   - projects/forge/10-intent.history.archive.md
   - projects/forge/40-solution-design.history.md
-  - projects/forge/10-intent.md v7.13
+  - projects/forge/10-intent.md v7.26
   - projects/forge/decisions.md
   - RELEASE-NOTES.md
 ---
@@ -18,6 +18,237 @@ One section per release of the engine, newest first, for the user who
 takes upgrades through `forge-pull`; Action required comes first in
 every section; the fine-grained log with the reasons lives in
 `projects/forge/10-intent.history.md`.
+
+## 7.26 - 2026-11-29
+
+### Fixed
+- The list of guarded commands names `/new-reviewer`, as it names
+  `/new-artefact` (POS.1090, FND.5170). For you: nothing to do.
+- CLAUDE.md, Isolated reviewers, and the position on the model name the
+  exceptions to the one model after the maxim that denied them
+  (POS.0930, FND.5160). For you: nothing to do.
+- The comment of Making in `templates/work.md` names the `output:` line
+  (FND.5190). For you: the template tells you how the file of a work
+  product is sent out of its project.
+- The position on the solution design cites the open point where its
+  matter stands in place of a closed thread, and in the design the
+  first run and the status line each name their own files (POS.1420,
+  SOL.0150, SOL.1030, FND.5180, FND.5210). For you: nothing to do.
+
+## 7.25 - 2026-11-29
+
+### Added
+- A work specification may send its file into the engine's public
+  folder `docs/articles/` by an `output:` line, as a recipe sends a
+  video into `docs/videos/`; the documentation's index lists each
+  article with its title and its opening paragraph (POS.1540,
+  SOL.1040). For you: an article reads beside the documentation, and
+  `/man` answers a question on why the forge works as it does from it.
+
+### Changed
+- The light check runs on Opus, named in its agent file, a third
+  exception to the one model for the whole forge; every other check,
+  the critic and the challengers stay on the session model (POS.0930,
+  POS.0530, SOL.0600, SOL.0300). For you: a save spends less on
+  bookkeeping, and you may ask for the light check on the session model
+  at a run.
+
+### Fixed
+- The rows of `/critique` and `/challenge` in
+  `.claude/reference/commands.md` carry the path (FND.5200). For you:
+  the table names all the arguments of the two commands.
+
+## 7.24 - 2026-11-29
+
+### Added
+- The forge offers a status line of its own, which names the project,
+  the session, the thread taken up or the count of open threads, the
+  model, the context, the prompt cache and the limits, and then the
+  repositories with something unsaved; `scripts/forge-statusline.py`
+  switches it on with `--on` and off with `--off` in your own settings
+  (POS.2090, SOL.1030, SOL.0150, THR.0970). For you: `/setup` offers it
+  once and a request in words switches it on or off later; whoever
+  wants none has none, and a status line you already have is replaced
+  only when you say so.
+
+## 7.23 - 2026-11-28
+
+### Added
+- `/new-reviewer <kind> <name>` adds a lens of the critic, a persona of
+  the challenger or a check, and leads from why it is wanted to its
+  file, its neighbours and where it is offered (POS.2080, SOL.1020).
+  For you: you can make the reviewer you need without knowing by heart
+  what one is made of; it is born by your decision, only where what it
+  finds genuinely differs, and for now in the engine.
+
+## 7.22 - 2026-11-26
+
+### Fixed
+- The map counts the open pull requests truly and says how many it does
+  not list, leaves a closed discussion out, and says how many
+  discussions it did not read and where the later comments of one were
+  not read (POS.1970, SOL.0910). For you: the map says nothing untrue of
+  what it did not read on GitHub.
+- The tests with Python 3.8 on Linux run in CI on the image
+  `ubuntu-24.04`, the newest image having no Python 3.8 (SOL.0900). For
+  you: the floor of Python 3.8 is unchanged; a fork takes the matrix
+  with the pull.
+
+## 7.21 - 2026-11-26
+
+### Added
+- What GitHub runs on a commit is read and said: after every push of a
+  save or a release the forge waits for the runs and says passing or
+  failing, a failed job with its workflow, the step it stopped at and
+  what says why; `scripts/forge-ci.py` reads it, with `--wait` and
+  `--limit` (POS.2070, SOL.1010, SOL.0530). For you: a red run is told
+  to you after the push; nothing is fixed unasked, and a red run
+  refuses no save.
+
+### Changed
+- A release does not start from a red run at the origin's head but on
+  your word, and `/release --auto` stops at one (POS.1100, POS.2070,
+  SOL.0530). For you: mend the run first, or say that the release goes
+  on.
+- The map and `/pull` print a `ci:` line for the origin's head, and the
+  line of an open pull request ends with the state of what ran on it
+  (POS.1970, POS.2070, SOL.0910, SOL.1010). For you: a red run is seen
+  whenever you open the map, whoever caused it.
+
+## 7.20 - 2026-11-26
+
+### Changed
+- The map lists every open issue, answered or not, between the pull
+  requests and the discussions, the newest twenty with a line saying
+  how many older ones are not listed (POS.1970, SOL.0910, TBC.0120).
+  For you: an issue of your repository stays in sight until you close
+  it on GitHub.
+
+## 7.19 - 2026-11-26
+
+### Added
+- `/github` takes up what a visitor wrote on GitHub: bare it shows what
+  waits, and with a number it reads that issue or discussion with its
+  comments and, each on your word, registers it as a source, opens a
+  thread from it and posts a reply through `scripts/forge-github.py`
+  (POS.2060, SOL.1000). For you: you see the whole text of a reply
+  before it goes out under your own login; the forge edits, closes and
+  deletes nothing on GitHub.
+
+### Changed
+- The forge answers an issue or a discussion on your word, so the
+  position that it answers nothing on GitHub no longer holds; the map
+  itself only reads (POS.1970, SOL.0910). For you: closing an issue
+  stays your own act there.
+
+## 7.18 - 2026-11-24
+
+### Action required
+- add the block of operating-system noise of `templates/gitignore` to
+  the `.gitignore` of every project you keep, by hand
+
+### Added
+- `forge-save` reads the commit message from a file through `-F`,
+  refused together with `-m`, and the save skill writes a message with
+  a body to a file in `tmp/` (SOL.0990). For you: such a save arrives
+  as one short command.
+
+### Changed
+- `templates/gitignore` and the `.gitignore` of the engine ignore the
+  files macOS, Linux and Windows leave in a folder by themselves, the
+  engine's also the caches of the tools of Python (POS.1690,
+  SOL.0730). For you: a new project is born with the block, so that a
+  `.DS_Store` is never committed by a save; an existing project takes
+  it by hand.
+
+## 7.17 - 2026-11-24
+
+### Changed
+- A commit message is a subject, a short clause that says the one thing
+  the commit does, and a body with the rest; the message `forge-save`
+  makes from the files has the same shape, and the script prints the
+  subject alone after the commit (POS.2050, SOL.0990). For you: `/save`
+  and `/release` draft the message so and you confirm it as before; a
+  commit made earlier keeps its message.
+- No prefix names the repository in a subject, the prefix `forge:` of
+  the two commits of `forge` included (POS.2050, POS.1980, SOL.0510).
+  For you: the subject opens with what the commit does; a release's
+  still opens `release <intent version>:`.
+
+### Rejected
+- The type of Conventional Commits at the head of a subject, with a
+  type of its own for a release, is dropped (REJ.0570). For you: write
+  no `feat:` or `fix:` before a subject.
+- A check of the shape of a commit message, in `/save`, in the script
+  or by a linter in CI, is dropped (REJ.0580). For you: the shape is
+  drafted and you confirm it; nothing stops a save for it.
+
+## 7.16 - 2026-11-24
+
+### Added
+- An open question is written one way wherever a document holds one, a
+  TBC item with its owner, and in a BRD, a solution design and user
+  stories with one mark of blocking in its brackets,
+  `(owner: <who>; blocker: yes | no)` (POS.2040, SOL.0980). For you:
+  use the mark in those three layers; the assignment and the work
+  specification carry the owner alone.
+- `/migrate` carries `--blocker`, a step of its own that brings a
+  document written before to the new mark and prints any item it leaves
+  to the hand; the ledger script reads the two old wordings as the mark
+  for one release (SOL.0980). For you: run it on a project whose BRD or
+  solution design carries the old wording.
+
+### Changed
+- The questions of a user story are TBC items inside their story, each
+  with its owner and whether it blocks the delivery; `check-user-stories`
+  verifies them and the skeleton of the export recipe prints each with
+  its ID and its owner, a blocking one marked (POS.2010, POS.2020,
+  POS.0230, SOL.0920). For you: a question of a story can be cited by
+  its ID and stands in the ledger where it has no owner or blocks.
+- A question's line under Waiting on principal says that it blocks and
+  no longer what (POS.1620, SOL.0680). For you: the document named in
+  the line tells you what it keeps from being done.
+
+### Rejected
+- One set of fields for a TBC in every layer, the owner, what would
+  close it and the mark of blocking, is dropped (REJ.0560). For you:
+  write only the fields that the layer's template has.
+
+## 7.15 - 2026-11-19
+
+### Changed
+- Waiting on principal lists what a document still lacks: the open
+  questions of your own, the ones written `owner: unassigned` and the
+  ones that block, whoever owns them, the unowned and the blocking
+  first (POS.1620, SOL.0680, THR.0920). For you: the ledger shows a
+  question nobody owns and one that blocks; a question that has an
+  owner and blocks nothing stays in its document.
+
+## 7.14 - 2026-11-18
+
+### Changed
+- A release, the documentation and a migration refuse a repository
+  whose origin could not be reached, `/release --auto` stops at one,
+  and a publish goes on there only on your word (POS.1710, POS.1740,
+  POS.1100, SOL.0510, THR.0900). For you: mend git's way to the origin
+  before any of the three; a save commits and says that the push
+  failed.
+- The names of the forge's own things are notation and the conversation
+  keeps them untranslated (POS.0060). For you: Claude says `hook` or a
+  state word as the forge writes it, in whatever language you work.
+
+### Fixed
+- An origin git could not reach was read as up to date;
+  `forge-status --remote` says unreachable with git's own reason and
+  nothing of the branch, and no upstream only where the origin was
+  reached and has no such branch (POS.1490, SOL.0510, THR.0900). For
+  you: a state is said only of an origin the forge has just seen; on
+  unreachable, take nothing as current until you have looked again.
+- `forge-pull` no longer names an unreachable origin a diverged history
+  nor ends at the first one: it says unreachable, goes on to the other
+  repositories and ends with an error after the last (POS.1490,
+  SOL.0510). For you: one repository out of reach keeps none of the
+  others from being pulled.
 
 ## 7.13 - 2026-11-17
 

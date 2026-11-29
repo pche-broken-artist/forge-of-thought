@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 1bda9a87455a381e
+inputs-hash: 60adbd3ba5582695
 inputs:
   - .claude/skills/document/SKILL.md
   - .claude/skills/docs-contract/SKILL.md
@@ -54,8 +54,8 @@ With a slug the command regenerates the documentation of one project:
 `/document my-project`, where `my-project` stands for the project's
 slug. How the command runs is told in
 [Generate the documentation](../use/generate-the-documentation.md).
-The terms of the forge used here, such as owner, target and owning
-project, are in the [Glossary](../reference/glossary.md).
+The terms of the forge used here are in the
+[Glossary](../reference/glossary.md).
 
 Which file is the owner depends on what you want to change:
 
@@ -63,13 +63,13 @@ Which file is the owner depends on what you want to change:
 |---|---|---|
 | What one page says | The file among the page's `inputs` that owns the matter | The pages that name the file, or the changed part of it, as an input |
 | The shape every page has, or what a page of each kind carries | `.claude/agents/docs-writer.md` and `.claude/skills/docs-contract/SKILL.md` | Every page |
-| Which pages exist, or who reads a page | The material of the target, or `.claude/agents/docs-planner.md` | The pages whose entry in the documentation map comes out different |
+| Which pages exist, or who reads a page | The material of the target (the engine or the project being documented), or `.claude/agents/docs-planner.md` | The pages whose entry in the documentation map comes out different |
 | A fact a page needs and no file owns | The section "Pinned facts (not rendered)" of the readme recipe | The pages whose entry or inputs then change |
-| What the check refuses | `scripts/docs-check.py`, and the patterns the check is given | Only the pages that name the script as an input |
+| What the check refuses | `scripts/docs-check.py`, and the patterns the check is given | The pages that name the script as an input |
 
-Every such mend is a change of the forge. It is recorded and released
-the way [Make a change to the forge](how-a-change-is-made.md)
-describes.
+Such a mend in the engine is a change of the forge. It is recorded
+and released the way
+[Make a change to the forge](how-a-change-is-made.md) describes.
 
 ### Change what a page says
 
@@ -86,11 +86,14 @@ hashes three things together:
   contract.
 
 The script compares the result with the `inputs-hash` the page
-carries in its front-matter. Where the two differ, the page gets the
-state `regenerate` and is written again. Where they agree, the page
-gets the state `keep` and is left as it is. A change elsewhere in a
-file leaves a page as it is, where the page names only a part of that
-file.
+carries in its front-matter:
+
+- They differ: the page gets the state `regenerate` and is written
+  again.
+- They agree: the page gets the state `keep` and is left as it is.
+
+Where a page names only a part of a file, a change elsewhere in that
+file leaves the page as it is.
 
 ### Change the shape of every page, or what a kind of page carries
 
@@ -118,23 +121,23 @@ every run. A lasting change is therefore not made in the map. It is
 made in one of two places:
 
 - **In the target.** The planner plans a page where the target has
-  material for it: one page per job the forge has a command or a
+  material for it: one page per job the target has a command or a
   procedure for, one per concept, one per kind of artefact or part,
   one per kind of addition. Add the material, and the next run plans
   the page. Take the material away, and the planner marks the entry
   `remove` and the run deletes the page. A page keeps its path as
   long as it has material.
 - **In the planner's definition**, `.claude/agents/docs-planner.md`.
-  It holds the three readers (the user, the extender, the evaluator)
-  with a path through the pages for each, the outline of five
-  sections, what the planner reads and the rules of an entry. The
-  readers and the outline are stated a second time in a position of
-  the forge intent (`projects/forge/10-intent.md`): a change of them
-  is made in both.
+  It holds the three readers (the user, the extender, the evaluator),
+  the outline of five sections, what the planner reads and the rules
+  of an entry. The readers and the outline are stated also in a
+  position of the forge intent (`projects/forge/10-intent.md`). A
+  change of them is made in both.
 
 The planner's rules reach the pages through the entries it writes.
 After a change of its definition only the pages whose entries come
-out different are remade.
+out different are remade, with those that name the definition as an
+input.
 
 ### Give a home to a fact no file owns
 
@@ -170,12 +173,11 @@ The check refuses:
 
 - an entry of the documentation map, not in state `remove`, that has
   no page;
-- a page in the docs directory that the map does not name (the index
-  `README.md` excepted);
+- a page in the docs directory that the documentation map does not
+  name (the index `README.md` excepted);
 - a relative link to a `.md` file that does not resolve;
 - a long dash, em or en, in the prose of a page (a code span and a
-  fenced block are exempt, since a literal is copied as its owner has
-  it);
+  fenced block are exempt);
 - a page that does not open with a front-matter;
 - an instance fact (a fact of one installation):
   - a value of `CLAUDE.local.md` at the engine root (every word of
@@ -185,8 +187,11 @@ The check refuses:
     directory);
   - every pattern given with `--fact`.
 
-It prints every failure with its file and line. Its exit code is 0
-when everything holds and 1 when anything fails.
+The folders `docs/videos/` and `docs/articles/` of the engine are not
+part of the documentation, and the check reads `docs/` without them.
+
+The check prints every failure with its file and line. Its exit code
+is 0 when everything holds and 1 when anything fails.
 
 What the check refuses is changed in these places:
 
@@ -196,9 +201,7 @@ What the check refuses is changed in these places:
   `CLAUDE.local.md` at run time. One more pattern is given on the
   command line as `--fact PATTERN`.
 - Which addresses a page may carry is said by the `must-not` of the
-  page's entry in the documentation map. A published address is
-  public by nature, which is why the values are looked for outside
-  URLs.
+  page's entry in the documentation map, which the planner writes.
 - A match is reported with its line. A false hit (a common word that
   happens to be a value) is seen there, and the rule is adjusted, not
   the page.
@@ -217,8 +220,8 @@ What the check refuses is changed in these places:
    [Documentation map](../reference/documentation-map.md).
    You should now see the file, or the part of a file, that says what
    the page says.
-2. **You mend the owner.** You change the wording there, as a change
-   of the forge.
+2. **You mend the owner.** You change the wording there, not on the
+   page.
    You should now see the owner changed and the page still as it was.
 3. **You open a new session where you changed an agent's
    definition.** The harness (Claude Code, the program Claude runs
@@ -230,38 +233,41 @@ What the check refuses is changed in these places:
    task and says so in its report.
    You should now see a new session open before you type the command.
 4. **You type `/document`.** The planner writes the documentation map
-   again, and a script computes the state of every page. Claude
-   deletes the pages in state `remove` and says which. It then says
-   the number of pages it is about to write and the models, and
+   again. It is given the open findings of the last documentation
+   report that concern the map, and brings those entries to the
+   wording of their owners. A script computes the state of every
+   page. Claude deletes the pages to remove and says which. It then
+   says the number of pages it is about to write and the models, and
    launches one writer per page. A writer is a subagent (an agent
    Claude launches for one job, which sees nothing of the
    conversation and reads its inputs from disk).
-   You should now see a small number of pages named where you mended
-   one owner, and every page named where you changed the writer's
+   You should now see the number of pages to be written: few where
+   you mended one owner, all of them where you changed the writer's
    definition or the documentation contract.
 5. **The run derives the index and checks the pages.** A script
    derives the index from the documentation map, and the check runs
    over the pages. A page that fails is regenerated once, with the
    failure named in its task.
-   You should now see the check's result: nothing, or every failure
-   with its file and line.
-6. **Claude reports.** The report counts the pages new, regenerated,
-   kept and removed, and gives the check's result.
-   You should now see your page among the regenerated, with the date
-   of the run under `generated` and a new `inputs-hash` in its
-   front-matter.
-7. **The run files what it could not place.** Three kinds of matter
-   are filed, one finding per matter:
-   - a fact with no owner, and a disagreement of the documentation
-     map and an owner, both with the severity medium;
-   - a claim the map asked for and no input carried, which the writer
-     left out;
-   - a reason a page wanted and no file records, with the severity
-     low.
+   You should now see the check's result: a count of the files with
+   `no failure`, or every failure listed.
+6. **Claude reports.** It remakes the ledger of the owning project
+   (the file a script builds to show the project's state). The report
+   counts the pages new, regenerated, kept and removed, and gives the
+   check's result.
+   You should now see your page with the date of the run under
+   `generated` and a new `inputs-hash` in its front-matter.
+7. **The run files what it could not place.** These matters are
+   filed, one finding each:
+   - a fact with no owner: severity medium;
+   - a disagreement of the documentation map and an owner: severity
+     medium;
+   - a claim the documentation map asked for and no input carried,
+     which the writer left out;
+   - a reason a page wanted and no file records: severity low.
 
-   The report is filed as a check's report,
+   The report is filed as a check's report, named
    `reviews/YYYY-MM-DD-check-documentation.md`, with the documentation
-   run named as its reviewer. Its findings are settled by walkthrough
+   run as its reviewer. Its findings are settled by walkthrough
    (the findings worked one at a time with the principal), as
    [Check conformance](../use/check-conformance.md) tells. A mend
    lands in the owner, never on a page.
@@ -270,30 +276,31 @@ What the check refuses is changed in these places:
 
 ## What you have afterwards
 
-- The owner mended: the one place where the matter is said.
+- The owner mended.
 - The page regenerated from it, with a new `generated` date and a new
   `inputs-hash`.
-- Every other page that draws on the same owner regenerated with it,
-  and all the rest untouched.
+- Every other page that names the changed file or part as an input
+  regenerated with it.
 - The index derived again from the documentation map.
 - Where the run could not place something, a dated report in
   `reviews/` with one finding per matter.
 
 ## If something goes wrong
 
-- **The command refuses to run.** `/document` runs on `main` only. It
-  refuses a repository that is behind its origin or has diverged from
-  it.
+- **The command refuses to run.** For the engine, `/document` runs on
+  `main` only. It refuses a repository that is behind its origin, one
+  that has diverged from it and one whose origin cannot be reached.
 - **The page did not change.** The state is computed, never judged: a
-  page whose inputs did not change is not regenerated. Read the
-  page's `inputs` again. A change outside the part a page names after
-  `#` leaves the page as it is.
+  page whose inputs, entry and generating rule did not change is not
+  regenerated. Read the page's `inputs` again. A change outside the
+  part a page names after `#` leaves the page as it is.
 - **A change of an agent's definition had no effect.** The definition
   is loaded once per session. Open a new session and run the command
   again.
-- **An input is missing.** An input the documentation map names and
-  the disk does not have, a file or a part, is reported and hashed as
-  missing. The page is regenerated, and its writer reports the gap.
+- **An input is missing.** The script prints `missing input:` with
+  the input and the page that names it, where the disk does not have
+  the file or the part. The page is regenerated, and its writer
+  reports the gap.
 - **A page fails the check.** It is regenerated once with the failure
   named in its task. A page that fails twice is reported and left out
   of the documentation: the page is deleted, its entry is marked
@@ -302,9 +309,9 @@ What the check refuses is changed in these places:
 - **The check reports a false hit.** The reported line shows it. The
   rule is adjusted, not the page.
 - **A page says "the reason is not recorded".** The inputs give no
-  reason, and a page carries none of its own making. The run files
-  the place as a finding. The mend is the reason written into the
-  owner.
+  reason. The run files the place as a finding. Where the principal
+  wants a reason, it is written into the intent, and the page takes
+  it at the next run.
 - **You mended a page by hand.** The mend is gone when the run writes
   the page again. Make the same mend in the owner.
 
@@ -332,12 +339,13 @@ none.
    argument. The page mirrors its owner faithfully: the mistake is in
    the skill.
 3. You mend the skill, as a change of the forge.
-4. A skill is not an agent's definition, and the session you are in
-   will do. You type `/document`.
+4. The skill is not the definition of a documentation agent, so you
+   need no new session. You type `/document`.
 5. The script hashes every entry with its inputs. The hash of this
    page no longer agrees with its `inputs-hash`, and the page gets
    the state `regenerate`. One other page names the same skill as an
-   input and gets `regenerate` too. Every other page gets `keep`.
+   input and gets `regenerate` too. In this example the planner
+   changed no entry, and every other page gets `keep`.
 6. Claude says that it will write two pages, launches a writer for
    each, derives the index and runs the check.
 7. The report says: no page new, two regenerated, the rest kept, none
@@ -363,4 +371,4 @@ none.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -22,6 +22,14 @@ def change(path, name="10-intent.md", line="\n- **POS.0030** A light in the shed
         f.write(line)
 
 
+# ---- reading git
+
+def test_git_out_takes_no_optional_lock(repo):
+    import forge_repos
+    alias = "alias.locks=!echo $GIT_OPTIONAL_LOCKS"   # a git alias prints what git was handed
+    assert forge_repos.git_out(["-c", alias, "locks"], repo) == "0"
+
+
 # ---- status
 
 def test_status_reports_one_repository_by_its_path(repo, git_env, run_script):

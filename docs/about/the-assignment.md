@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: a4031d8c2fdf4fd1
+inputs-hash: 180c66e8c05ede82
 inputs:
   - .claude/skills/forge/states/assignment.md
   - templates/assignment.md
@@ -107,8 +107,8 @@ sections follow in this order:
 - **Terms**: the prefixes and the terms the document actually uses.
 
 Narrative is confined to Purpose & Context and Objective. Everything
-else is an item with a stable ID. The page [Stable IDs](stable-ids.md)
-says why every item carries an ID.
+in the numbered sections is an item with a stable ID. The page
+[Stable IDs](stable-ids.md) says why every item carries an ID.
 
 Each requirement is an obligation in the indicative. In English the
 obligation is **shall** and **shall not**, strictly. An
@@ -134,10 +134,11 @@ style](../reference/requirement-style.md).
 
 ## Complete when
 
-An assignment is complete when two things hold. Nothing the
-recipients would need is left to assumption. The recipients know what
-must be true at the end, and why, well enough to act rightly where
-the plan no longer fits.
+An assignment is complete when two things hold:
+
+- Nothing the recipients would need is left to assumption.
+- The recipients know what must be true at the end, and why, well
+  enough to act rightly where the plan no longer fits.
 
 Complete does not mean that everything is specified. A matter
 delegated to the recipients is complete. A matter left open on
@@ -234,21 +235,30 @@ What keeps a document an assignment is the kind of content, never its
 amount. No apparatus is banned as such: a stakeholder matrix, an
 impact analysis or a table of contents may appear where the principal
 judges it part of setting direction. It is the recipients' machinery
-only when it belongs to executing delivery. The defect is solving
-instead of assigning, never length as such.
+only when it belongs to executing delivery. Why the line is drawn by
+kind and not by amount: the goal is to have the assignment right, so
+the defect is solving instead of assigning, never length as such.
 
 ### Items, not prose
 
 An item with a stable ID can be cited, reviewed, traced into the
 layer below and changed one at a time. Prose cannot be pointed at.
 
+### An open question carries an owner and no more
+
+An open question of an assignment carries its owner. It carries no
+mark of what it holds up. The definition of the assignment names
+nothing an open question could keep the assignment from, and a field
+nothing reads is filled without meaning.
+
 ### An obligation in the indicative
 
 An obligation in the indicative is testable and binds. The softer
 verbs (would, could, should, might, may) leave the recipient to guess
 what is required. For that reason an item is never a conditional, a
-permission or a wish. MoSCoW wording is not used either: it puts a
-priority where completeness belongs.
+permission or a wish. MoSCoW wording (must have, should have and the
+like) is not used either: it puts a priority where completeness
+belongs.
 
 ### The verb follows the language of the artefact
 
@@ -278,7 +288,7 @@ a legitimate outcome, not a defect.
 ### A Terms section
 
 Every assignment carries a Terms section. The purpose: the assignment
-can be forwarded without oral tradition.
+can be forwarded without anyone explaining it by word of mouth.
 
 ### One template
 
@@ -367,5 +377,5 @@ language's own verb of obligation.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

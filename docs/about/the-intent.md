@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 6e2bd5ac36c1088f
+inputs-hash: fb4c0aa7a89a7133
 inputs:
   - .claude/skills/forge/states/intent.md
   - templates/intent.md
@@ -65,7 +65,7 @@ Its content comes from:
   see the [Glossary](../reference/glossary.md));
 - the decisions file of the project (`decisions.md`);
 - the ledger (the file that shows the state of the project, remade
-  by a script after every write);
+  by a script after every write of the intent);
 - sources (outside documents, each cited by its file), only as the
   principal directs;
 - the conversation of the round.
@@ -112,7 +112,7 @@ The way to a position does not belong in the position:
 - why it was changed;
 - what was said on the way;
 - trials, measurements and counts;
-- findings that were settled;
+- findings that were settled (a finding is a result of a reviewer);
 - what others do;
 - which research turned it.
 
@@ -167,8 +167,10 @@ intent. If it would not, it is solution.
 An item of the intent says what is to be achieved and why. What
 realises it is named in the solution design where the project has
 one. Where the project has none, the item names the file that
-realises it. Where the output is only part of a file, or the file
-does not exist yet, the item keeps the full information.
+realises it. Where the output is then only part of a file, or the
+file does not exist yet, the item keeps the full information. Where
+the item and what realises it say different things, that is a
+finding. It is never mended in silence.
 
 ## Complete when
 
@@ -219,9 +221,6 @@ Where a round starts depends on where the project stands:
 - Otherwise the round starts at an open thread, at a new word of the
   principal or at what the recipients sent back.
 
-Within a round one theme is worked at a time. The reality check
-comes last.
-
 What the intent finds is listed in the Map of its definition, in
 whatever order the conversation takes:
 
@@ -241,8 +240,7 @@ whatever order the conversation takes:
 
 The Map of the definition is walked at the end of a round, before a
 lower layer is proposed or the intent is approved. An area may stay
-empty when it was considered and found not to apply. The round ends
-with Claude naming what changed and what stays open.
+empty when it was considered and found not to apply.
 
 ## Why
 
@@ -284,13 +282,13 @@ That layer then takes it over and does not have to find it first.
 ## A worked example
 
 A project about the first week of a new colleague holds this
-position:
+position, with the number and the date left as placeholders:
 
 ```
-- **POS.0010** A new colleague can find out alone, within the first
+- **POS.NNNN** A new colleague can find out alone, within the first
   week, whom to ask about what. Reason: the questions come when
   nobody is at hand, and a newcomer who has to wait stops asking.
-  From the brief `00-brief.md`. Present shape 2026-03-02.
+  From the brief `00-brief.md`. Present shape <date>.
 ```
 
 The position says what the principal holds, gives the reason, names
@@ -318,4 +316,4 @@ own place:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

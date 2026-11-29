@@ -21,8 +21,8 @@ this file and carries no table of its own.
 | `/recipe [genre] [slug]` | compose or iterate a render recipe by genre; bare = the genre roster |
 | `/thread [text \| THR.NNNN] [slug]` | work the threads of a project: bare = the open threads, a text = the birth of a thread, an ID = that thread taken up |
 | `/work [name] [slug]` | work a work product: its specification and its file; bare = the project's work products |
-| `/critique [lens] [artefact] [slug]` | run a critic lens on the quality of the documents; bare = the lens roster |
-| `/challenge [persona] [artefact] [slug]` | run a challenger persona against the substance; bare = the persona roster |
+| `/critique [lens] [artefact \| path] [slug]` | run a critic lens on the quality of the documents; bare = the lens roster |
+| `/challenge [persona] [artefact \| path] [slug]` | run a challenger persona against the substance; bare = the persona roster |
 | `/research [--quick \| --deep [--engine <name>]] <topic> [slug]` | research a topic from a plan the principal confirms first, quick or deep; indexed |
 | `/ledger [slug]` | state report from the ledger |
 | `/history <ID> [slug]` | the history of one item: its wording today, its records, the archive rows and the citations, by a script; Claude adds a few sentences |

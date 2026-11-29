@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 15a84cbad625cb2c
+inputs-hash: 50ab54b64a561544
 inputs:
   - CLAUDE.md#Document kinds
   - templates/decisions.md
@@ -119,12 +119,13 @@ specification, and the principal works with the file freely.
 
 ### Files with no kind
 
-Three files have no kind, and the forge reads none of them as a
+Some files have no kind, and the forge reads none of them as a
 document:
 
 - a file of `tmp/`, the working folder of the engine (the repository
   of the forge itself, apart from the repositories of the projects)
 - the player page of `docs/videos/`
+- an article in `docs/articles/`
 - the principal's own file in `renders/` or `published/`, beside the
   files of the forge ([Renders and recipes](renders-and-recipes.md))
 
@@ -203,8 +204,7 @@ reasons:
 Why a record is append-only, and why a review, a challenge, a source
 and a research are immutable at all: the reason is not recorded.
 
-Why the three files named above have no kind: the reason is not
-recorded.
+Why the files named above have no kind: the reason is not recorded.
 
 Prose is hard-wrapped at about 72 columns. The wrap keeps the diffs
 of git legible.
@@ -265,5 +265,5 @@ What happens around the two records follows from the kinds:
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

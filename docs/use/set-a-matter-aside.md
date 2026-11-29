@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 4a3755bad914514d
+inputs-hash: 79630eb94671580c
 inputs:
   - .claude/skills/thread/SKILL.md
   - templates/thread.md
@@ -11,20 +11,21 @@ inputs:
 
 # Set a matter aside as a thread
 
-This page shows how to set a matter of a project aside with
-`/thread`, how to see what is open and how to take a thread up again.
-A thread is one matter set aside to be taken up later: a task, a
-question, a decision to make or an idea. The forge does not ask which
-it is. The page is for you, the principal, that is, the person whose
-thinking is being forged.
+This page shows how you set a matter of a project aside with
+`/thread`, see which matters are open and take one up again. It is
+for the principal, the person whose thinking is forged, who has a
+matter that cannot be settled now and must not be lost. A thread is
+one such matter: a task, a question, a decision to make or an idea.
+The forge does not ask which it is. To see what a thread is and why
+it is a file of its own, read [Threads](../about/threads.md).
 
 ## When to use it
 
-Use it when a matter comes up that you do not want to settle now but
-do not want to lose. Use it also to see what is open in a project, or
-to go back to a matter you set aside earlier. What a thread is, what
-it holds and why it is a file of its own is explained in
-[Threads](../about/threads.md).
+- A matter turns up in a conversation and is not for this round.
+  You set it aside and take it up later.
+- You want to see what is still open in a project.
+- You return to a matter you set aside and want to work on it.
+- A matter you set aside is settled and you want it closed.
 
 ## The command
 
@@ -32,38 +33,44 @@ it holds and why it is a file of its own is explained in
 /thread [text | THR.NNNN] [slug]
 ```
 
-The slug names the project and goes last. Without it, the project in
-context is used, and where that is ambiguous Claude asks.
+The slug names the project and stands last. Without it the project
+in context is used, and where that is ambiguous Claude asks.
 
-The three forms are these:
+The three forms:
 
-- `/thread` alone lists the open threads.
-- `/thread <text>` is the birth of a thread from what you say.
-- `/thread <ID>` takes the thread with that ID up.
+- Bare, `/thread`: lists the open threads.
+- With a text, `/thread <the matter in your words>`: the birth of a
+  thread.
+- With an ID, `/thread THR.NNNN`: that thread taken up.
+
+A line that can be typed as it stands:
+
+```
+/thread decide how the weekly report is shared <slug>
+```
 
 ## What happens
 
-### Seeing what is open
+### Bare: see what is open
 
-1. Type `/thread` alone. Claude remakes the project's ledger (the
-   file that holds the state of the project, made from its documents
-   each time it is read) and prints the open threads from it.
-   Nothing is written.
+1. Claude remakes the ledger, the file that holds the state of the
+   project and is made fresh at every reading, and prints the open
+   threads from it.
 
-   You should now see the open threads in the ledger's order: first
-   those something waits on, then the rest by priority, each with its
-   first sentence and its last dated paragraph. The order is described
-   in [Ledger](../reference/ledger.md), under the list of what waits on
-   the principal.
+   You should now see the open threads in the ledger's order:
+   those something waits on first, then by priority, each with its
+   first sentence and its last dated paragraph. Nothing is
+   written. The list is the Waiting list described in
+   [Ledger](../reference/ledger.md).
 
-### The birth of a thread
+### With a text: the birth
 
-1. Type `/thread` and your text. Claude first looks whether the
-   project already has an open thread on the matter.
+1. Claude looks whether the project already has an open thread on
+   the matter.
 
-   You should now see either a proposal to continue that thread, or
-   the draft of a new one. A closed thread on the same matter is not
-   continued: the new thread cites it.
+   You should now see either a proposal to continue that thread,
+   decided on the same verdict line as below, or the next step.
+   A closed thread on the matter is cited by the new thread.
 
 2. Claude drafts the thread whole from what you said and shows it
    once. The draft holds:
@@ -76,135 +83,145 @@ The three forms are these:
    - its priority
    - what waits on it
 
-   What you said is taken as said. What you did not say, the priority
-   and what waits on the thread among it, Claude proposes and marks as
-   its proposal. It asks a question only where the matter itself is
-   unclear, never about the form.
+   What you said is taken as said. What you did not say Claude
+   proposes, the priority and what waits on it among it, and marks
+   as its proposal. It asks a question only where the matter itself
+   is unclear, never about the form.
 
-   You should now see the draft, closed by the verdict line
-   `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`. The line
-   works as in [Walk through a list](walk-through-a-list.md).
+   You should now see the draft, closed with the verdict line
+   `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`, the line
+   described in [Walk through a list](walk-through-a-list.md).
 
-3. Answer the verdict line. `accept` writes the thread as shown, a
-   file of its own in `threads/` under the next free number. An input
-   that holds several matters is shown as several threads in the one
-   draft.
+3. You answer. With `accept` Claude writes the thread as shown, a
+   file of its own in `threads/` under the next free number.
 
-   You should now see the new thread named by its number. The birth is
-   recorded in the history of the project's intent, or of its brief
-   while it has no intent.
+   You should now see the new file in `threads/`. The birth is
+   recorded in the history of the intent, or in that of the brief
+   while the project has no intent.
 
-A thread is born on your command only. It can come from your own word,
-from a document you name or from Claude's synthesis when you ask for
-it. Claude may say that a matter deserves a thread, and it drafts one
-when you say so.
+An input that holds several matters is shown as several threads in
+the one draft.
 
-### Taking a thread up
+A thread is born on your command only. It can come from your own
+word, from a document you name, or from Claude's synthesis when you
+ask for it. Claude may say that a matter deserves a thread. It
+drafts one when you say so.
 
-1. Type `/thread` and the ID. Claude reads the thread and says where
-   the matter stands and what is open now.
+A thread from an issue or a discussion of the project's GitHub
+repository is opened after that issue is registered as a source, as
+[Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md)
+describes. The thread's origin is then the path of that file.
 
-   You should now see a short statement of the state of the matter.
+### With an ID: take a thread up
 
-2. The work then runs as the matter needs. Often it is a round of the
-   intent, as in [Forge the intent](forge-the-intent.md). Where the
-   work changes an artefact, a recipe or a work product, it runs
-   through that document's own command.
+1. Claude reads the thread and says where the matter stands and
+   what is open now.
+
+   You should now see a short account of the state of the matter.
+
+2. The work runs as the matter needs, often as a round of the
+   intent ([Forge the intent](forge-the-intent.md)). Where the work
+   changes an artefact, a recipe or a work product, it goes through
+   that document's own command.
 
 3. At the end, on your word, one of two things happens:
 
    - What was reached is saved into the thread as one dated
-     paragraph.
-   - The thread is closed. What was decided is written where it
-     belongs first, so that nothing decided stays in the closed thread
-     alone.
+     paragraph, and the thread stays open.
+   - The thread is closed. What was decided is written first where
+     it belongs, so that nothing decided stays in the closed thread
+     alone. Then the thread gets a last dated paragraph saying how
+     the matter ended and where what was decided now stands, and
+     its status becomes `closed`.
 
-   You should now see either a new dated paragraph in the thread or
-   the thread marked closed.
+   You should now see the new paragraph in the thread, and for a
+   closing, the status `closed`. The closing is recorded in the
+   history of the intent, or in that of the brief while the project
+   has no intent.
 
 ## What you have afterwards
 
-After a birth you have a file `threads/THR.NNNN.md` in the project,
-open, with a header that says what it concerns, where it came from,
-whose it is, its priority, what waits on it (only where something
-does) and whether it is open. After taking a thread up you have the
-same file with a new dated paragraph, or closed.
+Each thread is one file in `threads/`. Its header says what it
+concerns, where it came from, whose it is, its priority, what waits
+on it where something does, and whether it is open. Its text holds
+the matter in a first whole sentence, what is known of it, and one
+dated paragraph for each time it was taken up.
+
+An open thread may be rewritten freely, its header too. A closed
+thread is never changed again. What returns is a new thread that
+cites the old one.
+
+The `/forge` map names the threads something waits on and the high
+ones, and counts the rest. See
+[See where a project stands](see-where-a-project-stands.md).
+
+## How Claude keeps the threads
+
+Claude keeps the form of a thread by itself and asks nothing about
+it. When it sees that a thread is settled, that what waited on it is
+done, or that its priority no longer fits what you say, it says so
+once and proposes the change. It never closes a thread and never
+changes its priority on its own judgement. It never sorts the
+threads either. The header changes on your word.
 
 A thread without a priority is read as medium. A thread without an
-owner is read as owner not said. Neither is a fault.
-
-Closing is a last dated paragraph that says how the matter ended and
-where what was decided now stands. The closing is recorded in the
-history. The closed file is never changed again. When the matter
-returns, it comes back as a new thread that cites the old one.
-
-The open threads reach the project's overview too. The map of
-[See where a project stands](see-where-a-project-stands.md) names the
-threads something waits on and the high ones, and counts the rest.
-
-## Claude and the upkeep of a thread
-
-Claude keeps the form of a thread by itself and asks nothing about it.
-When it sees that a thread is settled, that what waited on it is done
-or that its priority no longer fits what you say, it says so once and
-proposes the change. It never closes a thread, changes its priority or
-sorts the threads on its own judgement. The header changes on your
-word.
+owner is read as owner not said. Neither is a defect.
 
 ## If something goes wrong
 
-- Claude cannot tell which project you mean: it asks for the slug. Give
-  it as the last argument.
-- The input holds several matters: the draft shows several threads.
-  Answer for them together, or modify the draft.
-- You do not want the draft as shown: answer `modify` or `reject`. Only
-  `accept` writes the thread.
-- Two threads turn out to carry the same number: this is a clash of
-  IDs. The younger one is renumbered, as the forge's rule for IDs says.
-  See the [Glossary](../reference/glossary.md) for the terms.
+- The project is ambiguous: Claude asks which one you mean. Give
+  the slug last.
+- The matter is unclear: Claude asks about the matter. It does not
+  ask about the form.
+- Two threads got the same number: one is renumbered with a record.
+  That is the one case where a thread's number changes; it is not
+  done by hand.
+- A thread you want to change is closed: it cannot be. Open a new
+  thread that cites the closed one.
 
 ## A worked example
 
-You type, with a placeholder slug:
+A birth from one sentence, with a placeholder project:
 
 ```
-/thread Decide whether the onboarding guide is one document or two my-project
+/thread we should decide whether the onboarding notes become a
+guide or stay a checklist <slug>
 ```
 
-Claude finds no open thread on the matter and shows a draft:
+Claude finds no open thread on the matter and shows one draft:
 
 ```
 Thread (new)
-  matter:      Decide whether the onboarding guide is one document
-               or two.
-  known:       The guide now mixes a first-day path and a reference
-               for later; nothing else is said.
-  closes when: the choice is made and written into the guide's
-               specification.
-  concerns:    work/onboarding-guide.spec.md
-  origin:      the principal
-  priority:    medium (Claude's proposal)
-  blocks:      the next edition of the guide (Claude's proposal)
+  matter:     Decide whether the onboarding notes become a guide
+              or stay a checklist.
+  known:      The notes exist as a list of steps; whether they
+              need explanation is not said.
+  closes when: the form is chosen and the choice is written into
+              the intent.
+  concerns:   intent
+  origin:     the principal
+  priority:   medium (my proposal)
+  blocks:     nothing (my proposal)
 
 (a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark
 ```
 
-You answer `a`. Claude writes the thread as `threads/<ID>.md` and
-names its number.
+You answer `a`. Claude writes the thread to `threads/` under the
+next free number and records the birth.
 
-Some days later you type:
+Later you take it up:
 
 ```
-/thread <ID> my-project
+/thread <ID> <slug>
 ```
 
-Claude reads the thread and says that the matter is still open, that
-the choice between one document and two is not made, and that the next
-step is to compare the two shapes. You work on it, then say "save".
-Claude adds one dated paragraph with what was reached. Later, once the
-choice is written into the specification, you say "close". Claude
-writes the choice into the specification first, then adds the closing
-paragraph and marks the thread closed.
+Claude reads the thread and says where the matter stands: the notes
+are a checklist, and what is open is whether a reader needs the
+reasons beside each step. You work the question through. At the end
+you say the form is chosen. Claude first writes the decision into
+the intent, then adds the last dated paragraph to the thread, which
+says the matter ended with a guide and where that now stands, and
+sets the status to `closed`.
 
 ## See also
 
@@ -215,6 +232,9 @@ paragraph and marks the thread closed.
   high ones and counts the rest.
 - [Forge the intent](forge-the-intent.md): the round of the intent a
   thread is often taken up in.
+- [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md):
+  how an issue or a discussion is registered before a thread is
+  opened from it.
 - [Walk through a list](walk-through-a-list.md): the verdict line the
   draft of a thread closes with.
 - [Ledger](../reference/ledger.md): the Waiting list the open threads
@@ -222,5 +242,4 @@ paragraph and marks the thread closed.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
-front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 2b940148cb713f5e
+inputs-hash: 20a9315d0901c776
 inputs:
   - projects/forge/10-intent.md#POS.1520
   - projects/forge/40-solution-design.md#SOL.0640
@@ -103,6 +103,10 @@ These rules hold for the specification:
   runs after every specification the project already has.
 - The sections Assumptions and Open are deleted where they are empty.
 - The Making section is never copied into the file.
+- The Making section carries a line
+  `output: docs/articles/<name>.<ext>` where the file is also to lie
+  among the engine's articles. The path is counted from the engine's
+  root. The line is left out otherwise.
 - The specification is written in the project's language, as the
   artefacts are. The file is written in whatever language the work
   needs, and the Making section says which.
@@ -261,7 +265,8 @@ What the example shows:
 - The assumption and the open matter are items with IDs. The open
   matter names its owner and what would close it.
 - The Making section names the means, the format, the language and
-  what of the specification the file carries.
+  what of the specification the file carries. It has no `output` line,
+  because this file is not to lie among the engine's articles.
 
 Once the file is made, the Work table of the ledger shows the work
 product as `current`. A later write of the specification with no
@@ -280,5 +285,5 @@ making after it turns the state to `stale`.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

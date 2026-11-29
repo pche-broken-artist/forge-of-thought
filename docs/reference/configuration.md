@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 89a4586700453f76
+inputs-hash: 01eae74adb6983db
 inputs:
   - .claude/settings.json
   - .gitignore
@@ -14,205 +14,134 @@ inputs:
   - pytest.ini
   - .claude/skills/setup/SKILL.md
   - scripts/forge-config.py
+  - scripts/forge-statusline.py
+  - projects/forge/40-solution-design.md#SOL.1030
   - CLAUDE.md#What this workspace is
 ---
 
 # Configuration
 
-This page lists the files that configure an instance of the forge and a
-project, and what each holds, field by field. It is for the user who
-sets up a machine and for the extender who needs to know which file
-carries which setting. The principal is whoever's thinking is being
-forged; the instance is one installation of the engine. Terms of the
-forge are in the [Glossary](glossary.md).
+This page lists the files that configure an instance of the forge (one installation of the engine) and a project, and says what each holds, field by field. It is for the user who wants to know what sits on the machine and for the extender who changes a file. The command that fills the instance files is described in [Set up the forge](../start/setup.md); the principal is the person whose thinking is forged, and the [Glossary](glossary.md) gives every other term of the forge in one line.
 
-The command that fills the instance files is described in
-[Set up the forge](../start/setup.md).
+## Files of the engine, shared
 
-## Overview
+### `.claude/settings.json`
 
-| File | Shared | What it configures |
-|---|---|---|
-| `.claude/settings.json` | yes | attribution, deny rules, the two hooks |
-| `.claude/settings.local.json` | no (gitignored) | the session model |
-| `CLAUDE.local.md` | no (gitignored) | the instance facts |
-| `.gitignore` of the engine | yes | what the engine never tracks |
-| `.gitignore` of a project | yes, copied from a template | what a project never tracks |
-| `.gitattributes` of the engine | yes | how derived files merge |
-| `.gitattributes` of a project | yes, copied from a template | how derived files merge, which are binary |
-| `project.md` | yes, in each project | slug, kind, language |
-| `pytest.ini` | yes | how the tests run |
-| global git configuration | outside the engine | identity per host, guard, merge driver |
+Settings of Claude Code that every clone of the engine shares.
 
-## `.claude/settings.json`
-
-The shared settings of Claude Code for the engine. The reasons for the
-deny rules and the hooks are in
-[How the rules are held](../about/how-the-rules-are-held.md).
-
-| Key | Value | Meaning |
-|---|---|---|
-| `attribution.commit` | empty string | the commit trailer is empty |
-| `attribution.sessionUrl` | `false` | no session link is added |
-| `permissions.deny` | `Read(~/.ssh/**)` | the SSH directory is never read |
-| `permissions.deny` | `Read(~/.aws/**)` | the AWS directory is never read |
-| `permissions.deny` | `PowerShell(git *)` | git is not run in the other shell tool |
-| `hooks.UserPromptSubmit` | `python` with `scripts/hook-walkthrough.py` | runs at every prompt |
-| `hooks.PreToolUse`, matcher `Bash` | `python` with `scripts/hook-git.py` | runs before every Bash tool call |
-
-Both hooks are of type `command`, run through `python`, and take their
-script from `${CLAUDE_PROJECT_DIR}/scripts/`.
-
-## `.claude/settings.local.json`
-
-- Gitignored.
-- Created by `/setup` and never overwritten.
-- Holds the session model, the one key `model`.
-
-## `CLAUDE.local.md`
-
-- Gitignored, at the engine root, made from `templates/CLAUDE.local.md`
-  by `/setup`.
-- Holds three lines:
-  - **Principal**: the role of whoever's thinking is forged, not a name.
-  - **Conversation language**: the language the principal talks in.
-  - **Author**: the principal's short handle, signed on every record he
-    decides.
-
-## `.gitignore` of the engine
-
-| Entry | What it keeps out of git |
+| Key | Holds |
 |---|---|
-| `.claude/settings.local.json` | the local settings |
-| `/CLAUDE.local.md` | the instance facts |
-| `projects/*` | every project, except the next line |
-| `!projects/README.md` | the README of the directory stays tracked |
-| `Thumbs.db`, `desktop.ini` | Windows noise |
-| `~$*` | lock files of an open Office document |
-| `__pycache__/` | Python byte-code caches |
+| `attribution.commit` | An empty string, so that a commit carries no trailer. |
+| `attribution.sessionUrl` | `false`, so that no session link is added. |
+| `permissions.deny` | `Read(~/.ssh/**)` and `Read(~/.aws/**)`, the two sensitive paths Claude may not read; `PowerShell(git *)`, git in the other shell tool, so that git is reached only through the scripts. |
+| `hooks.UserPromptSubmit` | A command hook run at every prompt: `python` with `scripts/hook-walkthrough.py`. |
+| `hooks.PreToolUse` | A command hook on the `Bash` tool: `python` with `scripts/hook-git.py`. |
 
-Why `projects/` is ignored is explained in
-[Projects and the engine](../about/projects-and-the-engine.md).
+Why the deny rules and the hooks exist: [How the rules are held](../about/how-the-rules-are-held.md). What the git hook guards: [Persistence in git](../about/persistence-in-git.md).
 
-## `.gitignore` of a project
+### `.gitignore` of the engine
 
-Copied from `templates/gitignore` as it stands when a project is
-created.
+What the engine's repository never tracks.
 
-| Entry | What it keeps out of git |
-|---|---|
-| `ledger.md` | the ledger, which is made at read time |
-| `~$*` | lock files of an open Office document |
+- `.claude/settings.local.json`: the local settings of one machine.
+- `/CLAUDE.local.md`: the instance facts.
+- `projects/*` with the exception `!projects/README.md`: every project is a repository of its own, so only the README of the directory is tracked. The pattern is `projects/*`, never `projects/`, because the exception would not work otherwise. See [Projects and the engine](../about/projects-and-the-engine.md).
+- The noise of macOS, Linux and Windows (`.DS_Store`, `*~`, `Thumbs.db` and the like).
+- The Office lock files (`~$*`).
+- The caches of Python's tools (`__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.venv/`, `venv/`, `.mypy_cache/`, `.ruff_cache/`, `.coverage`, `htmlcov/`).
 
-## `.gitattributes` of the engine
+### `.gitattributes` of the engine
 
-The engine has its own list, not a copy of the template, because its
-derived files lie at its root. What the attributes do at a merge is
-told in [Working together on one project](../about/working-together.md).
+The ways of merging by path, as git reads them.
 
 | Pattern | Setting | Meaning |
 |---|---|---|
-| `*` | `text=auto` | line endings are normalised |
-| `/README.md` | `merge=ours` | taken as `ours` at a merge |
-| `/RELEASE-NOTES.md` | `merge=ours` | taken as `ours` at a merge |
-| `/CONTRIBUTING.md` | `merge=ours` | taken as `ours` at a merge |
-| `docs/**` | `merge=ours` | taken as `ours` at a merge |
+| `*` | `text=auto` | Line endings are normalised. |
+| `/README.md` | `merge=ours` | Derived file at the root; taken as `ours` at a merge. |
+| `/RELEASE-NOTES.md` | `merge=ours` | The same. |
+| `/CONTRIBUTING.md` | `merge=ours` | The same. |
+| `docs/**` | `merge=ours` | The documentation; taken as `ours` and made again. |
 
-The three root files are anchored with a leading slash. A bare name
-matches at every depth and, with `core.ignorecase`, in every case.
+The three root files are anchored with a leading slash, because a bare name matches at every depth. This list is the engine's own: it is not a copy of the template for a project. What the attributes do at a merge: [Working together on one project](../about/working-together.md). What the merge driver is for: [Persistence in git](../about/persistence-in-git.md).
 
-## `.gitattributes` of a project
+### `pytest.ini`
 
-Copied from `templates/gitattributes`.
+How the tests run, from the engine root with `python -m pytest`.
+
+| Key | Value |
+|---|---|
+| `testpaths` | `tests` |
+| `pythonpath` | `scripts`, so that the shared modules import directly |
+
+What the tests serve: [The tests](../about/the-tests.md).
+
+## Files of the engine, local to one machine
+
+### `.claude/settings.local.json`
+
+Gitignored. `/setup` creates it when it is missing.
+
+| Key | Holds |
+|---|---|
+| `model` | The session model, the strongest model the account offers. It can be changed at any time with `/model` or by editing the file. |
+| `statusLine` | Present only where the forge's status line is switched on: `type` is `command`, `command` is `python` with the path of `scripts/forge-statusline.py`, `refreshInterval` is `30`. |
+
+`python scripts/forge-statusline.py --on` writes the `statusLine` key and `--off` removes it. Every other key stays. A status line of the user's own is left and reported; `--on --replace` replaces it. The script's `--settings` option names another file in place of this one.
+
+### `CLAUDE.local.md`
+
+Gitignored, at the engine root, made from `templates/CLAUDE.local.md` and filled by `/setup`. It holds instance facts, one line each:
+
+- `Principal`: the role of the person whose thinking is forged, not a name.
+- `Conversation language`: the language the working conversation runs in. The language of the documents follows the project, not this line.
+- `Author`: the principal's short handle, the author of every history record he decides.
+
+## Files of a project
+
+### `.gitignore` of a project
+
+Copied from `templates/gitignore` by `/new-project` as it stands.
+
+- `ledger.md`: the ledger, the file of state made when it is read, never kept in git.
+- `~$*`: the lock files of an open Office document.
+- The noise of macOS, Linux and Windows, the same list as in the engine's file.
+
+### `.gitattributes` of a project
+
+Copied from `templates/gitattributes`. It is the template of a project's file, apart from the engine's own.
 
 | Pattern | Setting | Meaning |
 |---|---|---|
-| `*` | `text=auto` | line endings are normalised |
-| `renders/**` | `merge=ours` | taken as `ours` at a merge |
-| `/README.md` | `merge=ours` | taken as `ours` at a merge |
-| `/RELEASE-NOTES.md` | `merge=ours` | taken as `ours` at a merge |
-| `/CONTRIBUTING.md` | `merge=ours` | taken as `ours` at a merge |
-| `docs/**` | `merge=ours` | taken as `ours` at a merge |
-| `published/*.md` | `merge=ours` | taken as `ours` at a merge |
-| `published/*.pptx` | `binary` | never merged |
-| `published/*.docx` | `binary` | never merged |
+| `*` | `text=auto` | Line endings are normalised. |
+| `renders/**` | `merge=ours` | Derived; taken as `ours` at a merge. |
+| `/README.md`, `/RELEASE-NOTES.md`, `/CONTRIBUTING.md` | `merge=ours` | Derived root files, anchored with a leading slash. |
+| `docs/**` | `merge=ours` | The documentation. |
+| `published/*.md` | `merge=ours` | The companions of the published files. |
+| `published/*.pptx`, `published/*.docx` | `binary` | The published files, never merged. |
 
-## `project.md`
+### `project.md`
 
-The project file, at the root of each project.
+The project file, written once when the project is created (or migrated), never by a round of work. It is read wherever the kind or the language of a project is needed. The front-matter holds:
 
-| Field | Value | Meaning |
-|---|---|---|
-| `project` | the slug | the project's name |
-| `kind` | `thought` or `library` | the kind of project |
-| `language` | an ISO 639-1 code, `en` in the template | the language of the chain's artefacts |
-| `fixture` | `true` | present only in a test fixture project |
-
-## `pytest.ini`
-
-How the tests run, from the engine root with `python -m pytest`. What
-they serve is told in [The tests](../about/the-tests.md).
-
-| Key | Value | Meaning |
-|---|---|---|
-| `testpaths` | `tests` | where the tests are |
-| `pythonpath` | `scripts` | the shared modules import directly |
+| Field | Holds |
+|---|---|
+| `project` | The slug of the project. |
+| `kind` | `thought` or `library`. |
+| `language` | The language of the chain's artefacts, an ISO 639-1 code; `en` in the template. |
+| `fixture` | `true` on a test fixture only; absent elsewhere. |
 
 ## Configuration outside the engine
 
-`/setup` writes the global git configuration through
-`scripts/forge-config.py`, which uses `git config --global` alone, so
-that the change lands in the file git itself reads. It needs Python 3.8
-or newer and git 2.36 or newer. A key that already carries a value is
-reported and left, never overwritten, unless `--replace` is given for
-an identity. Why the merge driver and the git hook exist is told in
-[Persistence in git](../about/persistence-in-git.md).
+`/setup` writes the global git configuration only on the user's word and only through `scripts/forge-config.py`, which goes through `git config --global`, so that the change lands in the file git itself reads. Run bare, the script reports and changes nothing. A key that carries another value is reported and left, unless `--replace` is given for an identity. The script needs git 2.36 or newer.
 
-| Call | What it writes |
+| Call | Writes |
 |---|---|
-| no arguments | nothing; it shows the registration, the guard, a global identity and the identity stanzas |
-| `--identity <host> <name> <email>` | the identity of one host |
-| `--guard` | the guard |
-| `--register` | the registration of the merge driver `ours` |
+| `--identity <host> <name> <email>` | Two stanzas, `includeIf.hasconfig:remote.*.url:https://<host>/**.path` and `includeIf.hasconfig:remote.*.url:git@<host>:*/**.path`, each with the value `.gitconfig-<host>`, a path relative to the global file. Then the identity file `.gitconfig-<host>` beside the global file, with `user.name` and `user.email`, where it is missing. |
+| `--guard` | `user.useConfigOnly` set to `true`, so that a repository on a host with no stanza fails instead of taking a default identity. It takes effect only once no global `user.name` or `user.email` remains; `--unset-identity` removes them. |
+| `--register` | The merge driver `ours` and the settings it needs: `merge.ours.driver` is `true`, `merge.renormalize` is `true`, `rebase.backend` is `merge` (the apply backend ignores drivers) and `rerere.enabled` is `true`. |
+| `--register --zdiff3` | The same, plus `merge.conflictStyle` set to `zdiff3`. |
 
-### The identity of a host
-
-`--identity` writes two stanzas to the global file and one identity
-file.
-
-| Key or file | Value |
-|---|---|
-| `includeIf "hasconfig:remote.*.url:https://<host>/**"` | `path = .gitconfig-<host>` |
-| `includeIf "hasconfig:remote.*.url:git@<host>:*/**"` | `path = .gitconfig-<host>` |
-| `.gitconfig-<host>` | `[user]` with `name` and `email` |
-
-The path is relative to the global file, so the identity file lies
-beside the file that includes it. A stanza with another path and an
-identity file with another name or e-mail are reported and left.
-`--replace` rewrites them.
-
-### The guard
-
-| Key | Value | Meaning |
-|---|---|---|
-| `user.useConfigOnly` | `true` | a repository on a host with no stanza fails instead of taking a default identity |
-
-The guard bites only once no global `user.name` or `user.email` is
-left. `--unset-identity` with `--guard` removes them.
-
-### The merge driver `ours`
-
-| Key | Value | Meaning |
-|---|---|---|
-| `merge.ours.driver` | `true` | the driver `ours` itself |
-| `merge.renormalize` | `true` | a setting the driver needs |
-| `rebase.backend` | `merge` | the apply backend ignores drivers |
-| `rerere.enabled` | `true` | a convenience |
-| `merge.conflictStyle` | `zdiff3` | only with `--zdiff3` |
-
-These keys hold for every repository the configuration serves. On a
-machine where git reads another global file in each place, the call is
-made once in each.
+The registration and the guard hold for every repository the configuration serves. Where git reads a different global file in each place (a network home and a local profile, for example), the configuration is made once in each.
 
 ## See also
 
@@ -224,4 +153,4 @@ made once in each.
 - [The tests](../about/the-tests.md): what the test configuration serves.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 526c34623cf5726d
+inputs-hash: 6d326643488173cf
 inputs:
   - templates/history.md
   - CLAUDE.md#Versioning & status
@@ -11,128 +11,110 @@ inputs:
 
 # History companion
 
-The history companion is the file `<file>.history.md` that lies beside a
-versioned document and records what changed in it and why. This page
-gives its shape record by record, for the user who reads it and the
-extender who writes to it.
+The history companion is the file `<file>.history.md` that records every change of one versioned document, one line per change. This page gives its shape exactly, for the user who reads it and the extender who writes records into it. Terms of the forge are explained in the [Glossary](glossary.md).
 
 ## The file
 
-A history companion is part of its document: it has no row of the
-ledger and travels with the document through git. Every versioned
-document keeps one, whether an artefact, a recipe or a work
-specification. The body of the document is its current state, and the
-companion is the record.
+Each versioned document has its companion beside it. The body of the document is its current state, the companion is the record of how it got there.
 
-The front-matter has two keys:
+```
+<file>.history.md           # history companion
+<file>.history.archive.md   # a history table before the log, immutable
+```
 
-| Key | Holds |
-|---|---|
-| `project` | the slug of the project |
-| `document` | the versioned document the history belongs to |
+The archive is a history table from before the log. It is never edited.
 
-The heading is `# History - <file>`. The records follow as a list, one
-record per line.
+## The front-matter
+
+```
+---
+project: <slug>
+document: <file>
+---
+```
+
+- `project`: the slug of the project the document belongs to.
+- `document`: the versioned document this history belongs to.
+
+The title is `# History — <file>`. The companion is part of its document: it is not a row of the ledger and travels with the document through git.
 
 ## The record line
 
-One record per change, one line each, appended at the end and never
-rewritten. Lines are not wrapped. The fields stand in this order,
-divided by ` | `:
-
-| Position | Field | Holds |
-|---|---|---|
-| 1 | date | the date of the change, `YYYY-MM-DD` |
-| 2 | version | the version of the document at the change |
-| 3 | author | the handle the instance file gives the principal |
-| 4 | subject | what changed |
-| 5 | kind | one of the five kinds |
-| 6 | reason | why it changed |
-| 7 | `Action:` | what the user must do |
-| 8 | `Was:` | the wording that ceased to hold |
-
-The full line reads:
+One record per change, one line each, appended at the end, never rewritten. Lines are not wrapped.
 
 ```
 - <date> | <version> | <author> | <subject> | <kind> | <reason> | Action: <what the user must do> | Was: <wording that ceased to hold>
 ```
 
-The author is the one who decided the change. Where the instance file
-gives no handle, a write that would append a record stops before it
-writes and offers `/setup`, which adds the line. The handle is never
-guessed.
+| Field | Content |
+|---|---|
+| date | the date of the change, `YYYY-MM-DD` |
+| version | the version of the document after the change |
+| author | the handle that the instance file gives the principal (the person whose thinking is forged) |
+| subject | what changed (see The subject) |
+| kind | one of the five kinds |
+| reason | why it changed; left out on `created` |
+| `Action:` | what the user must do; only where the record has it |
+| `Was:` | the wording that ceased to hold; only where the record has it, always last |
+
+Paragraphs inside `Was:` are divided by `<br>`.
+
+The author is never guessed. Where the instance file gives no handle, a write that would append a record stops before it writes and offers `/setup`, which adds the line.
 
 ## The five kinds
 
-- `created`
-- `changed`
-- `closed`
-- `removed`
-- `approved`
+| Kind | Used for |
+|---|---|
+| `created` | the birth of a document or of items |
+| `changed` | a change of a document or an item |
+| `closed` | a finding or a challenge settled; a thread closed |
+| `removed` | an item taken out |
+| `approved` | the document approved |
 
 ## The subject
 
-The subject is one of these:
+The subject is one of:
 
 - an ID
 - several IDs, where the whole line holds for each
-- a place without an ID: a section or the file
-- in the forge's own project, the operating layer
+- a place without an ID: a section, the file, or, in the forge's own project, the operating layer
 
-## Fields left out
+## When a field is left out
 
 - `reason` is left out on `created`.
-- `Action` and `Was` stand only where the record has them.
-- `Was` is always last. Paragraphs inside it are divided by `<br>`.
+- `Action:` and `Was:` stand only where the record has them.
+- `Was:` is always the last field.
 
 ## The two records at a document's birth
 
-At the birth of a document, two records are written:
-
-- one of the file, with the file as subject
-- one naming every item born with it
+At the birth of a document there are two records: one of the file, one naming every item born with it.
 
 ```
 - YYYY-MM-DD | 0.1 | <author> | <file> | created
-- YYYY-MM-DD | 0.1 | <author> | POS.0010, POS.0020, THR.0010 | created
+- YYYY-MM-DD | 0.1 | <author> | <ID>, <ID>, <ID> | created
 ```
 
 ## Records of state
 
-A record of state carries only the current version and does not raise
-it. Its shapes:
+A record of state carries the current version and does not raise it. Its shapes:
 
-- **The mining of a brief.** It stands in the intent's history, with
-  the brief's file as subject:
-  `00-brief-<name>.md | changed | mined: pending | partial | mined | dropped, <note>`.
-- **A finding or a challenge settled.** The record is
-  `FND.NNNN | closed | <what fixed it>`. It stands in the history of
-  the artefact whose version settled it, or in the history of the
-  intent where no version did or the check was of the engine. The
-  word in the reason is `resolved` for a finding and `accepted` for a
-  challenge.
-- **A work product's state.** It stands in the history of its
-  specification, in three shapes:
-  - the making: `<file> | changed | state: current; made <date> from <the inputs with their versions>`
-  - a write of the specification after a making: `<file> | changed | state: stale`
-  - the principal's word: `<file> | changed | state: by hand`
+| What | Record |
+|---|---|
+| the mining of a brief, in the intent's history, with the brief's file as subject | `00-brief-<name>.md \| changed \| mined: pending \| partial \| mined \| dropped, <note>` |
+| a finding or a challenge settled | `<ID> \| closed \| <what fixed it>` |
+| a work product made | `<file> \| changed \| state: current; made <date> from <the inputs with their versions>` |
+| the specification written after a making | `<file> \| changed \| state: stale` |
+| the principal's word that the file is his | `<file> \| changed \| state: by hand` |
 
-## What is never a record
+The work-product records stand in the history of its specification. A settled finding or challenge stands in the history of the artefact whose version settled it, or of the intent where no version did or the check was of the engine. The reason is `resolved` for a finding and `accepted` for a challenge.
 
-`rejected`, `parked` and `obsolete` are a decision's verdict, as the
-template for decisions has it. They are never a record in a history.
+## Not a record
+
+`rejected`, `parked` and `obsolete` are the verdict of a decision. They are never a record in a history.
 
 ## How a record is written
 
-A record is appended at the end of the file through
-`python scripts/forge-record.py`, in the same step as the change it
-records, and never by an edit. The script is described on
-[Scripts](scripts.md).
-
-## The archive
-
-Beside a history may stand `<file>.history.archive.md`: a history table
-from before the log. It is immutable.
+A record is appended at the end of the file through `python scripts/forge-record.py`, in the same step as the change it records, never by an edit. The script, its two forms and what it refuses are on the page [Scripts](scripts.md).
 
 ## See also
 
@@ -141,4 +123,4 @@ from before the log. It is immutable.
 - [Scripts](scripts.md): the record script, its two forms and what it refuses.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 8cd11f59ec063291
+inputs-hash: ee7252d4e9d63b5c
 inputs:
   - CLAUDE.md#Persistence (git)
   - templates/gitattributes
@@ -22,354 +22,203 @@ inputs:
 
 # Working together on one project
 
-Working together on one project is the case where two people, or two
-branches, change the same project and the changes have to be merged.
-This page says what the forge promises in that case, how each kind of
-file merges and why the merge itself is left to git. It is for whoever
-shares a project with someone, extends the forge or weighs whether it
-fits a team.
+Working together on one project means that two people, or two branches,
+change the same repository and their work is merged by git. This page
+is for anyone who shares a project, extends the forge or judges it. It
+says how each kind of file merges, what the forge promises, and who
+merges what.
 
 ## What it is
 
-A project is a git repository of its own. Every file of a project has
-one of three ways of merging, and the forge tells git which one
-through the project's `.gitattributes`:
-
-- **Text.** Git merges the file as text. A person settles what git
-  leaves in conflict.
-- **Derived.** The file is made from other files. It is never merged
-  by hand: it is made again.
-- **Immutable and unique.** The file is immutable and its name is
-  unique. It never conflicts.
-
-The merge itself belongs to git. The forge never merges, pulls or
-rebases on its own judgement. What it adds to git is three things:
-
-- the attributes, which name the way of each file;
-- a save that pushes a merge as it was made
-  ([Save your work](../use/save-your-work.md));
-- the step of a conflict
-  ([Settle a conflict](../use/settle-a-conflict.md)), in which Claude
-  lays both sides of a conflict out and the principal (the person
-  whose thinking is being forged) decides.
-
-## How it works
-
-### The three ways
-
-The kinds of file named here are terms of the forge. Each has its line
-in the [Glossary](../reference/glossary.md).
+Every file of a project has one of three ways of merging. The forge
+tells git which one through the project's `.gitattributes`, a file that
+every project carries from the engine. The forge itself never merges or
+pulls on its own judgement.
 
 | Way | Files | At a merge |
 |---|---|---|
-| Text | the artefacts, the recipes, the work specifications, the threads, the project file, the record files | git merges the file as text; a person settles what git leaves in conflict |
-| Derived | the ledger (the file that holds the state of a project); the documents for a reader; the published files | the ledger is not in git and is made at read time; a document for a reader is taken as `ours` and made again; a published file is binary and never merged |
-| Immutable and unique | reviews, challenges, research, sources, closed threads | never conflicts |
+| Text | artefacts (the documents of the chain), recipes (how an output is made), work specifications, threads (matters set aside), the project file, and the record files: the histories, the decisions, the resource indexes, the documentation map | merged by git as text; what git leaves in conflict is settled by a person |
+| Derived: state | the ledger (the state of the project, computed from its documents) | never in git, made at read time |
+| Derived: documents for a reader | the renders, the README, the release notes, CONTRIBUTING, the documentation, the state render, the companions of published files | made only on `main`, taken as `ours` at a merge and made again |
+| Derived: published files | `.pptx` and `.docx` files in `published/` | binary, never merged |
+| Immutable and unique | reviews, challenges, research, sources and closed threads | never conflict; a report's name is unique across branches too |
 
-**Text.** The record files are text like the artefacts:
+Immutability is a rule of the process, not a mechanism of git. Nothing
+is locked. Every term of the forge has its line in the
+[Glossary](../reference/glossary.md).
 
-- the histories;
-- the decisions;
-- the resource indexes;
-- the documentation map.
-
-A conflict in a text file has one of two shapes. In an artefact it is
-the same item or sentence changed on both sides. In a record file it
-is two tails appended after one last line, and both are kept.
-
-**Derived.** The ledger is never in git. It is made at read time and
-never conflicts. The reason is given in
-[The ledger, made from the records](the-ledger.md).
-
-The documents for a reader are in git:
-
-- the renders;
-- the README;
-- the release notes;
-- CONTRIBUTING;
-- the documentation;
-- the state render;
-- the published companions (`published/*.md`).
-
-They are made only on `main`. At a merge git does not combine the two
-sides of such a file: it keeps one side whole (`merge=ours`), and the
-file is made again. The published files themselves are binary and are
-never merged.
-
-The commands that make a derived file (`/release`, `/publish` and
-`/document`) run on `main` only. Each refuses a repository that is
-behind its origin or has diverged from it, and offers `/pull`. Where
-two branches made the same file all the same, they conflict on the
-server and are settled by making the file again. Why these files are
-made on `main` only is said in
-[Persistence in git](persistence-in-git.md).
-
-**Immutable and unique.** Reviews, challenges, research, sources and
-closed threads never conflict. The name of such a file is unique
-across branches too. Immutability is a process rule and not a git
-mechanism: nothing is locked.
+## How it works
 
 ### The attributes
 
-Every project carries a `.gitattributes` from the engine, copied from
-`templates/gitattributes` when the project is created. Its lines,
-without the comments:
+The attributes of a project are few:
 
-```
-* text=auto
-renders/** merge=ours
-/README.md merge=ours
-/RELEASE-NOTES.md merge=ours
-/CONTRIBUTING.md merge=ours
-docs/** merge=ours
-published/*.md merge=ours
-published/*.pptx binary
-published/*.docx binary
-```
-
-- The first line normalises line endings. Files then do not fight
-  between machines.
-- The lines with `merge=ours` name the documents for a reader.
-- The lines with `binary` name the published files.
-- The record files carry no attribute and merge as text.
+| Path | Attribute |
+|---|---|
+| `renders/**` | `merge=ours` |
+| `/README.md` | `merge=ours` |
+| `/RELEASE-NOTES.md` | `merge=ours` |
+| `/CONTRIBUTING.md` | `merge=ours` |
+| `docs/**` | `merge=ours` |
+| `published/*.md` | `merge=ours` |
+| `published/*.pptx` | `binary` |
+| `published/*.docx` | `binary` |
 
 The three root files are anchored with a leading slash. A bare name
-matches at every depth. Where git ignores case (`core.ignorecase`, the
-default on Windows and macOS), a bare name also matches in every case.
-A bare `README.md` would then take `recipes/readme.md` as `ours`
-without a conflict, and that file is a recipe, which merges as text.
+would match at every depth. Where the file system ignores case, it
+would match in every case too, and `recipes/readme.md` would be taken
+for the README. The record files carry no attribute and merge as text.
 
-The way of the derived files needs a registration on each machine,
-made once for every repository on it. The status report says when the
-registration is missing. The reason is that a clone without it
-silently falls back to a conflict.
-
-Beside the attributes every project carries a `.gitignore`. It keeps
-out of git what never belongs there: the ledger and the lock files an
-office program leaves beside an open document.
-
-The engine carries the same for the derived files at its own root:
-`README.md`, `RELEASE-NOTES.md`, `CONTRIBUTING.md` and `docs/**`. The
-forge's own project (`forge`) carries the attributes like every
-project.
+The `ours` of the derived files needs a registration on each machine,
+made once for every repository on it. A clone without it silently falls
+back to a conflict on the derived files. For this reason the status
+report says when the registration is missing.
 
 ### What the forge promises
 
-One person on one project saves and pulls, with `/save` and `/pull`.
+One person on one project saves and pulls. With two people, or two
+branches, this holds:
 
-With two people, or two branches, on one project:
+- **Derived state** never conflicts. [The ledger, made from the
+  records](the-ledger.md) is not in git and is made anew at read time.
+- **A record file** conflicts when both sides appended after one last
+  line. The conflict is two tails and is settled by keeping both.
+- **An artefact** conflicts when the same item or sentence changed on
+  both sides. A person settles it with Claude's help, in the step of a
+  conflict: see [Settle a conflict](../use/settle-a-conflict.md).
+- **The IDs** of items stay one sequence per project. A number taken on
+  two branches is reported after the merge. It is settled one item at a
+  time with the principal (the person whose thinking is forged), never
+  by Claude alone: the younger item is renumbered with a record. See
+  [Stable IDs](stable-ids.md).
+- **A version given twice** (two branches raised one document to the
+  same number) is found by git at the merge. Both sides appended to the
+  end of the document's history, so the two tails conflict. The
+  version line of the header merges silently, because both sides wrote
+  the same number. Whoever merges settles it in the same step.
+- **A derived document** that two branches both made conflicts on the
+  server. It is settled by making it again. The files for a reader are
+  made on `main` only: see [Persistence in git](persistence-in-git.md).
 
-- The derived state is made anew at read time and never conflicts.
-- A conflict in a history, in `decisions.md` or in an index is two
-  tails. It is settled by keeping both.
-- A conflict in an artefact is the same item or sentence changed on
-  both sides. It is settled by a person with Claude's help, in the
-  step of a conflict.
-- IDs stay one sequence. A number taken twice is settled after the
-  merge.
-- A version given twice is found at the merge and settled in the same
-  step.
-- A merge request without conflict is merged on the server. A merge
-  request with conflict is fetched and settled on a clone.
+When a version was given twice, the merged document takes the next
+number. One record names the merge and what was joined. The records of
+both sides keep their numbers.
 
-Two windows of one person on one project are not solved.
+### Several people
 
-### The step of a conflict
+The work of several people has two roles.
 
-A conflict the save meets is left standing and is not aborted. The
-save names the files in conflict and the step that follows.
+- **A contributor** works on a branch and saves it, and the save pushes
+  the branch. See [Work on a branch](../use/work-on-a-branch.md).
+- **The integrator** merges the branch. This is typically the
+  principal.
 
-The step is a walkthrough (one conflict per question, each answered by
-the principal's verdict). Claude reads both sides and lays them out.
-The principal decides. Claude writes the chosen wording into the file.
-For an artefact it adds a `changed` record to the history of the
-artefact. For a record file both tails are kept.
+Where the merge request has no conflict, the integrator merges it on
+the server. Where it has one, the integrator fetches the branch and
+merges it on their own clone, with git itself and outside the forge's
+scripts. What git leaves standing there is settled in the step of a
+conflict.
 
-The git commands that finish the step are not run by Claude alone:
-each is put to the principal and runs on his yes. Every other write of
-Claude to git goes through the forge's scripts. The save then pushes
-the repository. The same step serves a merge the integrator made by
-hand.
+The server merges with no attribute of the forge's. Two people who both
+append to one history, or to the decisions, therefore have a
+conflicting merge request there. A merge request is for reading and for
+the merge that needs no hand.
 
-A save refuses a repository in which a rebase or a merge is already
-standing, before it stages anything. Conflict markers are therefore
-never committed. How the step is done is in
-[Settle a conflict](../use/settle-a-conflict.md).
-
-### A number or a version taken twice
-
-IDs stay one sequence per project. A number is taken at the write, and
-no other branch is read for it. Two branches that took the same number
-are reported after the merge. The younger item is renumbered with a
-record, in a walkthrough and never by Claude alone. How that is done
-is in [Stable IDs](stable-ids.md).
-
-A version given twice is two branches that both raised a document to
-the same number. Git itself shows it. Both sides appended their
-records to the end of the document's history, and the two tails
-conflict as text. The `version:` line of the header conflicts only
-where the two numbers differ. Where they are the same it merges
-silently.
-
-Whoever merges settles a version given twice, in the step of a
-conflict. The merged document takes the next number and one `changed`
-record that names the merge and what was joined. The records of both
-sides keep their numbers.
-
-### Several people on one project
-
-The work of several people on one project has a stated model: one
-integrator and any number of contributors.
-
-- A contributor works on a branch and saves it. The save pushes the
-  branch. Switching a project to a branch is in
-  [Work on a branch](../use/work-on-a-branch.md).
-- The integrator (a maintainer, typically the principal) merges the
-  branch.
-
-Where the integrator merges depends on the merge request:
-
-- Where it has no conflict, it is merged on the server.
-- Where it has a conflict, the integrator merges on his own clone with
-  git itself, outside the forge's scripts. What git leaves standing is
-  settled in the step of a conflict. He then saves on `main`.
-
-```
-contributor                    integrator
------------                    ----------
-works on a branch
-saves: the branch is pushed
-          |
-          v
-    merge request ---------->  no conflict: merged on the server
-                  ---------->  conflict: merged on his own clone
-                               with git itself
-                                 -> the step of a conflict
-                                 -> saves on main
-```
-
-A merge request on the server is for reading and for the merge that
-needs no hand. The server applies none of the forge's attributes when
-it merges. Two people who both append to a history or to the decisions
-have a conflicting merge request there.
+### What the save does with a merge
 
 The save rebases one's own commits onto the remote only where both
-sides moved on, that is where the histories diverged. A branch that is
-merely ahead of the remote is pushed as it stands, a merge commit
-among its commits included. The integrator's merge of a branch and a
-contributor's merge of the upstream then keep their merge commit, and
-nothing of the other side is replayed. Where a repository has diverged
-from its origin, `/pull` offers the merge.
+sides moved on. A branch that is merely ahead of the remote is pushed as
+it stands, a merge commit included: see
+[Save your work](../use/save-your-work.md). The integrator's merge of a
+branch thus keeps its merge commit, and so does a contributor's merge
+of the upstream. Nothing of the other side is replayed.
 
 ### Two windows of one person
 
-With two windows open, a save is given the slug of the project. A bare
-`/save` is for one window: it commits every repository with changes,
-the other window's half-written work included. On two projects the
-windows collide nowhere, each project being a repository of its own.
-
-On one project the forge solves nothing. Whoever works in the two
-windows either does work that the windows can merge afterwards, or
-arranges it through git: a branch, or a second clone where a branch in
-one working tree is not enough. A branch switched in one working tree
-is seen by both windows.
+Two windows on two projects collide nowhere, since each project is a
+repository of its own. Two windows of one person on one project are not
+solved by the forge. The person either does work in them that can be
+merged afterwards, or arranges it through git: a branch, or a second
+clone. A branch alone may not be enough. A branch switched in one
+working tree is seen by both windows. The reason why this case is left
+to git is not recorded.
 
 ## Why
 
-- **The ledger is made at read time.** The ledger and the record files
-  are the files present on both sides of a merge. The ledger made at
-  read time and the threads kept as files take most of that away.
-- **The merge stays with git.** Two people on one project are the
-  exception, and the exception is handled with git.
-- **No merge driver of the forge for the record files.** The record
-  files are text, and a conflict in them is two tails, both kept in
-  the step of a conflict. A driver fails where the merge happens on
-  the server and for a contributor without the registration. It would
-  be the most code for a case of a few times a year.
-- **No union merge for the record files.** By git's own documentation
-  a union merge duplicates and does not order.
-- **No merge command of the forge.** The step of a conflict gives the
-  same help without a new mechanism: it lives in the save and in the
-  question put to the principal before git finishes. The merge stays
-  with git.
-- **The attributes lie in the project.** The attributes travel with
-  the repository. The registration on a machine does not.
-- **A conflict is settled on a clone.** The server applies none of the
-  forge's attributes when it merges.
-- **The save rebases only where the histories diverged.** A rebase
-  drops a merge commit and replays what it brought in, and a
-  contributor's branch meets exactly that.
-- **One integrator.** A hosted project's `main` is protected by
-  default, and the protection refuses a push to `main` by everyone.
-  The model is consistent with a forge built around the principal. It
-  removes every need to write to `main` from a branch.
-- **A number taken twice is detected, not prevented.** A clash happens
-  a few times a year on a project of one or two people. Detection with
-  the existing remedy costs nothing. Preventing a clash in advance
-  would cost the most code.
-- **Two windows of one person on one project are left to git.** The
-  reason is not recorded.
+The ledger and the record files are the files present on both sides of
+a merge. The ledger made at read time and the threads kept as files of
+their own take most of that away. Two people on one project are the
+exception, and the exception is handled with git.
+
+**Why the attributes travel with the project.** The registration on a
+machine does not travel with a repository. A file in the repository
+does.
+
+**Why the save does not always rebase.** A rebase drops a merge commit
+and replays what the merge brought in, and a contributor's branch meets
+this.
+
+**Why an integrator and contributors.** On a hosted project `main` is
+protected by default, so not everyone can push to it. The model fits a
+forge built around the principal. It removes every need to write to
+`main` from a branch.
+
+**Why a number or a version taken twice is settled afterwards.** A
+clash comes a few times a year on a project of one or two people.
+Detecting it and using the existing remedy costs nothing.
+
+Three mechanisms are deliberately absent:
+
+- **A merge driver of the forge's own for the record files.** It fails
+  where the merge happens on the server and for a contributor without
+  the registration. It would also be much code for a case of a few times
+  a year.
+- **A union merge of the record files.** It duplicates lines and does
+  not order them.
+- **A merge command of the forge.** The step of a conflict gives the
+  same help without a new mechanism, and the merge stays with git.
 
 ## A worked example
 
-A project `my-project` has one contributor and one integrator, who is
-the principal here. The intent of the project stands at version 0.4.
+A contributor and the integrator work on a project `my-idea`. Both
+start from version 0.4 of its intent.
 
-1. The contributor switches the project to a branch (`wording`) and
-   changes one sentence of an item of the intent. The intent goes to
-   version 0.5, with a record at the end of its history. The
-   contributor saves, and the save pushes the branch.
-2. Meanwhile the integrator works on `main`. He changes another item
-   of the intent. The intent goes to version 0.5 there too, with a
-   record of his own at the end of its history.
-3. The merge request shows a conflict: both sides appended to the same
-   history. The integrator merges the branch on his own clone with git
-   itself, outside the forge's scripts.
-4. Git merges what it can:
-   - The intent merges as text. The two changes lie in different
-     items, and the `version:` line carries 0.5 on both sides and
-     merges silently.
-   - The history of the intent is left in conflict: two tails after
-     one last line.
-   - The ledger takes no part: it is not in git.
-5. The step of a conflict follows. Claude lays the two tails out, and
-   both are kept. The two records show the version 0.5 given twice.
-   The integrator settles it: the merged intent takes the next number
-   (0.6) with one `changed` record that names the merge and what was
-   joined. The two records of 0.5 keep their number.
-6. The git commands that finish the merge run on the integrator's yes.
-   His save pushes `main` as it stands. The repository is merely ahead
-   of the remote: nothing is rebased, and the merge commit is kept.
-7. The ledger is made anew at the next read. The documents for a
-   reader are not merged by hand either: the commands that make them
-   make them again on `main`.
+1. The contributor switches to a branch, changes one item of the
+   intent, raises it to 0.5 and adds a record to its history. The save
+   pushes the branch.
+2. Meanwhile the integrator changes another item on `main`, also raises
+   the intent to 0.5 and adds a record.
+3. The merge request conflicts on the server, so the integrator merges
+   the branch on their own clone.
+4. The two items merge as text, being changed on one side each. The
+   version line merges silently, since both sides wrote 0.5. The history
+   conflicts: two tails after one last line.
+5. In the step of a conflict Claude lays out both sides. The integrator
+   decides, and both tails are kept.
+6. The version was given twice, so the merged intent becomes 0.6, with
+   one record that names the merge and what was joined.
+7. The integrator saves. `main` is merely ahead of the remote, so it is
+   pushed as it stands and the merge commit is kept.
 
-Two variants of the same run:
-
-- Had both sides changed the same sentence of the intent, git would
-  have left the intent in conflict too. The integrator would decide
-  the wording, and Claude would write it into the intent with a
-  `changed` record in its history.
-- Had both sides added an item under the same number, the clash would
-  be reported after the merge. The younger item would be renumbered
-  with a record, in a walkthrough.
+The ledger took no part in the merge. The next reading makes it from
+the merged documents.
 
 ## See also
 
 - [Settle a conflict](../use/settle-a-conflict.md): the step of a
   conflict, done.
-- [Persistence in git](persistence-in-git.md): the doors to git and
-  why the files for a reader are made on `main` only.
-- [Work on a branch](../use/work-on-a-branch.md): switching a
-  repository to a branch.
-- [Save your work](../use/save-your-work.md): the save, which pushes
-  a merge made by hand as it stands.
-- [The ledger, made from the records](the-ledger.md): why the ledger
-  is made at read time.
+- [Persistence in git](persistence-in-git.md): the doors to git and why
+  the files for a reader are made on `main` only.
+- [Work on a branch](../use/work-on-a-branch.md): switching a repository
+  to a branch.
+- [Save your work](../use/save-your-work.md): the save, which pushes a
+  merge made by hand as it stands.
+- [The ledger, made from the records](the-ledger.md): why the ledger is
+  made at read time.
 - [Stable IDs](stable-ids.md): how an item number taken twice is
   settled.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

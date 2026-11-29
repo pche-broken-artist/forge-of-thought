@@ -39,4 +39,7 @@ project's next free one as above. Delete if empty. -->
 ## Making
 <!-- How the file is made from this specification: by what means, in
 what format and language, what of the specification the file
-carries. Never copied into the file. -->
+carries. Never copied into the file. Where the file is also to lie
+among the engine's articles, a line
+"output: docs/articles/<name>.<ext>", the path from the engine's root
+(POS.1540); left out otherwise. -->

@@ -6,6 +6,11 @@ hook's own `--test` until 2026-11-06 and moved here as the first test
 of the suite (projects/forge/00-brief-tests.md). A case that fails
 names the command and both verdicts.
 """
+import json
+import os
+import subprocess
+import sys
+
 import pytest
 
 CASES = [
@@ -95,3 +100,17 @@ def test_judge(load_script, command, expected):
     hook = load_script("hook-git")
     verdict, reason = hook.judge(command)
     assert verdict == expected, reason
+
+
+def test_a_command_outside_the_systems_encoding_is_judged(engine_root):
+    # The bytes of "ň" in UTF-8 cannot be decoded in cp1250, the code
+    # page of a Czech Windows: read as text, the hook failed and the
+    # command went unjudged (2026-11-29). The variable sets the same
+    # encoding on every system.
+    hook = json.dumps({"tool_name": "Bash", "tool_input": {"command": 'git commit -m "Úprava ň"'}},
+                      ensure_ascii=False)
+    r = subprocess.run([sys.executable, str(engine_root / "scripts" / "hook-git.py")],
+                       input=hook.encode("utf-8"), capture_output=True,
+                       env={**os.environ, "PYTHONIOENCODING": "cp1250:strict"})
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"

@@ -1,27 +1,31 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 8899e7db94d1e6cc
+inputs-hash: 9a97c006ad04ad3c
 inputs:
   - scripts/forge-branch.py
   - .claude/skills/release/SKILL.md
+  - .claude/skills/document/SKILL.md
+  - .claude/skills/publish/SKILL.md
   - projects/forge/40-solution-design.md#SOL.0510
 ---
 
 # Work on a branch
 
-This page shows how you switch a repository to a branch, or back to
-`main`, without typing git. It is for anyone who wants a branch of
-their own. Branches are voluntary: whoever does not want one works on
-`main` and never meets this page.
+This page shows how to switch a repository of the forge to a branch,
+or back to `main`, with one script and without typing git. It is for
+anyone who wants a branch of their own. Whoever does not want one
+works on `main` and never meets the script.
 
 ## When to use it
 
-- You want your work on a branch of its own and not on `main`.
-- You want to go back to `main` from a branch.
-- You want to know which branch a repository is on, and which branches
-  it has.
+Use it when you want to work apart from `main` and keep what you do
+there until it is merged. Branches are voluntary: nothing in the forge
+needs one.
+
+Use it also to learn which branch a repository is on and which
+branches it has.
 
 ## The command
 
@@ -29,120 +33,114 @@ their own. Branches are voluntary: whoever does not want one works on
 python scripts/forge-branch.py <slug> <branch>
 ```
 
-The slug names the repository. The word `forge` is a slug too: it
-means the engine and the forge's own project cloned beside it, which
-are switched together. There is no form without a slug, because
-switching every repository at once is never what anyone wants.
+The first argument names the repository. It is the slug of a project,
+or the word `forge`. The word `forge` means the engine and the forge's
+own project, cloned beside it. The two are switched together. There is
+no form without a slug, because switching every repository at once is
+never what anyone wants.
 
-With the slug alone, the script reports instead of switching:
+The second argument is the branch.
+
+- A branch that exists: the repository is switched to it.
+- A branch that does not exist: it is created from the state the
+  repository is in, and the repository is switched to it.
+- `main`: the repository is switched back to `main`.
+
+With the slug alone, the script changes nothing. It reports the branch
+the repository is on and lists the branches it has.
 
 ```
 python scripts/forge-branch.py forge
 ```
 
-To go back to `main`:
-
-```
-python scripts/forge-branch.py <slug> main
-```
-
 ## What happens
 
 1. The script reads the branch each repository is on.
-   You should now see nothing yet if you gave a branch; with the slug
-   alone you should now see one line per repository, `on branch ...`,
-   and under it the list of branches when there is more than one.
-2. Every repository is checked for unsaved changes before any is
-   switched. For `forge` this means the engine and the project beside
-   it are both checked first, so they are switched together or not at
-   all.
-   You should now see no message, and the switch goes on.
-3. Each repository is switched. When the branch exists, the script
-   switches to it. When it does not exist, the script creates it from
-   the repository's current state and switches to it.
-   You should now see `switched to <branch>`, or `created <branch>
-   from <current branch> and switched to it`, once per repository.
-   A repository that is already on the branch says `already on
-   <branch>`.
+
+   You should now see, when you gave no branch, a line per repository
+   with `on branch` and its name, and a list of branches where there is
+   more than one. That is the end of the run.
+
+2. With a branch given, the script checks every repository for unsaved
+   changes before it switches any. For `forge` this means both
+   repositories are checked first.
+
+   You should now see no message. If a repository has unsaved changes,
+   the script stops here (see below) and nothing is switched.
+
+3. The script switches each repository, or creates the branch there.
+
+   You should now see a line per repository: `switched to` the branch,
+   `created` the branch from the one it was on and switched to it, or
+   `already on` the branch where nothing was to be done.
 
 ## What you have afterwards
 
-- The repository, or both repositories for `forge`, stand on the
-  branch.
-- A branch created now exists on your machine only. It reaches the
-  remote with the first save you make on it (see
-  [Save your work](save-your-work.md)). The script says so after it
-  creates a branch.
+Every repository named is on the branch. With `forge`, the engine and
+the forge's own project are on it together, or neither is: a refusal
+before the switch leaves both where they were.
 
-Merging, deleting and pushing branches are not done by this script.
-They stay with git. Why merging is left to git is explained in
-[Persistence in git](../about/persistence-in-git.md), and how a
-contributor's branch reaches the integrator in
-[Working together on one project](../about/working-together.md).
+A new branch exists only on your machine. It reaches the remote with
+the first save made on it ([Save your work](save-your-work.md)).
 
-A release, a documentation run and a publish are made from `main`
-only. On another branch a release stops and reports the branch the
-repository is on and how to get back, which is the command above with
-`main`, after saving.
+## What stays with git
+
+The script switches and reports, and does nothing else. Merging a
+branch, deleting it and pushing it stay with git. A merge into `main`
+is done by hand or by merge request. How a contributor's branch
+reaches the integrator is told in
+[Working together on one project](../about/working-together.md), and
+why merging is left to git in
+[Persistence in git](../about/persistence-in-git.md).
+
+Three commands are made from `main` only, and refuse on any other
+branch:
+
+- a release, which stops and says how to get back to `main`;
+- a documentation run;
+- a publish.
+
+Save, switch to `main` with the script, and run them from there.
 
 ## If something goes wrong
 
-- `<name> has unsaved changes (N file(s)). Save first (forge-save
-  <slug>), then switch.` Unsaved changes stop a switch, so that
-  nothing is carried across or lost. Save, then run the command again.
-  For `forge` nothing is switched when any one of the two repositories
-  has unsaved changes.
-- `Project '<slug>' not found (...)`. The slug names no project. Check
-  the spelling.
-- `'<slug>' is not a repository - nothing to switch.` The project is
-  not a repository of its own, so there is no branch to switch.
-- `Could not switch <name> to '<branch>'.` and `Could not create
-  branch '<branch>' in <name>.` The switch itself failed. The script
-  gives no further reason.
-- `Cannot read the current branch of <name>.` The script could not
-  tell which branch the repository is on.
+- `<name> has unsaved changes (<n> file(s)). Save first, then switch.`
+  Unsaved changes stop a switch, so that nothing is carried across or
+  lost. Save first ([Save your work](save-your-work.md)), then run the
+  script again. Nothing was switched, in any repository.
+- `Project '<slug>' not found`: the slug names no project. Check it.
+- `'<slug>' is not a repository - nothing to switch.`: the project is
+  not a git repository of its own, so there is nothing to switch.
+- `Cannot read the current branch of <name>.`, `Could not switch <name>
+  to '<branch>'.` or `Could not create branch '<branch>' in <name>.`:
+  git refused the step. The script reports it and goes no further.
 
 ## A worked example
 
-You want to try a change on a branch in the project `<slug>`, and
-come back afterwards.
+You want to work on the engine apart from `main`, and later come back.
 
-1. Save what you have, so that nothing is unsaved.
-2. Switch, creating the branch:
+```
+python scripts/forge-branch.py forge <branch>
+```
 
-   ```
-   python scripts/forge-branch.py <slug> <branch>
-   ```
+You should now see, for the engine and for the forge's own project, a
+line that the branch was created from `main` and switched to, and a
+note that the branch reaches the remote with the first save made on it.
 
-   You should now see `created <branch> from main and switched to it`,
-   and below it the line that the branch reaches the remote with the
-   first save made on it.
-3. Work and save as always. The first save carries the branch to the
-   remote.
-4. Check where you are:
+Work, then save. The save carries the branch to the remote. Before you
+switch back, the script wants nothing unsaved:
 
-   ```
-   python scripts/forge-branch.py <slug>
-   ```
+```
+python scripts/forge-branch.py forge main
+```
 
-   You should now see `on branch <branch>` and the list of branches.
-5. Save again, then go back:
-
-   ```
-   python scripts/forge-branch.py <slug> main
-   ```
-
-   You should now see `switched to main`.
+You should now see a line per repository that it switched to `main`.
 
 ## See also
 
-- [Save your work](save-your-work.md): the save that carries a branch
-  to the remote.
-- [Persistence in git](../about/persistence-in-git.md): why merging is
-  left to git.
-- [Working together on one project](../about/working-together.md): how
-  a contributor's branch reaches the integrator.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Save your work](save-your-work.md): the save that carries a branch to the remote.
+- [Persistence in git](../about/persistence-in-git.md): why merging is left to git.
+- [Working together on one project](../about/working-together.md): how a contributor's branch reaches the integrator.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

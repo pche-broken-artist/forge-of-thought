@@ -1,33 +1,32 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 8a4ca8397a3e2f3b
+inputs-hash: 569c9c1ef85489cd
 inputs:
   - .claude/skills/publish/SKILL.md
   - templates/ledger.md#Published
+  - projects/forge/10-intent.md#POS.0590
   - projects/forge/10-intent.md#POS.1910
 ---
 
 # Publish a designed file
 
-`/publish` makes the designed Word or PowerPoint file of a recipe from
-its render, through a model, and puts it into `published/`. This page
-is for you when the Markdown render has been read and approved and you
-want the file to hand to others. Here the principal (the person whose
-thinking is forged, you) is the only one who starts it.
+`/publish` makes the designed Word or PowerPoint file of a recipe,
+through a model and its document skills, and puts it into the
+project's `published/` folder. This page is for you, the principal
+(the person whose thinking is forged), when a render is read and
+approved and a finished `.docx` or `.pptx` is wanted.
 
 ## When to use it
 
-Use it when a render exists, you have read it, and its recipe asks for
-a `.pptx` or a `.docx`. The page [Render an output](render-an-output.md)
-covers the Markdown and the plain file that come first.
+Use it when the render of a recipe says what you want and you want
+the designed file of it. The command is started by you only. No other
+command runs it, and Claude never runs it on its own judgement. A
+published file that has gone stale is reported, never remade by
+itself.
 
-Two cases end without a file:
-
-- A recipe without a `## Format` section ends at the Markdown.
-  `/publish` says so and stops.
-- A screenplay has no published file.
+It makes a file and sends nothing anywhere.
 
 ## The command
 
@@ -35,118 +34,128 @@ Two cases end without a file:
 /publish <recipe> [slug]
 ```
 
-For example, `/publish my-pitch my-project` publishes the recipe
-`my-pitch` of the project `my-project`. Without the slug, Claude takes
-the current project from context and asks where that is ambiguous.
+`<recipe>` is the name of a recipe of the project, `slug` the project
+where Claude cannot tell it from context.
 
-Only you start it. No other command runs it, and Claude never runs it
-on its own judgement. A published file that has gone stale is reported
-and never remade by itself.
+Two things come before it:
+
+- The render must exist. `/publish` never renders: it publishes the
+  Markdown as it lies on disk, the text you have read. The Markdown
+  and the plain file are made first, as [Render an
+  output](render-an-output.md) describes.
+- The recipe must have a `## Format` section. A recipe without it ends
+  at the Markdown, and a screenplay has no published file.
 
 ## What happens
 
-1. Claude reads the recipe `recipes/<recipe>.md` and checks the
-   repository. The command runs on `main` only. A repository behind
-   its origin or diverged from it is refused, because a published file
-   is binary and is never merged. [Pull from the remote](pull-from-the-remote.md)
-   says how to bring it current.
-   You should now see no refusal and the recipe found. If the recipe
-   does not exist, Claude says so and stops.
-
-2. Claude reads the recipe's `## Format` section. An older recipe that
-   still carries `## Build instructions` is read as its Format. Where
-   it names no format, Claude asks once and offers to bring the recipe
-   in line through `/recipe`.
-   You should now see the format (`.pptx` or `.docx`) named, or the
-   statement that the recipe ends at the Markdown.
-
-3. Claude finds the render, `renders/<recipe>.md` or the path the
-   recipe gives as `output:`. If it does not exist, Claude says so and
-   stops. `/publish` never renders: what is published is the Markdown
-   as it lies on disk, the text you have read.
+1. Claude reads the recipe. Where the recipe does not exist, it says
+   so and stops.
+   You should now see the recipe found, or the stop.
+2. Claude checks the repository. The command runs on `main` only, and
+   a repository behind or diverged from its origin is refused;
+   [Pull from the remote](pull-from-the-remote.md) says how to bring
+   it current. Where the origin could not be reached, Claude says so
+   with git's reason and goes on only on your word.
+   You should now see the repository accepted, or the refusal with
+   its reason.
+3. Claude reads the `## Format` section. Where the recipe has none,
+   it says so and stops. Where the section names no format, it asks
+   once and offers to bring the recipe in line through `/recipe`.
+   You should now see the format, `.pptx` or `.docx`, named.
+4. Claude looks for the render, `renders/<recipe>.md` or the path the
+   recipe's `output:` gives. Where it does not exist, Claude says so
+   and stops.
    You should now see the render found.
-
-4. Where the render is stale, Claude names which version differs before
-   anything runs and waits for your word. You either publish as it is
-   or stop and run `/render` first. [Render provenance](../reference/render-provenance.md)
-   gives the definition of a stale render.
-   You should now see either no remark, or the differing version named
-   and Claude waiting.
-
-5. Claude says in one line what runs and that it takes minutes. Then it
-   runs `md2pptx.py` or `md2docx.py` with `--engine claude`, the
-   recipe, the template or reference document and the model that the
-   Format section names, and writes the file to
-   `projects/<slug>/published/<recipe>.<ext>`. What each script needs
-   installed is in [Scripts](../reference/scripts.md).
-   You should now see the one-line notice, and after some minutes the
-   run ends.
-
-6. Claude verifies that the file exists, writes its companion
-   `published/<recipe>.md`, and remakes the ledger (the file that
-   holds the state of the project, made from the documents when read).
-   It then reports what was published from what.
-   You should now see the report naming the file and the render it
-   was made from.
+5. Where the render is stale, Claude names the version that differs
+   before anything runs and waits for your word: publish as it is, or
+   stop so that you can render first. Staleness is defined in
+   [Render provenance](../reference/render-provenance.md).
+   You should now see either no remark, because the render is
+   current, or the question.
+6. Claude says in one line what runs and that it takes minutes, then
+   runs the script of the format, `md2pptx.py` or `md2docx.py`, with
+   `--engine claude`. What the scripts need installed is in
+   [Scripts](../reference/scripts.md).
+   You should now see the one line, and after some minutes the end of
+   the run.
+7. Claude checks that the file exists, writes its companion, remakes
+   the ledger and reports what was published from what.
+   You should now see the report.
 
 ## What you have afterwards
 
-- The designed file `published/<recipe>.pptx` or
-  `published/<recipe>.docx`.
-- The companion `published/<recipe>.md`. It records what the file was
-  made from: the project, the file name, the recipe with its version,
-  the render with its generated date and input versions, the model
-  and the date of publishing.
-- A row in the Published table of the ledger. The row shows the file,
-  the recipe, the render it came from, the model, the date and a
-  state. The state is `current` while the render is the one the
-  companion names. It is `stale` once the render is newer or missing.
-  The ledger computes the state; the companion does not hold it.
+- The designed file in `published/`, named after the recipe, with the
+  extension of its format.
+- A companion `published/<recipe>.md` beside it, which records what
+  the file was made from. The format is described in [Render
+  provenance](../reference/render-provenance.md).
+- A row in the Published table of the ledger (the file of state that
+  the forge makes at read time from the documents). The row shows the
+  file, its recipe, the render it was made from, the model and the
+  date. Its state is `current` while the render is the one the
+  companion names, and `stale` once the render is newer.
+
+A stale published file is only shown. To remake it, run `/publish`
+again on your word.
+
+## Changing the file
+
+The designed file is never edited by hand, because it is an output
+made from the render. What you want to change you copy first under a
+name of your own. That copy, or a PDF you save from Word or
+PowerPoint, is yours: it is kept in `published/` with no companion and
+no check. The reasons are in [Renders and
+recipes](../about/renders-and-recipes.md).
 
 ## If something goes wrong
 
-- The recipe or the render does not exist: Claude says so and stops.
-  Make the recipe, or run `/render` first.
-- The recipe has no `## Format` section: the recipe ends at the
-  Markdown, and nothing is published.
-- The repository is behind or diverged: the command is refused. Bring
-  it current as [Pull from the remote](pull-from-the-remote.md) says,
-  then run `/publish` again.
-- The run fails: no companion is written, so the ledger shows no row
-  for a file that was not made. Run the command again once the cause
-  is removed.
-
-## Changing the designed file
-
-The designed file is never edited by hand. What you want to change, you
-copy first under a name of your own. That copy, or a PDF you save from
-Word or PowerPoint, is yours. It is kept in `published/` with no
-companion and no check. [Renders and recipes](../about/renders-and-recipes.md)
-gives the reason.
+- The recipe does not exist: Claude says so and stops.
+- The recipe has no `## Format` section: it ends at the Markdown, and
+  Claude says so and stops.
+- The render does not exist: Claude says so and stops. Render first.
+- The repository is behind or diverged from its origin: the command
+  is refused. Bring it current as [Pull from the
+  remote](pull-from-the-remote.md) says.
+- The origin could not be reached: Claude says so with git's reason
+  and goes on only if you say so.
+- The run fails: no companion is written, so the ledger shows no new
+  row for it.
 
 ## A worked example
 
-You have read `renders/my-pitch.md` in the project `my-project`, and its
-recipe has a `## Format` section for a `.pptx`.
+The recipe is `team-pitch`, its Format section names a Word file, and
+the project slug is `my-project`. You have rendered it and read the
+render.
 
-1. You type `/publish my-pitch my-project`.
-2. The repository is on `main` and current, so there is no refusal.
-3. The render is as the recipe's last run made it, so Claude names no
-   stale version.
-4. Claude says that it will make the `.pptx` and that it takes minutes.
-5. After the run, `projects/my-project/published/my-pitch.pptx` exists
-   and `published/my-pitch.md` records what it was made from.
-6. The Published table of the ledger shows the row as `current`. If you
-   later change the render, the same row shows `stale`, and the file
-   stays as it was until you run `/publish` again.
+```
+/publish team-pitch my-project
+```
+
+Claude finds the recipe and the render, finds the repository on
+`main` and level with its origin, and sees the render current. It says
+that the Word file is being made and that this takes minutes. When the
+run ends, `published/team-pitch.docx` and `published/team-pitch.md`
+stand in the project, and the Published table of the ledger shows the
+file as `current`.
+
+You edit the render and render again. The table now shows the file as
+`stale`. You run `/publish team-pitch my-project` once more to remake
+it.
 
 ## See also
 
-- [Render an output](render-an-output.md): the Markdown and the plain file that come first.
-- [Pull from the remote](pull-from-the-remote.md): the pull that brings a repository behind its origin current.
-- [Render provenance](../reference/render-provenance.md): the published companion and the definition of a stale render.
-- [Scripts](../reference/scripts.md): `md2pptx.py` and `md2docx.py`, the `claude` engine and what it needs.
-- [Renders and recipes](../about/renders-and-recipes.md): why the forge's files are never edited by hand and what the principal's own files beside them are.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Render an output](render-an-output.md): the Markdown and the plain
+  file that come first.
+- [Pull from the remote](pull-from-the-remote.md): the pull that
+  brings a repository behind its origin current.
+- [Render provenance](../reference/render-provenance.md): the
+  published companion and the definition of a stale render.
+- [Scripts](../reference/scripts.md): `md2pptx.py` and `md2docx.py`,
+  the `claude` engine and what it needs.
+- [Renders and recipes](../about/renders-and-recipes.md): why the
+  forge's files are never edited by hand and what the principal's own
+  files beside them are.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

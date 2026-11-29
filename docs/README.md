@@ -1,6 +1,6 @@
 ---
 generated: 2026-11-29
-version: 7.25
+version: 7.26
 made: derived
 inputs:
   - projects/forge/docs-map.md
@@ -12,7 +12,7 @@ This is the documentation of Forge of Thought: pages of one topic
 each, generated from the engine as it stands, for three readers.
 Every page stands on its own; start where your question is.
 
-Generated on 2026-11-29 for Forge of Thought at version 7.25
+Generated on 2026-11-29 for Forge of Thought at version 7.26
 (the version of the engine's intent; a release carries the same
 number).
 
@@ -53,7 +53,7 @@ number).
 - [Challenge the thinking](use/challenge-the-thinking.md): How do you have a persona attack the substance with `/challenge`?
 - [Check conformance](use/check-conformance.md): How do you run a check against the conventions with `/check`?
 - [Walk through a list](use/walk-through-a-list.md): How is a list of findings, challenges or threads worked one item at a time?
-- [Save your work](use/save-your-work.md): What does `/save` check, ask and commit?
+- [Save your work](use/save-your-work.md): What does `/save` check, ask and commit, and what does it say after the push?
 - [Settle a conflict](use/settle-a-conflict.md): What do you do when `/save` stops on a conflict with the remote, or a merge leaves one?
 - [Release a version](use/release-a-version.md): What does `/release` run, render and tag, in what order, and what does `--auto` decide on its own?
 - [Pull from the remote](use/pull-from-the-remote.md): How does `/pull` look at the remote, and what does it pull and refuse?
@@ -66,6 +66,8 @@ number).
 - [Look up a command, or ask how to do something](use/look-up-a-command.md): How does `/man` print the manual of a command or a working method, and answer a need you say in your own words?
 - [Share material through a library](use/share-material-through-a-library.md): How do you keep material shared across projects in a library and cite it?
 - [Run the tests](use/run-the-tests.md): How do you run the engine's tests with `/test`, and what do you see when one is red?
+- [Take up what a visitor wrote on GitHub](use/take-up-what-a-visitor-wrote.md): How do you read an issue or a discussion with `/github`, register it, open a thread from it and answer it?
+- [Switch on the status line](use/switch-on-the-status-line.md): What does the forge's optional status line show, and how is it switched on and off?
 
 ## About
 
@@ -83,6 +85,7 @@ number).
 - [The user stories](about/the-user-stories.md): What are the user stories, what does one story hold, and why does the export the stakeholders get leave the intent out?
 - [The solution design](about/the-solution-design.md): What does a solution design hold, and why does it restate nothing above it?
 - [The work product](about/the-work-product.md): What is a work product, why is it two files, and why is it neither an artefact nor a render?
+- [Open questions](about/open-questions.md): How is an open question written in every document, and what is its mark of blocking for?
 - [Documents and records](about/documents-and-records.md): What kinds of document does a project hold, and why does state live in files?
 - [The ledger, made from the records](about/the-ledger.md): Why is the ledger made at read time from the other files, and where does the state it shows really live?
 - [Versioning and history](about/versioning-and-history.md): What does a version number mean, what is a major, and where does a document's history live?
@@ -92,7 +95,8 @@ number).
 - [The challenger](about/the-challenger.md): What does a challenger persona attack, and why may it be wrong?
 - [The check](about/the-check.md): What does a check verify, why is it read-only, and who files its report?
 - [Renders and recipes](about/renders-and-recipes.md): Why is an output generated from a recipe and never edited by hand?
-- [The screenplay and its player](about/the-screenplay-and-its-player.md): What is a teaching video of the forge made of, why does one script make both of its formats, and why does the engine host the public files?
+- [The screenplay and its player](about/the-screenplay-and-its-player.md): What is a teaching video of the forge made of, and why does one script make both of its formats?
+- [The public folders of the engine](about/the-public-folders.md): Why does the engine host what a project shows in public, and what may go out?
 - [The documentation](about/the-documentation.md): What is the documentation, who reads it, and why is it generated rather than written?
 - [Sources and research](about/sources-and-research.md): Why are sources immutable, why is registration not intake, and what is a research for?
 - [How a research is made](about/the-research.md): Why is a research planned before it is searched, and how is what it found kept honest?
@@ -100,6 +104,8 @@ number).
 - [Projects and the engine](about/projects-and-the-engine.md): Why is every project a repository of its own that the engine does not know, the forge's own project among them?
 - [Persistence in git](about/persistence-in-git.md): Why are the scripts the only door to a write of git, and why two doors, two speeds?
 - [Working together on one project](about/working-together.md): What does the forge promise when two people, or two branches, work on one project, and how does each kind of file merge?
+- [The commit message](about/the-commit-message.md): What do the subject and the body of a commit hold, and why is nothing else in the first line?
+- [What the forge reads on GitHub, and what it posts](about/what-the-forge-reads-on-github.md): What waits on GitHub outside git, how did what GitHub ran end, and why does the forge read it and post nothing but a reply?
 - [Upgrades and migration](about/upgrades-and-migration.md): How does a project follow a new release of the engine, and why does a change of the shape of files come with a migration?
 - [How the rules are held](about/how-the-rules-are-held.md): How does the forge keep its rules in force across a long conversation and inside a subagent?
 - [Languages](about/languages.md): Which language does each kind of document carry, and why only one output language per project?
@@ -112,9 +118,10 @@ number).
 - [What the forge is made of](extend/what-it-is-made-of.md): Which files make up the operating layer, what is each, and when is it loaded?
 - [Make a change to the forge](extend/how-a-change-is-made.md): How is a change of the forge's behaviour made, proved, recorded and released?
 - [Add an artefact](extend/add-an-artefact.md): How is a new kind of artefact added to the chain with `/new-artefact`?
-- [Add a critic lens](extend/add-a-critic-lens.md): How is a new critic lens added as one agent file?
-- [Add a challenger persona](extend/add-a-challenger-persona.md): How is a new challenger persona added as one agent file?
-- [Add a check](extend/add-a-check.md): How is a new check added as one agent file?
+- [Add a reviewer](extend/add-a-reviewer.md): How is a lens, a persona or a check added to the forge with `/new-reviewer`?
+- [Add a critic lens](extend/add-a-critic-lens.md): What does a new critic lens consist of, as one agent file?
+- [Add a challenger persona](extend/add-a-challenger-persona.md): What does a new challenger persona consist of, as one agent file?
+- [Add a check](extend/add-a-check.md): What does a new check consist of, as one agent file?
 - [Add a recipe genre](extend/add-a-recipe-genre.md): How is a new genre of `/recipe` added as two files?
 - [Add a command](extend/add-a-command.md): How is a new command added as a skill, and how does a command that writes wait for the principal's word?
 - [Add a script](extend/add-a-script.md): How is a new script written so that it is portable, documented in its docstring, tested with its change and the one owner of its facts?

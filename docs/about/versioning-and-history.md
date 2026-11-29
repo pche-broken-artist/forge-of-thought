@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: abeea53cf8c093a3
+inputs-hash: 62c6350174fc4522
 inputs:
   - CLAUDE.md#Versioning & status
   - templates/history.md
@@ -61,18 +61,18 @@ Records are appended at the end of the file and never rewritten.
 ### The number and the status
 
 The header of a document carries a `status` beside its `version`:
-`draft | approved | superseded`. The status must agree with the
-number. An integer version is `approved`. Anything else is not.
+`draft | approved | superseded`. A recipe is the exception: it
+carries no status. The status must agree with the number. An integer
+version is `approved`. Anything else is not.
 
 ### The number of a recipe
 
-A recipe carries a version and no status. It stays at 0.x as long as
-the principal (the person whose thinking is being forged) names no
-integer. When the principal names one, such as 1.0 or 2.0, the
-recipe takes it and the count goes on from there: 2.1, 2.2. Claude
-never proposes an integer. The number is the principal's own mark
-and not an approval: nothing guards it and nothing reads it. A
-render cites the version of its recipe.
+A recipe stays at 0.x as long as the principal (the person whose
+thinking is being forged) names no integer. When the principal names
+one, such as 1.0 or 2.0, the recipe takes it and the count goes on
+from there: 2.1, 2.2. Claude never proposes an integer. The number
+is the principal's own mark and not an approval: nothing guards it
+and nothing reads it. A render cites the version of its recipe.
 
 ### A major
 
@@ -116,8 +116,8 @@ since".
 
 ### The header
 
-A header carries nothing that changes with a round (see
-[Glossary](../reference/glossary.md)). It keeps `version` and
+A header carries nothing that changes with a round (one working
+conversation, written once at its end). It keeps `version` and
 `status`, which change with a version and never with an operation.
 Beside them it keeps only what does not change with the work, such
 as `project`. The date and the last change of a document are not in
@@ -165,9 +165,11 @@ The whole shape and every kind are given in
 A record of state only carries the current version and does not
 raise it. Such records are:
 
-- the mining of a brief: the state of a brief, recorded in the
-  history of the intent with the file of the brief as subject
-- a finding or a challenge settled, and a thread closed
+- the mining of a brief: how far the brief has been taken into the
+  intent, recorded in the history of the intent with the file of the
+  brief as subject
+- a finding or a challenge settled
+- a thread closed
 - the state of a work product, recorded in the history of its
   specification
 
@@ -337,5 +339,5 @@ not raise it.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

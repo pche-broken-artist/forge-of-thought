@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 3667820f131500f1
+inputs-hash: 36aa9041107fff3a
 inputs:
   - projects/forge/10-intent.md#Elicitation
   - templates/artefact-definition.md
@@ -35,12 +35,12 @@ its meaning it is not a conversation at all:
 
 Three things are kept apart:
 
-- The map: what must be found for the artefact to be complete.
-- The process: how the map is walked.
+- The Map of the definition: what must be found for the artefact to
+  be complete.
+- The process: how the Map of the definition is walked.
 - The template: where the result lands.
 
-The map stands before the template. The map says what has to be
-found, the template only where it lands.
+The Map of the definition stands before the template.
 
 Elicitation differs by artefact. The talk over a brief, the talk over
 an intent and the talk over a BRD (one of the layers below the
@@ -164,8 +164,10 @@ so that it can be worked either way.
 
 ## Why
 
-The map stands before the template. The reason is that a template can
-be filled and still miss what the artefact is for.
+The Map of a definition stands before the template. The reason is
+that a template can be filled and still miss what the artefact is
+for. The Map says what has to be found, the template only where it
+lands.
 
 Every kind of artefact has a definition of its own. The reason is
 that elicitation differs by artefact: the talks are different talks.
@@ -256,4 +258,4 @@ found thing lands in `60-rollout-plan.md` is said by the template
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

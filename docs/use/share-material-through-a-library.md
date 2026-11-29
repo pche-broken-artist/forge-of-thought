@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 0b2b233f4d1e98b0
+inputs-hash: 19d0edeb3841058f
 inputs:
   - .claude/skills/new-project/SKILL.md
   - .claude/skills/ingest/SKILL.md
@@ -36,12 +36,9 @@ than one project needs it. Typical material:
 
 - a document that several projects cite, such as a standard;
 - a deck template or a Word reference document that a recipe names
-  by its path;
-- the roster of areas a BRD walks.
+  by its path.
 
-The roster (the areas of the enterprise a BRD must consider, and
-which of them are mandatory) is a library document of the instance
-(one installation of the forge), cited by path.
+The roster of areas that a BRD walks is such a library document too:
 [Write a BRD](write-a-brd.md) says how it is used.
 
 A document that already lives in one project can move into a library
@@ -80,8 +77,9 @@ The other lines of the job follow in the order you meet them.
    - `project.md`: the project file with slug, kind and language,
      written once;
    - `.gitattributes`: the ways of merging by path;
-   - `.gitignore`: what never enters git, that is the ledger and the
-     lock files of an open Office document;
+   - `.gitignore`: what never enters git, that is the ledger, the
+     lock files of an open Office document and the files that
+     operating systems leave behind;
    - `sources/00-INDEX.md` and `research/00-INDEX.md`: the resource
      indexes, one catalogue per directory;
    - `recipes/readme.md`: the readme recipe, whose inputs are the
@@ -116,9 +114,10 @@ The other lines of the job follow in the order you meet them.
    - Claude copies the file into `sources/` under a short descriptive
      name.
    - For a binary file it asks whether to convert it to Markdown. On
-     yes the Markdown extract is the source. On no the binary itself
-     is the source, as a functional thing such as a deck template, a
-     graphic or a logo.
+     yes the Markdown extract is the source, and the original is not
+     copied into the library. On no the binary itself is the source,
+     as a functional thing such as a deck template, a graphic or a
+     logo.
    - It asks what the document is for, before the entry is written.
    - It adds the entry to `sources/00-INDEX.md` and remakes the
      ledger.
@@ -136,10 +135,11 @@ The other lines of the job follow in the order you meet them.
    of the project. Claude adds an entry to the project's
    `sources/00-INDEX.md` that names the path and says what the
    document is for. The ledger finds the citation by itself and lists
-   it in its Dependencies table. A document that already lives in a
-   project moves into a library the other way round: you ingest it
-   in the library, and the entry of the project is replaced by the
-   citation.
+   it in its Dependencies table.
+
+   A document that already lives in a project moves into a library
+   the other way round. You ingest it in the library, and the entry
+   of the project is replaced by the citation.
 
    You should now see the entry with the path in the project's index
    and a row for it in the Dependencies table of the project's
@@ -193,7 +193,7 @@ A library, that is a project without a chain:
 |---|---|
 | `project.md` | the project file: slug, kind, language |
 | `.gitattributes` | the ways of merging by path |
-| `.gitignore` | what never enters git: the ledger and the Office lock files |
+| `.gitignore` | what never enters git: the ledger, the Office lock files, the files operating systems leave behind |
 | `ledger.md` | the ledger, made by the script and never in git |
 | `README.md` | the catalogue of the library (a render of its readme recipe) |
 | `recipes/readme.md` | the readme recipe |
@@ -337,4 +337,4 @@ needs and says that it is cloned alongside.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

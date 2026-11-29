@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 82dc3b0dad1323d5
+inputs-hash: 0d9a738477bed0d6
 inputs:
   - CLAUDE.md#Persistence (git)
   - scripts/forge-save.py
@@ -10,6 +10,7 @@ inputs:
   - scripts/hook-git.py
   - .claude/skills/walkthrough/SKILL.md
   - projects/forge/40-solution-design.md#SOL.0840
+  - projects/forge/10-intent.md#POS.1710
   - projects/forge/10-intent.md#POS.1750
   - projects/forge/10-intent.md#POS.1790
 ---
@@ -33,8 +34,9 @@ save pushes to.
   [Save your work](save-your-work.md).
 - A merge of a branch left a conflict. The merge itself belongs to
   git: you make it by hand on your own clone, with git itself and
-  outside the forge's scripts, or it is made by a merge request. What
-  git leaves in conflict is settled in the step told here.
+  outside the forge's scripts. A merge request without a conflict
+  needs no hand and is merged on the server. What git leaves in
+  conflict is settled in the step told here.
 
 ## What you do
 
@@ -159,7 +161,8 @@ everything carried as one round:
 - the chosen wording into each file that was in conflict;
 - both tails into each history, `decisions.md` or index that was in
   conflict;
-- for an artefact, a `changed` record into its history.
+- for an artefact, a `changed` record into its history, as for any
+  change.
 
 You should now see the chosen wording in each file and, for an
 artefact, a `changed` record at the end of its history.
@@ -168,10 +171,10 @@ artefact, a `changed` record at the end of its history.
 
 The hook (`scripts/hook-git.py`) is a script that Claude Code runs
 before every Bash command Claude sends. It denies every write of git
-that Claude sends and names the script of the forge to use instead.
-The few commands that finish this step are the exception: each is put
-to you as a question and runs on your yes. The question comes in the
-automatic permission mode as well.
+that Claude sends and names the script of the forge to use instead,
+where one exists. The few commands that finish this step are the
+exception: each is put to you as a question and runs on your yes. The
+question comes in the automatic permission mode as well.
 
 | Command | What it does |
 |---|---|
@@ -271,10 +274,10 @@ by the next save.
 **The hook denies a command Claude sent.** The hook asks you only for
 the commands of the table above. It denies a merge with a flag or with
 several names, a rebase that starts or skips, and `git add` with a
-forcing or an interactive flag. A merge of that kind is made by your
-own hand or by a merge request. The hook judges Claude's commands
-alone: what you type into git yourself from the shell is not judged by
-it.
+forcing, interactive, patching or editing flag. A merge of that kind
+is made by your own hand or by a merge request. The hook judges
+Claude's commands alone: what you type into git yourself from the
+shell is not judged by it.
 
 **You want to give the conflict up.** `git rebase --abort`, or
 `git merge --abort` after a merge, is put to you by the hook and runs
@@ -365,4 +368,4 @@ history.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

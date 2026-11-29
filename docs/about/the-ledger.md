@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: a4a293f4198bc882
+inputs-hash: fe2a23e4a4ce2fab
 inputs:
   - CLAUDE.md#Ledger
   - templates/ledger.md
@@ -34,8 +34,8 @@ source of truth for the project's state. It shows:
 - the published files
 - the work products
 - the sources
-- the research
 - the dependencies (the citations of another project's documents)
+- the research
 - the findings of the critic and of the checks
 - the challenges
 - what waits on the principal (the person whose thinking is being
@@ -65,16 +65,18 @@ How the ledger is read in daily work is shown in
 
 The script fills the tables in the shape the ledger's template
 (`templates/ledger.md`) gives, and it keeps the template's comments.
-Each part of the ledger comes from one kind of document:
+Each part of the ledger comes from the documents that hold its state:
 
 - the project file: the header of the ledger (the slug, with the kind
-  and the language echoed under it)
+  and the language read from it)
 - the headers of the artefacts (the documents of the chain): the
   version and the status of the briefs and of the documents
 - the histories: the date of a document, the mining of a brief, the
   state of a work product, the closing of a finding or a challenge
 - the decisions: their Verdict lines
-- the resource indexes: the sources and the research
+- the index of the sources: the sources
+- the research notes, each by its own front-matter: the research (a
+  research of several questions is read by its head, `00-plan.md`)
 - the reports in `reviews/` and `challenges/`: the findings and the
   challenges
 - the provenance of the renders and of the documentation index: the
@@ -84,7 +86,8 @@ Each part of the ledger comes from one kind of document:
 - the work specifications: the work products
 - the citations of another project's documents (in the chain, the
   indexes, the recipes, the work and the research): the dependencies
-- the threads: what waits on the principal
+- the threads, and the open questions in the documents: what waits on
+  the principal
 - the archive of a hand-kept ledger: every item without a newer record
   (described below)
 
@@ -124,7 +127,7 @@ After that the newest of these decides its state:
 
 | Written as | Where | The ledger shows |
 |---|---|---|
-| a `closed` record | the history of the artefact whose version settled it, or the intent's history where no version did | `resolved` for a finding, `accepted` for a challenge |
+| a `closed` record | the history of the artefact whose version settled it, or the intent's history where no version did or the check was of the engine | `resolved` for a finding, `accepted` for a challenge |
 | a Verdict line | a decision of the principal | `rejected`, `parked` or `obsolete` |
 | a later report that names a finding as reopened | `reviews/` | `open` again |
 
@@ -146,16 +149,33 @@ mark a render stale, as every raise of a version does.
 
 Waiting on the principal is a rule, not a list kept by hand. The
 script applies the rule at every read. Each matter gets one line, and
-the line cites the matter and never copies it:
+the line cites the matter and never copies it.
 
-- the open threads: those something waits on first, then by priority,
-  each with its priority and what waits on it in brackets, its first
-  sentence and its last dated paragraph
-- the open questions whose owner is the principal
-- the open findings of a critic and the open challenges: they wait for
-  the principal's verdict
-- the parked findings and challenges: under a heading of their own,
-  each with its decision
+These matters have a line:
+
+- the open threads
+- the open questions a document is not finished with
+- the open findings of a critic and the open challenges (they wait for
+  the principal's verdict)
+- the parked findings and challenges (under a heading of their own,
+  each with its decision)
+
+The threads that something waits on come first, then the others, each
+group by priority. The line of a thread gives its priority and what
+waits on it, its first sentence and its last dated paragraph.
+
+An open question has a line when one of these holds:
+
+- its answer is the principal's own
+- it has no owner
+- its document marks it as blocking, whoever is named as its owner
+
+The questions without an owner and the blocking ones come first. The
+line of a question says why it stands there (no owner, or that it
+blocks) and gives its first sentence. A question that has another
+owner and blocks nothing has no line. It stays in its document, and
+the document is complete with it. How an open question is written is
+told in [Open questions](open-questions.md).
 
 The open findings of a check do not wait on the principal. Claude
 mends them in a walkthrough (a list worked with the principal one item
@@ -212,7 +232,7 @@ people on one project is told in
 [Working together on one project](working-together.md).
 
 **The price.** The ledger is not on the remote. The render of the
-state pays that price where the state is wanted there. The ledger is
+state stands in for it where the state is wanted there. The ledger is
 ignored by git, and nothing is added to git by force. Committing the
 ledger itself only at a release is therefore ruled out.
 
@@ -228,9 +248,11 @@ version. A round that only closes findings after a check and changes
 no content is therefore not a version.
 
 **A rule for what waits.** A hand-kept list of what waits differed
-from any rule in both directions. The parked findings and challenges
-stand under a heading of their own. No script can judge whether the
-event a parking waits for has come.
+from any rule in both directions. The section says what a document
+still lacks, never who owes it. The one who completes a document is
+the one who writes it. The parked findings and challenges stand under
+a heading of their own because no script can judge whether the event a
+parking waits for has come.
 
 **A file that cannot be read.** Such a file is named, and the run goes
 on. Checks inform and do not block, and a save is what does not lose
@@ -282,6 +304,8 @@ names the decision.
   state words, exactly.
 - [See where a project stands](../use/see-where-a-project-stands.md):
   the map and `/ledger`, which read it.
+- [Open questions](open-questions.md): how an open question is written
+  and which of them wait on the principal.
 - [Documents and records](documents-and-records.md): the kinds of
   document the ledger is made from.
 - [Upgrades and migration](upgrades-and-migration.md): the migration
@@ -291,4 +315,4 @@ names the decision.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

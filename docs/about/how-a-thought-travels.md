@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 6a552ab1fef27269
+inputs-hash: 0cd1c94c090b9ddc
 inputs:
   - CLAUDE.md#Document chain
   - projects/forge/40-solution-design.md#How the parts work together
@@ -124,24 +124,18 @@ source. Not every thought of a brief survives.
 
 The work runs in rounds. Claude reads the definition of the intent
 (the file that says what an artefact is and how it is found: by
-questions, research and sources). An artefact is composed in one of
-two ways:
-
-- by elicitation: Claude draws the content out by questions;
-- handed over: Claude proposes, with its assumptions and choices
-  listed, and the principal judges.
-
-One write at the end of a round changes the intent, appends the
-records to its history and brings the ledger (the file that shows
-the state of the project) up to date.
+questions, research and sources). The content is drawn out in a
+working conversation, by questions. This drawing out is called
+elicitation. One write at the end of a round changes the intent,
+appends the records to its history and brings the ledger (the file
+that shows the state of the project) up to date.
 
 The intent is not a log. It is rewritten for coherence in every
 round, and the changes are recorded in its history. The way to a
 position does not belong in the position: why it changed, what was
 said on the way, which research turned it. All of that is written
 into the history in the same step that writes the position. What is
-still being worked waits in a thread: the intent says what holds,
-the threads say what is being worked.
+being worked waits in a thread (a file of its own beside the intent).
 
 In the example, Claude asks what "work on his own" means. The
 principal answers that the newcomer closes one ordinary task without
@@ -164,15 +158,15 @@ no solution written down.
 | Solution design | `40-solution-design.md` | how the things wanted are realised |
 
 The number in a file name orders the files and prescribes no
-sequence. The gaps of ten leave room for a layer to be added without
-renumbering. Each layer is an artefact with a definition of its own,
-and the definition names the inputs of the artefact.
+sequence. The gaps in the numbers leave room for a layer to be added
+without renumbering. Each layer is an artefact with a definition of
+its own, and the definition names the inputs of the artefact.
 
 The assignment is complete, precise, structured and self-contained.
 It carries the whole in-scope substance of the intent. A matter is
 left out only as an explicit delegation, and a silent omission is a
-defect. What the recipients do with an assignment handed to them is
-their own run of the forge.
+defect. What others do with an assignment handed to them is their own
+run of the forge.
 
 The solution design is derived from the lowest layer the project has
 above it. It is worth writing in three cases:
@@ -195,7 +189,7 @@ chain of this project ends at the assignment.
 
 At every layer the principal may call a reviewer
 ([The isolated reviewers](isolated-reviewers.md)). There are three
-kinds of one shape:
+kinds on one mechanism:
 
 - the critic reads the quality of the documents;
 - the challenger reads the substance of the thinking;
@@ -209,23 +203,26 @@ agent per kind of check. The critic and the challenger may be given
 a target: one artefact, or any file of the project by its path.
 Without a target they read the whole chain.
 
-A review leaves a dated report that is never changed afterwards. Its
-findings carry IDs and are settled in a walkthrough (the findings
-are put to the principal, who decides each). What he decided is
-written in one round. The checks are read-only and advisory: they
-report and propose, and the principal decides what is fixed.
+A critique and a challenge each leave a dated report that is never
+changed afterwards. Its findings or challenges carry IDs and are
+settled in a walkthrough (they are put to the principal one at a
+time, and he decides each). What he decided is written in one round.
+The checks are read-only and advisory: they report and propose, and
+the principal decides what is fixed.
 
 No reviewer runs on Claude's own judgement. A run happens on the
 principal's word. The word may be given once, in the definition of a
 command that names the checks it runs: a save and a release have it
-so. Neither the critic nor the challenger runs at a save.
+so. Neither the critic nor the challenger runs at a save. A release
+by hand offers one critique once: the lens that guards against the
+drift of the chain.
 
 In the example, the principal calls the critic on the intent, and
 the report names a position that can be read in two ways. He calls a
 challenger, which asks what becomes of the newcomer when the
 colleague who answers his questions is away. He runs a check, which
 reports where a file departs from the conventions. The principal
-decides each finding in a walkthrough, and one round writes what he
+decides each point in a walkthrough, and one round writes what he
 decided.
 
 ### 5. Research is run where a position will rest on it
@@ -249,14 +246,14 @@ A research has two depths:
 - deep: one isolated agent per card, filed as a bundle with the plan
   and the synthesis at its head.
 
-Claude proposes the depth in the plan with its reason, and the
-principal decides. Quick fits where one question is to be answered
-and cited. Deep fits where a position, a layer of the chain or a
-design will rest on the answer. Every agent sees a packet composed
-from the forge's own definition and nothing of the conversation. The
-synthesis is made by Claude from the notes alone, with its own view
-last and apart. A note, a bundle and its plan are immutable from
-their filing.
+The principal may say the depth. Where he does not, Claude proposes
+one in the plan with its reason, and the principal decides. Quick
+fits where one question is to be answered and cited. Deep fits where
+a position, a layer of the chain or a design will rest on the answer.
+Every agent sees a packet composed from the forge's own definition
+and nothing of the conversation. The synthesis is made by Claude from
+the notes alone, with its own view last and apart. A note, a bundle
+and its plan are immutable from their filing.
 
 In the example, one position says that a named colleague accompanies
 every newcomer through the first week. The principal wants to know
@@ -305,9 +302,9 @@ the way and the why. The file is made again from the specification
 whenever the specification changes, and the principal works with the
 file freely. What a work product shows flows back into the intent.
 
-**The documentation.** The documentation is generated, never
-composed by hand: pages of one topic each, with an index, for the
-user, the extender and the evaluator.
+**The documentation.** The documentation is generated in the same
+way and never composed by hand: pages of one topic each, with an
+index, for the user, the extender and the evaluator.
 
 What comes back from the recipients has no channel of its own. The
 principal processes it and feeds the conclusions back into the
@@ -322,15 +319,19 @@ the next round on the intent.
 
 ### 7. Everything is saved to git and released
 
-Save and release are two commands. A save runs the light check and
-then commits and pushes: no render, a matter of seconds. The
-principal may leave the check out for a save he wants on the remote
-at once. A release runs its checks and settles them with the
-principal, regenerates the README and the release notes, and then
-saves with the release message. At an approved major version it also
-sets a tag. The number of a release is the version of the intent. A
-release offers the documentation as well, and the README is made
-from the documentation as the release leaves it.
+Save and release are two commands. A save runs the light check, then
+commits and pushes: no render, a matter of seconds. It then says how
+what the push started on the remote ended. The principal may leave
+the check out for a save he wants on the remote at once.
+
+A release runs its checks and settles them with the principal,
+regenerates the README and the release notes, and then saves with the
+release message. At an approved major version it also sets a tag. The
+number of a release is the version of the intent. A release offers
+the documentation as well, and the README is made from the
+documentation as the release leaves it. A release may also run
+through on its own: it then stops where a thing is serious, at the
+tag of a major version, and once before the save.
 
 In the example, the principal saves after every round. When the
 assignment is approved, he releases: the checks run, he settles what
@@ -352,8 +353,8 @@ more. Registration does not imply intake. What a source is for is
 individual (a standard to verify against, inspiration, a meeting
 record, material to absorb). It is noted as the Role of the source
 in the index of the directory. The Role is the principal's word: it
-is asked for before the entry is written and never inferred. The
-principal alone directs how and when a source is used. When the
+is asked for before the entry is written and never inferred unasked.
+The principal alone directs how and when a source is used. When the
 content of a source does enter the intent, it is his explicit act,
 cited with provenance.
 
@@ -389,11 +390,11 @@ The main courses of events, each in one sentence:
   subagent from a recipe and its inputs and writes the provenance,
   and `/publish` makes the designed file from the render as it lies
   on disk.
-- **A save.** `/save` runs the light check and then commits and
-  pushes.
+- **A save.** `/save` runs the light check, unless the principal
+  leaves it out, and then commits and pushes.
 - **A release.** `/release` runs its checks, settles them,
   regenerates the README and the release notes, and then saves with
-  the release message and tag.
+  the release message and, at an approved major version, the tag.
 
 ## Why
 
@@ -412,8 +413,8 @@ The reasons recorded for the shape of the road:
   solution written down, the chain ends at the intent.
 - **The assignment has no size target.** Its length is whatever
   fidelity requires: the goal is to have it right, not short.
-- **The reviewers never see the conversation.** That blindness is
-  the source of their value.
+- **The critic and the challenger never see the conversation.** That
+  blindness is the source of their value.
 - **A reviewer runs on the principal's word.** A run costs tokens
   (some checks cost a great deal), and what is spent is his to
   decide.
@@ -436,6 +437,10 @@ The reasons recorded for the shape of the road:
   cost minutes and tokens beyond reason. With the renders at the
   release only, the README is current at every release and visibly
   stale in between, never silently.
+- **A release can run through on its own.** A release done step by
+  step was the biggest chore of the forge. The stop before the save
+  makes the records say truly that the principal decided what was
+  fixed.
 - **A source is registered without being taken in.** What a source
   is for is individual, and what someone said in a meeting is never
   silently promoted to the principal's own position.
@@ -458,4 +463,4 @@ The reasons recorded for the shape of the road:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

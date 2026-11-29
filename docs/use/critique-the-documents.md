@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: a16f210f646571a4
+inputs-hash: 716fb08d877e6266
 inputs:
   - .claude/skills/critique/SKILL.md
   - .claude/skills/critic-contract/SKILL.md#Output
@@ -10,142 +10,129 @@ inputs:
 
 # Critique the documents
 
-`/critique` runs a critic lens, one isolated reviewer, over the
-documents of a project and judges their quality, never their
-substance. This page is for you, the principal (the person whose
-thinking is being forged), when you want an independent reading of how
-well your documents are written. For the list of lenses, see
-[Critic lenses](../reference/critic-lenses.md).
+`/critique` runs a critic lens, an isolated reviewer that judges the
+quality of a project's documents. This page is for the principal (the
+person whose thinking is being forged) who wants such a review of a
+project, of one artefact or of one file.
+
+A lens judges how well a document is made, never what it says. The
+substance of the thinking is not its business. What the critic is and
+why it is blind to substance is explained on
+[The critic](../about/the-critic.md).
 
 ## When to use it
 
-Use it when you want a reader who has seen none of your conversation
-to judge the documents as they stand. The critic judges quality and
-leaves the thinking to you. Why it is blind to substance is explained
-in [The critic](../about/the-critic.md).
-
-No lens runs at a save. A release may offer one lens, `essence`; that
-is described on [Release a version](release-a-version.md). Every other
-run happens only on your word.
+- You want to know how a project's documents stand as documents.
+- You have changed an artefact and want it read again by a lens.
+- You do not know which lens fits and want the roster with a
+  recommendation.
 
 ## The command
 
 ```
-/critique [lens] [artefact|path] [slug]
+/critique essence my-project
 ```
 
-All three arguments are optional.
+The general form is `/critique [lens] [artefact|path] [slug]`. Every
+part is optional.
 
-- `lens` names the lens to run. Without it, the command only lists the
-  lenses.
-- `artefact|path` narrows the run to one artefact, named as `/forge`
-  names it, or to any file of the project by its path. The file is read
-  with the chain around it. Without a target, the whole chain is read.
-- `slug` names the project. Claude infers it from the context and asks
-  you when it is ambiguous.
+- Bare `/critique` lists the lenses and recommends the one that fits
+  the project's state. The recommendation is never a gate. The lenses
+  of today are on [Critic lenses](../reference/critic-lenses.md).
+- With a lens, the review runs.
+- The target narrows the run. It is either an artefact, named as
+  `/forge` names it, or any file of the project by its path. A file
+  is read with the chain around it. Without a target the whole chain
+  is read.
+- The slug names the project. Where it can be inferred from the
+  conversation, Claude infers it, and where it is ambiguous Claude
+  asks.
 
-A line you can type as it stands:
-
-```
-/critique essence
-```
+Every run is your word. No lens runs at a save, and a release offers
+a lens only as its own page says, on
+[Release a version](release-a-version.md).
 
 ## What happens
 
-1. **Bare `/critique` lists the lenses.** Claude scans the lenses
-   available and recommends the one that fits the state of your
-   project, by the fit each lens states about itself. The
-   recommendation is never a gate.
+1. Claude makes the project's ledger first. The ledger is the file
+   that holds the state of the project, made from its documents at
+   the moment it is read.
 
-   You should now see the roster with one lens recommended.
+   You should now see the ledger remade, so that the reviewer reads a
+   current file.
 
-2. **With a lens, Claude first makes the ledger.** The ledger is the
-   single record of the project's state, made from its documents at
-   read time. Making it first means the reviewer reads current files.
+2. Claude starts one subagent (an isolated reviewer that sees nothing
+   of your conversation) for the lens. It is given only the project
+   and the target. The subagent reads the documents and judges their
+   quality through its lens.
 
-   You should now see Claude start the run on the project, and the
-   target if you named one.
+   You should now see the review running; the subagent writes no
+   file.
 
-3. **One isolated agent reads and judges.** The agent is a subagent,
-   that is, a reviewer that sees nothing of your conversation and
-   reads every input from disk. It reads the project's documents and
-   judges their quality through the lens. It writes no file and returns
-   a report.
+3. The report comes back with its findings unnumbered. Claude gives
+   each new finding its identifier and files the report in
+   `reviews/` under a dated name that a script completes. A finding
+   that has become obsolete is settled at the walkthrough.
 
-   You should now see the run finish and Claude take over the report.
+   You should now see a new report in the project's `reviews/`
+   folder.
 
-4. **Claude files the report.** The findings come back without
-   numbers. Claude gives each new finding its `FND` number and files
-   the report in `reviews/` under a dated name that a script completes.
-   A finding the report marks as newly obsolete is settled later, at
-   the walkthrough.
+4. Claude shows you the delta summary in the conversation language:
+   the new findings with their severity, those verified resolved,
+   those still open, those newly obsolete, and what awaits your
+   verdict. For the lens `essence`, the distillations come first,
+   because the findings rest on them.
 
-   You should now see a new report in the `reviews/` folder of the
-   project.
+   You should now see the summary and the offer of a walkthrough.
 
-5. **Claude presents the delta summary.** It does so in the language
-   of your conversation. It names the new findings, the ones verified
-   as resolved, the ones still open, the ones newly obsolete, and what
-   waits for your verdict. Findings carry a severity and a category;
-   the reviewer assigns both. For the lens `essence`, the
-   distillations come first, because the findings rest on them.
+5. Claude offers a walkthrough of the open findings. A walkthrough is
+   a list worked one item per message, each closed by a verdict line;
+   how it runs is on [Walk through a list](walk-through-a-list.md).
+   The verdict `accept` means an iteration of the artefact concerned,
+   through `/forge`. The other verdicts are the walkthrough's. If you
+   decline the walkthrough, the findings wait.
 
-   You should now see the delta summary.
-
-6. **Claude offers a walkthrough.** A walkthrough settles the open
-   findings one by one; see [Walk through a list](walk-through-a-list.md).
-   Answering `accept` to a finding means an iteration of the artefact
-   concerned through `/forge`, and the finding is then resolved. The
-   other verdicts are explained on the walkthrough page.
-
-   You should now see the offer of a walkthrough.
+   You should now see the first finding, or the findings left
+   waiting.
 
 ## What you have afterwards
 
-- A report in `reviews/` of the project, dated and not edited
-  afterwards.
-- Every new finding numbered.
-- If you took the walkthrough, each finding settled by your verdict.
-  If you declined it, the findings wait.
+- A filed, dated report in the project's `reviews/` folder. It is
+  never edited afterwards.
+- Each new finding carries an identifier of its own.
+- Findings that await your verdict, or the verdicts you gave.
 
 ## If something goes wrong
 
-The owning definition names no stop condition and no error message for
-this command, so none is listed here. If the project is ambiguous,
-Claude asks which one you mean. If you decline the walkthrough,
-nothing is lost: the findings stay open until you take it up.
+The inputs record no stop condition and no message of the command
+beyond the two cases above: an ambiguous project, which Claude asks
+you about, and a declined walkthrough, after which the findings wait.
 
 ## A worked example
 
-You have a project `my-project` and want its intent read for quality.
+You have changed the intent of a project called `my-project` and want
+to know how it reads.
 
-```
-/critique
-```
-
-Claude lists the lenses and recommends one. You pick `essence` and
-narrow it to the intent:
-
-```
-/critique essence intent my-project
-```
-
-Claude makes the ledger of `my-project`, the critic reads the intent
-with the chain around it, and the report is filed in `reviews/`. Claude
-shows the delta summary and offers the walkthrough. You answer
-`accept` to one finding, and Claude iterates the intent through
-`/forge` to resolve it.
+1. You type `/critique` and read the roster. Claude recommends a lens
+   by the state of the project.
+2. You type `/critique essence intent my-project`.
+3. Claude remakes the ledger and starts the reviewer on the intent.
+4. The report is filed in `reviews/` and Claude shows the delta
+   summary, the distillations first.
+5. You accept the offer of a walkthrough, answer `accept` on the
+   first finding, and Claude iterates the intent through `/forge`.
 
 ## See also
 
 - [Critic lenses](../reference/critic-lenses.md): the lenses of today.
-- [Walk through a list](walk-through-a-list.md): settling the findings
-  one by one.
-- [Release a version](release-a-version.md): the release, which offers
-  the lens `essence` once.
-- [The critic](../about/the-critic.md): what the critic judges and why
-  it is blind.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Walk through a list](walk-through-a-list.md): settling the
+  findings one by one.
+- [Release a version](release-a-version.md): the release, which
+  offers the lens `essence` once.
+- [The critic](../about/the-critic.md): what the critic judges and
+  why it is blind.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the
+front-matter names; never edited by hand.

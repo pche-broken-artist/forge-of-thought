@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: c4670437f13c6be2
+inputs-hash: 6c2ffac7964356fc
 inputs:
   - .claude/skills/challenger-contract/SKILL.md
   - projects/forge/10-intent.md#POS.0420
@@ -22,9 +22,9 @@ here stands in one line in the [Glossary](../reference/glossary.md).
 
 ## What it is
 
-A challenger reviews the thinking, not the documents that carry it.
-It writes as an equal of the principal (the person whose thinking is
-being forged). Its report is headed a peer review.
+A challenger reviews the thinking of the principal (the person whose
+thinking is being forged), not the documents that carry it. Its
+report is headed a peer review.
 
 It works through a persona. A persona is one isolated agent (a
 separate run of Claude in a context of its own, which reads every
@@ -58,10 +58,9 @@ The target is one of these:
 - an artefact of the chain (the documents of a project in their
   order: the briefs, the intent and the layers below it)
 - any file of the project, named by its path and read with the chain
-  around it
-- a work product, read with its specification
-- the whole chain, when no target is named. Each challenge then names
-  the artefact or the file it concerns.
+  around it (a work product is read with its specification too)
+- the whole chain, when no target is named (each challenge then names
+  the artefact or the file it concerns)
 
 A file may give a persona nothing to work on. Its report then says so
 and carries nothing else.
@@ -80,7 +79,7 @@ modifies nothing:
 
 - the briefs
 - the intent (the document that says what is wanted)
-- the threads (matters opened to be decided)
+- the threads (matters of the project set aside to be taken up later)
 - the decisions
 - the sources, where the project has them
 - every layer below the intent that exists, such as an assignment, a
@@ -136,8 +135,7 @@ writes no file. The report holds:
 - the challenges, in the order of their severity
 - what is strong: brief, and only what genuinely is
 - the questions it cannot answer from the documents: things the
-  principal knows and the challenger does not. These often invalidate
-  or sharpen a challenge.
+  principal knows and the challenger does not
 
 Each challenge holds:
 
@@ -184,9 +182,9 @@ the walkthrough: the principal judges each challenge
 ### Why a challenger may be wrong
 
 A challenger works from the documents. The principal knows things it
-does not, and such a thing can invalidate a challenge or sharpen it.
-The questions at the end of the report name what the challenger could
-not answer for itself.
+does not, and such a thing often invalidates a challenge or sharpens
+it. The questions at the end of the report name what the challenger
+could not answer for itself.
 
 Isolation is also not independence. The author, the critic and the
 challengers share one model family. What that family systematically
@@ -210,15 +208,16 @@ rule prescribes it.
 Two things recorded about the challenger make a rejection an ordinary
 outcome of a review, not a failure of it.
 
-The challenger may be wrong. It says so itself, wherever a challenge
-rests on something it assumes.
+The challenger may be wrong. Where a challenge rests on something it
+assumes, it says so itself.
 
 A challenge decides nothing. It may inspire. Nothing enters the
 intent because a reviewer wrote it, only because the principal
 composed it.
 
 What the forge asks of a rejection is that it is explicit and that
-its reason is recorded.
+its reason is recorded. Why parking is as legitimate: the reason is
+not recorded.
 
 ### Why an accepted challenge is mended where it needs to be
 
@@ -263,7 +262,7 @@ Among the questions it cannot answer from the documents, the persona
 asks whether the two owners have been consulted.
 
 Claude files the report and offers the walkthrough. The challenge can
-end in two ways, and both are in order:
+end in either of these ways, and both are in order:
 
 - The principal knows that the two owners proposed the merge
   themselves. The challenge rested on a fact the documents did not
@@ -286,5 +285,5 @@ end in two ways, and both are in order:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

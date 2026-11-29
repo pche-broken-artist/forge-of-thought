@@ -110,9 +110,12 @@ def inside_engine(path):
 
 
 def git_out(args, cwd):
-    """Stdout of a git command, stripped; empty when it failed."""
+    """Stdout of a git command, stripped; empty when it failed. Reads
+    only: git takes no optional lock, so that one cancelled midway
+    (the status line's) leaves no .git/index.lock behind."""
     r = subprocess.run(["git", *args], cwd=str(cwd), text=True, encoding="utf-8",
-                       errors="replace", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                       errors="replace", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                       env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
     return r.stdout.strip() if r.returncode == 0 else ""
 
 

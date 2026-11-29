@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 019a8ff5a0330574
+inputs-hash: 538760dc10bd1357
 inputs:
   - .claude/skills/pull/SKILL.md
   - .claude/skills/migrate/SKILL.md
@@ -48,8 +48,8 @@ the project's slug in place of `my-project`:
 current conventions.
 
 Where an Action required line of the release notes names a
-[migration](migrate-a-project.md), type this as well, for each
-project of the old shape:
+[migration](migrate-a-project.md), type this first, for each project
+of the old shape:
 
 ```
 /migrate my-project
@@ -66,8 +66,8 @@ Steps 3 and 4 are taken project by project.
    engine, it reads the [release notes](../reference/glossary.md)
    (`RELEASE-NOTES.md`) and shows the Action required lines of every
    release the pull crossed. These lines stand first in every section
-   of the release notes. Each carries, word for word, the action
-   recorded with a change. They say what to do.
+   that has them. Each carries, word for word, the action recorded
+   with a change. They say what to do.
 
    You should now see the Action required lines of the releases
    between the engine you had and the engine you have.
@@ -78,7 +78,7 @@ Steps 3 and 4 are taken project by project.
    also offers `/migrate <slug>` for each project you keep that is of
    the shape before the migration. It runs none of them unasked.
 
-   You should now see the offers, named for each project you keep.
+   You should now see the offers for the projects you keep.
 
 3. **Where a release changed the shape of files, you migrate each
    project of the old shape.** The Action required line of that
@@ -127,18 +127,18 @@ Steps 3 and 4 are taken project by project.
 What a check finds in a finished or dormant project is a fact to
 report. It is not a defect that has to be removed.
 
-Where a release changed the shape of files, a project left in the old
-shape is read and not written until you migrate it.
-
 ## If something goes wrong
 
-- **The engine was not pulled.** A repository with unsaved changes or
-  with a diverged history is not pulled. Claude stops there with one
-  offer: `/save` first, or a merge by hand or by `/save`, which
-  rebases your commits onto the remote. The pull itself is described
-  in [Pull from the remote](pull-from-the-remote.md).
+- **The engine has unsaved changes or a diverged history.** It is not
+  pulled. Claude stops there with one offer: `/save` first, or a merge
+  by hand or by `/save`, which rebases your commits onto the remote.
+  The pull itself is described in
+  [Pull from the remote](pull-from-the-remote.md).
+- **The origin of the engine could not be reached.** The engine is not
+  pulled. Claude gives git's reason and offers to mend git's way to
+  the origin and look again.
 - **The dry run says the project is already in shape.** `/migrate`
-  ends there. Nothing is to migrate.
+  ends there. There is nothing to migrate.
 - **Someone else has already migrated the project.** A migration runs
   once for each project, on one clone. Do not migrate the project
   again. Pull it with `/pull my-project`.
@@ -198,4 +198,4 @@ shape:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

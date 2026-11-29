@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: ec8607470d3b29c1
+inputs-hash: 01115a1a689369d0
 inputs:
   - projects/forge/10-intent.md#POS.1530
   - projects/forge/10-intent.md#POS.1540
@@ -20,9 +20,9 @@ A screenplay is the written form of a teaching video of the forge: a
 terminal conversation cut from the records of real work, scene by
 scene, from which a script makes the file that is watched. This page
 explains what a screenplay holds, why one script makes both of its
-formats, what the player page does and why the engine hosts the files
-a project shows in public. It is for whoever makes or watches such a
-video, whoever extends the forge and whoever weighs how it is built.
+formats and what the player page does. It is for whoever makes or
+watches such a video, whoever extends the forge and whoever weighs how
+it is built.
 
 ## What it is
 
@@ -60,34 +60,32 @@ Source and brief are terms of the forge
 shows being born may stand beside the two, as a dependency by path.
 
 The render is never the video. The file that is watched is made from
-the render by a script ([Scripts](../reference/scripts.md)), in the
-format the recipe names. The recipe's `## Format` section names one of
-two formats, never both:
+the render by a script ([Scripts](../reference/scripts.md)). The
+recipe's Format section names one of two formats, never both:
 
 - `video`: an MP4, painted frame by frame from the render as a
   simulated terminal
-- `html-player`: the timed events for the player page of the engine,
-  playable from a file on disk as well as from GitHub Pages
+- `html-player`: the timed events for the player page, playable from
+  a file on disk as well as from GitHub Pages
 
-The player page is one fixed page of the engine (the repository of
-the forge itself, public on GitHub;
-[Projects and the engine](projects-and-the-engine.md)). It lies in the
-engine's folder `docs/videos/` and plays the `html-player` files of
-that folder.
+The player page is one fixed file of the engine (the repository of the
+forge itself). It lies in `docs/videos/` and plays the `html-player`
+files of that folder.
 
 ## How it works
 
-The way from the records to the played file has three parts: the
+The way from the records to the played file has three parts. The
 recipe fixes the cut, `/render` writes the screenplay, and the script
-makes the format file.
+makes the format file. The job itself is
+[Make a teaching video from a recipe](../use/make-a-video-from-a-recipe.md).
 
 ```mermaid
 flowchart TD
   S["session records, registered as sources"] --> R["recipe of the genre screenplay"]
   B["brief of the videos"] --> R
   R -->|"/render"| P["screenplay render, one per language"]
-  P -->|"script, format video"| V["MP4 beside the render"]
-  P -->|"script, format html-player"| J["html-player.js file"]
+  P -->|"script, format video"| V["MP4"]
+  P -->|"script, format html-player"| J["timed events"]
   J -->|"recipe names no output"| K["the project's renders/"]
   J -->|"recipe names an output"| D["the engine's docs/videos/"]
   D --> I["player page, written anew by the script"]
@@ -95,48 +93,46 @@ flowchart TD
 
 ### The cut
 
-The recipe fixes the cut, and `/render` writes the screenplay by it:
+The scenes are pinned in the recipe by the time of their first line
+and by the lines that must appear. Every render is then the same cut.
 
-- The scenes are pinned by the time of their first line and by the
-  lines that must appear. Every render is then the same cut.
-- The lines of the principal (the person whose thinking is forged)
-  stand as typed. Only gross errors are corrected.
-- An answer of Claude is shown in full where the scene is about it.
-  Elsewhere it is cut to the sentences that carry the move.
-- Where there is too much, the answers of Claude are shortened, never
-  the lines of the principal and never the captions.
-- Names, companies, hosts and paths outside the forge do not appear.
+The lines of the principal (the person whose thinking is forged) stand
+as typed. Only gross errors are corrected. An answer of Claude is
+shown in full where the scene is about it. Elsewhere it is cut to the
+sentences that carry the move. A tool call is one dim line. Tool
+output and permission prompts are not shown.
+
+Where there is too much, the answers of Claude are shortened. The
+lines of the principal and the captions never are. Names, companies,
+hosts and paths outside the forge do not appear.
 
 ### Languages
 
-A recipe may render in several languages. It declares them in
-`languages:`. The first is the primary, the rest are its
+A recipe may render in several languages, which it declares in
+`languages:`. The first is the primary and the rest are its
 translations. For a screenplay the primary is the language of the
-sessions. `/render` generates the primary render and, in the same
-run, translates it into every other language, scene for scene and
+sessions. `/render` generates the primary render. In the same run it
+translates that render into every other language, scene for scene and
 line for line.
 
 Each language has its own render, `renders/<recipe>.<lang>.md`, with
 its own provenance (the record of what it was made from). A
 translation cites the primary render it was made from. The format
 file follows the name of its render. A recipe with one language keeps
-`renders/<recipe>.md`. The notation of a render stays English in
-every language. The content is in the language of the render.
+`renders/<recipe>.md`. The notation of a render stays English in every
+language.
 
 ### One script, two formats
 
-`scripts/md2video.py` makes the format file of a screenplay, in the
-format given as `--format video` or `--format html-player`. The
-format file is the plain file of `/render`, that is the file made
-from a render by a script and by no model.
+`scripts/md2video.py` makes the format file of a screenplay. That file
+is the plain file of `/render`, that is the file made from a render by
+a script. No model takes part, and the same render gives the same
+file every time. `/publish` (the command that makes a designed file
+through a model) does nothing with a screenplay, and no published file
+of it exists.
 
-The script reads from the render:
-
-- the front-matter, for the language
-- the cards
-- the scenes with their captions and terminal blocks
-
-From these it computes the timeline:
+The script reads the language, the cards and the scenes from the
+render and computes a timeline from them:
 
 - the typing of a line
 - the stand before Enter
@@ -144,103 +140,54 @@ From these it computes the timeline:
 - the hold for reading
 - the breath at the end of a scene
 
-The lengths come from the pace, given as
-`--pace <principal>,<claude>,<file-report>` in words a second. There
-is one rate for the lines of the principal, one for the answers of
-Claude and one for the lines that only report a file. The defaults
-are 4, 8 and 16.
+The lengths come from the pace of reading, in words a second. There is
+one rate for the lines of the principal, one for the answers of Claude
+and one for the lines that only report a file. The defaults are 4, 8
+and 16.
 
 The parsing and the pace are the same for both formats. What is
-written from the timeline differs:
+written from the timeline differs. For `video` the script paints every
+frame and passes the frames to an encoder. For `html-player` it writes
+the timeline as timed events into `<name>.html-player.js`.
 
-- `video`: the script paints every frame with Pillow as a simulated
-  terminal, 1280×890, with a monospace font for the terminal and a
-  sans font for the caption band, and pipes the frames into ffmpeg
-  (H.264, 30 fps). Fallbacks stand in where the Windows fonts are
-  missing.
-- `html-player`: the script writes the timeline as timed events,
-  wrapped in a script call, into `<name>.html-player.js`. The
-  wrapping lets the page play the file from disk as well as from
-  GitHub Pages.
+The pace, the look of the terminal and the labels of the captions
+stand in the recipe's Format section. The pace and the look reach the
+script as arguments. The render carries none of them.
 
-The file lands beside the render, under the render's basename. An
-`-o` argument names another path. Where that path lies under the
-engine's `docs/videos/`, the script also writes the player page anew.
-
-Both formats are made deterministically: the same render gives the
-same file every time, and no model takes part. `/publish` does
-nothing with a screenplay, and no published file exists of it.
-
-The pace of reading, the look of the terminal (such as the date shown
-in its tab bar) and the labels of the captions per language stand in
-the recipe's `## Format` section. They reach the script as arguments.
-The render carries none of them.
-
-The script needs Pillow, and ffmpeg on PATH. It installs nothing.
+The file lands beside the render, under the render's name, unless
+another path is given. A player file may go out to the engine's public
+folder, where the recipe names that folder as its output
+([The public folders of the engine](the-public-folders.md)).
 
 ### The player page
 
-The player page is `docs/videos/index.html` of the engine. It is a
-single file with no dependency beyond the browser, and it works from
-a file on disk as well as from GitHub Pages. It offers:
+The player page is a single file with no dependency beyond the
+browser. It offers:
 
-- a sidebar that lists the videos in the order of their file names,
-  by title, grouped by the section of the course each file names
+- a sidebar of the videos by title, grouped by the section of the
+  course each file names, sections and videos in the order of the
+  file names
 - the player: the simulated terminal, the caption band and the cards
 - play and pause
 - the speed
 - the scenes of a video as chapters
-- the language, where a file has siblings in other languages
+- the language, where a video has siblings in other languages
 - three font sizes, remembered in the browser
 
-For the course on the player page a recipe names the section its
-video belongs to, with the name of the section per language, and what
-the viewer will learn, which is listed in place of the title of the
-title card.
+A video that names no section comes last, under no heading. The titles
+and the scenes in the sidebar follow the chosen language where the
+video has it. The recipe may give a video a name of its own for the
+sidebar, which says what the viewer will learn. It is listed in place
+of the title of the title card.
 
 The page is never written by hand and never by a model. The script
 writes it anew from its template, `templates/html-player.html`,
-whenever it writes a file into the folder. It puts the list of the
-folder's `html-player` files into the page. What is edited is the
-template, never the page. The page is tracked in git as the plain
-file of a render is.
-
-### The public folder
-
-A recipe may send its format file out of its project into the engine,
-by its `output:` path, into `docs/videos/`. A video that is not to go
-public names no `output:` and stays in the project's `renders/`. For
-a video that goes out:
-
-- The engine carries the file only. The recipe, the render, the
-  provenance and the history stay in the project, and whoever has the
-  project regenerates the file.
-- What goes out is chosen in the recipe, video by video.
-- The principal reads the file before the engine is saved. That
-  reading is the clearing of a public version, in one step.
-- The name of the file carries a number, which gives its place in the
-  order of the course.
-
-The folder is flat, its files in the order of their names. It is
-foreign to the documentation. `/document` (the command that generates
-the documentation) and its checks generate and verify the
-documentation around the folder and leave it alone. The index of the
-documentation does not list it. An empty file, `docs/.nojekyll`,
-makes GitHub Pages serve the folder as it lies. The principal
-switches GitHub Pages on once, by hand, on `main` and `/docs`. The
-documentation itself keeps being read in the repository view.
-
-Video files (`.mp4`) are not written into the folder and never enter
-the engine's tree. A video goes out as an asset of a release.
+whenever it writes a file into the folder, with the list of the
+folder's files. What is edited is the template, never the page. The
+page is tracked in git. The generated documentation leaves the folder
+alone.
 
 ## Why
-
-**The engine hosts what a project shows in public.** The engine is
-public on GitHub and served by GitHub Pages from `docs/`. It is the
-one public place of an instance (one installation of the forge). The
-project that made the file stays where its sources require, such as
-in a private repository. The engine therefore carries the file only,
-and everything the file was made from stays in the project.
 
 **The pace and the look stay out of the render.** The render carries
 content only. Were the Format section copied into it, the plain file
@@ -248,44 +195,41 @@ would carry the instructions as text.
 
 **The translations are cut from the primary render.** The quotes of a
 transcript, the beats and the captions are chosen once. A second
-generation would choose them again, differently. A translation made
-scene for scene and line for line is the same cut.
+generation would choose them again, differently.
 
-**No designed step.** Both formats are made by the script alone.
-There is no designed step a model could add, and `/publish` therefore
+**There is no designed step.** Both formats are made by the script
+alone, and a model could add no design to them. `/publish` therefore
 has no part.
 
 **The list of files is embedded in the page.** GitHub Pages cannot
 list a folder.
 
-**The `html-player` file is wrapped in a script call.** The page then
-plays it from a file on disk as well as from GitHub Pages.
+**The events are wrapped in a script call.** The page can then play
+the file from disk as well as from GitHub Pages.
 
-**Video files stay out of the engine's tree.** The reason is not
-recorded.
+**A recipe names one format, never both.** The reason is not recorded.
 
-The choices of the build, with what each was weighed against and its
-price:
+The solution design records the choices of the build and what each was
+weighed against:
 
 | Choice | Weighed against | Reason | Price |
 |---|---|---|---|
-| One script with two formats | Two scripts | The parsing and the pace are one mechanism | None recorded |
-| Pillow and ffmpeg | VHS; asciinema with agg; a browser driven by Playwright | VHS proved broken on Windows, agg ends at GIF and the browser took the most code. A painter in the language the scripts are already written in, with one encoder, was the least to install and runs on the three platforms | None recorded |
-| A fixed page with the list of files embedded | A generated index file beside the page; a course recipe with an outline; folders as sections | The reason is not recorded. The order of the files is the alphabet of their names, for now | The script touches a page of the engine |
-| A single file | A page with scripts and styles beside it | One file is one thing to serve and to copy | None recorded |
+| One script with two formats | Two scripts | The parsing and the pace are one mechanism | Not recorded |
+| Pillow (a drawing library) and ffmpeg (an encoder) | VHS; asciinema with agg; a browser driven by Playwright | VHS was found broken on Windows, agg ends at GIF and the browser took the most code. A painter in the language of the scripts, with one encoder, is the least to install and runs on the three platforms | Not recorded |
+| A fixed page with the list of files embedded, in the order of the file names | A generated index file beside the page; a course recipe with an outline; folders as sections | Not recorded | The script touches a page of the engine |
+| A single file | A page with scripts and styles beside it | One file is one thing to serve and to copy | Not recorded |
 
 ## A worked example
 
 One scene of a screenplay, with a placeholder recipe `example-video`
 that declares English and German. The layout shows the parts of a
-scene. The exact notation of a render is given by the template of the
-genre, `templates/recipe-screenplay.md`.
+scene. The exact notation is given by the template of the genre,
+`templates/recipe-screenplay.md`.
 
 ````
 Scene 3, 10:42
 
-Now: The principal asks for the render of the recipe `example-video`,
-which declares two languages.
+Now: The principal asks for the render of a recipe in two languages.
 Why: The translation is made in the same run from the primary render,
 scene for scene. Both languages then show the same cut.
 
@@ -298,28 +242,22 @@ scene for scene and line for line.
 ```
 ````
 
-The scene has the real time of day, the caption in its two parts and
-the fenced block of what the terminal shows. The block holds the
-three kinds of line the pace knows: a line of the principal, an
-answer of Claude and two lines that only report a file.
+The fenced block holds the three kinds of line the pace knows: a line
+of the principal, an answer of Claude and two lines that only report a
+file. Played at the default pace, the scene runs like this:
 
-Played, the scene runs like this:
-
-1. The line of the principal is typed, at four words a second by
-   default, and stands before Enter.
-2. The answer of Claude is revealed, at eight words a second by
-   default.
-3. The two lines that only report a file pass at sixteen words a
-   second by default.
-4. The caption is shown in the caption band, its two parts under the
+1. The caption appears in the caption band, its two parts under the
    labels of the render's language.
-5. The scene is held for reading and closes with a breath before the
-   next scene.
+2. The line of the principal is typed, at four words a second, and
+   stands before Enter.
+3. The answer of Claude is revealed, at eight words a second.
+4. The two lines that report a file pass at sixteen words a second.
+5. The scene closes with a breath before the next one.
 
-In the format `video` these steps are frames of the MP4. In the
-format `html-player` they are timed events, and the scene is one
-chapter of the video on the player page. The German render holds the
-same scene at the same place, translated line for line.
+In the format `video` these steps are frames of the MP4. In the format
+`html-player` they are timed events, and the scene is one chapter of
+the video on the player page. The German render holds the same scene
+at the same place, translated line for line.
 
 ## See also
 
@@ -327,8 +265,8 @@ same scene at the same place, translated line for line.
   the job from the recipe to the played file.
 - [Renders and recipes](renders-and-recipes.md): the render and its
   recipe, which a screenplay is one of.
-- [Projects and the engine](projects-and-the-engine.md): why the
-  engine is public and a project is a repository of its own.
+- [The public folders of the engine](the-public-folders.md): why the
+  engine hosts what a project shows in public.
 - [Scripts](../reference/scripts.md): the script that makes both
   formats.
 - [Recipe genres](../reference/recipe-genres.md): the genre's
@@ -336,5 +274,5 @@ same scene at the same place, translated line for line.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.
