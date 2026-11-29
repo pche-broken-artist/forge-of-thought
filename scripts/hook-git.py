@@ -437,7 +437,7 @@ def judge(command):
 
 
 def main(argv):
-    data = sys.stdin.read()
+    data = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     if "--judge" in argv:
         verdict, reason = judge(data.strip())
         print(verdict, reason)
