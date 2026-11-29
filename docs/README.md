@@ -1,6 +1,6 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.25
 made: derived
 inputs:
   - projects/forge/docs-map.md
@@ -12,7 +12,7 @@ This is the documentation of Forge of Thought: pages of one topic
 each, generated from the engine as it stands, for three readers.
 Every page stands on its own; start where your question is.
 
-Generated on 2026-11-17 for Forge of Thought at version 7.12
+Generated on 2026-11-29 for Forge of Thought at version 7.25
 (the version of the engine's intent; a release carries the same
 number).
 
@@ -144,6 +144,10 @@ number).
 - [Templates](reference/templates.md): Every skeleton in `templates/`, what it is the skeleton of, and which procedure creates from it.
 - [Configuration](reference/configuration.md): The files that configure an instance and a project, and what each holds, field by field.
 - [Glossary](reference/glossary.md): Every term of the forge in one line, with the file that defines it.
+
+## Articles
+
+- [Behind the Forge](articles/behind-the-forge.md): Why Forge of Thought works the way it does: how a language model and an agent work, what Claude Code does about it, and what the forge adds.
 
 The map these pages are generated from, with every page's inputs,
 is `projects/forge/docs-map.md`. This index is derived from it by

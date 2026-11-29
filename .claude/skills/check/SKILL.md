@@ -31,9 +31,9 @@ its Lens section's to say — read it there. Typed, that is
 forge's own project). First remake the target's ledger,
 `python scripts/forge-ledger.py <slug>` (for the engine `forge`), so
 that the agent reads a current file; then invoke the `check-<name>`
-subagent (Agent tool, session model) with the target path and nothing
-else (CLAUDE.md, Isolated reviewers). More than one check on one target
-may be launched at once and awaited together.
+subagent (Agent tool, on the model its agent file names) with the
+target path and nothing else (CLAUDE.md, Isolated reviewers). More than
+one check on one target may be launched at once and awaited together.
 
 When it returns:
 1. File the report, when it has findings, one report at a time, so

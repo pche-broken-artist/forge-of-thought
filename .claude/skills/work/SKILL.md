@@ -53,7 +53,14 @@ specification is `templates/work.md`.
    later one, as `## Making` says: `work/<name>.<ext>`, carrying of the
    specification only what `## Making` says it carries. Then the
    making's record in the specification's history, as
-   `templates/history.md` has it. A file the principal has worked by
+   `templates/history.md` has it. Where `## Making` names an
+   `output:` path into the engine's `docs/articles/` (POS.1540,
+   SOL.1040), copy the file there as it lies, scan the copy,
+   `python scripts/docs-check.py --file <copy>`, a hit said aloud
+   and judged by the principal, and renew the index, `python
+   scripts/docs-index.py projects/forge/docs-map.md docs`; the
+   principal reads the file before the engine is saved. A file the
+   principal has worked by
    hand and does not want remade is `by hand` on his word, the
    record as the template has it; Claude never remakes it
    on his own judgement — he names it and offers. A file by hand carries

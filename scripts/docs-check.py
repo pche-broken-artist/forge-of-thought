@@ -75,9 +75,9 @@ URL_RE = re.compile(r"https?://\S+")
 
 
 def pages_of(docs_dir):
-    """The Markdown pages of the documentation: docs/videos/, the public
-    folder of the player (POS.1540), is not the documentation's."""
-    return (p for p in docs_dir.rglob("*.md") if "videos" not in p.relative_to(docs_dir).parts)
+    """The Markdown pages of the documentation: the public folders of
+    POS.1540 (docs_map.FOREIGN) are not the documentation's."""
+    return (p for p in docs_dir.rglob("*.md") if docs_map.is_page(docs_dir, p))
 
 
 def local_facts(engine_root):

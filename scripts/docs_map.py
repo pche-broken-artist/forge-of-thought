@@ -35,17 +35,57 @@ heading of that name exists).
 None when the file or the part is not found (POS.1450: an input
 hashed as the part, so that a change elsewhere in the file leaves
 the page as it is).
+
+`FOREIGN` names the folders of `docs/` that are not the
+documentation's: the public folders a project sends a file into by
+an `output:` path (POS.1540). `is_page(docs_dir, path)` says whether
+a Markdown file under `docs/` is a page of the documentation;
+`articles(docs_dir)` returns the files of `docs/articles/` in the
+order of their names as `(relative path, title, line)`, the title
+the file's first heading and the line its first paragraph after it
+(SOL.1040).
 """
 
 import re
 from pathlib import Path
 
 ORDER = ["start", "use", "about", "extend", "reference"]
+FOREIGN = ("videos", "articles")
 ENTRY_RE = re.compile(r"^### (docs/([a-z]+)/(.+?)\.md)\s*$")
 FIELD_RE = re.compile(r"^- (\w[\w-]*):\s*(.*)$")
 PATHS_LINE_RE = re.compile(r"^- (\w+):\s*(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 ID_RE = re.compile(r"^[A-Z]{2,3}\.\d{4,5}$")  # four digits, a fifth beyond 9999 (POS.0220)
+
+
+def is_page(docs_dir, path):
+    return not set(Path(path).relative_to(docs_dir).parts) & set(FOREIGN)
+
+
+def articles(docs_dir):
+    found = []
+    folder = Path(docs_dir) / "articles"
+    if not folder.is_dir():
+        return found
+    for p in sorted(folder.glob("*.md")):
+        title, para = "", []
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if not title:
+                m = HEADING_RE.match(s)
+                if m:
+                    title = m.group(2)
+                continue
+            if not s:
+                if para:
+                    break
+                continue
+            if HEADING_RE.match(s):
+                break
+            para.append(s)
+        found.append((p.relative_to(docs_dir).as_posix(),
+                      title or p.stem.replace("-", " ").capitalize(), " ".join(para)))
+    return found
 
 
 def parse(text):

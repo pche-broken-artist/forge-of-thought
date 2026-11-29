@@ -2,7 +2,7 @@
 name: check-light
 description: 'Check "light" — verifies a project''s bookkeeping: front-matter and the history companions against the templates, the ledger script''s own reports, the index entries, the published companions and the thread files against the directories and the rules. Fit for a save. Verifies conformance with the conventions. Not a critic of the documents, not a challenger of the thinking.'
 tools: Read, Glob, Grep
-model: inherit
+model: opus
 skills:
   - check-contract
 ---

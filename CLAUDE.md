@@ -206,7 +206,8 @@ whether it is versioned and how it behaves:
 | resources | source | external input as it arrived | external, /ingest | — | immutable |
 | resources | research | durable answer to one question; a research of several questions is a bundle with the plan and the synthesis at its head and one note per question per engine | Claude, /research | — | immutable |
 
-A file of `tmp/`, the player page of `docs/videos/` and
+A file of `tmp/`, the player page of `docs/videos/`, an article
+in `docs/articles/` and
 the principal's own file in `renders/` or `published/` have no kind:
 the forge reads none of them as a document (POS.1540, POS.1910).
 Prose in every document is hard-wrapped
@@ -278,8 +279,9 @@ POS.1320.
    own judgement. A plain or a published file is tracked in git like any
    render output and never edited by hand: the Markdown render stays the
    source of truth. An output in the engine's `docs/videos/` is
-   the one public folder, served by GitHub Pages and left alone by
-   `/document`.
+   in a public folder, served by GitHub Pages and left alone by
+   `/document`; so is the file a work specification sends into
+   `docs/articles/` by the `output:` of its `## Making` (POS.1540).
 4. **Documentation** is generated, never composed by hand: pages of
    one topic each in `docs/` with an index, for the user, the
    extender and the evaluator, in a standard outline of five
@@ -379,7 +381,9 @@ projects/<slug>/           # kind: thought — the chain
                                       # hand from the forge's (POS.1910)
   work/<name>.spec.md                 # a work product: the specification,
   work/<name>.spec.history.md         # the way and the why, with its
-  work/<name>.<ext>                   # history; and the file, the content
+  work/<name>.<ext>                   # history; and the file, the content;
+                                      # a copy in the engine's
+                                      # docs/articles/ by output:
   reviews/YYYY-MM-DD-critique-<lens>-HHMM-<hash>.md  # immutable
                                       # critique runs; the name
                                       # completed by forge-report
@@ -527,9 +531,9 @@ public file, or may be quoted into one: the rule holds even where a
 fact would explain a finding.
 
 The reviewers are such subagents, on the session model (`model:
-inherit` — the whole forge runs on one model, but for the two
-exceptions POS.0930 names; speed is bought with context, never with a
-weaker reviewer): one shape, strictly separate jobs. The critic
+inherit` — the whole forge runs on one model, but for the exceptions
+POS.0930 names; speed is bought with context, never with a weaker
+reviewer): one shape, strictly separate jobs. The critic
 (`/critique`) reads the quality of the documents, never the substance;
 the challengers (`/challenge`) the substance of the thinking, never the
 quality of a document; the checks (`/check`) mechanical conformance
