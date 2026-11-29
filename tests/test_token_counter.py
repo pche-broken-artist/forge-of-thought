@@ -404,7 +404,7 @@ def run(engine_root, name, stdin):
 
 @pytest.mark.parametrize("stdin", ["", "{broken", "[]", json.dumps({"session_id": "../x"})])
 def test_scripts_never_fail_on_broken_input(engine_root, stdin):
-    line = run(engine_root, "forge-statusline", stdin)
+    line = run(engine_root, "statusline-token-counter", stdin)
     assert line.returncode == 0 and line.stdout.strip() == b""
     hook = run(engine_root, "hook-token-counter", stdin)
     assert hook.returncode == 0 and hook.stdout == b""

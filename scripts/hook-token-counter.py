@@ -25,7 +25,7 @@ WHAT IT DOES
 
 THE MANUAL
     How to switch the counter on and off, the levels, the commands and
-    the limitation: the docstring of scripts/forge-statusline.py.
+    the limitation: the docstring of scripts/statusline-token-counter.py.
 
 WHAT IT NEEDS
     Python 3.8 or newer on PATH as `python`.

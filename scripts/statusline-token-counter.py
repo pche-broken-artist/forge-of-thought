@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-forge-statusline.py - the status line of the token counter: reads the
-share of the context window at each refresh and keeps it per session
-(projects/token-counter/40-solution-design.md, SOL.0010).
+statusline-token-counter.py - the status line of the token counter:
+reads the share of the context window at each refresh and keeps it
+per session (projects/token-counter/40-solution-design.md, SOL.0010,
+SOL.0200).
 
 WHAT IT DOES
     Claude Code runs this script at each refresh of the status line and
@@ -34,6 +35,11 @@ THE MANUAL
     Switch the counter off before you move to a branch or a commit of
     the engine without it. Forgotten, no prompt is blocked, but the
     status line stays empty, your own included, until you come back.
+
+    The forge's own status line (scripts/forge-statusline.py) is
+    kept like any line of your own: switch it on before the counter
+    and both are shown. Switched on after it, it takes the counter's
+    place; run `on` again and both are shown.
 
     The levels. roomy up to half of the context window; over half
     above half; compacted from the first compaction; compacted twice

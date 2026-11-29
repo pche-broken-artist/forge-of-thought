@@ -2,9 +2,10 @@
 The token counter's switch without Claude Code: the cases of SOL.0120
 of projects/token-counter/40-solution-design.md that write the user's
 settings, each judged by the principal, numbered as there (21 to 27,
-36, 39, 40, 43, 44, 46, 57 to 62), driven through
+36, 39, 40, 43, 44, 46, 57 to 64), driven through
 forge_counter_switch.py on a settings file in a temporary directory
-(SOL.0060, SOL.0150, SOL.0170, SOL.0190). The cases of the guard run
+(SOL.0060, SOL.0150, SOL.0170, SOL.0190, SOL.0200). The cases of the
+guard and of the forge's status line run
 the registered entries as Claude Code runs them: a hook as its command
 with its args, ${CLAUDE_PROJECT_DIR} filled in and the interpreter of
 the tests for `python`; the status line through the shell Claude Code
@@ -19,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+import forge_counter as fc
 import forge_counter_switch as sw
 import forge_counter_wrap as fw
 
@@ -145,7 +147,7 @@ def test_36_on_twice_then_off_brings_the_own_line_back(settings, store):
 def test_39_a_script_named_like_the_counters_is_the_users(settings, store, tmp_path):
     folder = tmp_path / "other"
     folder.mkdir()
-    mine = folder / "forge-statusline.py"
+    mine = folder / "statusline-token-counter.py"
     mine.write_text("print('mine')\n", encoding="utf-8")
     own = {"type": "command", "command": f'{PY} "{mine.as_posix()}"'}
     write_json(settings, {"statusLine": own})
@@ -231,7 +233,7 @@ def test_a_broken_own_value_is_not_the_counters(settings, store):
     assert not sw.is_counter_statusline(broken)
 
 
-COUNTER_SCRIPTS = ("forge-statusline.py", "hook-token-counter.py",
+COUNTER_SCRIPTS = ("statusline-token-counter.py", "hook-token-counter.py",
                    "forge_counter.py", "forge_counter_wrap.py")
 
 
@@ -353,6 +355,55 @@ def test_62_off_takes_out_an_earlier_registration(settings, store):
     write_json(settings, earlier_registration(own))
     ok, _ = sw.switch_off(settings, store=store)
     assert ok and read_json(settings) == {"model": "opus", "statusLine": own}
+
+
+FORGE_LINE = "print('forge line one')\nprint('forge line two')\n"
+
+
+def test_63_the_forges_status_line_is_wrapped_and_given_back(engine_root, settings, store,
+                                                             tmp_path):
+    engine = engine_copy(engine_root, tmp_path / "engine")
+    forge_line = engine / "scripts" / "forge-statusline.py"   # a stand-in, as the forge names it
+    forge_line.write_text(FORGE_LINE, encoding="utf-8")
+    own = {"type": "command", "command": f'python "{forge_line.resolve().as_posix()}"',
+           "refreshInterval": 30}
+    write_json(settings, {"statusLine": own})
+    line, prompt_hook, _ = registered(settings, engine, store)
+    assert "forge-statusline.py" not in line
+    shown = run_hook(prompt_hook, engine, prompt_input("counter show"))
+    assert shown.returncode == 0 and b"block" in shown.stdout
+    out = run_line(line, figures())
+    lines = out.stdout.decode("utf-8").splitlines()
+    assert out.returncode == 0
+    assert lines[0] == "forge line one"
+    assert lines[1].startswith("forge line two" + fw.SEPARATOR + "counter: ")
+    sw.switch_off(settings, engine=engine, store=store)
+    assert read_json(settings)["statusLine"] == own
+
+
+def test_64_the_wrapped_entrys_keys_stay_and_refreshes_change_nothing(settings, store):
+    own = {"type": "command", "command": "echo hello", "refreshInterval": 30, "padding": 2}
+    write_json(settings, {"statusLine": own})
+    sw.switch_on(settings, store=store)
+    entry = read_json(settings)["statusLine"]
+    assert entry["refreshInterval"] == 30 and entry["padding"] == 2
+    assert sw.own_statusline(entry) == own
+    sw.switch_off(settings, store=store)
+    assert read_json(settings)["statusLine"] == own
+
+    def say(prompt):
+        return fc.prompt(json.loads(prompt_input(prompt)), store)
+
+    fc.statusline(figures(used=60), store)
+    assert "over half" in say("hello")["systemMessage"]
+    for _ in range(3):
+        fc.statusline(figures(used=60), store)     # a timer's refresh: the same figures
+    assert say("hello") is None
+    assert say("counter reset")["decision"] == "block"
+    fc.statusline(figures(used=60), store)
+    assert say("hello") is None
+    state = fc._read(store / f"{SID}.json")
+    assert fc.level(state) == 1 and state["announced"] == 1
 
 
 def test_the_guard_is_text_no_shell_reads_into():

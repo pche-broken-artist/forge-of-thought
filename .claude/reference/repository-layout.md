@@ -76,6 +76,15 @@ scripts/                   # forge-save / forge-pull / forge-status
                            # each by pandoc or by a model, md2video
                            # (screenplay render → video or player
                            # events),
+                           # forge-counter (the token counter of
+                           # the context window, optional, switched
+                           # on and off by each user), with its hook
+                           # hook-token-counter, its status line
+                           # statusline-token-counter and its
+                           # modules forge_counter,
+                           # forge_counter_switch and
+                           # forge_counter_wrap
+                           # (projects/token-counter),
                            # hook-walkthrough (the per-prompt hook
                            # of .claude/settings.json), hook-git
                            # (the wall between reading git and

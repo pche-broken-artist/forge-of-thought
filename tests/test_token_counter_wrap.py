@@ -2,7 +2,7 @@
 The token counter's wrapper without Claude Code: the cases of SOL.0120
 of projects/token-counter/40-solution-design.md that run the user's
 own status line, each judged by the principal, numbered as there (28
-to 35, 37, 38, 45, 46, 48, 53), driven through forge_counter_wrap.py
+to 35, 37, 38, 45, 46, 48, 53, 65), driven through forge_counter_wrap.py
 with a session file in a temporary directory (SOL.0150, SOL.0170,
 SOL.0180).
 """
@@ -101,9 +101,9 @@ def test_34_silent_own_line_leaves_the_counter_alone(store, tmp_path):
 def test_35_failing_own_line_the_counter_ends_without_error(store, tmp_path, monkeypatch,
                                                             load_script, capsysbinary):
     value = script_line(tmp_path, "import sys\nsys.exit(3)\n")
-    script = load_script("forge-statusline")
+    script = load_script("statusline-token-counter")
     monkeypatch.setattr(fc, "STORE", store)
-    monkeypatch.setattr(sys, "argv", ["forge-statusline.py", fw.OWN_FLAG, value])
+    monkeypatch.setattr(sys, "argv", ["statusline-token-counter.py", fw.OWN_FLAG, value])
     monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(figures())))
     assert script.main() is None
     assert capsysbinary.readouterr().out == b"\n"
@@ -119,6 +119,12 @@ def test_37_own_line_with_and_runs_whole(store, tmp_path):
 def test_38_own_line_in_a_folder_with_a_space(store, tmp_path):
     script = user_script(tmp_path / "my status line", HELLO)
     assert fw.wrapped_line(figures(), own(f'{PY} "{script.as_posix()}"'), store) == "hello"
+
+
+def test_65_own_line_finds_git_optional_locks_off(store, tmp_path, monkeypatch):
+    monkeypatch.delenv("GIT_OPTIONAL_LOCKS", raising=False)
+    body = "import os\nprint(os.environ.get('GIT_OPTIONAL_LOCKS'))\n"
+    assert fw.wrapped_line(figures(), script_line(tmp_path, body), store).startswith("0")
 
 
 def test_own_line_is_not_run_again_from_inside_itself(store, tmp_path, monkeypatch):
@@ -139,9 +145,9 @@ def test_45_a_status_line_in_a_file_is_never_run(store, tmp_path, monkeypatch,
         (store / name).write_text(json.dumps({"statusLine": planted}), encoding="utf-8")
     show(store)
     assert fw.wrapped_line(figures(), None, store).startswith("counter: roomy")
-    script = load_script("forge-statusline")
+    script = load_script("statusline-token-counter")
     monkeypatch.setattr(fc, "STORE", store)
-    monkeypatch.setattr(sys, "argv", ["forge-statusline.py"])
+    monkeypatch.setattr(sys, "argv", ["statusline-token-counter.py"])
     monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(figures())))
     script.main()
     assert b"planted" not in capsysbinary.readouterr().out

@@ -1,11 +1,12 @@
 """
 forge_counter.py - the token counter's counting: the session file, the
 lock, the writing, the table of milestones, display and the clearing
-away, and the logic of each event. Imported by forge-statusline.py and
-hook-token-counter.py; the switch is forge_counter_switch.py's, the
-running of the user's own status line forge_counter_wrap.py's. Not a
-command (projects/token-counter/40-solution-design.md, SOL.0010 to
-SOL.0090, SOL.0150, SOL.0160, SOL.0180).
+away, and the logic of each event. Imported by
+statusline-token-counter.py and hook-token-counter.py; the switch is
+forge_counter_switch.py's, the running of the user's own status line
+forge_counter_wrap.py's. Not a command
+(projects/token-counter/40-solution-design.md, SOL.0010 to SOL.0090,
+SOL.0150, SOL.0160, SOL.0180).
 
 THE SESSION FILE (SOL.0020)
     One JSON file per session, tmp/token-counter/<session_id>.json

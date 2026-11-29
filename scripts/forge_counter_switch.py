@@ -3,7 +3,7 @@ forge_counter_switch.py - the token counter's switch: writes the
 counter's registration into the user's settings file and takes it out
 again. Imported by forge-counter.py. Not a command
 (projects/token-counter/40-solution-design.md, SOL.0060, SOL.0150,
-SOL.0170, SOL.0180, SOL.0190).
+SOL.0170, SOL.0180, SOL.0190, SOL.0200).
 
 THE SETTINGS FILE (SOL.0060)
     The user's own .claude/settings.local.json at the engine root,
@@ -11,13 +11,16 @@ THE SETTINGS FILE (SOL.0060)
     only the counter's three entries: the status line and one hook
     group under UserPromptSubmit and PostCompact, each recognised by
     its exact command, the status line by the exact resolved path of
-    forge-statusline.py, never by a name.
+    statusline-token-counter.py, never by a name.
 
 ON
     Keeps a backup of the file as it was in tmp/token-counter/, and a
     status line the user already had inside the counter's own
     status-line command as --own, in the form forge_counter_wrap.py
-    gives it, never in a file of its own (SOL.0170). A file that is not
+    gives it, never in a file of its own (SOL.0170); the counter's
+    entry takes that entry's other keys, padding and refreshInterval
+    among them, as they were, so that the user's line keeps refreshing
+    and standing as set. A file that is not
     valid JSON is refused and left as it is; a second `on` changes
     nothing and never wraps twice.
 
@@ -81,18 +84,23 @@ def _base_command(engine=None, guarded=True):
     path in forward slashes, since statusLine takes no args and Git
     Bash consumes backslashes; through the guard, or in the earlier
     unguarded form, which is only recognised."""
-    script = (Path(engine or forge_counter.ENGINE) / "scripts" / "forge-statusline.py").resolve()
+    script = (Path(engine or forge_counter.ENGINE) / "scripts" / "statusline-token-counter.py").resolve()
     guard = f" -I -c '{GUARD}'" if guarded else ""
     return f'python{guard} "{script.as_posix()}"'
 
 
 def counter_statusline(engine=None, own=None):
     """The counter's statusLine entry, carrying the user's own entry as
-    --own when there is one (SOL.0170)."""
+    --own when there is one, and its other keys, padding and
+    refreshInterval among them, as they were: only the command is the
+    counter's (SOL.0170)."""
     command = _base_command(engine)
+    entry = {"type": "command", "command": command}
     if own is not None:
-        command += f' {forge_counter_wrap.OWN_FLAG} "{forge_counter_wrap.encode_own(own)}"'
-    return {"type": "command", "command": command}
+        entry["command"] += f' {forge_counter_wrap.OWN_FLAG} "{forge_counter_wrap.encode_own(own)}"'
+        if isinstance(own, dict):
+            entry.update({k: v for k, v in own.items() if k not in ("type", "command")})
+    return entry
 
 
 def _parse(entry, engine=None):
@@ -214,7 +222,8 @@ def switch_on(settings=None, engine=None, store=None):
         return False, SWITCH + style
     hooks = data.get("hooks", {})
     ours, own_kept, guarded = _parse(data.get("statusLine"), engine)
-    if guarded and all(_has_counter_hook(hooks.get(event), True) for event in HOOK_EVENTS):
+    current = ours and data.get("statusLine") == counter_statusline(engine, own_kept)
+    if current and all(_has_counter_hook(hooks.get(event), True) for event in HOOK_EVENTS):
         return True, SWITCH + "already on; nothing was changed."
     store.mkdir(parents=True, exist_ok=True)
     backup = store / BACKUP_FILE
@@ -225,7 +234,8 @@ def switch_on(settings=None, engine=None, store=None):
     kept = ""
     if ours:
         # never wrapped twice: the counter's status line keeps what it
-        # carries, brought to the guarded form (SOL.0190)
+        # carries, brought to the guarded form (SOL.0190) and to the
+        # keys of the entry it wraps (SOL.0170)
         data["statusLine"] = counter_statusline(engine, own_kept)
     else:
         own = data.get("statusLine")

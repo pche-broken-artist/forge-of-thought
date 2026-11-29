@@ -22,7 +22,7 @@ WHAT IT DOES
          meanwhile, stays as it is.
     It says only on or off, never a figure. The logic is
     forge_counter_switch.py's; the manual of the counter is the
-    docstring of scripts/forge-statusline.py.
+    docstring of scripts/statusline-token-counter.py.
 
 USAGE
     python scripts/forge-counter.py on

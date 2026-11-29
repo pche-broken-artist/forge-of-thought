@@ -1,7 +1,7 @@
 """
 forge_counter_wrap.py - the token counter's wrapper: runs the user's
 own status line beside the counter's part. Imported by
-forge-statusline.py and, for the form of --own, by
+statusline-token-counter.py and, for the form of --own, by
 forge_counter_switch.py. Not a command
 (projects/token-counter/40-solution-design.md, SOL.0150, SOL.0170,
 SOL.0180).
@@ -29,7 +29,10 @@ RUNNING IT
     leaves the counter's part alone; while display is hidden, the
     user's output stands alone. FORGE_COUNTER_WRAPPED in the command's
     environment keeps a command that calls the counter again from
-    running itself in a loop.
+    running itself in a loop. GIT_OPTIONAL_LOCKS=0 in the same
+    environment keeps a git the command starts from taking an optional
+    lock, such as the refresh of the index by git status, which ending
+    the command in time would leave behind.
 
 WHAT IS PRINTED (SOL.0180)
     The user's output without the control sequences of the terminal,
@@ -171,6 +174,7 @@ def run_own(entry, stdin_bytes, timeout=None):
         return ""
     env = dict(os.environ)
     env[WRAPPED] = "1"
+    env["GIT_OPTIONAL_LOCKS"] = "0"
     kwargs = {"env": env}
     if os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
