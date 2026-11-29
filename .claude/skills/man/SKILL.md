@@ -52,7 +52,9 @@ question (POS.1190).
    question meets the need. Where the need can be read two ways that
    lead to different pages, ask once, in one sentence, and wait.
 2. Read the pages chosen; where a page names a skill or a definition
-   and the detail matters, read it too. Nothing is answered from
+   and the detail matters, read it too. An article of the index's
+   Articles section is long: read its headings first, then the part
+   that answers, never the whole. Nothing is answered from
    memory: every mechanism the answer names was read in this run.
 3. Answer in plain sentences, in the conversation language: the way
    the forge has first, with what one types; then what matters to

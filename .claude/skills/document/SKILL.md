@@ -21,9 +21,10 @@ pages are taken as `ours` at a merge (POS.1690). With a slug, the target
 is that project: its root and the owning project are `projects/<slug>`,
 the pages land in `projects/<slug>/docs/`. The map is `docs-map.md`
 beside the owning project's ledger, never in `docs/`. The date is
-today's. `docs/videos/` of the engine is not the documentation's
-(POS.1540): the planner never maps it, the scripts read `docs/` without
-it.
+today's. `docs/videos/` and `docs/articles/` of the engine are not
+the documentation's (POS.1540): the planner never maps them, the
+scripts read `docs/` without them, and the index lists the articles
+(SOL.1040).
 
 1. **Plan.** Launch the agent `docs-planner` (Agent tool, type
    `docs-planner`, session model, never a model override). The task

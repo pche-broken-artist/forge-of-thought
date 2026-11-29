@@ -47,7 +47,9 @@ WHAT IT DOES
     It refuses, exit 1, the reason printed and the file untouched: a
     project, a document or a companion that does not exist; a kind
     outside created | changed | closed | removed | approved; a record
-    other than `created` without a reason; a line break in any field;
+    other than `created` without a reason, and a `created` record with
+    one, which the shape of the log leaves out; a line break in any
+    field;
     ` | `, `Action: ` or `Was: ` inside the subject, the kind, the
     reason or the action, which would break the record's fields
     (`Was` comes last and may carry them); paragraphs of `Was` are
@@ -148,6 +150,9 @@ def history(args, root):
         raise Refusal("an empty subject")
     if args.kind != "created" and not (args.reason or "").strip():
         raise Refusal(f"a {args.kind} record carries its reason")
+    if args.kind == "created" and (args.reason or "").strip():
+        raise Refusal("a created record carries no reason (templates/history.md):"
+                      " write the reason as a changed record of the same subject")
     for name in ("subject", "reason", "action"):
         check_field(name, getattr(args, name))
     check_field("was", args.was, breakers=())

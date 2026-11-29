@@ -36,8 +36,9 @@ prints them as links.
 ## The outline
 
 Five sections by the reader's journey, each a directory under
-`docs/`; `docs/videos/` is not a section of the documentation and
-is never mapped (`.claude/reference/repository-layout.md`; POS.1540).
+`docs/`; `docs/videos/` and `docs/articles/` are not sections of
+the documentation and are never mapped
+(`.claude/reference/repository-layout.md`; POS.1540).
 A section
 or a page with no material is left out, never left empty. Each page
 has one topic and one kind, how-to, explanation or reference, as the

@@ -72,6 +72,7 @@ def test_refusals_leave_the_file_untouched(project, tmp_path, run_script):
     cases = [
         ("--subject", "POS.0020", "--kind", "edited", "--reason", "x"),           # no such kind
         ("--subject", "POS.0020", "--kind", "changed"),                           # changed without a reason
+        ("--subject", "POS.0030", "--kind", "created", "--reason", "x"),          # created with a reason
         ("--subject", "POS.0020", "--kind", "changed", "--reason", "a | b"),      # breaks the fields
         ("--subject", "POS.0020", "--kind", "changed", "--reason", "Was: x"),     # a field marker in the reason
         ("--subject", "POS.0020", "--kind", "changed", "--reason", "two\nlines"),  # a line break

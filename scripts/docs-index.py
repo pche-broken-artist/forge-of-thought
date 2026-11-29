@@ -13,8 +13,11 @@ WHAT IT DOES
     each line the page's title linked to its relative path and the
     entry's `line` (the first sentence of its `says` where an entry
     has no `line`); before the sections, the reader paths of the map's
-    `## Paths` section, each page a link. Deterministic: the same map
-    gives the same index. No model is involved.
+    `## Paths` section, each page a link; after the sections, a
+    section Articles where `<docs-dir>/articles/` holds any: each
+    file's title linked, and its first paragraph as its line
+    (SOL.1040). Deterministic: the same map and the same articles
+    give the same index. No model is involved.
 
     The index is a derivation of the map and never edited by hand:
     change the map (through the planner) and run this script again.
@@ -70,7 +73,7 @@ def first_sentence(text):
     return text
 
 
-def render(front, entries, paths, map_rel, date, version):
+def render(front, entries, paths, map_rel, date, version, articles=()):
     out = []
     out.append("---")
     out.append(f"generated: {date}")
@@ -121,6 +124,15 @@ def render(front, entries, paths, map_rel, date, version):
                 line += f": {says}"
             out.append(line)
         out.append("")
+    if articles:
+        out.append("## Articles")
+        out.append("")
+        for rel, title, says in articles:
+            line = f"- [{title}]({rel})"
+            if says:
+                line += f": {says}"
+            out.append(line)
+        out.append("")
     out.append("The map these pages are generated from, with every page's inputs,")
     out.append(f"is `{map_rel}`. This index is derived from it by")
     out.append("`scripts/docs-index.py` and never edited by hand.")
@@ -145,7 +157,7 @@ def main(argv):
     docs.mkdir(parents=True, exist_ok=True)
     map_rel = map_path.as_posix()
     out = render(front, entries, docs_map.reader_paths(text), map_rel, a.date,
-                 docs_map.intent_version(map_path))
+                 docs_map.intent_version(map_path), docs_map.articles(docs))
     (docs / "README.md").write_text(out, encoding="utf-8", newline="\n")
     print(f"{len(entries)} entries, index written to {docs / 'README.md'}")
     return 0
