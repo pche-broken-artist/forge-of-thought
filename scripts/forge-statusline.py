@@ -79,7 +79,8 @@ def short(text, n):
 
 
 def temp(name):
-    return Path(tempfile.gettempdir()) / f"forge-statusline-{re.sub(r'[^\w-]', '', name)}.json"
+    safe = re.sub(r"[^\w-]", "", name)   # outside the f-string: Python before 3.12 refuses a backslash inside its braces
+    return Path(tempfile.gettempdir()) / f"forge-statusline-{safe}.json"
 
 
 def load(path):
