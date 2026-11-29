@@ -499,8 +499,9 @@ script, never loaded whole.
 Immutable documents (reviews, challenges, sources, research) are never
 edited — a source from its registration, the others from creation;
 corrections happen downstream. The one exception is POS.0220's: a
-finding of a filed report that clashes is renumbered in the report
-itself, with its record.
+finding or a challenge that clashes is renumbered in the reports that
+name it, in its `closed` record and in its Verdict line, with its
+record.
 
 ## ID scheme
 Format **`PREFIX.NNNN`**, prefixes of two or three letters; `NNNN` here, in

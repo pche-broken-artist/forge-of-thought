@@ -560,6 +560,17 @@ def reports(p, open_threads, closed_threads):
         seen.setdefault(id_, []).append("threads/")
     for t in closed_threads:
         seen.setdefault(t["id"], []).append("threads/")
+    # a finding or a challenge is defined by its heading in a report, unless
+    # the heading carries Known as: the same item, named again by a later report
+    for f in sorted(p.proj.glob("reviews/*.md")) + sorted(p.proj.glob("challenges/*.md")):
+        flines = fd.read(f).split("\n")
+        for n, line in enumerate(flines):
+            m = FND_CHECK_RE.match(line) or FND_CRIT_RE.match(line) or CHL_RE.match(line)
+            if not m:
+                continue
+            end = next((i for i in range(n + 1, len(flines)) if flines[i].startswith("#")), len(flines))
+            if not any(k.startswith("- **Known as:**") for k in flines[n + 1:end]):
+                seen.setdefault(m.group(1), []).append(p.rel(f))
     for id_, places in sorted(seen.items()):
         if len(places) > 1:
             out.append(f"- {id_} defined twice: {', '.join(places)}")

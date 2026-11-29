@@ -154,6 +154,25 @@ def test_the_wording_the_mark_had_before_is_read_for_one_release(project, run_sc
     ]
 
 
+def test_a_finding_and_a_challenge_with_one_number_are_reported(project, run_script):
+    # Two branches merged, each with a report that took the same number (POS.1640, POS.0220).
+    front = "---\ndate: 2026-03-09\nproject: fixture\n---\n\n"
+    (project / "reviews" / "2026-03-09-check-light-1000-ef56.md").write_text(
+        front + "### FND.0010 — minor — another finding of the same number\n- **Where:** here\n\n"
+        "### FND.0020 — minor — the same finding again\n- **Known as:** FND.0020, still open\n", encoding="utf-8")
+    (project / "challenges" / "2026-03-09-challenge-cto-1000-ab78.md").write_text(
+        front + "### CHL.0010 — Another challenge of the same number\n- **Severity:** minor\n", encoding="utf-8")
+    out = project.parent / "ledger-out.md"
+    assert run_script("forge-ledger", project, "--out", out).returncode == 0
+    said = [l for l in out.read_text(encoding="utf-8").splitlines() if "defined twice" in l and l.startswith("- ")]
+    assert said == [
+        "- CHL.0010 defined twice: challenges/2026-03-03-challenge-cto-1000-cd34.md, "
+        "challenges/2026-03-09-challenge-cto-1000-ab78.md",
+        "- FND.0010 defined twice: reviews/2026-03-02-critique-clarity-1000-ab12.md, "
+        "reviews/2026-03-09-check-light-1000-ef56.md",
+    ]   # FND.0020 carries Known as: the same finding named again, no clash
+
+
 def test_without_out_the_ledger_is_written_into_the_project(project, run_script):
     r = run_script("forge-ledger", project)
     assert r.returncode == 0, r.stderr
