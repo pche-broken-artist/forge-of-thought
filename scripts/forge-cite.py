@@ -13,7 +13,10 @@ that for the forge, so that nobody checks fourteen links by hand.
 
 WHAT IT DOES
     1. Reads the note, or every *.md of a bundle directory, and collects
-       every http(s) URL with the line it stands on.
+       every http(s) URL with the entry it stands in: the list item
+       with its wrapped lines and the items nested under it, and for a
+       URL in a nested item (`- URL:` under a numbered source) the
+       item it is nested in, where the source's title stands.
     2. Opens each URL once (GET, a browser-like User-Agent, redirects
        followed, the time limit per URL) and classifies it:
          ok            2xx
@@ -75,11 +78,23 @@ STOP = {"the", "and", "for", "with", "from", "that", "this", "into", "over", "th
 ITEM = re.compile(r"^\s*(\d+\.|[-*])\s")
 
 
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def stops(line):
+    """A blank line or a heading ends an entry."""
+    return not line.strip() or line.startswith("#")
+
+
 def urls_of(text):
     """[(url, entry)] in order of appearance, each URL once; the entry is
-    the list item the URL stands in, joined over its wrapped lines (a
-    source's title, author and date are on the lines above its URL), or
-    the line alone outside a list."""
+    the list item the URL stands in, joined over its wrapped lines and
+    with the items nested under it (a source's title, author and date
+    are on the lines above its URL). Where the URL stands in a nested
+    item, a source written as a numbered item with `- URL:` beneath it,
+    the entry is the item it is nested in, so that the title is in it.
+    Outside a list the entry is the line or the paragraph alone."""
     seen, out = set(), []
     lines = text.splitlines()
     for i, line in enumerate(lines):
@@ -91,10 +106,23 @@ def urls_of(text):
                 continue
             seen.add(u)
             start = i
-            while start > 0 and not ITEM.match(lines[start]) and lines[start].strip() and not lines[start].startswith("#"):
+            while start > 0 and not ITEM.match(lines[start]) and not stops(lines[start]):
                 start -= 1
+            # a nested item climbs to the item it stands under, as far up
+            # as the list goes; an indented list with no item above stays
+            while ITEM.match(lines[start]) and indent(lines[start]) > 0:
+                up = start - 1
+                while up >= 0 and not stops(lines[up]) and not (
+                        ITEM.match(lines[up]) and indent(lines[up]) < indent(lines[start])):
+                    up -= 1
+                if up < 0 or stops(lines[up]):
+                    break
+                start = up
+            level = indent(lines[start]) if ITEM.match(lines[start]) else None
             end = i
-            while end + 1 < len(lines) and lines[end + 1].strip() and not ITEM.match(lines[end + 1]) and not lines[end + 1].startswith("#"):
+            while end + 1 < len(lines) and not stops(lines[end + 1]):
+                if ITEM.match(lines[end + 1]) and (level is None or indent(lines[end + 1]) <= level):
+                    break
                 end += 1
             out.append((u, " ".join(l.strip() for l in lines[start:end + 1])))
     return out

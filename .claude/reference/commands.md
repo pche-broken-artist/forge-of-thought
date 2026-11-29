@@ -10,6 +10,7 @@ this file and carries no table of its own.
 | `/setup` | first run after cloning the engine: prepare the instance |
 | `/new-project <slug>` | scaffold a project by kind: a thought project or a library |
 | `/new-artefact <name>` | add a new kind of artefact to the forge |
+| `/new-reviewer <critic \| challenger \| check> <name>` | add a new reviewer to the forge: a lens of the critic, a persona of the challenger or a check |
 | `/import-project <git-url>` | bring an existing project into `projects/` |
 | `/forge [slug]` | the state map of a project |
 | `/forge <state> [slug]` | iterate the target artefact through its definition |

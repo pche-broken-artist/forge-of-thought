@@ -5,9 +5,10 @@ argument-hint: "[lens] [artefact|path] [project-slug]"
 
 Critic lenses live as `.claude/agents/critic-<lens>.md` — one isolated
 agent per lens, each defined by what it reads, said in its
-`description`; the roster is the scan of those files. Adding a lens
-means adding an agent file from `templates/critic-definition.md`; this command
-does not change (who creates a lens, and when: CLAUDE.md, Isolated
+`description`; the roster is the scan of those files. A lens is
+added by `/new-reviewer critic <lens>`
+(`.claude/skills/new-reviewer/SKILL.md`); this command does not
+change (who creates a lens, and when: CLAUDE.md, Isolated
 reviewers).
 
 Shared behaviour: the contract skill named in each lens file's
