@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 forge-counter.py - switch the token counter on or off for yourself
-(projects/token-counter/40-solution-design.md, SOL.0060, SOL.0170).
+(projects/token-counter/40-solution-design.md, SOL.0060, SOL.0170,
+SOL.0190).
 
 WHAT IT DOES
     on   registers the counter in your own .claude/settings.local.json
@@ -12,6 +13,10 @@ WHAT IT DOES
          the file stays as it is; a backup of the file as it was is
          kept in tmp/token-counter/. A file that is not valid JSON is
          refused and left untouched. Run twice, it changes nothing.
+         Each entry runs its script through a guard that ends
+         silently where the script is missing, as on a branch of the
+         engine without the counter; run over an earlier registration
+         without the guard, `on` brings it to the guarded form.
     off  takes the counter's entries out again and brings your own
          status line back; everything else, including what you changed
          meanwhile, stays as it is.

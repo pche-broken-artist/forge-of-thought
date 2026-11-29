@@ -3,7 +3,7 @@ forge_counter_switch.py - the token counter's switch: writes the
 counter's registration into the user's settings file and takes it out
 again. Imported by forge-counter.py. Not a command
 (projects/token-counter/40-solution-design.md, SOL.0060, SOL.0150,
-SOL.0170, SOL.0180).
+SOL.0170, SOL.0180, SOL.0190).
 
 THE SETTINGS FILE (SOL.0060)
     The user's own .claude/settings.local.json at the engine root,
@@ -29,6 +29,21 @@ OFF
     `off`, `off` writes the backup back byte for byte, and a file that
     did not exist before `on` is removed.
 
+THE GUARD (SOL.0190)
+    The registration outlives the counter's files: on a branch or a
+    commit of the engine without the counter, Python would end with
+    exit code 2 on the missing script, which Claude Code reads on
+    UserPromptSubmit as a block of every prompt. Both hooks and the
+    status line therefore run their script through GUARD, `python -I
+    -c` with the script's path as the first argument: where the file
+    exists, it is run as before, with the same input and arguments;
+    where it does not, the guard ends at once with exit code 0 and
+    prints nothing. -I keeps any module of the working folder and any
+    PYTHON* variable away. GUARD is fixed text, free of quotes, $,
+    backslashes and backticks, so that no shell reads into it; nothing
+    in it comes from the user (SOL.0180). `on` writes the guarded form
+    and replaces the earlier unguarded one; `off` recognises both.
+
 THE STYLE
     The file is written in its own style: its indentation, line
     endings, final line ending and byte-order mark.
@@ -52,15 +67,23 @@ HOOK_EVENTS = ("UserPromptSubmit", "PostCompact")
 HOOK_ARGS = ["${CLAUDE_PROJECT_DIR}/scripts/hook-token-counter.py"]
 SWITCH = forge_counter.ANSWER
 
+# The guard of SOL.0190: runs the script named by its first argument
+# when the file exists, and ends silently with exit code 0 when not.
+GUARD = ("import os,runpy,sys;a=sys.argv[1:];sys.argv=a;"
+         "a and os.path.isfile(a[0]) and runpy.run_path(a[0],run_name=__name__)")
+GUARD_ARGS = ["-I", "-c", GUARD]
+
 
 # --- the counter's entries ------------------------------------------
 
-def _base_command(engine=None):
+def _base_command(engine=None, guarded=True):
     """The counter's status-line command without --own: the absolute
     path in forward slashes, since statusLine takes no args and Git
-    Bash consumes backslashes."""
+    Bash consumes backslashes; through the guard, or in the earlier
+    unguarded form, which is only recognised."""
     script = (Path(engine or forge_counter.ENGINE) / "scripts" / "forge-statusline.py").resolve()
-    return f'python "{script.as_posix()}"'
+    guard = f" -I -c '{GUARD}'" if guarded else ""
+    return f'python{guard} "{script.as_posix()}"'
 
 
 def counter_statusline(engine=None, own=None):
@@ -73,20 +96,22 @@ def counter_statusline(engine=None, own=None):
 
 
 def _parse(entry, engine=None):
-    """(True, the user's own entry or None) for the counter's statusLine
-    entry, recognised by its exact command; (False, None) for any other."""
+    """(True, the user's own entry or None, whether guarded) for the
+    counter's statusLine entry, recognised by its exact command in
+    either form; (False, None, False) for any other."""
     if not isinstance(entry, dict) or not isinstance(entry.get("command"), str):
-        return False, None
+        return False, None, False
     command = entry["command"]
-    base = _base_command(engine)
-    if command == base:
-        return True, None
-    found = re.fullmatch(re.escape(base) + " " + re.escape(forge_counter_wrap.OWN_FLAG)
-                         + r' "([A-Za-z0-9+/=]+)"', command)
-    if not found:
-        return False, None
-    own = forge_counter_wrap.decode_own(found.group(1))
-    return (True, own) if own is not None else (False, None)
+    for guarded in (True, False):
+        base = _base_command(engine, guarded)
+        if command == base:
+            return True, None, guarded
+        found = re.fullmatch(re.escape(base) + " " + re.escape(forge_counter_wrap.OWN_FLAG)
+                             + r' "([A-Za-z0-9+/=]+)"', command)
+        if found:
+            own = forge_counter_wrap.decode_own(found.group(1))
+            return (True, own, guarded) if own is not None else (False, None, False)
+    return False, None, False
 
 
 def is_counter_statusline(entry, engine=None):
@@ -100,18 +125,21 @@ def own_statusline(entry, engine=None):
 
 
 def _counter_hook():
-    return {"type": "command", "command": "python", "args": list(HOOK_ARGS)}
+    return {"type": "command", "command": "python", "args": GUARD_ARGS + HOOK_ARGS}
 
 
-def _is_counter_hook(hook):
+def _is_counter_hook(hook, guarded_only=False):
+    """Whether a hook is the counter's: guarded, or in the earlier
+    unguarded form unless guarded_only."""
+    forms = [GUARD_ARGS + HOOK_ARGS] + ([] if guarded_only else [HOOK_ARGS])
     return (isinstance(hook, dict) and hook.get("command") == "python"
-            and hook.get("args") == HOOK_ARGS)
+            and hook.get("args") in forms)
 
 
-def _has_counter_hook(groups):
+def _has_counter_hook(groups, guarded_only=False):
     return isinstance(groups, list) and any(
         isinstance(group, dict) and isinstance(group.get("hooks"), list)
-        and any(_is_counter_hook(h) for h in group["hooks"])
+        and any(_is_counter_hook(h, guarded_only) for h in group["hooks"])
         for group in groups)
 
 
@@ -185,8 +213,8 @@ def switch_on(settings=None, engine=None, store=None):
     if data is None:
         return False, SWITCH + style
     hooks = data.get("hooks", {})
-    ours = is_counter_statusline(data.get("statusLine"), engine)
-    if ours and all(_has_counter_hook(hooks.get(event)) for event in HOOK_EVENTS):
+    ours, own_kept, guarded = _parse(data.get("statusLine"), engine)
+    if guarded and all(_has_counter_hook(hooks.get(event), True) for event in HOOK_EVENTS):
         return True, SWITCH + "already on; nothing was changed."
     store.mkdir(parents=True, exist_ok=True)
     backup = store / BACKUP_FILE
@@ -194,17 +222,25 @@ def switch_on(settings=None, engine=None, store=None):
         forge_counter.write_bytes(backup, settings.read_bytes())
     elif backup.exists():
         backup.unlink()
-    own = data.get("statusLine")
     kept = ""
-    if not ours:
-        # never wrapped twice: a status line already the counter's stays
+    if ours:
+        # never wrapped twice: the counter's status line keeps what it
+        # carries, brought to the guarded form (SOL.0190)
+        data["statusLine"] = counter_statusline(engine, own_kept)
+    else:
+        own = data.get("statusLine")
         data["statusLine"] = counter_statusline(engine, own)
         if own is not None:
             kept = " Your own status line is kept beside it."
     hooks = data.setdefault("hooks", {})
     for event in HOOK_EVENTS:
         groups = hooks.setdefault(event, [])
-        if not _has_counter_hook(groups):
+        if _has_counter_hook(groups):
+            for group in groups:
+                if isinstance(group, dict) and isinstance(group.get("hooks"), list):
+                    group["hooks"] = [_counter_hook() if _is_counter_hook(h) else h
+                                      for h in group["hooks"]]
+        else:
             groups.append({"hooks": [_counter_hook()]})
     _write_settings(settings, data, style)
     return True, (SWITCH + f"on. It counts from the next response; type `counter show` "
@@ -222,7 +258,7 @@ def switch_off(settings=None, engine=None, store=None):
     if data is None:
         return False, SWITCH + style
     hooks = data.get("hooks", {})
-    ours, own = _parse(data.get("statusLine"), engine)
+    ours, own, _ = _parse(data.get("statusLine"), engine)
     if not ours and not any(_has_counter_hook(hooks.get(event)) for event in HOOK_EVENTS):
         return True, SWITCH + "already off; nothing was changed."
     for event in HOOK_EVENTS:

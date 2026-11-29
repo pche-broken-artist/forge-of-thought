@@ -31,6 +31,10 @@ THE MANUAL
     part after it. Nothing else in your settings is touched
     (scripts/forge-counter.py says what the switch does).
 
+    Switch the counter off before you move to a branch or a commit of
+    the engine without it. Forgotten, no prompt is blocked, but the
+    status line stays empty, your own included, until you come back.
+
     The levels. roomy up to half of the context window; over half
     above half; compacted from the first compaction; compacted twice
     from the second. Each is announced to you once, on entering it;
