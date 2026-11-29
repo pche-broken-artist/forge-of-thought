@@ -74,7 +74,11 @@ file in `reviews/`.
   (`.claude/skills/forge/states/solution-design.md`, Aim), so never
   report as defects: a part whose detail is left to the file it names, a
   choice said to have had no real alternative, or a section deleted
-  because it was empty.
+  because it was empty. A SAD restates nothing of the layers it draws
+  on (`.claude/skills/forge/states/sad.md`, Aim), so never report as
+  defects: an element held by a layer above that carries its category
+  and its effect alone and cites the rest by ID, or a decision cited by
+  its ID without its wording.
 - **Testability is a recommendation, not a rule** (the same file,
   Requirement style): untestable wording goes in the Recommendations
   section, never as a finding.
