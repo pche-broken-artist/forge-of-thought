@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 715203508958f803
+inputs-hash: 86a6a6ddf85142cb
 inputs:
   - projects/forge/10-intent.md#POS.0790
   - projects/forge/10-intent.md#POS.0800
@@ -20,382 +20,245 @@ inputs:
 
 # Another model family
 
-A model of another family is the forge's calibration point outside
-its own model: a model with different priors, asked the same
-question as Claude and answering on its own. This page explains why
-the forge reaches such a model, how it is reached and how its answer
-is kept independent. It is written for whoever uses the forge,
-extends it or evaluates it.
+Another model family is a calibration point outside the one family of
+models the forge otherwise runs on. This page is for anyone who uses,
+extends or evaluates the forge. It explains why the forge reaches a
+model of another family, how it reaches it, and how that model's
+answer is kept independent of Claude's.
 
 ## What it is
 
-Claude writes with the [principal](../reference/glossary.md) (the
-person whose thinking is being forged). The critic and the
-challengers read what was written; the page
-[The isolated reviewers](isolated-reviewers.md) describes them. The
-author, the critic and the challengers share one model family. What
-that family systematically cannot see, none of them will find.
-Agreement between the reviewers is therefore never treated as
-validation. It means only that what they read is consistent under
-one set of priors. The reviewers are isolated, and isolation is not
-independence.
+The author, the critic and the challengers share one model family.
+What that family systematically cannot see, none of them will find.
+The critic and the challengers are
+[isolated reviewers](isolated-reviewers.md): each runs as a subagent
+(a separate run of the model that sees nothing of the conversation).
+Isolation is not independence. Agreement between reviewers of one
+family only means that the artefact is consistent under one set of
+assumptions.
 
-The calibration point lies outside the family. It is a review by
-humans or by a model of a different family, invited at the
-principal's discretion.
+The calibration point lies outside, in one of two forms:
 
-The forge's word for a model that answers a question is an engine.
-The model Claude itself runs on is the first engine. A model of a
-different family is a second engine. It is one row of a table in the
-engine script, and the row names the engine's own command-line tool.
-The table has one row today: `antigravity`, reached by its tool
-`agy`.
+- review by humans;
+- a model of a different family.
 
-Where several engines answer one question, Claude lays the answers
-side by side with the engines named, and the principal weighs them.
-Agreement is consistency and never validation. Difference is spelled
-out.
+Either is invited at the discretion of the principal (the person whose
+thinking is forged).
+
+An **engine** is a tool that runs such a model. The forge reaches every
+engine over one link. The first job on the link is
+[the research](the-research.md). Reviewers on the link are intended:
+a persona of the challenger or a lens of the critic could be sent to
+another engine. They are not built.
 
 ## How it works
 
-### One link, over the engine's own tool
+### The link
 
-The forge reaches a model of another family through one link. One
-script (`scripts/forge-engine.py`) runs one
-[packet](../reference/glossary.md) (a folder that holds the whole
-context of one run) on an engine of its table and brings the answer
-back as a note. The page [Scripts](../reference/scripts.md) lists
-the script and its options. A new engine is one more row of the
-table; the page [Add an engine](../extend/add-an-engine.md) shows
-how one is added.
+One script, `scripts/forge-engine.py`, runs one packet on an engine of
+its table and brings the answer back as a note. A packet is a folder
+whose file `packet.md` holds the whole context of the run. The table
+has one row per engine, and its one row today is `antigravity`, run
+over the engine's own command-line tool, `agy`. How a row is added is
+on the page [Add an engine](../extend/add-an-engine.md).
 
-The link runs over the engine's own command-line tool:
+What belongs to the user and what belongs to the forge is divided:
 
-- The login belongs to the principal. It is made once, outside the
-  forge, in the engine's own tool.
+- The login is the user's. It is made once, outside the forge, in the
+  engine's own tool.
 - How the tool is installed and signed in is said by the tool's own
   documentation.
-- The forge asks only that the tool is on PATH.
+- The forge asks only that the tool is on PATH. Where a bug of the
+  tool is known, the script also refuses a version below the one that
+  is free of it.
 - The forge carries no key, no account and no configuration of who
   connects.
 
-The forge names engines and tiers, never models or versions. An
-engine is named by its row of the table, such as `antigravity`. A
-tier is named by its word where a model is overridden. The version
-belongs to the tool and is resolved at the call.
+The forge names engines and tiers, never versions. A name therefore
+always means the newest of its kind, and the tool resolves the version
+at the call.
 
-### Where the engine works
+### The place and the profile
 
-The engine works in the packet folder and nowhere else. The folder
-holds `packet.md`, the whole context of the run:
+The engine works in the packet folder, under the engine's working
+folder `tmp/` of the forge. It never works at the forge's root. The
+root holds hooks and an instance file (the facts of one installation),
+which the engine must not see or execute.
 
-- the [card](../reference/glossary.md) (one question of a research
-  plan)
-- the agent's brief
-- the shape of the note that is asked for
-- the notes attached to the run
+The place alone locks nothing, because an engine with its tools
+allowed reads any path on the disk. The script therefore gives the
+engine a profile of its own for the run. The profile holds these rules:
 
-The command that asks for the run composes the packet from the
-research skill (`.claude/skills/research/SKILL.md`). The engine is
-given that folder as its workspace and runs in it. The folder lies
-under `tmp/` (the forge's working folder), where the run stays
-traceable. The engine never works at the forge's root. The root
-holds the forge's [hooks](../reference/glossary.md) and its instance
-file (the file that holds the facts of one installation), and an
-engine must neither see nor execute them.
+| Action of the engine | Rule |
+|---|---|
+| Reading the web | allowed |
+| Running the shell | denied |
+| Writing a file | denied |
+| Reading the forge's tree outside `tmp/` | denied |
+| Reading the folder where the first engine's notes wait | denied |
 
-The place alone locks nothing. The script therefore gives the engine
-a profile of its own for the run. The profile is a copy of the
-principal's own settings for the engine with permission rules added:
+The user's own settings stay untouched. The profile stays in the run
+folder as the record of what the engine was given.
 
-- allowed: the web
-- denied: the shell
-- denied: every write of a file
-- denied: the reading of every entry of the forge's root but `tmp/`
-- denied: the reading of the run's hold folder, where the first
-  engine's notes wait
+### The run
 
-The paths are computed from where the script lies. The engine is
-started under that profile. A deny rule holds while every tool call
-is allowed, the shell is refused, the engine's own web tools work
-and the login is found. The principal's own settings are not
-touched. The profile stays in the run folder as the record of the
-run.
+1. The script notes a fingerprint of every file of the packet.
+2. It runs the engine once, without a conversation and with a time
+   limit. Every tool call is allowed, the engine's sandbox is on, and
+   the profile's denials hold all the same.
+3. It compares the folder with the fingerprint. A run that changed or
+   added anything is refused, and nothing is filed.
+4. It reads the engine's answer. An empty answer is a failure, even
+   where the engine reports success.
+5. It writes the answer as a note. The front-matter names the engine,
+   the model word, the usage and the run.
 
-Every tool call of the engine is allowed, and the engine's sandbox
-contains what the engine does.
+The command that started the run then files the note, enters it in the
+index and remakes the ledger (the file of the project's state, made
+from its documents). The options of the script are on the page
+[Scripts](../reference/scripts.md).
 
-### What one run does
+### A second engine in a research
 
-Read-only is verified, never trusted. One run of the script goes in
-this order:
+A deep research may take a second engine by name. How to ask for one is
+on the page [Research a topic](../use/research-a-topic.md). The engine
+has two tasks:
 
-1. The script finds the engine's tool on PATH and checks its
-   version. Where a bug is known below a version, it refuses a tool
-   below that floor.
-2. It records a fingerprint of every file in the packet folder.
-3. It starts the engine once, non-interactively and with a time
-   limit, with one sentence: read `packet.md`, do exactly what it
-   says, give the whole note as the final message and write no file.
-4. It compares the folder with the fingerprint. A run that changed
-   or added anything is refused, and nothing is filed.
-5. It reads the engine's envelope (the wrapper around the answer
-   that carries the status and the usage). The status must say
-   success and the answer must not be empty. An empty answer is a
-   failure, also where the tool ended without an error.
-6. It writes the answer as a note.
+- It reads the draft plan before the walkthrough (the working through
+  of a list with the principal, one item per message) and says what the
+  plan misses. Its additions are shown beside Claude's draft and marked
+  as the engine's. Claude takes none of them on its own judgement.
+- It answers every card (one question of the plan) in full, on the same
+  packet as Claude's own research agent.
 
-The envelope is saved beside the packet for inspection. The run
-folder is kept and never cleaned.
+In the synthesis the two whole answers stand side by side, each with
+its engine named, and the principal weighs them. Agreement is
+consistency, never validation. Difference is spelled out.
 
-The note is the engine's text with these fields put into its
-front-matter:
+An engine that is named but cannot be used is said in one sentence,
+with the script's reason. The research goes on without it, and the
+bundle (the folder of the research) records the deviation.
 
-- `engine`: the row of the table the run used
-- `model`: the model word the envelope or the call gave, else
-  `engine default`
-- `usage`: what the engine reports it used
-- `run`: the packet folder of the run
-- `status`: `immutable`
+An engine's quota is spent one or two runs at a time, and the time of
+its reset is said plainly.
 
-The forge never chooses a model by default. A model word given at
-the call is passed to the engine and recorded. The script writes the
-note and nothing more. The command that asked for the run files it.
+### Independence
 
-### Where it is used today
+Independence is measured, never assumed. It is kept in two ways:
 
-The research is the first job on this link; the page
-[How a research is made](the-research.md) explains how a research
-runs. A deep research may take a second engine beside the session
-model (the model the conversation with Claude runs on). The second
-engine is asked for by name at the call, as the page
-[Research a topic](../use/research-a-topic.md) shows. It is not the
-default of a deep research, and a research on the session model
-alone stays a deep research.
+- **The notes are held apart.** The note of Claude's agent waits in a
+  folder the engine may not read. It moves into the bundle only when
+  the second engine's note of that card has returned, or when the card
+  is closed with one engine only.
+- **What they share is counted.** Before filing, `scripts/forge-cite.py`
+  counts the URLs and the longer sentences that the two notes of a card
+  have in common.
 
-The second engine does two things:
+The script calls the two notes of a card dependent in either of two
+cases:
 
-- It reads the draft plan before the
-  [walkthrough](../reference/glossary.md) of the plan (the
-  conversation in which the principal decides a list one item at a
-  time) and says what the plan misses. Its additions are shown
-  beside Claude's draft and marked as the engine's additions. Claude
-  takes none of them by its own judgement.
-- It takes every card whole, on the same packet as the first
-  engine. Two full answers to one question can then be laid side by
-  side.
+- They share more than half of the URLs of the note with fewer URLs.
+- They share more than a third of the longer sentences of the note with
+  fewer of them.
 
-The first engine answers a card through a
-[subagent](../reference/glossary.md) (a separate agent that Claude
-starts for one job) with web access. The subagent is given the
-packet's text and the path of its folder.
+A longer sentence is one of more than sixty characters. A card's own
+text, quoted by both notes, therefore counts little.
 
-A deep research is filed as a bundle: one folder with the plan at
-its head and one note per card per engine, named
-`<card>.<engine>.md`. In the synthesis of the research the answers
-stand side by side with the engine named. Agreement is consistency
-of two families reading the same web. It is stronger than the
-agreement of one family and still never validation.
+A note written from the other engine's, rather than from the web, goes
+back to its agent once the other note is out of its reach. Otherwise
+the synthesis says that it is no second voice.
 
-An engine that is named and cannot be used does not stop the
-research. Claude says so in one sentence with the script's reason,
-the research goes on as without the engine, and the bundle records
-the deviation. The engine is never passed over in silence, and no
-question is asked in the middle of the run. The script refuses, each
-time with its reason, when:
-
-- the engine's tool is not on PATH
-- the tool's version is below the floor
-- the packet folder holds no `packet.md`
-- the run changed its folder
-- the envelope cannot be read or the answer is empty
-
-One engine's quota is a budget of the research day. It is spent one
-or two runs at a time, never six at once, and the time of its reset
-is said plainly.
-
-The reviewers on this link are intended and not built. The intention
-is that a challenger persona or a critic lens may be sent to another
-engine over the same link, as a reviewer with genuinely different
-priors. What would be composed is the forge's own persona and
-contract. The engine would read the project from disk as a subagent
-does. The report would be scanned for instance values and checked
-for its shape before the command numbers it and files it unchanged.
-The engine would be named at the call. The mechanics are built for
-the research alone.
-
-### How independence is kept and measured
-
-Independence is measured, never assumed. Two things serve it.
-
-The first is the order of filing. The first engine's note of a card
-is written to a hold folder of the run, and the second engine's
-profile denies the reading of that folder. The note moves into the
-bundle only when the second engine's note of that card has returned,
-or when the card is closed with one engine.
-
-The second is a count. Before the notes are filed, the citation
-script (`scripts/forge-cite.py`) takes every card that has a note
-from more than one engine and counts:
-
-- the URLs the notes share
-- the longer sentences the notes have in common (over sixty
-  characters; the card's own text, quoted by both notes, then counts
-  little)
-
-It prints the counts with a verdict and touches no network. A second
-engine's note that shares most of its sources or a third of its
-sentences with the first engine's note was written from that note
-and not from the web. Such a note goes back to its agent once, when
-the other note is out of its reach. Otherwise the synthesis says
-that the note is no second voice. Nothing is written into a note;
-what the count finds goes into the synthesis.
+```mermaid
+flowchart TD
+    P["one packet per card"] --> A["Claude's agent"]
+    P --> B["second engine"]
+    A --> H["note held out of reach"]
+    B --> N["note returned"]
+    H --> M["shared URLs and sentences counted"]
+    N --> M
+    M -->|independent| S["both answers in the synthesis, side by side"]
+    M -->|dependent| R["sent back, or said to be no second voice"]
+```
 
 ## Why
 
-**Why a model of another family.** Reviewers of one family share
-what that family cannot see. Their agreement shows consistency under
-one set of priors and nothing more. Two families reading the same
-web agree more strongly than one family does. Their agreement is
-still not validation, and the principal remains the one who weighs
-the answers.
-
-**Why engines and tiers, never versions.** A name then always means
-the newest of its kind. When a new version arrives, nothing in the
-forge changes, and everything that ran on that name runs on the new
-one.
-
-**Why the login belongs to the principal and the forge carries no
-key.** The reason is not recorded.
-
-**Why a command-line tool and not a library or a server.** A library
-is a model without tools, and it needs a key, which the forge must
-not carry. A server would be the same call of the command-line tool
-with one more layer over it, and its answer would return through the
-model. The command-line tools of four engines share the shape of one
-non-interactive run, and each further engine is a row to add when it
-is wanted.
-
-**Why no skill on the other engine's side.** The research skill is
-the one owner of the agent's rules, and the rules travel in the
-packet word for word. A skill installed in the engine would be a
-second place for them.
-
-**Why the engine never works at the forge's root.** The root holds
-the hooks and the instance file, which an engine must neither see
-nor execute. Under `tmp/` the run stays traceable.
-
-**Why a profile for the run.** The place of a run alone locks
-nothing. With every tool call allowed, the engine reads any path on
-the disk. The sandbox restrains the terminal, not the reading. The
-engine takes its permission rules from the principal's settings
-alone, and the forge never writes those. A profile of its own gives
-the run its rules and leaves the principal's settings untouched. The
-price is one shape of settings to know for each engine.
-
-**Why every tool call is allowed.** A run with nobody to ask (a
-headless run) denies a tool call it cannot ask about and returns
-nothing. Allowing every call is the only way such a run reads at all
-in a folder the engine does not trust. The engine's sandbox contains
-the calls, and the profile denies what the run must not reach.
-
-**Why the second engine is asked for by name.** How much time and
-money a research is given is the principal's choice, made at the
-call.
-
-**Why both engines do the whole work.** The engines do not split
-roles (one searching and the other reasoning). Two halves cannot be
-compared. Both engines do the full work on every card, from one
-packet, and the answers can then be laid side by side.
-
-**Why independence is measured.** An engine with its tools allowed
-reads any path on the disk that its profile does not deny. The place
-of a run therefore says nothing about what the engine read. The hold
-folder and the order of filing keep the first answer out of reach,
-and the count shows what the two notes share.
-
-**Why the quota is spent one or two runs at a time.** An engine
-reports its usage after a run and never before. Its quota is
-therefore unknowable before a run.
+- **Why another family at all.** Reviewers of one family share its
+  blind spots, so their agreement shows consistency and nothing more.
+  Two families that read the same web give a stronger consistency than
+  one family does, and still no validation.
+- **Why both engines do the whole work.** A split of roles, in which
+  one engine searches and the other reasons, gives two halves. Two
+  halves cannot be compared. Two full answers to one question can be
+  laid side by side.
+- **Why one packet for both.** The answers compare only if the question
+  was the same.
+- **Why no skill on the other engine's side.** The rules of the agent
+  have one owner, the forge's own definition, and they travel in the
+  packet word for word. A skill installed in the engine would be a
+  second place for them.
+- **Why a command-line tool.** A library is a model without tools, and
+  it needs a key that the forge must not carry. An MCP server (a server
+  that offers tools to a model) would make the same command-line call,
+  with the answer returning through the model. The command-line tools
+  share one shape of a run without a conversation.
+- **Why a profile for each run.** The place of the run does not keep an
+  engine from reading elsewhere on the disk. The price is one shape of
+  settings to know per engine.
+- **Why every tool call is allowed.** A run that cannot ask denies the
+  calls it would have to ask about, and it returns nothing. The
+  sandbox contains what is allowed.
+- **Why read-only is verified.** What an engine was told it may do is
+  not trusted as proof of what it did.
+- **Why engines are named and versions are not.** When a new version
+  arrives, nothing in the forge changes. Everything that ran on that
+  name runs on the new version.
+- **Why the second engine is asked for by name.** How much time and
+  money a research is given is the choice of the person, made at the
+  call. A research on Claude's model alone is still a deep research.
+- **Why a few runs at a time.** An engine reports its usage after a run
+  and never before, so what is left of its quota cannot be known
+  beforehand.
 
 ## A worked example
 
-The principal asks for a deep research and names `antigravity` as
-the second engine. Before the walkthrough of the plan, `antigravity`
-reads the draft and says what it misses. The plan the principal
-confirms has a card of this kind:
+The project `my-project` has a deep research with a card that asks how
+teams keep a shared glossary current. The second engine is
+`antigravity`.
 
-> Card 1. Which open standards describe the exchange of calendar
-> data, and which of them is the most widely implemented?
+1. Claude's agent and the second engine get the same packet.
+2. The agent's note returns first and waits out of the engine's reach.
+3. The second engine's note returns. The run changed nothing in its
+   folder, so the note is accepted.
+4. The two notes are measured:
 
-One packet is composed for the card, and both engines answer it
-whole:
+   | What is counted | First note | Second note | Shared | Dependent when shared is more than |
+   |---|---|---|---|---|
+   | URLs | 12 | 10 | 2 | 5 |
+   | Longer sentences | 40 | 36 | 1 | 12 |
 
-```
-        tmp/research/<run>/card-1/packet.md
-        one packet, the same for both engines
-               |                         |
-      first engine                 second engine
-      a subagent of the            antigravity, over agy,
-      session model                under its own profile
-               |                         |
-      note waits in                note returns
-      tmp/research/<run>/hold/     to the command
-               |                         |
-               +------------+------------+
-                            |
-        shared URLs and sentences counted
-                            |
-        both notes filed in the bundle:
-        card-1.<first-engine>.md  card-1.antigravity.md
-```
+   Neither limit is passed: the notes are independent.
+5. The synthesis sets the two answers side by side. Both say that a
+   named owner helps, which is consistency. One recommends a review at
+   a fixed interval and the other a review at every change. That
+   difference is spelled out for the principal.
 
-Before the notes are filed, the count prints one line for the card:
-
-```
-card-1: antigravity / <first-engine>: shared URLs 2/11, identical sentences 0/38, text ratio 0.06  independent
-```
-
-The line reads as follows:
-
-- `shared URLs 2/11`: two URLs stand in both notes, and the note
-  that cites fewer cites eleven. More than half would make the
-  verdict `dependent`.
-- `identical sentences 0/38`: no longer sentence stands in both
-  notes, and the note that has fewer has thirty-eight. More than a
-  third would make the verdict `dependent`.
-- `text ratio 0.06`: how alike the two texts are as a whole. It is
-  printed and does not enter the verdict.
-- `independent`: the verdict.
-
-Both notes are filed. The synthesis lays the two answers to the card
-side by side with the engines named. Where they agree, the agreement
-is consistency. Where they differ, the difference is spelled out.
-
-The other outcome looks like this:
-
-```
-card-1: antigravity / <first-engine>: shared URLs 9/11, identical sentences 17/38, text ratio 0.61  dependent
-```
-
-Here the second engine's note was written from the first engine's
-note and not from the web. It goes back to its agent once, with the
-first engine's note out of its reach. Otherwise the synthesis says
-that the card has no second voice.
+Had the notes shared 8 of the 10 URLs, the limit of 5 would be passed.
+A second note written from the first would then go back to its agent,
+or the synthesis would say that it is no second voice.
 
 ## See also
 
 - [How a research is made](the-research.md): the research, the first
   job on this link.
-- [The isolated reviewers](isolated-reviewers.md): the reviewers of
-  one family and why their agreement is not validation.
+- [The isolated reviewers](isolated-reviewers.md): the reviewers of one
+  family and why their agreement is not validation.
 - [Research a topic](../use/research-a-topic.md): a research with
   `--engine`.
-- [Add an engine](../extend/add-an-engine.md): adding an engine as
-  one row of the table.
+- [Add an engine](../extend/add-an-engine.md): adding an engine as one
+  row of the table.
 - [Scripts](../reference/scripts.md): the engine script and the
   citation script, their options.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

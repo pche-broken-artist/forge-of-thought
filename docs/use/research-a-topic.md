@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 7b35a56bbb0eec06
+inputs-hash: c49196d2839dd876
 inputs:
   - .claude/skills/research/SKILL.md
   - templates/research-plan.md
@@ -14,195 +14,199 @@ inputs:
 
 # Research a topic
 
-`/research` gets you a planned, checked and indexed research on a
-topic, quick or deep, on one model family or two. This page is for
-you as the principal (the person whose thinking is being forged) when
-you want what the world already knows about a question, grounded in
-cited sources, before you write or change an artefact. Terms of the
-forge are in the [Glossary](../reference/glossary.md).
+This page shows how you get a planned, checked and indexed research
+with `/research`, quick or deep, on one model family or two. It is
+for you as the principal, the person whose thinking is being forged,
+when an artefact of your chain needs grounding in what the world has
+already solved.
 
 ## When to use it
 
-Use it when you do not want to reinvent what others have solved. The
-quality of a research comes from its plan, not from the searching, so
-the plan is shown to you and confirmed by you before anything is
-searched.
+Use it when a question, a position or a design should rest on sources
+you can inspect, not on what Claude remembers. The quality of a
+research is made by its plan, so the plan is shown and confirmed
+before anything is searched.
 
-Choose the depth by what will rest on the answer.
+There are two depths:
 
-- `--quick`: one question is to be answered and cited.
-- `--deep`: a position, a layer of the chain or a design will rest on
-  the answer.
-- `--deep --engine antigravity`: as deep, with a second engine of
-  another model family beside Claude.
+- `--quick`: one card, one question, answered on the session model
+  alone and filed as one note. The session is the running
+  conversation with Claude. Use it where one question is to be
+  answered and cited.
+- `--deep`: a plan of several cards and a bundle with a synthesis.
+  Use it where a position, a layer of the chain or a design will rest
+  on the answer.
+- `--deep --engine antigravity`: the same, with a second engine of
+  another model family, which reads the draft plan and answers every
+  card on the same packet. A packet is the whole context one run
+  receives.
 
-Without a depth word Claude proposes one with its reason, and you
+If you give no depth, Claude proposes one with its reason, and you
 decide.
 
 ## The command
 
 ```
-/research [--quick | --deep [--engine <name>]] <topic> [slug]
+/research --deep --engine antigravity <topic> [slug]
 ```
 
-For example:
+The whole form is `/research [--quick | --deep [--engine <name>]]
+<topic> [slug]`. The last word is the project slug, if it names one of
+your projects. `--quick` takes no `--engine`. The option `--engine`
+can be repeated for a third engine.
+
+For a quick research:
 
 ```
-/research --deep --engine antigravity how teams keep decision logs my-project
+/research --quick <topic>
 ```
-
-The last word is the project slug when it names a project; the rest is
-the topic. A quick research takes no `--engine`. The only engine
-today is `antigravity`; what it needs on the machine is on
-[Install what the forge needs](../start/install.md).
 
 ## What happens
 
-1. **Claude asks what the plan needs.** It asks what the research
-   serves and what you already know or want left out, one question per
-   message. It reads the indexes of the project's earlier research and
-   sources and names the notes and sources it will build on. You
-   should now see the notes and sources named, and nothing searched.
-2. **Claude drafts the plan.** The plan holds the purpose, the
-   perspectives, the assumptions with a premortem, what is left out
-   and the cards. Each card is one question with why it matters, what
-   would answer it, where to look, a disconfirming query (a search
-   written to find the opposite of what is expected) and a stop rule.
-   You should now see the draft plan, with the proposed depth where
-   you gave none. A quick research shows its one card with the verdict
-   line `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark` at
-   this point, before anything is searched.
-3. **The second engine reads the draft** (only with `--engine`). Its
-   additions to the plan are shown beside the draft and marked as the
-   engine's. Claude takes nothing into the plan on its own judgement.
-   You should now see the engine's additions apart from the draft.
-4. **You walk the plan.** The walkthrough takes one item per message,
-   perspectives first, then the cards. `(m)odify` is the normal
-   verdict on a card. Nothing is searched and nothing written until
-   you confirm. On your word the bundle is born with its plan. You
-   should now see the folder `research/YYYY-MM-DD-<topic>/` with
-   `00-plan.md` in it.
-5. **Claude dispatches the cards.** It tells you the models and the
-   number of runs before it starts. Each card is searched apart from
-   the conversation, so a searcher sees the card and its attached
-   notes and nothing else. With a second engine, it answers every
-   card on the same packet. You should now see one note per card per
-   engine arrive.
-6. **Every note is checked before it is filed.** Claude checks the
-   note against its shape and scans it for facts of the instance.
-   Then it opens every URL the note cites:
+1. Claude asks what the research serves and what you already know or
+   want left out. It asks one question per message. It reads the
+   indexes of your sources and research and names the notes and
+   sources the plan will build on. You should now see a list of those
+   notes and sources, and nothing has been searched.
+
+2. Claude drafts the plan. The plan holds a purpose, the perspectives
+   it is read from, the assumptions with a premortem (an answer to
+   "the research is done and missed the most interesting thing: what
+   was it?", marked as Claude's own), what is left out, and the cards.
+   Each card is one question with why it matters, what would answer
+   it, where to look, a disconfirming query (a search written to find
+   the opposite of what is expected) and a stop rule. You should now
+   see the draft plan.
+   A quick research shows its one card with the verdict line before
+   anything is searched, and goes on at step 6.
+
+3. With a second engine, that engine reads the draft plan and says
+   what it misses. Claude says the models and the size of the run
+   before it starts. You should now see the engine's additions beside
+   the draft, marked as the engine's. Nothing is taken into the plan
+   by Claude's own judgement.
+
+4. You walk through the plan: the perspectives first, then the cards,
+   then the rest, one item per message. Each closes with the verdict
+   line `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`.
+   `(m)odify` is the normal verdict on a card. Nothing is written
+   until you confirm. On your word the bundle
+   `research/YYYY-MM-DD-<topic>/` is born with its plan, as
+   `00-plan.md`. You should now see that file with the status
+   `draft`.
+
+5. Claude tells you the models and the number of runs before it
+   dispatches. Each card is then searched apart from the
+   conversation: the run sees only its packet. With two engines, the
+   cards run on both. You should now see the notes come back, one per
+   card per engine.
+
+6. Every note is checked before it is filed. Claude checks it against
+   its shape and scans it for facts of your own installation. Then
+   every URL it cites is opened with:
 
    ```
    python scripts/forge-cite.py <note>
    ```
 
-   A note with a dead or mismatched citation goes back once. A note
-   that comes back still failing is filed as it is, and the synthesis
-   names every finding resting on it as without support. With two
-   engines, Claude then measures how independent the two notes of each
-   card are:
+   A note with a dead or mismatched citation is sent back once. A
+   note that comes back still failing is filed as it is, and the
+   synthesis names every finding that rests on it as without support.
+   You should now see a count of ok, dead, unverifiable and mismatched
+   links for each note.
+
+7. With two engines, the independence of the two notes of each card
+   is measured with:
 
    ```
    python scripts/forge-cite.py --independence <bundle>
    ```
 
-   A note written from the other engine's note goes back once, or the
-   synthesis says it is no second voice. You should now see each note
-   filed with its citations checked.
-7. **Claude writes the synthesis.** It is made from the notes alone,
-   with the independence stated per card and Claude's own view last
-   and apart. You should now see the synthesis in `00-plan.md`, which
-   is immutable from then on. A second round is possible only for gaps
-   the notes name, on your word; there is no third.
-8. **Claude indexes the bundle.** One entry is written in
-   `research/00-INDEX.md`, with the question, the answer in short and
-   when to consult it. The ledger (the state of the project, made
-   from its documents at read time) is remade. You should now see the
-   new entry in the index.
+   A second note that shares most of its sources or a third of its
+   longer sentences with the first was written from it, not from the
+   web. It goes back once, or the synthesis says it is no second
+   voice. You should now see a verdict for each card.
 
-A quick research is one card answered on the session model alone (the
-model Claude runs on in your conversation). It has no plan review, no
-second engine and no synthesis. It is filed as one note
-`research/YYYY-MM-DD-<topic>.md`. The card before the search, the
-note's shape and the citation check of step 6 hold for it as for a
-deep one.
+8. Claude writes the synthesis from the notes alone, in the second
+   part of `00-plan.md`. It states the independence per card and puts
+   Claude's own view last and apart, marked as its own. You should now
+   see the synthesis, and the bundle is closed as immutable. A second
+   round happens only for gaps the notes name, on your word. There is
+   no third.
+
+9. Claude adds one entry for the bundle to `research/00-INDEX.md`,
+   with the question, the answer in short and when to consult it, and
+   remakes the ledger. You should now see the entry in the index.
 
 ## What you have afterwards
 
-- A deep research is a bundle `research/YYYY-MM-DD-<topic>/` with the
-  plan and the synthesis at its head and one note per card per engine.
-  The shape of a note, a bundle and its plan is on
-  [Research note and bundle](../reference/research-bundle.md).
-- A quick research is one note.
-- One index entry and a remade ledger.
-- A report from Claude that leads with what the research says and
-  where the engines differ. A change it suggests to an artefact is
-  proposed through `/forge <state>` and never made silently.
-- A run folder `tmp/research/<run>/`, kept for inspection. It is no
+- A bundle `research/YYYY-MM-DD-<topic>/`. Its head is `00-plan.md`
+  with the plan and the synthesis. Beside it stands one note per card
+  per engine, named `<card>.<engine>.md`. A quick research is a
+  single note `research/YYYY-MM-DD-<topic>.md`. The shape of both is
+  on the page [Research note and bundle](../reference/research-bundle.md).
+- One entry in the research index.
+- A report in the conversation. It leads with what the research says
+  and where the engines differ, not with a literature review. A
+  change it suggests to an artefact is proposed through
+  `/forge <state>`, never made silently.
+- The run folder `tmp/research/<run>/`, kept for inspection. It is no
   source of truth.
 
-Research is immutable once filed. Why it is kept so is on
-[Sources and research](../about/sources-and-research.md), and why it is
-planned before it is searched is on
-[How a research is made](../about/the-research.md).
+Everything is written in English.
 
 ## If something goes wrong
 
-- **A named engine cannot be used** (not on PATH, not signed in, quota
-  spent): Claude says it in one sentence with the script's reason, and
-  the research goes on without it. The bundle records the deviation.
-  Claude does not ask you in the middle of the run.
-- **A second engine's run fails for one card:** the card goes on with
-  Claude's note alone, and the bundle records it.
-- **A citation is dead or mismatched:** the note goes back to be made
-  again once. If it still fails, it is filed as it is and the synthesis
-  says what rests on it without support.
-- **The two notes of a card are not independent:** the note marked as
-  written from the other goes back once, or the synthesis says it is no
-  second voice. What a second engine is and how independence is
-  measured is on [Another model family](../about/another-model-family.md).
+- An engine you named cannot be used (not on PATH, not signed in,
+  quota spent). Claude says so in one sentence with the script's
+  reason, and the research goes on without it. The bundle records the
+  deviation in its plan, and Claude does not stop to ask. What a
+  second engine needs on the machine is on
+  [Install what the forge needs](../start/install.md).
+- A second engine's run fails for one card. Claude says the reason,
+  and that card goes on with the session model's note alone.
+- A note has a dead or mismatched citation. It goes back once. If it
+  still fails, it is filed as it is and the synthesis names the
+  findings that rest on it as without support.
+- A second note is marked as written from the first. It goes back
+  once, or the synthesis says it is no second voice.
+- A link that answers 401, 403, 429, a timeout or a network error is
+  reported as unverifiable. It is not counted as a failure.
 
 ## A worked example
 
-You want to know how teams keep decision logs, for a project with the
-slug `my-project`.
+You type:
 
 ```
-/research --deep my-topic my-project
+/research --deep --engine antigravity how small teams keep a decision log
 ```
 
-Claude asks what the research serves; you answer that a decision log
-is being designed. It asks what you already know; you say the one
-format you have used and name the formats to leave out. It names two
-earlier notes it will build on. You should now see the draft plan:
-a first card asking whether a synthesis of the field already exists,
-and further cards for the other questions.
+Claude asks what the research serves. You answer that it feeds the
+design of a log in your own project, and that you already know one
+article and want tools left out. Claude names the notes it will build
+on and drafts a plan of four cards. Card 1 asks whether a synthesis of
+the field already exists and in what words the field speaks. The
+second engine reads the draft and says that one perspective has no
+card. Its addition appears beside the draft, marked as the engine's.
 
-You walk the plan. You modify one card to narrow its question and
-reject another. You confirm, and the bundle is born with its plan.
-Claude says how many runs it will make and on which models, and
-dispatches. Each note is checked and its citations opened. One note
-comes back with a dead link, is sent back once and returns clean.
-The synthesis follows, with Claude's view last. The index gains one
-entry. Claude reports what the research says and proposes one change
-to the intent, to be made through `/forge intent` if you want it.
+You walk through the perspectives, accept the engine's addition, and
+choose `(m)odify` on card 3 to narrow its question. You confirm, and
+`research/2026-11-29-decision-log/00-plan.md` is born. Claude tells
+you the models and that eight runs will go out. The eight notes
+return, and the citation check sends one back once. The independence
+measure passes for three cards and flags one, which the synthesis
+calls no second voice. The synthesis follows, Claude's view last. You
+read the report, which opens with what the research says and where
+the two engines differ, and you decide whether to bring a change to
+your intent through `/forge intent`.
 
 ## See also
 
-- [How a research is made](../about/the-research.md): why a research
-  is planned before it is searched and how what it found is kept
-  honest.
-- [Another model family](../about/another-model-family.md): what the
-  second engine is, how it is reached and how its independence is
-  measured.
-- [Research note and bundle](../reference/research-bundle.md): the
-  shape of a note, a bundle and its plan.
-- [Sources and research](../about/sources-and-research.md): what
-  research is for and why it is immutable.
-- [Install what the forge needs](../start/install.md): what a second
-  engine needs on the machine.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [How a research is made](../about/the-research.md): why a research is planned before it is searched and how what it found is kept honest.
+- [Another model family](../about/another-model-family.md): what the second engine is, how it is reached and how its independence is measured.
+- [Research note and bundle](../reference/research-bundle.md): the shape of a note, a bundle and its plan.
+- [Sources and research](../about/sources-and-research.md): what research is for and why it is immutable.
+- [Install what the forge needs](../start/install.md): what a second engine needs on the machine.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
-front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

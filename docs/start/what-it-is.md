@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: d677bf13acb98966
+inputs-hash: 54a513358f6c28f9
 inputs:
   - CLAUDE.md#What this workspace is
   - CLAUDE.md#Roles
@@ -10,6 +10,7 @@ inputs:
   - projects/forge/10-intent.md#POS.0780
   - projects/forge/10-intent.md#POS.0600
   - projects/forge/recipes/readme.md#Pinned facts (not rendered)
+  - projects/forge/recipes/readme.md#Instructions
   - .claude/reference/repository-layout.md
 ---
 
@@ -55,7 +56,7 @@ documents of the chain, such as an assignment or a solution
 design). Many projects end at the intent. Isolated AI reviewers put
 the thinking under adversarial pressure from different angles. They
 never saw the working conversation: they are deliberately blind to
-it. Outputs for each audience are generated from the documents. The
+it. Outputs for every audience are generated from the documents. The
 forge calls such an output a [render](../reference/glossary.md).
 
 A run of the forge ends where the principal is satisfied. Its
@@ -73,9 +74,10 @@ domain.
 The place to see the forge at work before reading on is the course
 page of the teaching videos at
 <https://pche-broken-artist.github.io/forge-of-thought/videos/>: each
-video of the course shows one job of the forge, is made from a
+video of the course is a real session of the forge (one working
+conversation with Claude) cut to a few minutes, made from a
 [screenplay](../about/the-screenplay-and-its-player.md) render and
-is played on a page in the browser.
+played on a page in the browser.
 
 ## See also
 
@@ -88,4 +90,4 @@ is played on a page in the browser.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

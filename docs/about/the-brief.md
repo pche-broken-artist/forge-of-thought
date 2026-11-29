@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 5d6e5a6da4fe8006
+inputs-hash: 72470421eff8c449
 inputs:
   - .claude/skills/forge/states/brief.md
   - templates/brief.md
@@ -34,10 +34,9 @@ the conventions of the chain. Only a minimal header is fixed.
 A brief holds thoughts to be processed, not decisions. A brief is
 mined: its thoughts are worked into the intent (see
 [The intent](the-intent.md)). Only the intent turns them into
-positions, that is into decided items (see
-[Glossary](../reference/glossary.md)). Nothing in a brief is yet a
-position. A thought may be changed, reworked or dropped when it is
-mined.
+positions, that is into items that say what the principal holds.
+Nothing in a brief is yet a position. A thought may be changed,
+reworked or dropped when it is mined.
 
 A brief is rough on purpose: neither perfect nor detailed. Its usual
 shape is light:
@@ -98,8 +97,8 @@ record of the mining, and drift is measured against that version.
 The ledger shows how far each brief is mined. The ledger is the file
 that shows what stands in a project (see
 [Glossary](../reference/glossary.md)). Its Briefs table has one row
-per brief. It reads the record of the mining, which stands in the
-history of the intent. A history is the companion file
+per brief. It is read from the record of the mining, which stands in
+the history of the intent. A history is the companion file
 (`<file>.history.md`) beside a versioned document. The shape of the
 mining record is on the page
 [History companion](../reference/history-companion.md). How much of
@@ -124,8 +123,8 @@ The existing intent and the ledger are read only to know what
 already stands. They never shape the text.
 
 The file is made from the template `templates/brief.md`, which is
-the minimal header and nothing else. A history companion
-(`<file>.history.md`) is made with it.
+the minimal header and nothing else. A history companion is made
+with it.
 
 ## What it holds
 
@@ -161,8 +160,8 @@ discoverable through the research note. A suggestion or an
 alternative the principal did not take is gone. It stays only where
 he says so.
 
-What stays out of the brief lives in `research/` where it is a
-research note and in `sources/` where it is a source. Otherwise it
+What stays out of the brief lives in `research/` where it was found
+by research and in `sources/` where it is a source. Otherwise it
 lives nowhere.
 
 A summary the principal orders into a brief is stored as shown,
@@ -259,9 +258,10 @@ Not all of them survive, and the choosing belongs to the intent.
 
 **Not the record of what was found.** The brief holds the
 principal's choice. What he does not take needs no home of its own.
-A research note has `research/` and a source has `sources/`. What
-merely fell by in the conversation is gone with it. A second home
-for what was found and not taken was rejected in each form proposed:
+What research found has `research/` and a source has `sources/`.
+What merely fell by in the conversation is gone with it. A second
+home for what was found and not taken was rejected in each form
+proposed:
 
 - a first draft of the intent beside a draft brief
 - a record kind for notes
@@ -314,10 +314,11 @@ dropped.
 
 - [Write a brief](../use/write-a-brief.md): composing one.
 - [The intent](the-intent.md): where the brief is mined.
-- [Languages](languages.md): why a brief keeps its language.
+- [Languages](languages.md): which language each kind of document
+  carries, the brief the one exception.
 - [History companion](../reference/history-companion.md): the shape
   of the mining record.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

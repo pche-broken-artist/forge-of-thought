@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: b0e4d425ae47bdf2
+inputs-hash: 1ee863f01895c0b8
 inputs:
   - projects/forge/10-intent.md#POS.0940
   - projects/forge/10-intent.md#POS.0820
@@ -83,7 +83,7 @@ changed. The steps are told in
 
 The checks name what no longer conforms. Where that is a matter of a
 few lines, Claude brings the project to the new conventions on the
-principal's word. This is the whole upgrade path of any instance (one
+principal's word. The path is the same for any instance (one
 installation of the forge), the principal's own and a third party's
 alike.
 
@@ -137,12 +137,13 @@ else pulls before working on. A project already migrated on another
 clone is pulled through `/pull` and not migrated again. Whose machine
 or instance the clone is on makes no difference: everyone who uses
 the engine migrates their own projects. Where the project is a
-repository of its own, `--apply` refuses in three cases:
+repository of its own, `--apply` refuses in four cases:
 
 - the working tree has unsaved changes to tracked files (an untracked
   file is no risk: the undo restores tracked files);
 - the branch is behind its origin or has diverged from it, for which
   `/pull` is offered;
+- the origin could not be reached;
 - the branch is any other than `main`.
 
 Every record the script writes carries the handle that the instance
@@ -150,7 +151,7 @@ file (`CLAUDE.local.md`) names as the author. Without that handle the
 script refuses as well.
 
 **A project outside git is migrated the same.** The forge runs no git
-on such a project, and none of the three refusals applies. The way
+on such a project, and none of the four refusals applies. The way
 back is the backup taken before `--apply`: the dry run and `--apply`
 both say so, and `--undo` refuses there. A run that stops midway is
 finished by running it again. The marks are its memory.
@@ -186,12 +187,16 @@ it.
 A file made before this rule may keep the comment it was born with.
 Nothing reads that comment, no check reports it, and what holds is
 the template's wording alone. The owner of a project may have the
-comment replaced by the line. Nobody is made to, and an immutable
-file keeps its comment. The replacement is a second form of the
-migration (the script's option `--comments`), told in
-[Migrate a project](../use/migrate-a-project.md): a step of its own
-that has no mark, is never a condition of a write and runs only on
-the owner's word.
+comment replaced by the line through `--comments`, told in
+[Migrate a project](../use/migrate-a-project.md). Nobody is made to,
+and an immutable file keeps its comment.
+
+A document written before the one mark of blocking of
+[an open question](open-questions.md) may be brought to that mark the
+same way, through `--blocker`.
+
+Each of the two is a step of its own. It has no mark, is never a
+condition of a write and runs only on the owner's word.
 
 ## Why
 
@@ -199,8 +204,7 @@ the owner's word.
 checks and Claude's hand was made for upgrades of a few lines. A
 change of the shape of files rewrites files of every project, in
 every clone. It must come out the same everywhere, and a migration by
-hand cannot promise that. One script for every deterministic step
-gives the same result on every clone.
+hand cannot promise that.
 
 **Why marks.** The marks were chosen against an engine version
 written into the project, which the rule that a project records no
@@ -213,14 +217,18 @@ engine cannot write two shapes. The migration stays the principal's
 decision per project.
 
 **Why once, on one clone, on `main`.** The migration is one large
-change. It is made once and pulled by everyone else, in keeping with
-the aim that the result is the same on every clone.
+change, made once and pulled by everyone else.
+
+**Why an origin that cannot be reached stops the run.** A clone that
+cannot see the origin cannot know it is the one clone the migration
+runs on.
 
 **Why a project outside git is not refused.** Being outside git is a
 property of a project, not a defect.
 
-**Why the way back is the engine and every project together.** The
-engine refuses the old shape once the release is out.
+**Why the way back is the engine and every project together.** After
+the save, a migration is taken back only with the engine beside every
+project. The engine refuses the old shape once the release is out.
 
 **Why a file keeps one line of its template and not the comment.** A
 rule that a comment owns stands once, in the template. A change of
@@ -231,7 +239,7 @@ line stays for whoever writes into the file.
 
 A generic project (`my-project`) was made before a release that
 changed the shape of files. It is a repository of its own, and none
-of the three refusals above applies to it.
+of the four refusals above applies to it.
 
 The principal pulls the engine. Action required says to run the
 migration on every project the clone keeps, on one clone, and then to
@@ -256,13 +264,13 @@ What only the hand-kept ledger knew moves to where it now lives:
   history;
 - the state of a work product: a record in the history of its
   specification;
-- the date and the form of a source: the fields `Date` and `Form` of
-  its entry in `sources/00-INDEX.md`;
+- the date, the origin and the form of a source: the fields `Date`
+  and `Form` of its entry in `sources/00-INDEX.md`;
 - the provenance of a published file: the companion
   `published/<recipe>.md`.
 
-What has no home in the records is printed for the principal. The
-rest of that story is told in
+A line of the hand-kept ledger that has no home in the records is
+printed for the principal. The rest of that story is told in
 [The ledger, made from the records](the-ledger.md).
 
 The script prints the origin it guessed for each thread, and Claude
@@ -273,7 +281,7 @@ the save would have taken the whole run back.
 
 A colleague who keeps a clone of `my-project` pulls and migrates
 nothing. A dry run on either clone now finds every mark present and
-nothing to change.
+nothing to do.
 
 Under the command, the script takes three forms:
 
@@ -288,15 +296,16 @@ python scripts/forge-migrate.py my-project --undo     # take back
 - [Upgrade the engine](../use/upgrade-the-engine.md): the steps after
   a pull of the engine.
 - [Migrate a project](../use/migrate-a-project.md): running
-  `/migrate`, and its second form for the templates' comments.
+  `/migrate`, and its two further forms.
 - [Projects and the engine](projects-and-the-engine.md): why the
   engine does not know the projects.
 - [The ledger, made from the records](the-ledger.md): what the first
   migration made of the hand-kept ledger.
+- [Open questions](open-questions.md): the one mark of blocking.
 - [Templates](../reference/templates.md): the templates and the line
   that names one in a file made from it.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

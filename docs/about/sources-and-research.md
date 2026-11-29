@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 849c8f0015578a7d
+inputs-hash: ef25238087468dbb
 inputs:
   - CLAUDE.md#Document chain
   - CLAUDE.md#Document kinds
@@ -12,6 +12,7 @@ inputs:
   - projects/forge/10-intent.md#POS.0180
   - projects/forge/10-intent.md#POS.0840
   - projects/forge/10-intent.md#POS.1040
+  - projects/forge/10-intent.md#POS.2060
 ---
 
 # Sources and research
@@ -53,6 +54,10 @@ its attachments. A bundle is one of two things:
   a repository or the minutes of a standing meeting: it grows, and
   each file is immutable from its own registration.
 
+What a visitor wrote on GitHub may be registered as a source of a
+growing bundle (the procedure:
+[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)).
+
 A **research** is a durable answer to one question, written by
 Claude through `/research` (the procedure:
 [Research a topic](../use/research-a-topic.md)). It lives in the
@@ -64,11 +69,9 @@ shapes:
   synthesis at its head and one note per question per
   [engine](../reference/glossary.md).
 
-A research note is immutable and dated: the name of its file opens
-with the date, as in `YYYY-MM-DD-<topic>.md`. How a research is
-planned before it is searched and run on two model families where it
-carries weight is explained in
-[How a research is made](the-research.md).
+A research is immutable and dated: its name opens with the date, as
+in `YYYY-MM-DD-<topic>.md`. A research is planned before it is
+searched, as [How a research is made](the-research.md) explains.
 
 Every `sources/` and `research/` directory carries an **index** (the
 file `00-INDEX.md`). It is a light catalogue of what resources exist
@@ -85,7 +88,10 @@ sources/
     <file>
 research/
   00-INDEX.md              the index of the research
-  YYYY-MM-DD-<topic>.md    a research note
+  YYYY-MM-DD-<topic>.md    a research of one question
+  YYYY-MM-DD-<topic>/      a research of several questions
+    00-plan.md             the plan and the synthesis
+    <card>.<engine>.md     one note per question per engine
 ```
 
 ## How it works
@@ -104,8 +110,8 @@ more. What a source is for is individual, for example:
 This is the source's Role: a free-text field of its entry in the
 index. The Role is the principal's word. Before the entry is
 written, Claude always asks "what is it for?". It never infers the
-role unasked. The principal answers with the role, or tells Claude
-to infer it. An inferred role is written with the mark *(inferred)*.
+Role unasked. The principal answers with the Role, or tells Claude
+to infer it. An inferred Role is written with the mark *(inferred)*.
 
 The principal alone directs how and when a source is used, in
 whatever work the principal chooses. When content of a source does
@@ -140,6 +146,11 @@ moves on. A newer state is a new file:
 A growing bundle takes each new file on the principal's word,
 through `/ingest`, with an entry of its own in the bundle's index.
 
+One kind of project differs. In a library (a project that holds
+material shared across projects and has no chain) a changed document
+is the normal case: its owner maintains it. The index entry is then
+corrected and its date moved.
+
 ### The index
 
 An index has one entry per resource, in fixed fields of free text.
@@ -163,11 +174,11 @@ The entry of a research has these fields:
 - **Consult when**: the situations in which the note is worth
   opening.
 
-A bundle appears in the index of `sources/` as one entry, and that
-entry points to the bundle's own `00-INDEX.md` inside it. The index
-of `sources/` never repeats the bundle's contents. There are two
-levels of index and never more. The bundle's index is the same
-catalogue one level down:
+A bundle appears in the index of its directory as one entry. For a
+bundle of sources, that entry points to the bundle's own
+`00-INDEX.md` inside it. The index of `sources/` never repeats the
+bundle's contents. There are two levels of index and never more. The
+bundle's index is the same catalogue one level down:
 
 - a header: the bundle's slug, the project, a date and the origin of
   the whole;
@@ -221,9 +232,8 @@ own. Content of a source enters the intent only by the principal's
 explicit act, with provenance. The purpose is that what someone
 said is never silently promoted to the principal's own position.
 
-**Why the role is asked before the entry is written.** The entry
-then carries its role from the moment it is written, and no later
-hand changes it.
+**Why the Role is asked before the entry is written.** The entry
+then carries its Role from its birth, and no later hand changes it.
 
 **Why a source has one form.** The repository carries what the
 forge works with, and that is text. A binary that nobody reads from
@@ -266,8 +276,8 @@ invented project:
 
 The entry reads as follows:
 
-- The Form says the file is an extract. The PDF it was made from is
-  not in the project.
+- The Form says the file is an extract. The PDF it was made from was
+  not copied into the project.
 - The Date says where the date was taken from. Nobody was asked for
   it.
 - The Role is the principal's answer to "what is it for?". Had the
@@ -283,6 +293,8 @@ The entry reads as follows:
 
 ## See also
 
+- [Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md):
+  how an issue or a discussion becomes a source.
 - [Register a source](../use/register-a-source.md): the ingest
   procedure.
 - [Research a topic](../use/research-a-topic.md): the research
@@ -292,4 +304,4 @@ The entry reads as follows:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

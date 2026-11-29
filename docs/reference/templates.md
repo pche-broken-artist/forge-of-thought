@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: f249fe97489b956a
+inputs-hash: 9e07a8b3b563673c
 inputs:
   - templates/CLAUDE.local.md
   - templates/project.md
@@ -36,58 +36,28 @@ inputs:
   - templates/challenger-definition.md
   - templates/check-definition.md
   - .claude/skills/new-project/SKILL.md
+  - .claude/skills/setup/SKILL.md
+  - .claude/skills/forge/SKILL.md
+  - .claude/skills/new-artefact/SKILL.md
+  - .claude/skills/new-reviewer/SKILL.md
+  - .claude/skills/work/SKILL.md
+  - .claude/skills/thread/SKILL.md
+  - CLAUDE.md#What this workspace is
+  - CLAUDE.md#Document chain
+  - CLAUDE.md#Isolated reviewers
   - CLAUDE.md#Templates
 ---
 
 # Templates
 
-A template is a skeleton in `templates/`: the shape a file of the
-forge is made from. This page is for the extender, the person who adds
-to the forge, and lists every skeleton, what it is the skeleton of,
-which procedure creates from it where its own comment or the
-new-project skill says so, and its fields or sections in one line. For
-where templates sit among the parts of the forge, see
-[What the forge is made of](../extend/what-it-is-made-of.md); for the
-terms used here, see the [Glossary](glossary.md). The principal is the
-person whose thinking is being forged.
+This page lists every skeleton in the engine's `templates/` folder for
+the extender: what each is the skeleton of, which command or procedure
+creates a file from it, and the fields or sections it fixes. A
+template is a skeleton: the shape of a file, with placeholders. The
+principal is whoever's thinking is being forged; a command is a slash
+command that Claude, the machine side of the forge, runs.
 
-## Overview
-
-| Template | What it is for | When it fits | Where it lives |
-|---|---|---|---|
-| CLAUDE.local.md | the instance facts of one installation | on a new installation | `templates/CLAUDE.local.md`, made into `CLAUDE.local.md` at the engine root |
-| project.md | the project file: slug, kind, language | at the creation of a project | `templates/project.md`, made into `project.md` |
-| gitattributes | the ways of merging by path | every project | `templates/gitattributes`, copied to `.gitattributes` |
-| gitignore | what never enters git | every project | `templates/gitignore`, copied to `.gitignore` |
-| brief.md | a brief | a project's ask | `templates/brief.md`, made into `00-brief.md` |
-| intent.md | the intent | the trunk of every project | `templates/intent.md`, made into `10-intent.md` |
-| thread.md | one thread | a matter set aside to be taken up later | `templates/thread.md`, made into `threads/<id>.md` |
-| assignment.md | the assignment | a project that hands work to recipients | `templates/assignment.md`, made into `20-assignment.md` |
-| brd.md | the business requirements document | a project that takes the layer | `templates/brd.md`, made into `30-brd.md` |
-| user-stories.md | the user stories | a project that takes the layer | `templates/user-stories.md`, made into `35-user-stories.md` |
-| solution-design.md | the solution design | how the things wanted are realised | `templates/solution-design.md` |
-| work.md | a work specification | a work product | `templates/work.md`, made into `work/<name>.spec.md` |
-| ledger.md | the shape of the ledger | made at read time | `templates/ledger.md`, made into `ledger.md` |
-| decisions.md | the record of decisions | every thought project | `templates/decisions.md`, made into `decisions.md` |
-| history.md | the history companion of a versioned document | every versioned document | `templates/history.md`, made into `<file>.history.md` |
-| index.md | a resource index | `sources/` and `research/` | `templates/index.md`, made into `00-INDEX.md` |
-| index-bundle.md | the index of one bundle of sources | a bundle in `sources/<slug>/` | `templates/index-bundle.md` |
-| research.md | one research note | one card, one engine | `templates/research.md` |
-| research-plan.md | the head of a research bundle | a research of several questions | `templates/research-plan.md`, made into `00-plan.md` |
-| recipe.md | the base recipe | any render | `templates/recipe.md`, made into `recipes/<recipe>.md` |
-| recipe-readme.md | the readme recipe | every project | `templates/recipe-readme.md`, made into `recipes/readme.md` |
-| recipe-release-notes.md | the release-notes recipe | a thought project | `templates/recipe-release-notes.md`, made into `recipes/release-notes.md` |
-| recipe-presentation.md | the presentation recipe | a deck's source material | `templates/recipe-presentation.md` |
-| recipe-screenplay.md | the screenplay recipe | a video or a player page | `templates/recipe-screenplay.md` |
-| recipe-user-stories-export.md | the recipe that exports the stories | stories pasted into a wiki or a tracker | `templates/recipe-user-stories-export.md` |
-| html-player.html | the player page | the engine's folder of videos | `templates/html-player.html`, written by a script to `docs/videos/index.html` |
-| docs-map.md | the documentation map | a documentation run | `templates/docs-map.md`, made into `docs-map.md` |
-| artefact-definition.md | the definition of a kind of artefact | a new kind of artefact | `templates/artefact-definition.md` |
-| critic-definition.md | a critic lens | a new lens | `templates/critic-definition.md`, made into `.claude/agents/critic-<lens>.md` |
-| challenger-definition.md | a challenger persona | a new persona | `templates/challenger-definition.md`, made into `.claude/agents/challenger-<persona>.md` |
-| check-definition.md | a check | a new check | `templates/check-definition.md`, made into `.claude/agents/check-<name>.md` |
-
-## Rules that hold for every template
+## The rules of the folder
 
 - A skeleton named `<type>-definition.md` is the skeleton of the
   definition of one member of a type the forge can be extended by.
@@ -96,491 +66,472 @@ person whose thinking is being forged.
 - A file made from a skeleton keeps of its comments the one line that
   names it, `<!-- Shape: templates/<name>.md -->`, where the skeleton
   has it, and none of the others.
-- Not every skeleton carries that line. The entries below say which do
-  not: the two git templates, `CLAUDE.local.md`, the ledger, the player
-  page, the documentation map and the four definition skeletons.
-- Why a file keeps only that line, and what holds for a file made
-  before the rule, is on
-  [Upgrades and migration](../about/upgrades-and-migration.md).
+- Not every skeleton carries that line. The files of the
+  reviewer-definition skeletons, the ledger, the map, the player page
+  and the two git templates have none to keep.
 
-## The templates
+## Overview
 
-### CLAUDE.local.md
+| Template | Skeleton of | Created by | Where the made file lives |
+|---|---|---|---|
+| `CLAUDE.local.md` | the instance facts | `/setup` | the engine root |
+| `project.md` | the project file | `/new-project` | project root |
+| `gitattributes` | the ways of merging by path | `/new-project` | project root, as `.gitattributes` |
+| `gitignore` | what never enters git | `/new-project` | project root, as `.gitignore` |
+| `brief.md` | a brief | `/forge brief` | `00-brief.md` |
+| `intent.md` | the intent | `/forge intent` | `10-intent.md` |
+| `thread.md` | a thread | `/thread` | `threads/` |
+| `assignment.md` | the assignment | `/forge assignment` | `20-assignment.md` |
+| `brd.md` | the business requirements document | `/forge brd` | `30-brd.md` |
+| `user-stories.md` | the user stories | `/forge user-stories` | `35-user-stories.md` |
+| `solution-design.md` | the solution design | `/forge solution-design` | project root, numbered |
+| `work.md` | a work specification | `/work` | `work/<name>.spec.md` |
+| `ledger.md` | the ledger | `scripts/forge-ledger.py` | `ledger.md` |
+| `decisions.md` | the decisions record | `/new-project` | `decisions.md` |
+| `history.md` | the history companion | the procedure that creates the document | beside the document |
+| `index.md` | a resource index | `/new-project`, then `/ingest` and `/research` | `sources/00-INDEX.md`, `research/00-INDEX.md` |
+| `index-bundle.md` | the index of a source bundle | the ingest procedure | `sources/<slug>/00-INDEX.md` |
+| `research.md` | a research note | `/research` | `research/` |
+| `research-plan.md` | the head of a research bundle | `/research` | `research/<date>-<topic>/00-plan.md` |
+| `recipe.md` | a recipe | the comment names none | `recipes/<recipe>.md` |
+| `recipe-readme.md` | the readme recipe | `/new-project` | `recipes/readme.md` |
+| `recipe-release-notes.md` | the release-notes recipe | `/new-project` | `recipes/release-notes.md` |
+| `recipe-presentation.md` | a presentation recipe | `/recipe presentation` | `recipes/` |
+| `recipe-screenplay.md` | a screenplay recipe | `/recipe screenplay` | `recipes/` |
+| `recipe-user-stories-export.md` | the stories export recipe | `/recipe user-stories-export` | `recipes/` |
+| `html-player.html` | the player page of the engine's videos | `scripts/md2video.py` | `docs/videos/index.html` |
+| `docs-map.md` | the documentation map | the planner agent of `/document` | `docs-map.md` |
+| `artefact-definition.md` | the definition of an artefact | `/new-artefact` | `.claude/skills/forge/states/` |
+| `critic-definition.md` | a critic lens | `/new-reviewer critic` | `.claude/agents/critic-<lens>.md` |
+| `challenger-definition.md` | a challenger persona | `/new-reviewer challenger` | `.claude/agents/challenger-<persona>.md` |
+| `check-definition.md` | a check | `/new-reviewer check` | `.claude/agents/check-<name>.md` |
 
-- Skeleton of: the instance facts file, `CLAUDE.local.md`, at the
-  engine root.
-- Created by: no procedure is named in the skeleton.
-- Fields: Principal (the role whose thinking is forged), Conversation
-  language, Author (the principal's short handle, the author of every
-  record he decides).
-- Names itself: no.
+## The files
 
-### project.md
+### `CLAUDE.local.md`
+
+- Skeleton of: the instance facts, the file of one installation.
+- Created by: `/setup`, which copies it to the engine root and fills
+  it.
+- Holds: three bullets, the principal (the role), the conversation
+  language and the author (the principal's short handle, the author of
+  every record he decides).
+
+### `project.md`
 
 - Skeleton of: the project file.
-- Created by: `/new-project` or the migration, once, never by a round
-  of work. It is merged as text and read wherever the kind and the
-  language of a project are needed.
-- Fields: `project` (the slug), `kind` (`thought` or `library`),
-  `language` (ISO 639-1, the language of the chain's artefacts).
-- A fixture project carries `fixture: true`.
-- A project without the file is of the shape before the migration. The
-  one remedy is `/migrate`. A command reports the shape as a fact, a
-  check as one finding with that fix, and nothing else of the new shape
-  is raised against the project.
-- Names itself: yes.
+- Created by: `/new-project`, or by the migration.
+- Holds: front-matter with `project` (the slug), `kind` (`thought` or
+  `library`) and `language` (ISO 639-1, the language of the chain's
+  artefacts).
+- The file is written once at the creation of a project, never by a
+  round, and merged as text.
+- A fixture project carries `fixture: true` in the same front-matter.
+- A project without this file has the shape from before the
+  migration. The one remedy is `/migrate`. A command reports that
+  shape as a fact, a check as one finding with that fix, and nothing
+  else of the new shape is raised against it.
 
-### gitattributes
+### `gitattributes`
 
-- Skeleton of: a project's `.gitattributes`, the ways of merging by
-  path. It is copied by `/new-project`.
-- Contents: line endings normalised for all files (`* text=auto`);
-  derived files taken as ours at a merge and made again (`renders/**`,
-  `docs/**`, `published/*.md`, and three root files); the published
-  `.pptx` and `.docx` files binary, never merged.
-- The three root files, `/README.md`, `/RELEASE-NOTES.md` and
-  `/CONTRIBUTING.md`, are anchored with a leading slash. A bare name
-  matches at every depth and, with `core.ignorecase`, in every case, so
-  a file such as `recipes/readme.md` would match.
-- Names itself: no.
+- Skeleton of: the `.gitattributes` of a project, copied by
+  `/new-project`.
+- Holds: line endings normalised for every file (`* text=auto`); the
+  derived paths taken as ours at a merge (`merge=ours`), because they
+  are made only on `main` and made again.
+- The derived paths are `renders/**`, `docs/**`, `published/*.md` and
+  the three root files `/README.md`, `/RELEASE-NOTES.md` and
+  `/CONTRIBUTING.md`.
+- The three root files are anchored by a leading slash. A bare name
+  would match at every depth and, with case-insensitive matching, in
+  every case, `recipes/readme.md` among them.
+- The published `.pptx` and `.docx` files are marked `binary`, never
+  merged.
 
-### gitignore
+### `gitignore`
 
-- Skeleton of: a project's `.gitignore`. It is copied by `/new-project`
+- Skeleton of: the `.gitignore` of a project, copied by `/new-project`
   as it stands.
-- Contents: `ledger.md`, which is made at read time and never in git,
-  and `~$*`, the lock files of an open Office document (Word,
-  PowerPoint, Excel).
-- Names itself: no.
+- Holds: the ledger (`ledger.md`), the lock files of an open Office
+  document (`~$*`), and the noise of the operating systems (macOS,
+  Linux and Windows).
 
-### brief.md
+### `brief.md`
 
-- Skeleton of: the brief, `00-brief.md`; later briefs are
-  `00-brief-<name>.md`.
-- Created by: `/forge brief`, to which `/new-project` hands over.
-- Fields: `project`, `title`, `author`, `version` (0.1), `status`
-  (draft). Only the header is fixed; the text below it is free-form.
-- Names itself: yes.
+- Skeleton of: a brief.
+- Created by: `/forge brief`, at its first version.
+- Holds: only a header (`project`, `title`, `author`, `version`,
+  `status`). The text below it is free-form.
 
-### intent.md
+### `intent.md`
 
-- Skeleton of: the intent, `10-intent.md`.
-- Created by: no procedure is named in the skeleton; its definition is
-  `.claude/skills/forge/states/intent.md`.
-- Header: `version`, `status`, `project`, `audience`.
-- Sections: Essence, Positions, Facts, Rejected directions, and the
-  optional Candidate structure for the layer below. Positions, facts and
-  rejected directions are items with IDs.
-- Names itself: yes.
+- Skeleton of: the intent, the trunk of the chain.
+- Created by: `/forge intent`, at its first version.
+- Holds: a header (`version`, `status`, `project`, `audience`) and the
+  sections Essence, Positions, Facts, Rejected directions and, as an
+  optional staging area, Candidate structure for the layer below.
 
-### thread.md
+### `thread.md`
 
-- Skeleton of: one thread, a matter of a project set aside to be taken
-  up later; one file per thread in `threads/`.
-- Created by: the rules of a thread, its birth, upkeep, life and
-  closing, are in `.claude/skills/thread/SKILL.md`.
-- Header:
-  - `id`: the thread's number.
-  - `concerns`: an artefact as `/forge` names it, or another document by
-    path; several, comma-separated.
-  - `origin`: the principal (the default), a document by path, or
-    Claude's synthesis.
-  - `owner`: the handle of whoever opened it; changed when the thread is
-    handed over.
-  - `priority`: high, medium or low.
-  - `blocks`: what waits on it, only where something does.
-  - `status`: open or closed.
+- Skeleton of: a thread, one file in `threads/`.
+- Created by: `/thread`.
+- Header: `id`, `concerns` (an artefact, or another document of the
+  project by path), `origin` (the principal by default, a document by
+  path, or Claude's synthesis), `owner` (a handle), `priority` (high,
+  medium or low), `blocks` (only where something waits on the thread)
+  and `status` (open or closed).
 - Body, three parts:
   - The opening paragraph: the matter in one whole sentence, the
-    situation, what is to be settled and what will close the thread,
-    Claude's view where he has one, and the date it was opened.
-  - A dated continuation, one paragraph each time the thread is taken
-    up.
-  - A dated closing paragraph: how the matter ended and where what was
-    decided now stands.
-- Names itself: yes.
+    situation, what is to be settled and what will close it, and
+    Claude's view where he has one, ending with the opening date.
+  - A dated paragraph for each time the thread is taken up.
+  - A closing paragraph, dated and marked `closed`, saying how the
+    matter ended and where the result now stands.
 
-### assignment.md
+### `assignment.md`
 
-- Skeleton of: the assignment, `20-assignment.md`.
-- Created by: no procedure is named in the skeleton; its definition is
-  `.claude/skills/forge/states/assignment.md`.
-- Header: `version`, `status`, `project`, `audience` (recipients).
-- Sections: Purpose & Context, Objective, Scope (in scope, out of
-  scope), Requirements (grouped), Constraints, Assumptions,
-  Deliverables, Open Questions, Success Criteria, Terms. Constraints,
-  Assumptions and Success Criteria are deleted where empty.
-- Names itself: yes.
+- Skeleton of: the assignment.
+- Created by: `/forge assignment`, at its first version.
+- Holds: a header (`version`, `status`, `project`, `audience`) and the
+  sections Purpose & Context, Objective, Scope (in scope, out of
+  scope), Requirements (in plain groups), Constraints, Assumptions,
+  Deliverables, Open Questions, Success Criteria and Terms.
+- Open question: an item with an owner, the recipients by default.
 
-### brd.md
+### `brd.md`
 
-- Skeleton of: the business requirements document, `30-brd.md`.
-- Created by: no procedure is named in the skeleton; its definition is
-  `.claude/skills/forge/states/brd.md`.
-- Header: `version`, `status`, `project`, and `parent:`, either
-  `20-assignment.md` or `10-intent.md`. A BRD made from a source is a
-  work product instead.
+- Skeleton of: the business requirements document.
+- Created by: `/forge brd`, at its first version.
+- Header: `version`, `status`, `project` and `parent`. `parent` is the
+  assignment or the intent. A BRD made from a source is a work
+  product.
 - Sections: Purpose & Context, Objective, Stakeholders (roles, never
-  names), Scope, Dependencies, Assumptions, Use cases (actor, trigger,
-  preconditions, success outcome, minimal guarantee, steps,
-  exceptions), Business requirements (grouped), Touched areas of the
-  enterprise, Qualities, Transition, Phasing, Success criteria, Open
-  questions, Terms, and the Appendix: traceability.
-- Qualities lists one quality item per category that applies. The
-  categories are those of ISO/IEC 25010 and the practice of a
-  regulated business; categories found not to apply are deleted with
-  the reason.
-- No value in the skeleton stands as a requirement.
-- Names itself: yes.
+  names), Scope, Dependencies, Assumptions, Use cases, Business
+  requirements (in groups), Touched areas of the enterprise, Qualities,
+  Transition, Phasing, Success criteria, Open questions, Terms and an
+  appendix of traceability.
+- Qualities: one item per category that applies, the categories taken
+  from the public standard ISO/IEC 25010 and the practice of a
+  regulated business.
+- Open question: an item with an owner (a role or `unassigned`) and a
+  blocker mark (yes or no), followed by a list of what is to be
+  supplied from outside.
 
-### user-stories.md
+### `user-stories.md`
 
-- Skeleton of: the user stories, `35-user-stories.md`.
-- Created by: no procedure is named in the skeleton; its definition is
-  `.claude/skills/forge/states/user-stories.md`. For the kind, see
-  [The user stories](../about/the-user-stories.md).
-- Header: `version`, `status`, `project`, and `parent:`, either
-  `30-brd.md` or `10-intent.md` (a small change, on the principal's
-  word). Stories made from a source are a work product instead.
-- Document: the stories only, in optional groups that are plain
-  headings without IDs.
-- The parts of a story:
-  - A heading with the story's number and the function name.
-  - One free sentence: who or what, what is to happen, so that.
-  - Acceptance criteria, one behaviour each.
-  - Edge cases: situation, then what happens.
-  - Risks: risk, then mitigation or consequences.
-  - Note: what lies behind the link, with the link.
-  - Questions: numbered, each with its owner.
-  - Reference: business requirements, non-functional requirements, use
-    cases, dependencies, or a position of the intent.
-- Which parts a story has and which it leaves out is decided by the
-  Story style of its definition.
-- Names itself: yes.
+- Skeleton of: the user stories.
+- Created by: `/forge user-stories`, at its first version.
+- Header: `version`, `status`, `project` and `parent`. `parent` is the
+  BRD or, on the principal's word for a small change, the intent.
+  Stories from a source are a work product.
+- Body: optional groups as plain headings, then the stories.
+- A story is a heading with its name, a free sentence (who or what,
+  what is to happen, so that), and acceptance criteria, one behaviour
+  each. Then the parts a story may have:
+  - Edge cases (a situation and what happens).
+  - Risks (a risk and a mitigation or its consequences).
+  - Note (what lies behind a link, and the link).
+  - Questions (an open-question item with owner and blocker mark).
+  - Reference (the items the story rests on).
 
-### recipe-user-stories-export.md
-
-- Skeleton of: the recipe that exports the stories. The skeleton's
-  comment says it is iterated through `/recipe user-stories-export`. For
-  the kind it serves, see
-  [The user stories](../about/the-user-stories.md).
-- Header: `project`, `purpose`, `audience` (the stakeholders who
-  approve, the delivery that builds and the testers), `version`.
-- Input: `35-user-stories.md`.
-- The Template reproduces the stories without a table and without
-  group headings. A story that has no Reference part after leaving out
-  the intent's positions has none in the export.
-- No line is hard-wrapped, because the export is pasted into a wiki or
-  a tracker that may break a wrapped line where it stands.
-- Names itself: yes.
-
-### solution-design.md
+### `solution-design.md`
 
 - Skeleton of: the solution design.
-- Created by: no procedure is named in the skeleton; its definition is
-  `.claude/skills/forge/states/solution-design.md`.
-- Header: `version`, `status`, `project`, `audience`.
-- Sections: How the parts work together, Parts (items grouped, each
-  with what it realises, the choice made against what and at what
-  cost, and where it lives), Across the parts, Open.
-- Names itself: yes.
+- Created by: `/forge solution-design`, at its first version.
+- Holds: a header (`version`, `status`, `project`, `audience`) and the
+  sections How the parts work together, Parts (in groups), Across the
+  parts and Open.
+- A part is an item with a name, what it is and answers for, what it
+  realises, its choice (chosen against what, at what cost, or no real
+  alternative) and its location as a path.
+- Open question: an item with an owner, a blocker mark and what would
+  close it.
 
-### work.md
+### `work.md`
 
-- Skeleton of: a work specification, the way and the why of a work
-  product; the file beside it holds the content. For the kind, see
-  [The work product](../about/the-work-product.md).
-- Created by: the work command, `.claude/skills/work/SKILL.md`.
-- Header: `version`, `status`, `project`, `file` (the file the
-  specification makes, `work/<name>.<ext>`).
-- Sections: Task, Inputs (items by ID and files by path, never
-  copied), Method, Assumptions, Open, Making. Assumptions and Open are
-  deleted where empty; their numbers continue the project's next free
-  ones, after every specification it already has.
-- Names itself: yes.
+- Skeleton of: the specification of a work product.
+- Created by: `/work`.
+- Header: `version`, `status`, `project` and `file` (the file this
+  specification makes).
+- Sections: Task, Inputs (items by ID and files by path, as they
+  stand), Method, Assumptions, Open and Making.
+- Open question: an item with an owner and what would close it.
+- Making says how the file is made from the specification. It may
+  carry a line `output: docs/articles/<name>.<ext>`, a path from the
+  engine's root, where the file is also to lie among the engine's
+  articles; otherwise the line is left out.
 
-### ledger.md
+### `ledger.md`
 
-- Skeleton of: the ledger, the single source of truth for state.
-- Created by: `scripts/forge-ledger.py`, at read time. The ledger is
-  never in git, and the script keeps the skeleton's comments.
-- Header: `project`, `updated`.
-- Sections, each a table:
-  - Briefs: file, version, status, mined, note.
-  - Documents: file, version, status, date.
-  - Renders: render, audience, recipe, inputs, generated.
-  - Published: file, recipe, from render, model, published, state.
-  - Work: file, specification, inputs, made, state.
-  - Sources: file, date, date origin, form.
-  - Dependencies: path, library, used by, note.
-  - Research: file, date, derived from.
-  - Findings: ID, severity, category, state, source review,
-    resolution.
-  - Challenges: ID, state, headline, source review, resolution.
-  - Waiting on principal: one line per matter.
-  - Reports: only where there is something to report.
-- A project of kind `thought` keeps every table. A project of kind
-  `library` keeps only Renders, Sources, Dependencies, Research and
-  Waiting on principal; the Findings table returns with a check's first
-  finding.
-- Names itself: no.
+- Skeleton of: the ledger, the state of a project.
+- Created by: `scripts/forge-ledger.py`, at read time and never in
+  git.
+- Header: `project` and `updated`.
+- Tables: Briefs, Documents, Renders, Published, Work, Sources,
+  Dependencies, Research, Findings and Challenges. Then the list
+  Waiting on principal, and Reports, which stands only when there is
+  something to report.
+- A `library` keeps only Renders, Sources, Dependencies, Research and
+  Waiting on principal. Its Findings table returns with the first
+  finding of a check.
 
-### decisions.md
+### `decisions.md`
 
-- Skeleton of: the record of the principal's decisions, `decisions.md`.
-- Created by: `/new-project`, with the slug filled and the sample
-  record removed.
-- Header: `project`. The file is append-only.
-- A record has a heading with the decision's number and a one-line
-  statement, then Decision, Reason, Verdict and Date.
-- Verdict line: `<ID> rejected | parked until <what> | obsolete`. It
-  stands only where the decision rules on a finding or a challenge, one
-  line per ID.
-- Names itself: yes.
+- Skeleton of: the decisions record, append-only.
+- Created by: `/new-project`, the slug filled and the sample record
+  removed.
+- Record: a heading with the decision in one line, then Decision,
+  Reason and Date.
+- A Verdict line is added only where the decision rules on a finding
+  or a challenge. It names the item and is one of `rejected`,
+  `parked until <what>` or `obsolete`, one line for each item.
 
-### history.md
+### `history.md`
 
-- Skeleton of: the history companion of a versioned document,
-  `<file>.history.md`. `/new-project` makes the first records of the
-  readme and release-notes recipes from it.
-- Header: `project`, `document` (the versioned document it belongs to).
-- A record is one line, appended at the end and never rewritten:
-  `date | version | author | subject | kind | reason | Action | Was`.
-- Kinds: created, changed, closed, removed, approved. The reason is left
-  out on `created`; `Action` and `Was` stand only where the record has
-  them, `Was` always last.
-- Names itself: yes.
+- Skeleton of: the history companion of a versioned document.
+- Created by: the procedure that creates the document. `/forge
+  <state>` makes it with an artefact at its first version, and
+  `/new-project` with each of the two recipes.
+- Header: `project` and `document`.
+- A record is one line, appended and never rewritten: date, version,
+  author, subject, kind, reason, `Action` and `Was`. The kinds are
+  created, changed, closed, removed and approved.
+- Reason is left out on `created`. `Action` and `Was` stand only where
+  the record has them, `Was` always last.
 
-### index.md
+### `index.md`
 
-- Skeleton of: a resource index, `00-INDEX.md`, of `sources/` and of
-  `research/`. `/ingest` writes the sources entries and `/research` the
-  research entries; `/new-project` makes the files with the header
-  filled and no entries.
-- Header: `project`, `directory` (`sources` or `research`).
-- A sources entry is a file or a bundle with: What, Origin, Date (from
-  the content, the file or the ingest; best effort, never asked), Form
-  (text, extract of an original, or binary; one form per source), Role,
-  Use for.
-- A research entry is a note with: Question, Answer in short, Consult
-  when.
-- A bundle is one entry that points to its own index.
-- Names itself: yes.
+- Skeleton of: the resource index of `sources/` and of `research/`.
+- Created by: `/new-project`, with the header filled and no entries.
+  Entries are added by `/ingest` for sources and by `/research` for
+  research.
+- Header: `project` and `directory` (`sources` or `research`).
+- A source entry has the fields What, Origin, Date (from the content,
+  the file or the ingest), Form (text, extract of an original, or
+  binary), Role and Use for.
+- A research entry has the fields Question, Answer in short and
+  Consult when.
 
-### index-bundle.md
+### `index-bundle.md`
 
-- Skeleton of: the index of one bundle of sources, `sources/<slug>/`.
-  The rules of a bundle are in `.claude/skills/ingest/SKILL.md`.
-- Header: `bundle`, `project`, `date`, `origin`.
-- Body: one short paragraph saying what the bundle is, why it entered
-  `sources/`, and whether it arrived whole or grows; then one entry per
-  file with the fields of a sources entry of `index.md`, in its order.
-- Names itself: yes.
+- Skeleton of: the index of one source bundle, `sources/<slug>/`.
+- Created by: the ingest procedure.
+- Header: `bundle`, `project`, `date` and `origin`.
+- Body: one short paragraph saying what the whole bundle is, whether
+  it arrived whole or grows, and why it entered sources. Then one
+  entry per file with the fields of a sources entry in `index.md`, in
+  that order.
 
-### research.md
+### `research.md`
 
-- Skeleton of: one research note, one card on one engine, written in
-  English and immutable from its filing. For the note and the bundle in
-  full, see [Research note and bundle](research-bundle.md).
-- Created by: `/research`, through the agent's brief in
-  `.claude/skills/research/SKILL.md`.
+- Skeleton of: a research note, one card on one engine. The note is
+  immutable from its filing.
+- Created by: `/research`.
 - Header: `date`, `project`, `topic`, `status`, `engine`, `model`,
-  `usage`, `run`, `derived_from`.
+  `usage`, `run` and `derived_from`.
 - Sections: In short, Question, Key findings, Unexpected, Not found,
-  Options, Relevance to this project, Sources, Opened and not used,
-  Search record. Options is left out where the card asked for a fact.
-- Names itself: yes.
+  Options, Relevance to this project, Sources, Opened and not used and
+  Search record.
+- Options is left out when the card asked for a fact, not a choice.
+- The note and the plan in full: [Research note and
+  bundle](research-bundle.md).
 
-### research-plan.md
+### `research-plan.md`
 
-- Skeleton of: the head of a research bundle,
-  `research/<date>-<topic>/00-plan.md`: the confirmed plan and, under
-  it, the synthesis. For the bundle in full, see
-  [Research note and bundle](research-bundle.md).
-- Created by: `/research`, as `.claude/skills/research/SKILL.md` says.
-- Header: `date`, `project`, `topic`, `status`, `engines`,
-  `derived_from`. The status is `draft` from the plan's confirmation and
-  `immutable` from the synthesis's filing.
-- Sections: Summary, Plan (Purpose, Perspectives, Assumptions, Left
-  out, Cards, Agents, the second engine's review of the draft),
-  Deviations from the plan, Synthesis (completeness card by card,
-  answers side by side, unexpected gathered, not found gathered,
-  Claude's view), Notes.
-- A card has: Question, Why it matters, What would answer it, Where to
-  look, Disconfirming query, Stop rule.
-- Names itself: yes.
+- Skeleton of: the head of a research bundle, `00-plan.md`.
+- Created by: `/research`.
+- Header: `date`, `project`, `topic`, `status` (`draft` from the
+  confirmation of the plan, `immutable` from the filing of the
+  synthesis), `engines` and `derived_from`.
+- Sections: Summary, Plan, Deviations from the plan, Synthesis and
+  Notes.
+- The Plan holds Purpose, Perspectives, Assumptions, Left out, Cards,
+  Agents and the second engine's review of the draft. A card has the
+  fields Question, Why it matters, What would answer it, Where to
+  look, Disconfirming query and Stop rule.
+- The Synthesis holds Completeness (card by card), Answers side by
+  side, Unexpected (gathered), Not found (gathered) and Claude's view.
 
-### recipe.md
+### `recipe.md`
 
-- Skeleton of: the base recipe, `recipes/<recipe>.md`.
-- Header: `project`, `purpose`, `audience`, `version`; optional
-  `output` (a path read relative to the project root, a leading slash
-  meaning the engine root) and optional `languages` (the first is
-  primary, the rest its translations, one render per language).
-- Sections: Inputs (artefacts by path, one per line), Instructions,
-  Format (optional), Template (the literal skeleton of the render,
-  always Markdown).
-- The Format section is never copied into the render. It names the
-  format, one of `pptx`, `docx`, `video`, `html-player` or `png`, and
-  two files:
-  - The plain file, made by `/render` through pandoc, with a reference
-    document and a page size (A4 or Letter). A `video` or `html-player`
-    is made through `scripts/md2video.py` instead and has no published
-    file. A `png` is drawn by the renderer itself, with the width in
-    pixels stated, and has no plain file through a script and no
-    published file.
+- Skeleton of: a recipe, the instructions from which a render is made.
+- Created by: no input names a command for this base skeleton. Its
+  genre skeletons below name theirs.
+- Header: `project`, `purpose`, `audience` and `version`. Two lines
+  are optional: `output` (a path replacing the default
+  `renders/<recipe>.md`; a leading slash means the engine root) and
+  `languages` (the first is primary, the rest are its translations,
+  one render per language). A recipe carries no status.
+- Sections: Inputs, Instructions, an optional Format and Template.
+- Format, when present, is never copied into the render. It names one
+  of `pptx`, `docx`, `video`, `html-player` or `png`:
+  - The plain file, made by `/render` through pandoc, with a
+    reference document or none and a page size (A4 or Letter).
+  - For a screenplay, `video` or `html-player`, made through
+    `scripts/md2video.py`, with the pace, the date and the look
+    stated.
+  - For `png`, a picture the renderer draws itself, with its width in
+    pixels. It has no plain file through a script and no published
+    file.
   - The published file, made by `/publish` through a model, with a
-    template, the model and anything else it must know.
-- Names itself: yes.
+    template or none and the model's name.
+- A recipe without a Format ends at the Markdown. An older recipe's
+  `## Build instructions` reads as Format until its next iteration.
+- Template is the literal skeleton of the render, always Markdown.
 
-### recipe-readme.md
+### `recipe-readme.md`
 
-- Skeleton of: the readme recipe, `recipes/readme.md`, whose output is
-  the project's `README.md`. `/new-project` makes it, with the slug and
-  date filled and its comments kept for the first `/recipe` iteration;
-  in a library it takes the ledger and the two indexes as inputs.
-- Header: `project`, `purpose`, `audience`, `version`, `output`.
-- Sections: Inputs, Instructions, Pinned facts (not rendered), Template.
-- Pinned facts (not rendered) is optional. It holds facts of the project
-  that no file owns yet, such as prerequisites, how a tool is installed
-  or the public home of the repository, one bullet each. The README does
-  not print them; the documentation's planner reads them there as an
-  owner. A bullet is dropped the day a file owns the fact.
-- The Template sections: What this project is, What you get, How to
-  start, Where it stands, Documentation, About this README, and a dated
-  footer.
-- Names itself: yes.
+- Skeleton of: the readme recipe, whose render is `README.md` at the
+  project root.
+- Created by: `/new-project`, with its history companion. On a
+  library the inputs are the ledger and the two resource indexes.
+- Header: `project`, `purpose`, `audience`, `version` and `output`.
+- Sections: Inputs, Instructions, an optional Pinned facts (not
+  rendered) and Template.
+- Pinned facts hold facts of the project that no file owns yet, such as
+  prerequisites, how a tool is installed or the public home of the
+  repository. The README does not print them. The documentation's
+  planner reads them as an owner. Each is one bullet, and the section
+  is omitted when the project has none.
+- The template has the sections What this project is, What you get,
+  How to start, Where it stands, Documentation (omitted when the
+  project has no `docs/`) and About this README, then the render date.
 
-### recipe-release-notes.md
+### `recipe-release-notes.md`
 
-- Skeleton of: the release-notes recipe, `recipes/release-notes.md`,
-  whose output is `RELEASE-NOTES.md`. `/new-project` makes it like the
-  readme recipe. Every `/release` of the project renders it.
-- Header: `project`, `purpose`, `audience`, `version`, `output`.
-- Sections: Inputs (the histories of the intent and of each layer
-  below it, their archives, the intent, the decisions and the previous
-  edition), Instructions, Template.
-- The Template: one section per release, newest first, with the groups
-  Action required, Added, Changed, Removed, Fixed and Rejected; an
-  approved major version carries highlights and folds the minors since
-  the previous major into it.
-- Names itself: yes.
+- Skeleton of: the release-notes recipe, whose render is
+  `RELEASE-NOTES.md`.
+- Created by: `/new-project`, with its history companion.
+- Header: `project`, `purpose`, `audience`, `version` and `output`.
+- Inputs: the history of the intent and of each layer below it, the
+  intent, the decisions and the previous edition.
+- Template: one section per release, newest first, headed with the
+  version and the date. Its groups are Action required, Added,
+  Changed, Removed, Fixed and Rejected. An approved major carries a
+  highlights paragraph, and the earlier releases are carried over
+  verbatim.
 
-### recipe-presentation.md
+### `recipe-presentation.md`
 
-- Skeleton of: the presentation recipe. The skeleton's comment says it
-  is composed through `/recipe presentation`; the render is a
-  slide-by-slide deck definition from which `/render` makes a plain
-  PowerPoint file and `/publish` the designed one.
-- Header: `project`, `purpose`, `audience`, `version`, optional
-  `output`.
-- Sections: Inputs, Instructions, Format (`pptx`), Template.
-- Each slide in the render: a heading, On slide, Diagram (only where
-  the Template assigns one, a Mermaid block or a reference to a render
-  of the project declared in Inputs) and Speaker notes. The Template is
-  a table of slide, content and diagram.
-- Names itself: yes.
+- Skeleton of: a presentation recipe, whose render is a slide-by-slide
+  deck definition.
+- Created by: `/recipe presentation`.
+- Header: as in `recipe.md`, with `output` optional.
+- Sections: Inputs, Instructions, Format (`pptx`) and Template.
+- Each slide has an On slide part, an optional Diagram (an inline
+  Mermaid block or a reference to a render of the project) and
+  Speaker notes. The template is a table of slides with their
+  content and diagram.
 
-### recipe-screenplay.md
+### `recipe-screenplay.md`
 
-- Skeleton of: the screenplay recipe. The skeleton's comment says it is
-  composed through `/recipe screenplay`; the render is a screenplay from
-  which `scripts/md2video.py` makes the video or the events of the
-  player page.
-- Header: `project`, `purpose`, `audience`, `version`, `languages`, and
-  an optional `output` for the `html-player` format, which points into
-  the engine's public folder of videos.
-- Sections: Inputs, Instructions, Format (`video` or `html-player`,
-  never both), Template.
-- The Template: a title card, a card of what the viewer will see, one
-  scene per beat and an end card. A scene has a real time of day, a
-  caption of two parts (Now and Why) and a fenced block of what the
-  terminal shows.
-- Names itself: yes.
+- Skeleton of: a screenplay recipe, from which `scripts/md2video.py`
+  makes the video or the events of the player page.
+- Created by: `/recipe screenplay`.
+- Header: as in `recipe.md`, with `languages`. For an `html-player`
+  the optional `output` points into the engine's `docs/videos/`.
+- Sections: Inputs, Instructions, Format and Template.
+- Format is one of `video` or `html-player`, never both.
+- The template has a title card, a card What you will see, scenes and
+  an end card. A scene has a time, a caption of two parts (Now and
+  Why) and a fenced block of what the terminal shows.
 
-### html-player.html
+### `recipe-user-stories-export.md`
 
-- Skeleton of: the player page, from which `scripts/md2video.py` writes
-  the served page `docs/videos/index.html`. The script replaces one
-  placeholder with the list of the folder's `html-player` files and
-  another with a script tag per file.
+- Skeleton of: the export recipe for the user stories, whose render
+  is a plain list of stories for a wiki or a tracker.
+- Created by: `/recipe user-stories-export`.
+- Header: `project`, `purpose`, `audience` and `version`.
+- Inputs: the user stories file. The template has two headings, a
+  purpose line in italics and then the stories, each with the parts it
+  has. The export carries no group headings, no front-matter, no
+  history and no template comment.
+- The kind it serves: [The user stories](../about/the-user-stories.md).
+
+### `html-player.html`
+
+- Skeleton of: the player page of the engine's videos.
+- Created by: `scripts/md2video.py` writes the served page
+  `docs/videos/index.html` from it. The script replaces a placeholder
+  for the list of the folder's player files and a placeholder for a
+  script tag per file.
 - The served page is never edited. The skeleton is edited and the
   script writes the page anew.
-- Names itself: no.
 
-### docs-map.md
+### `docs-map.md`
 
-- Skeleton of: the documentation map, `docs-map.md`. For its fields in
-  full, see [Documentation map](documentation-map.md).
+- Skeleton of: the documentation map.
 - Created by: the planner agent of `/document`.
-- Header: `target` (`engine` or a project slug), `owner`.
+- Header: `target` (`engine` or a project slug) and `owner`.
 - Sections: Paths (the pages of each reader: user, extender,
-  evaluator), then one section per section of the outline in the
-  outline's order (start, use, about, extend, reference), Unowned and
-  Did not fit.
-- A page entry has: title, line, kind, reader, says, inputs, links,
-  must-not, made, evidence (derived pages only) and state (`new`,
-  `keep`, `regenerate` or `remove`).
-- Names itself: no.
+  evaluator), then one section per section of the outline (`start`,
+  `use`, `about`, `extend`, `reference`), then Unowned and Did not
+  fit.
+- A page entry has the fields title, line, kind (how-to, explanation
+  or reference), reader, says, inputs, links, must-not, made
+  (mirrored or derived), evidence (derived pages only) and state (new,
+  keep, regenerate or remove).
+- The fields in full: [Documentation map](documentation-map.md).
 
-### artefact-definition.md
+### `artefact-definition.md`
 
 - Skeleton of: the definition of a kind of artefact.
-- Created by: `/new-artefact`, as the skeleton's comment says.
-- Front-matter: `description`.
-- Blocks, every one present, one left empty on purpose says so with its
-  reason: Target, Inputs, Aim, Partner, Map, Instruments, Course.
-- Names itself: no.
+- Created by: `/new-artefact`. The definition lies in
+  `.claude/skills/forge/states/`, paired with a template of the
+  artefact that has no skeleton, each template differing whole.
+- Holds: front-matter with a `description`, and seven blocks: Target,
+  Inputs, Aim, Partner, Map, Instruments and Course. Every block is
+  present, and a block empty on purpose says so with the reason. The
+  skeleton ends with one line on how the files are made.
 
-### critic-definition.md
+### `critic-definition.md`
 
-- Skeleton of: a critic lens file, `.claude/agents/critic-<lens>.md`.
-- Created by: no procedure is named in the skeleton.
-- Front-matter: `name`, `description`, `tools` (Read, Glob, Grep),
-  `model` (inherit), `skills` (the critic contract).
-- The file holds front-matter and one section, Lens, in four parts: what
-  you read, what to go after, categories, own report sections.
-- Where a description carries a colon followed by a space, the whole
-  description goes in single quotes, an apostrophe inside doubled, or
-  the agent does not register.
-- Names itself: no.
+- Skeleton of: a critic lens, the file `.claude/agents/critic-<lens>.md`.
+- Created by: `/new-reviewer critic`.
+- Holds: front-matter with `name`, `description`, `tools` (`Read`,
+  `Glob`, `Grep`), `model` and `skills`, and a Lens section of four
+  parts: what the lens reads, what it goes after, its categories and
+  its own report sections.
+- Where the description carries a colon followed by a space, the
+  whole description goes in single quotes, or the agent does not
+  register.
 
-### challenger-definition.md
+### `challenger-definition.md`
 
-- Skeleton of: a challenger persona file,
+- Skeleton of: a challenger persona, the file
   `.claude/agents/challenger-<persona>.md`.
-- Created by: no procedure is named in the skeleton.
-- Front-matter: `name`, `description`, `tools` (Read, Glob, Grep,
-  WebSearch, WebFetch), `model` (inherit), `skills` (the challenger
-  contract).
-- The file holds front-matter and one section, Lens, in two parts: who
-  you are (a role of its own, never a mirror of the principal) and what
-  to go after.
-- The quoting of a description with a colon followed by a space is the
-  same as for a critic lens.
-- Names itself: no.
+- Created by: `/new-reviewer challenger`.
+- Holds: the same front-matter, with the tools `Read`, `Glob`, `Grep`,
+  `WebSearch` and `WebFetch`, and a Lens section of two parts: who the
+  persona is and what it goes after.
+- The same rule of the quoted description holds.
 
-### check-definition.md
+### `check-definition.md`
 
-- Skeleton of: a check file, `.claude/agents/check-<name>.md`.
-- Created by: no procedure is named in the skeleton.
-- Front-matter: `name`, `description`, `tools` (Read, Glob, Grep),
-  `model` (inherit), `skills` (the check contract).
-- The file holds front-matter and one section, Lens, in three parts:
-  what you read, what you verify (each rule with its owner cited and
-  never restated) and cost.
-- The quoting of a description with a colon followed by a space is the
-  same as for a critic lens.
-- Names itself: no.
+- Skeleton of: a check, the file `.claude/agents/check-<name>.md`.
+- Created by: `/new-reviewer check`.
+- Holds: the same front-matter as a critic lens, and a Lens section of
+  three parts: what the check reads, what it verifies (each rule with
+  its owner cited) and its cost.
+- The same rule of the quoted description holds.
 
 ## See also
 
-- [What the forge is made of](../extend/what-it-is-made-of.md): where the templates sit in the whole.
+- [What the forge is made of](../extend/what-it-is-made-of.md): where
+  the templates sit in the whole.
+- [Open questions](../about/open-questions.md): how an open question
+  is written, skeleton by skeleton.
+- [The work product](../about/the-work-product.md): the kind the work
+  skeleton serves.
+- [The user stories](../about/the-user-stories.md): the kind the
+  stories' skeleton and the export skeleton serve.
+- [Upgrades and migration](../about/upgrades-and-migration.md): why a
+  file keeps only the line that names its template, and what holds
+  for a file made before that rule.
 - [Documentation map](documentation-map.md): the map's fields in full.
-- [Research note and bundle](research-bundle.md): the research note and plan in full.
-- [The work product](../about/the-work-product.md): the kind the work skeleton serves.
-- [The user stories](../about/the-user-stories.md): the kind the stories' skeleton and the export skeleton serve.
-- [Upgrades and migration](../about/upgrades-and-migration.md): why a file keeps only the line that names its template, and what holds for a file made before that rule.
+- [Research note and bundle](research-bundle.md): the research note
+  and plan in full.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the
+front-matter names; never edited by hand.

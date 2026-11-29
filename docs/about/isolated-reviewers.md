@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 27476129047cb0c1
+inputs-hash: 3f9395e282d9f007
 inputs:
   - CLAUDE.md#Isolated reviewers
   - .claude/skills/check/SKILL.md
@@ -23,8 +23,8 @@ inputs:
 
 The isolated reviewers are the three kinds of reviewer the forge has:
 the critic, the challenger and the check. Each runs apart from the
-working conversation and judges only what stands in the project's
-files. This page is for whoever runs a reviewer, adds one or weighs
+working conversation and judges only what stands in the files it
+reads. This page is for whoever runs a reviewer, adds one or weighs
 what a reviewer's verdict is worth. It says why the reviewers never
 see the conversation, how a report comes to be and what it means when
 the reviewers agree.
@@ -50,15 +50,16 @@ The shape the three share:
 
 - A reviewer runs as an isolated subagent (a separate run of Claude
   with a context of its own, started by a command). It sees the
-  project's documents and never the working conversation.
+  documents and never the working conversation.
 - It runs on the session model (the model the working conversation
-  runs on, chosen once for an instance, that is for one
-  installation).
+  runs on). One reviewer is excepted, the light check. It runs on
+  another model, named in its agent file.
 - It runs on the word of the principal (the person whose thinking is
   being forged), never on Claude's own judgement.
-- It returns a report. The report is filed immutable and dated.
+- It returns a report. The filed report is immutable and dated.
 - Its findings are settled by a walkthrough (the findings worked one
   at a time, each closed by the principal's verdict).
+  [Walk through a list](../use/walk-through-a-list.md) says how.
 - Nothing it finds blocks anything.
 - What it shares with the other reviewers of its kind is written
   once, in a contract. Its own agent file owns only its Lens (the
@@ -70,13 +71,13 @@ personas, the check has checks. Each member is one agent file.
 
 The reviewers are not the only isolated subagents of the forge. The
 agent that renders an output, the agents that write the documentation
-and the agent that runs a research are isolated in the same way. None
+and the agents that run a research are isolated in the same way. None
 of them is a reviewer. Three rules hold for every isolated subagent:
 
 - It sees nothing of the conversation.
 - It reads every input from disk in its own run. The copy of the core
-  file (`CLAUDE.md`) that it receives at its start may be older than
-  the file on disk.
+  file (`CLAUDE.md`) in its context may be older than the file on
+  disk.
 - It lets no instance fact (a fact of one installation) into what it
   returns.
 
@@ -121,9 +122,8 @@ with the prefix `FND`, a challenge one with the prefix `CHL`. The
 findings of the critic and of the check take their IDs from one
 sequence of the project. A check that finds nothing files nothing.
 
-**The report.** A filed report is immutable: it is never edited. It
-is dated, and its name carries three things that keep it apart from
-every other report:
+**The report.** A filed report is immutable: it is never edited. Its
+name carries three things that keep it apart from every other report:
 
 - its date
 - the time to the minute
@@ -133,15 +133,13 @@ every other report:
 YYYY-MM-DD-<kind>-<name>-HHMM-<hash>.md
 ```
 
-No instance fact enters a report. A report is a public file, or may
-be quoted into one. The rule holds even where such a fact would
-explain a finding.
+No instance fact enters a report. The rule holds even where such a
+fact would explain a finding.
 
 **The settlement.** The findings of a report are settled by a
-walkthrough: [Walk through a list](../use/walk-through-a-list.md)
-says how. Every finding is either fixed or explicitly rejected with a
-recorded reason. Rejecting and parking are legitimate outcomes.
-Silently ignoring a finding is not. An accepted finding is mended
+walkthrough. Every finding is either fixed or explicitly rejected with
+a recorded reason. Rejecting and parking are legitimate outcomes.
+Silently ignoring a finding is not. An accepted challenge is mended
 wherever it needs to be, and one that mends nothing was not accepted.
 
 **Nothing blocks.** There are no hard quality gates. Checklists and
@@ -161,7 +159,7 @@ chain, the versioned documents derived one from another; the
 [Glossary](../reference/glossary.md) has every term of the forge) is
 best challenged before the next layer is first derived from it.
 Accepted challenges are then still cheap to absorb. Whether a
-reviewer runs again later, after a draft or before approval, is left
+challenge runs again later, after a draft or before approval, is left
 to the judgement of whoever runs the process. No rule prescribes it.
 
 **Contract and Lens.** The shared behaviour of a kind of reviewer is
@@ -178,9 +176,12 @@ An agent file carries its Lens section and nothing else of the shared
 behaviour. A Lens is a specialisation of its contract, never a
 replacement. It may narrow what is read or make a shared rule
 stricter. It never renames, drops or duplicates a shared rule or
-field. The protocol changes in the contract alone. A new lens,
-persona or check comes only by the principal's decision, and only
-where what it finds genuinely differs from what the others find.
+field. The protocol changes in the contract alone.
+
+A new lens, persona or check is added by one command, on the
+principal's decision: [Add a reviewer](../extend/add-a-reviewer.md)
+says how. It is added only where what it finds genuinely differs from
+what the others find.
 
 ## Why
 
@@ -189,35 +190,40 @@ value. A reviewer sees only the files. Its report is therefore a
 judgement of what the files say, and of nothing that was only said in
 the conversation.
 
-**Why every input is read from disk.** The copy of the core file an
-agent receives at its start may be older than the file on disk. What
-it reads in its own run is current.
+**Why every input is read from disk.** The copy of the core file in an
+agent's context may be older than the file on disk. What the agent
+reads in its own run is current.
 
 **Why no instance fact enters a report.** A report is a public file,
 or may be quoted into one.
 
-**Why three kinds and not one.** One reviewer for both the documents
-and the thinking is ruled out. An agent doing both does neither
-properly. The formal audit benefits from a clean context. The
+**Why separate kinds and not one.** One reviewer for both the
+documents and the thinking is ruled out. An agent doing both does
+neither properly. The formal audit benefits from a clean context. The
 substantive challenge benefits from a different register entirely.
-Mechanical conformance runs on the same mechanism as a third kind,
-and the mechanism takes further kinds as they come. The reason is one
-mechanism for every reviewer. A finding without an ID has no place
-for its verdict. A rejected one would then return at the next run,
-and nobody could tell why one reviewer's findings are kept and
-another's are not.
+
+**Why one mechanism for all of them.** Mechanical conformance runs on
+the mechanism of the critic and the challenger, and its findings are
+filed as theirs are. A finding without an ID has no place for its
+verdict. A rejected one would then return at the next run. Nobody
+could tell why one reviewer's findings are kept and another's are not.
 
 **Why on the principal's word alone.** A run costs tokens, some
 checks a great deal. What is spent is for the principal to decide.
 There is no other reason.
 
-**Why the session model.** Every command and every reviewer runs on
-one model. The strongest model the forge runs on is then a decision,
-never the accident of a model fixed for one agent long ago. Speed is
-bought with context, never with a weaker reviewer: a reviewer in a
+**Why the session model.** The strongest model the forge runs on is to
+be a decision, never the accident of a model fixed long ago. Speed is
+bought with context, never with a weaker reviewer. A reviewer in a
 context of its own carries only the files, and the working
-conversation is spent on verdicts, not on reading. The forge has two
-exceptions to the one model. Neither is a reviewer.
+conversation is spent on verdicts, not on reading.
+
+**Why the light check is excepted.** The light check verifies
+bookkeeping against the templates and the rules, and it runs at every
+save. It therefore runs on another model. Its agent file names that
+model by an alias that does not age. Every other check, the critic and
+the challengers stay on the session model. The principal may ask for
+the light check on the session model at a run.
 
 **Why the command numbers and files, never the agent.** The IDs of a
 project's findings and challenges are given in one place. An agent
@@ -226,9 +232,9 @@ every save runs would write into the project at every save. Two
 reviewers run at once would take one ID.
 
 **Why the name carries the time and a hash.** Two branches must never
-make the same name. The first report of a day on two branches would
-have one name without them: a save runs a check on every branch. The
-time alone is not enough for two people.
+make the same name. Without them the first report of a day on two
+branches would have one name, because a save runs the light check on
+every branch. The time alone is not enough for two people.
 
 **Why one contract per kind.** The shared texts of the three kinds
 differ almost whole. The few sentences common to all stay in each
@@ -236,20 +242,21 @@ contract in its own words. A common contract is considered again only
 if a fourth kind repeats them.
 
 **Why agreement is not validation.** Isolation is not independence.
-The author (Claude, in the working conversation), the critic and the
-challengers are of one model family. What that family systematically
-cannot see, none of them will find. Agreement between the reviewers
-is therefore never treated as validation. It means only that the
-artefact is consistent under one set of priors (the assumptions a
-model brings to whatever it reads). The calibration point lies
-outside the forge's own reviewers: review by people or by a model of
-a different family, invited at the principal's discretion.
+The author, the critic and the challengers share one model family.
+What that family systematically cannot see, none of them will find.
+Agreement between the reviewers is therefore never treated as
+validation. It means only that the artefact is consistent under one
+set of priors (the assumptions a model brings to whatever it reads).
+The calibration lies outside, in people or in another model family,
+invited at the principal's discretion:
 [Another model family](another-model-family.md) says how such a model
-is reached and why its reviewers are not built yet. A reviewer's
-wording carries no authority either. Nothing enters the intent (the
-document where what is wanted is decided) because a reviewer wrote
-it, only because the principal composed it. An accepted challenge may
-change the intent by subtraction as readily as by addition.
+is reached, for research so far and not yet for a reviewer.
+
+**Why a reviewer's wording carries no authority.** Nothing enters the
+intent (the document that says what is wanted) because a reviewer
+wrote it, only because the principal composed it. An accepted
+challenge may change the intent by subtraction as readily as by
+addition.
 
 **Where no reason is given.** For three rules the reason is not
 recorded:
@@ -261,8 +268,8 @@ recorded:
 
 ## A worked example
 
-A principal has finished a round on the project `my-project` and
-wants two reviewers on it at once: one lens of the critic and one
+A principal has finished a round of work on the project `my-project`
+and wants two reviewers on it at once: one lens of the critic and one
 check.
 
 1. **The word.** The principal types `/critique <lens>` and
@@ -282,13 +289,13 @@ check.
    gets the ID after those. The two files land in `reviews/`:
 
    ```
-   reviews/2027-03-04-<kind>-<name>-1412-a3f1.md
-   reviews/2027-03-04-<kind>-<name>-1412-09c7.md
+   reviews/2027-03-04-critique-<lens>-1412-a3f1.md
+   reviews/2027-03-04-check-<check>-1412-09c7.md
    ```
 
-   `<kind>` and `<name>` say which reviewer ran. A second person who
-   files the first report of the same day on another branch gets a
-   name of its own: the time and the hash differ.
+   A second person who files the first report of the same day on
+   another branch gets a name of its own: the time and the hash tell
+   the two apart.
 5. **The walkthrough.** The principal takes the three findings one
    at a time. The first finding of the critic and the finding of the
    check are accepted, and the fixes are written into the documents.
@@ -308,11 +315,13 @@ check.
 - [The critic](the-critic.md): what the critic judges.
 - [The challenger](the-challenger.md): what the challenger judges.
 - [The check](the-check.md): what a check verifies.
-- [Another model family](another-model-family.md): the link to a
-  model of another family, and why its reviewers are not built yet.
+- [Add a reviewer](../extend/add-a-reviewer.md): the command that adds
+  a lens, a persona or a check.
+- [Another model family](another-model-family.md): the link to a model
+  of another family, and why its reviewers are not built yet.
 - [Walk through a list](../use/walk-through-a-list.md): how findings
   are settled.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

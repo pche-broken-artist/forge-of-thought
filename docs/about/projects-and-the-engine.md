@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 1c7a6486befb99c6
+inputs-hash: 0cabf62f582ca6b0
 inputs:
   - CLAUDE.md#Repository layout
   - .claude/reference/repository-layout.md
@@ -47,7 +47,8 @@ installation of the forge). Its root holds:
   the reference files read on demand and the settings.
 - `scripts/`: the scripts, such as the ones that write to git.
 - `templates/`: the templates (the canonical skeletons).
-- `docs/`: the documentation, generated.
+- `docs/`: the generated documentation, and the public folders beside
+  its pages.
 - `tests/`: the tests of the engine.
 - `tmp/`: the working folder of the engine. The folder is in git, its
   contents never.
@@ -61,9 +62,9 @@ file by file.
 
 **A project** is one directory, `projects/<slug>/`. The slug is the
 short name of the project and the name of its directory. Every
-project of an instance lives there, and each is a git repository of
-its own. Its owner gives that repository whatever remote and
-visibility he wants, or none.
+project of an instance lives there. A project is a git repository of
+its own where its owner wants one, with whatever remote and
+visibility he gives it, or with no remote.
 
 The two meet in one directory. The engine's repository ignores
 everything under `projects/` but one file, the directory's own
@@ -122,10 +123,8 @@ conventions of the engine as they stand, as
 [Upgrades and migration](upgrades-and-migration.md) explains.
 
 The engine is the one public place of an instance: what a project
-shows in public goes out as a file into the engine's `docs/videos/`,
-while its recipe, its render and its history stay in the project, as
-[The screenplay and its player](the-screenplay-and-its-player.md)
-explains.
+shows in public goes out as a file into the engine, as
+[The public folders of the engine](the-public-folders.md) explains.
 
 ### How a project under git is recognised
 
@@ -133,14 +132,14 @@ A project is under git when git names its directory as the top of a
 repository. That is the one question the scripts ask. They ask git
 itself and never look for a `.git` directory. The reason is not
 recorded. The answer and the directory are compared as resolved
-paths, so a project linked into `projects/` is judged like one that
-lies there.
+paths. A project linked into `projects/` is therefore judged like one
+that lies there.
 
 A project whose top lies elsewhere is a directory inside someone
 else's repository. A project may also have no repository at all. Both
 are, for the forge, a project outside git:
 
-- The scripts write its files to disk.
+- The forge writes its files to disk.
 - The scripts run no git on it.
 - The repository above it is asked nothing, not even what it tracks.
 - It comes in by hand, as a copy or a link into `projects/`. The
@@ -201,8 +200,9 @@ dependency across two repositories, taken knowingly:
 `projects/forge` is the forge itself run through its own process: the
 thinking behind the engine. It holds a brief, an
 [intent](../reference/glossary.md) (the trunk document of a project)
-with the design positions and the rejected directions, the threads,
-the decisions and a ledger.
+with the design positions and the rejected directions, the threads
+(the matters set aside to be taken up later), the decisions and a
+ledger.
 
 It is one project among the others. It is a repository of its own
 beside the engine, public under the same account. The repository is
@@ -212,7 +212,7 @@ named `forge`. With that name `/import-project` brings it into
 Who clones it depends on what the person does:
 
 - Someone who only uses the forge clones the engine alone. Nothing
-  such a user runs reads the project.
+  such a person runs reads the project.
 - Whoever develops the engine clones the project beside the engine.
   That is the author of the engine on any machine, and a contributor.
 
@@ -237,15 +237,14 @@ project in one repository, the derived files of the engine in the
 other.
 
 The project's own README, the one its repository shows to a visitor,
-is a render of a recipe of its own. That recipe is named apart, since
-the recipe `readme` of this project renders the README of the engine.
+is a render of a recipe of its own. That recipe is named apart,
+because the recipe `readme` of this project renders the README of the
+engine.
 
 A change of how the forge behaves that touches both repositories is
-merged in both or in neither, in one sitting, never with a release
-between the two. The reason is that git merges no two repositories as
-one, and that the release is where the engine and the intent are read
-together. Such a change is complete only once the intent is updated
-and the README rendered again.
+merged in both or in neither, in one sitting. No release comes
+between the two merges. Such a change is complete only once the
+intent is updated and the README rendered again.
 [Make a change to the forge](../extend/how-a-change-is-made.md) shows
 how a contributor works with the two side by side.
 
@@ -256,9 +255,12 @@ The word `forge` names two different things, by the kind of command:
 - In the commands of git (`/save`, `/pull`, the branch script
   `forge-branch` and `/release`), `forge` names the whole: the
   engine's repository and the forge's own project beside it, where it
-  is cloned. Each gets its own commit, with the prefix `forge:`. The
-  two are labelled `forge (engine)` and `forge (project)`.
+  is cloned. Each gets its own commit. The two are labelled
+  `forge (engine)` and `forge (project)`.
 - In the commands over documents, `forge` is the project.
+
+The tag of a release stands on both repositories under one name. One
+release is therefore one tag in both.
 
 ### What lives in neither
 
@@ -266,19 +268,20 @@ Two things belong neither in the engine's repository nor in a
 project.
 
 Instance facts live in `CLAUDE.local.md`, a file of the instance kept
-out of the repository. They are who the principal is, by role, and
-what language the conversation runs in. The principal is the person
-whose thinking is forged. `CLAUDE.md` names both facts only as things
-that exist, never by value. The git identities live in the
+out of the repository. They include who the principal is, by role,
+and what language the conversation runs in. The principal is the
+person whose thinking is forged. `CLAUDE.md` names both facts only as
+things that exist, never by value. The git identities live in the
 principal's own git configuration, outside the engine. The scripts
 carry no address and no identity.
 
 The forge's behaviour lives in the engine, never in Claude's private
-memory. Claude Code keeps a memory per directory, outside the
-repository. Whatever is learnt there about how the forge should work
-is written into `CLAUDE.md`, the commands or the templates, and
-removed from the memory. The memory is left with what is personal to
-one principal, such as his idiom and his private choices.
+memory. Claude Code (the program the forge runs in) keeps a memory
+per directory, outside the repository. Whatever is learnt there about
+how the forge should work is written into `CLAUDE.md`, the commands
+or the templates, and removed from the memory. The memory is left
+with what is personal to one principal, such as his idiom and his
+private choices.
 
 ## Why
 
@@ -296,8 +299,8 @@ choose. They are themselves responsible for what their projects
 contain and where they live, a generated deck with a corporate
 branding included.
 
-**Access per project.** A project that is a repository of its own has
-its own visibility. A sensitive project stays local, with a
+**Visibility per project.** A project that is a repository of its own
+has its own visibility. A sensitive project stays local, with a
 repository and no origin or with no repository at all.
 
 **A project outside git.** The repository above such a project
@@ -317,9 +320,16 @@ the state lives, not discovered when a render loses its template.
 **The forge's own project as a repository of its own.** With it the
 engine knows no project at all, its own included. A repository of its
 own was chosen against a filtered branch of the engine made for
-users. What is recorded of that choice is what makes it possible: the
-ledger is made at read time, and nothing a user runs reads the
-project.
+those who use it. Two things made the choice possible:
+
+- The ledger is made at read time.
+- Nothing that someone who only uses the forge runs reads the project.
+
+Why the filtered branch was the weaker of the two is not recorded.
+
+**Both repositories or neither.** Git merges no two repositories as
+one. The release is where the engine and the intent are read
+together.
 
 **Instance facts out of the engine.** Everything in
 `CLAUDE.local.md` reaches every subagent (a separate run of Claude
@@ -327,7 +337,7 @@ given one task, such as an isolated reviewer). Therefore only what
 must be always on and is harmless in a public report lives there.
 
 **Behaviour in the engine.** Every instance of the forge then behaves
-the same, and a new user meets the same forge as its author.
+the same, and a newcomer meets the same forge as its author.
 
 ### The shapes rejected
 
@@ -342,8 +352,8 @@ the same, and a new user meets the same forge as its author.
   purpose was to keep an owner's material out of the engine's
   repository, and the ignored `projects/*` does that. A deck template
   lives in a library and is named by path.
-- A filtered branch of the engine for users, in place of a repository
-  of its own for the forge's own project.
+- A filtered branch of the engine, in place of a repository of its
+  own for the forge's own project.
 
 ## A worked example
 
@@ -380,9 +390,9 @@ citation as one row of its Dependencies table. Someone who has
 
 For the first three, git names the project's directory as the top of
 a repository: they are under git. For `my-notes`, git names the top
-of the repository above it: it is a project outside git. The scripts
-write its files to disk, run no git on it and ask the repository
-above it nothing.
+of the repository above it: it is a project outside git. The forge
+writes its files to disk, the scripts run no git on it, and the
+repository above it is asked nothing.
 
 The engine's repository holds none of the four, only
 `projects/README.md`. There is no `projects/forge` here, and nothing
@@ -399,8 +409,8 @@ the others.
   cloning a project, the forge's own among them, into `projects/`.
 - [Upgrades and migration](upgrades-and-migration.md): why a project
   records no engine version and how it follows the engine.
-- [The screenplay and its player](the-screenplay-and-its-player.md):
-  the public files a project sends into the engine.
+- [The public folders of the engine](the-public-folders.md): the
+  public files a project sends into the engine.
 - [Renders and recipes](renders-and-recipes.md): the renders, the
   root renders of the forge's own project among them.
 - [Make a change to the forge](../extend/how-a-change-is-made.md):
@@ -411,4 +421,4 @@ the others.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

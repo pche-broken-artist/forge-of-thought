@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 7d48184ffd82c513
+inputs-hash: 0475376da9f45845
 inputs:
   - CLAUDE.md#Document chain
   - .claude/skills/document/SKILL.md
@@ -158,15 +158,11 @@ language. The README stays English. See [Languages](languages.md).
 
 ### What lies under `docs/` and is not the documentation
 
-The folder `docs/videos/` of the engine does not belong to the
-documentation. It is the engine's one public folder. A project's
-recipe may send an output there by its `output:` path. The engine
-carries the file only: its recipe, its render, its provenance and its
-history stay in the project that made it. The planner never maps the
-folder. The scripts of the index, of the state and of the check read
-`docs/` without it. The documentation is generated and verified
-around the folder and leaves it alone. See
-[The screenplay and its player](the-screenplay-and-its-player.md).
+The two public folders of the engine, `docs/videos/` and
+`docs/articles/`, do not belong to the documentation: the planner,
+the state script and the check leave them alone, and the index lists
+the articles alone. See
+[The public folders of the engine](the-public-folders.md).
 
 ## How it works
 
@@ -237,11 +233,16 @@ The index script derives the index from the documentation map: the
 reader paths as links and one line per page, with the version of the
 owning project's intent. The intent is the trunk of a project's chain
 of documents, which starts at a brief. The check script scans the
-pages for broken links, for long dashes in prose and for instance
-facts, that is facts of one installation. A page that fails the scan
-is made again once. A page that fails twice is left out of the
-documentation and reported. At the end the ledger is made again, and
-the run reports the pages new, regenerated, kept and removed.
+pages for three things:
+
+- broken links;
+- long dashes in prose;
+- instance facts (facts of one installation).
+
+A page that fails the scan is made again once. A page that fails
+twice is left out of the documentation and reported. At the end the
+ledger is made again, and the run reports the pages new, regenerated,
+kept and removed.
 
 ### Two agents under one contract
 
@@ -322,11 +323,11 @@ one hash from three things:
 
 - the text of the entry;
 - the content of every input the entry names;
-- the rule the pages are made by, that is the writer's definition and
-  the contract.
+- the rule the pages are made by (the writer's definition and the
+  contract).
 
-An input is a whole file or a named part of a file: a section by its
-heading, or an item by its ID. A part is hashed as that part. A
+An input is a whole file or a named part of a file, such as a section
+by its heading or an item by its ID. A part is hashed as that part. A
 change elsewhere in the file therefore leaves the page as it is.
 
 The rule is hashed with its whitespace normalised. A change of the
@@ -334,12 +335,12 @@ rule regenerates every page made by the old one. A re-wrap of the
 rule regenerates nothing.
 
 Every page carries in its front-matter the hash it was made from
-(`inputs-hash`). The script compares the two hashes and sets the
-state of the entry:
+(`inputs-hash`). The script compares the two hashes and gives each
+page its state:
 
 - `new`: no page lies at the path.
-- `regenerate`: a page exists and its hash differs. An input or the
-  entry changed.
+- `regenerate`: a page exists and its hash differs. An input, the
+  entry or the rule changed.
 - `keep`: a page exists with the same hash.
 - `remove`: no entry names the page, or the planner marked its entry
   for removal.
@@ -354,20 +355,27 @@ one exists. With it the planner keeps every path that still has
 material. The run takes that previous map from git, as it was last
 committed. The header of the documentation map carries no field that
 changes with a run, and so none that points to a previous map. The
-recorded reason for such a header: a field that changes with every
-run is a certain conflict.
+recorded reason for such a header: a field that changes is a certain
+conflict.
 
 ### Only on `main`
 
-A run is made on the branch `main` only. It refuses a repository that
-is behind its origin or has diverged from it. The reason lies in how
-git merges the pages. At a merge a page is taken as `ours`: git keeps
-one's own version of the page and merges no two generated texts. In
-the rebase that a save makes, that choice turns round. A save is the
-command `/save`, which commits and pushes the work. A freshly made
-file would then silently lose to an older one. Two branches that both
-make the documentation also conflict on the server, and such a
-conflict is settled by making the documentation again.
+A run is made on the branch `main` only. For the engine and a project
+alike it refuses a repository in one of these states:
+
+- behind its origin (the remote repository);
+- diverged from its origin;
+- with an origin that could not be reached.
+
+The reason lies in how git merges the pages. At a merge a page is
+taken as `ours`: git keeps one's own version of the page and merges
+no two generated texts. In the rebase that a save makes, that choice
+turns round. A save is the command `/save`, which commits and pushes
+the work. A freshly made file would then silently lose to an older
+one. Pages made on a `main` that nobody compared with its origin
+would silently lose to older ones too. Two branches that both make
+the documentation also conflict on the server, and such a conflict is
+settled by making the documentation again.
 
 ### What a release does
 
@@ -398,8 +406,10 @@ Each is a finding of the run. The run files its findings in
 They are settled as a check's findings are: in a walkthrough, where
 the principal decides them one by one. A mend lands in the owner,
 never on a page. The reason for the report: the documentation finds
-what no other check does. The report and its settling are explained
-in [The check](the-check.md).
+what no other check does. An open finding that concerns the
+documentation map is given to the planner at the next run. The
+planner then brings that entry to its owner's wording. The report and
+its settling are explained in [The check](the-check.md).
 
 Nothing is invented to fill a gap. A fact without an owner waits for
 the principal to give it a home. A page that wants a reason no file
@@ -429,11 +439,10 @@ drift from what it mirrors.
 **What is rejected.** Three other directions are rejected:
 
 - *A recipe per page, with the documentation as renders of
-  `/render`.* A recipe for every page would be that many recipes to
-  iterate by hand. A recipe is a tool the principal shapes. A page is
-  to come from the project's documents with no hand in between. The
-  documentation map replaces the recipes: one generated entry per
-  page.
+  `/render`.* Every page would have a recipe to iterate by hand. A
+  recipe is a tool the principal shapes. A page is to come from the
+  project's documents with no hand in between. The documentation map
+  replaces the recipes: one generated entry per page.
 - *A site or a wiki for the documentation, for now.* The code host
   shows Markdown pages and the README of a directory as they stand.
   Pages in the repository are therefore readable without a build, a
@@ -500,9 +509,9 @@ What a run does with this entry:
   the page is made for, the hash the page is to carry and the titles
   of the pages it links to. A writer reads the task, then the section
   "The weekly report" of the intent and the index of the sources, and
-  nothing else. The entry says `derived`, and the writer runs on the
-  session model. The page it writes carries `made: derived` and the
-  hash in its front-matter.
+  nothing else of the project. The entry says `derived`, and the
+  writer runs on the session model. The page it writes carries
+  `made: derived` and the hash in its front-matter.
 - **A later run, after another section of `10-intent.md` changed.**
   The entry names one section of that file, and the section is hashed
   as that part. The hash is the same, the state is `keep`, and the
@@ -534,9 +543,8 @@ manual reads to find the page.
   the pages are not.
 - [The check](the-check.md): the check, whose report shape and
   settling the documentation run borrows.
-- [The screenplay and its player](the-screenplay-and-its-player.md):
-  the videos folder under `docs/` that the documentation leaves
-  alone.
+- [The public folders of the engine](the-public-folders.md): the two
+  folders under `docs/` that the documentation leaves alone.
 - [Projects and the engine](projects-and-the-engine.md): the forge's
   own project, cloned beside the engine by whoever develops it.
 - [Languages](languages.md): which language each kind of document
@@ -546,4 +554,4 @@ manual reads to find the page.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

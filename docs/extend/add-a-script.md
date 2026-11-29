@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 9cad9f139c4a9581
+inputs-hash: d9ab2c56783b69cb
 inputs:
   - CLAUDE.md#Portability
   - .claude/reference/repository-layout.md
@@ -35,7 +35,8 @@ working files go and how it is tested with the change that brings it.
 - Read [Make a change to the forge](how-a-change-is-made.md). A new
   script is recorded and released as any change of the forge.
 - Look in [Scripts](../reference/scripts.md) for the scripts that
-  exist.
+  exist. Why the writing of git goes through them is said by
+  [Persistence in git](../about/persistence-in-git.md).
 - A model of another family needs no script of its own. It is a row
   of the engine script: see [Add an engine](add-an-engine.md).
 - Have Python 3.8 or newer, with `python` on PATH. That is the one
@@ -68,10 +69,10 @@ five such modules today:
 
 | Module | What it holds | The scripts it serves |
 |---|---|---|
-| `forge_repos.py` | the engine root, the git check, the list of repositories a bare or a slug form visits, running git, the one resolver of a project | the five git scripts (`forge-save`, `forge-pull`, `forge-status`, `forge-clone`, `forge-branch`) |
+| `forge_repos.py` | the engine root, the git check, the list of repositories a bare or a slug form visits, running git, the one resolver of a project | the git scripts (`forge-save`, `forge-pull`, `forge-status`, `forge-clone`, `forge-branch`) |
 | `forge_tools.py` | a tool on PATH, resolving paths, the headless Claude Code run | the three conversions |
-| `docs_map.py` | the reader of the documentation map | the three documentation scripts (`docs-state`, `docs-index`, `docs-check`) |
 | `forge_docs.py` | the front-matter, the records, the ledger tables, the index entries and the threads as the scripts read them | `forge-ledger`, `forge-migrate` and `forge-history` |
+| `docs_map.py` | the reader of the documentation map | the three documentation scripts (`docs-state`, `docs-index`, `docs-check`) |
 | `forge_check.py` | a finding and its report, the keys and comments a template owns | `forge-check` |
 
 The ledger is a project's state in tables, made at read time from its
@@ -196,7 +197,7 @@ documents. The other terms of the table are explained in the
    - A script that calls an external tool is tested for its failure
      without the tool: the message names the tool and how it is
      installed. For a script that calls pandoc, markitdown or a model
-     that is the whole test. What those tools return is not tested.
+     that is the whole test.
    - It stays in proportion: enough to catch what a change of the
      script breaks, never a suite for its own sake, and no coverage
      figure as a target.
@@ -242,12 +243,13 @@ documents. The other terms of the table are explained in the
    - its governing rule stands in `CLAUDE.md` where it has one;
    - nothing described in the layout is missing on disk.
 
-   A script on disk that the layout does not name is what this check
-   is there to catch.
+   You should now see no finding that names your script: one that the
+   layout does not describe is what this check is there to catch.
 
 Once the change is pushed, the same suite runs in CI: at every push
 and pull request, on Linux and Windows, on Python 3.8 and the newest.
-That run is what verifies portability. For macOS there is no run.
+That run verifies portability for what the tests cover. For macOS
+there is no run.
 
 ## Record and release
 
@@ -301,7 +303,7 @@ for this one concern. In words:
 
 The script calls no external tool, so there is no test of a failure
 without one. It runs no git, so `git_env`, `repo` and `other_clone`
-stay unused. Had the script called pandoc, a second test would run it
+stay unused. Had the script called pandoc, its test would run it
 without pandoc and expect a message that names pandoc and how it is
 installed.
 
@@ -327,4 +329,4 @@ disk agree.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

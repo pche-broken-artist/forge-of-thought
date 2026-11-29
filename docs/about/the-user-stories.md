@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 715bbbcd216b62f9
+inputs-hash: 6c7a476ed45d041e
 inputs:
   - .claude/skills/forge/states/user-stories.md
   - templates/user-stories.md
@@ -29,9 +29,9 @@ in the [Glossary](../reference/glossary.md).
 
 The user stories are an artefact of the chain, that is a document of
 the chain of versioned documents along which an idea travels. The
-file is `35-user-stories.md`. It stands below the BRD (see
-[The BRD](the-brd.md)) and above the solution design (see
-[The solution design](the-solution-design.md)).
+file is `35-user-stories.md`. It stands below the BRD (the business
+requirements; see [The BRD](the-brd.md)) and above the solution
+design (see [The solution design](the-solution-design.md)).
 
 The stories break the parent into behaviour seen from the outside:
 what the user or the business sees happen, and under which conditions
@@ -60,10 +60,10 @@ the parent: the BRD, or the intent in a small change
 the solution design
 ```
 
-The stakeholders are not handed this file. They are handed the
-export, which is a render: an output generated from the artefact for
-its audience (see [Renders and recipes](renders-and-recipes.md)). The
-section "The export" below describes it.
+What is handed over to the stakeholders is the export. It is a
+render: an output generated from the artefact for its audience (see
+[Renders and recipes](renders-and-recipes.md)). "The export" below
+describes it.
 
 ## Who writes and reads it
 
@@ -89,13 +89,13 @@ value that nobody gave. It writes no technical solution: no
 component, API, data model or detail of the design. It writes no
 priority and no estimate.
 
-The stakeholders, the delivery and the testers read the stories in
-the export. The solution design cites them. The reviewers read the
-file itself, as the section "The reviewers" below says.
+The stakeholders, the delivery and the testers read the stories. The
+solution design cites them. The reviewers named under "How it is
+found" read them too.
 
 ## Made from
 
-The stories have one parent. The principal names it when he asks for
+The stories have one parent. The principal names it when asking for
 the stories, and the trail of each story leads to it. The
 front-matter of the file names the parent under `parent:`.
 
@@ -131,6 +131,8 @@ The history is kept in the companion file
 `35-user-stories.history.md`. A story's past lives there, never in
 the story.
 
+### One story
+
 A story is one function as the one who uses it meets it. Its variants
 by condition, its qualities and its transitions are its acceptance
 criteria and edge cases, never stories of their own. A quality that
@@ -142,16 +144,19 @@ A story holds these parts, in this order:
 - the heading `### US.NNNN — <name>`: the ID and the name of the
   function;
 - the sentence: free prose that carries who or what wants it, what
-  happens and why. The form "As a… I want… so that…" is neither
+  happens and why. The form "As a... I want... so that..." is neither
   required nor forbidden;
 - the acceptance criteria: bullets in the indicative, one behaviour
   each;
-- `Edge cases`: each written `<situation> → <what happens>`;
-- `Risks`: each written `<risk> → <mitigation | consequences>`, never
-  a risk alone;
+- `Edge cases`: each a situation and what happens in it;
+- `Risks`: each with its mitigation or its consequences, never a risk
+  alone;
 - `Note`: a link to an attachment or a technical analysis, with what
   lies behind it;
-- `Questions`: numbered, each written `<question> → <owner>`;
+- `Questions`: each a TBC item (an open question with an ID of its
+  own) with its owner and the mark `blocker: yes` or `blocker: no`,
+  which says whether it blocks the delivery (see
+  [Open questions](open-questions.md));
 - `Reference`: the BR, NFR, UC or DEP that the story serves, or the
   POS in a small change without a BRD.
 
@@ -174,6 +179,101 @@ The rules of the wording are the Story style (see
 The shape is that of the template `templates/user-stories.md` (see
 [Templates](../reference/templates.md)).
 
+### The export
+
+The export is what the instance (one installation of the forge) hands
+over, to be pasted into a wiki or a tracker. It is a render of the
+genre `user-stories-export` (see
+[Recipe genres](../reference/recipe-genres.md)), never the artefact.
+`/render` makes it from the project's recipe (the versioned file that
+says how a render is made). The recipe is composed from the template
+of the genre, `templates/recipe-user-stories-export.md`. Its input is
+`35-user-stories.md` by default, or a work product in `work/` where
+the stories were made from a source. Its output is
+`renders/user-stories-export.md` by default.
+
+The layout of the export:
+
+- Two headings and a purpose line in italics open it. The second
+  heading and the purpose line are the principal's words, in the
+  language of the render.
+- The stories follow one after another, in the order of the artefact.
+  The group headings of the artefact are not carried.
+- Each story is its heading, a blank line, its sentence on a line of
+  its own and its criteria directly below.
+- Then come only the parts the story has, each after a blank line,
+  its label on a line of its own and its items below it.
+- The Reference comes last, with its IDs on the line of its label.
+- Each question stands on one line: its ID, the question, an arrow
+  with its owner, and `(blocker)` at the end where it blocks the
+  delivery. The brackets of the item are not carried.
+- There is no table, and no line is wrapped: every sentence, item and
+  label stands on one line, whatever its length.
+- Nothing of a story is reworded, shortened or added. The labels stay
+  in English whatever the language.
+- The front-matter of the artefact, its history and the comment of
+  its template are not carried.
+
+The export leaves out every reference to a POS. It carries the BR,
+NFR, UC and DEP of a Reference. A story whose Reference holds only
+POS has no Reference part in the export. The artefact itself keeps
+all its references.
+
+### A worked example
+
+One generic story as it stands in `35-user-stories.md`. It has two
+criteria, one edge case, one question and its Reference. It has no
+risk and no note, so those two parts are absent.
+
+```
+### US.0010 — Export of the order list
+A logged-in customer downloads the list of their orders as a file, so
+that they can work with it outside the application.
+- The export holds every order that the list shows under the filter
+  in use.
+- The file is ready for download within 10 seconds of the request.
+
+**Edge cases:**
+- The filter matches no order → the download is not offered and the
+  list says that it is empty.
+
+**Questions:**
+- **TBC.0010** (owner: the product owner; blocker: yes) In which file
+  format is the list exported?
+
+**Reference:** BR.0040, NFR.0020
+```
+
+The same story as the export shows it, under the two headings and the
+purpose line:
+
+```
+# User stories
+
+## Order list
+
+*The behaviour of the order list, for approval as a whole.*
+
+### US.0010 — Export of the order list
+
+A logged-in customer downloads the list of their orders as a file, so that they can work with it outside the application.
+- The export holds every order that the list shows under the filter in use.
+- The file is ready for download within 10 seconds of the request.
+
+**Edge cases:**
+- The filter matches no order → the download is not offered and the list says that it is empty.
+
+**Questions:**
+- TBC.0010 In which file format is the list exported? → the product owner (blocker)
+
+**Reference:** BR.0040, NFR.0020
+```
+
+The words of the story are the same in both. Had the story come from
+a small change with the intent as its parent, its Reference would
+hold a POS only. The export would then end with the question and
+carry no Reference part.
+
 ## Complete when
 
 The stories are complete when all of this holds:
@@ -189,45 +289,48 @@ The stories are complete when all of this holds:
 When that is reached, Claude offers the approval of the document.
 That approval belongs to the principal, as the versioning scheme of
 the forge has it. The stakeholders' approval of the whole is a
-different act: it is the act of the instance (one installation of the
-forge). It is recorded in `decisions.md` where the principal wants it
-kept.
+different act and belongs to the instance. It is recorded in
+`decisions.md` where the principal wants it kept.
 
 ## How it is found
 
-The stories are worked with `/forge user-stories`; the job is
+The stories are worked with `/forge user-stories`. The job is
 described in [Write user stories](../use/write-user-stories.md). The
 rules belong to the definition
 `.claude/skills/forge/states/user-stories.md`, which is paired with
 the template.
 
 At the start Claude says whether the parent is stable enough to be
-derived from: approved, or stable on the principal's word. It says
-so, and the work is never stopped on it.
+derived from: approved, or stable on the principal's word. The work
+is never stopped on it.
 
 Where there are no stories yet, the work is handed over by default.
-Claude walks the Map of the definition alone and returns first the
-cut. The cut is the name of every story with a short description of
-what it covers, in words, and the items of the parent that no story
-serves, named by what they say. The principal gives his word on the
-cut. Only on the cut agreed does Claude draft the whole stories. It
-asks nothing while it drafts, and it returns the draft. The draft is
+Claude walks the Map of the definition (its areas of what is to be
+found) alone and returns first the cut. The cut is made of two
+things:
+
+- the name of every story, with a short description in words of what
+  it covers;
+- the items of the parent that no story serves, named by what they
+  say.
+
+Only on the cut agreed does Claude draft the whole stories. It asks
+nothing while it drafts, and it returns the draft. The draft is
 then worked story by story in a walkthrough (a list worked one item
 per message, each item closed by the principal's verdict). Where the
 parent does not suffice for a story, the walkthrough turns into an
 interview on that story, one question at a time.
 
-The other ways in are shorter:
+The other ways in are:
 
 - a requirements document of someone else: the default way runs on
   it, and the result is a work product in `work/`;
 - a parent that moved: the pass runs on what changed;
 - a fix of wording: it is made directly.
 
-The Map of the definition names what the stories are to find. Claude
-walks it before the recast, to see what the parent does not answer,
-and again at the end. An area may stay empty when it was considered
-and found not to apply. The areas:
+Claude walks the Map before the recast, to see what the parent does
+not answer, and again at the end. An area may stay empty when it was
+considered and found not to apply. The areas:
 
 - the coverage: every in-scope item of the parent and the stories
   that serve it, or the reason none does;
@@ -251,18 +354,17 @@ and found not to apply. The areas:
 
 What is missing in the parent stands in the stories as a question
 with an owner, never as an assumption. A change of substance goes to
-the parent first. A round ends with Claude naming what changed and
-what stays open.
+the parent first.
 
-## The reviewers
+### The reviewers
 
 The stories have no critic and no persona of their own. The reviewers
-that the forge already has read them:
+that the forge already has read them, and one check verifies them:
 
 - the `clarity` lens of the critic (`/critique clarity`) reads the
   stories with their Story style;
 - the `essence` lens of the critic (`/critique essence`) compares
-  them with their parent and looks for drift from it;
+  them with their parent;
 - a challenger of the roster may be sent where the principal wants
   the substance tried;
 - the check `user-stories` (`/check user-stories`, see
@@ -274,48 +376,11 @@ The check verifies:
   This coverage is counted, never judged;
 - that every story has a Reference to an item that exists;
 - the shape and the order of the parts, with none present and empty;
-- that every question has an owner, every risk a mitigation or
-  consequences, and every note a link;
+- that every question is a TBC item with its owner and its mark of
+  blocking, every risk has a mitigation or consequences, and every
+  note has a link;
 - that no criterion holds a vague word or a conditional;
 - that nothing of the template is left in the file.
-
-## The export
-
-The export is what the instance hands over to its stakeholders, to be
-pasted into a wiki or a tracker. It is a render of the genre
-`user-stories-export` (see
-[Recipe genres](../reference/recipe-genres.md)), never the artefact.
-`/render` makes it from the project's recipe (the versioned file that
-says how a render is made). The recipe is composed from the template
-of the genre, `templates/recipe-user-stories-export.md`. Its input is
-`35-user-stories.md` by default, or a work product in `work/` where
-the stories were made from a source. Its output is
-`renders/user-stories-export.md` by default.
-
-The layout of the export:
-
-- two headings and a purpose line in italics open it. The first
-  heading is `# User stories`. The second heading and the purpose
-  line are the principal's words, in the language of the render;
-- the stories follow one after another, in the order of the artefact.
-  The group headings of the artefact are not carried;
-- each story is its heading `### US.NNNN — <name>`, a blank line, its
-  sentence on a line of its own and its criteria directly below;
-- then come only the parts the story has, each after a blank line,
-  its bold label on a line of its own and its items below it;
-- `**Reference:**` comes last, with its IDs on the same line;
-- there is no table, and no line is hard-wrapped: every sentence,
-  item and label stands on one line, whatever its length;
-- nothing of a story is reworded, shortened or added. The questions
-  keep their numbering and their owner. The labels stay in English
-  whatever the language;
-- the front-matter of the artefact, its history and the comment of
-  its template are not carried.
-
-The export leaves out every reference to a POS. It carries the BR,
-NFR, UC and DEP of a Reference. A story whose Reference holds only
-POS has no Reference part in the export. The artefact itself keeps
-all its references.
 
 ## Why
 
@@ -327,8 +392,12 @@ all its references.
 - **The shape of a story.** It is the shape of the export that the
   instance hands over, which the render keeps, and it is the
   principal's word.
-- **No section of dependencies.** The Reference carries them: a
-  dependency is a DEP there, or it is a question.
+- **A question as an item with an ID.** The shape of the export binds
+  the render, not the artefact. A question without an ID could not be
+  cited by the item of the parent that takes its answer. The ledger
+  could not see it either.
+- **No section of dependencies.** It was rejected because the
+  Reference carries the dependencies.
 - **No critic and no persona of their own.** What a story can get
   wrong mechanically is what the check finds. What a persona would
   look for in stories, the business-analyst persona already looks for
@@ -349,66 +418,13 @@ all its references.
 - **The stakeholders' approval as the act of the instance.** The
   reason is not recorded.
 
-## A worked example
-
-One generic story as it stands in `35-user-stories.md`. It has two
-criteria, one edge case, one question and its Reference. It carries
-no risk and no note, and those two parts are absent.
-
-```
-### US.0010 — Export of the order list
-A logged-in customer downloads the list of his orders as a file, so
-that he can work with it outside the application.
-- The export holds every order that the list shows under the filter
-  in use.
-- The file is ready for download within 10 seconds of the request.
-
-**Edge cases:**
-- The filter matches no order → the download is not offered and the
-  list says that it is empty.
-
-**Questions:**
-1. In which file format is the list exported? → the product owner
-
-**Reference:** BR.0040, NFR.0020
-```
-
-The same story as the export shows it, under the two headings and the
-purpose line:
-
-```
-# User stories
-
-## Order list
-
-*The behaviour of the order list, for approval as a whole.*
-
-### US.0010 — Export of the order list
-
-A logged-in customer downloads the list of his orders as a file, so that he can work with it outside the application.
-- The export holds every order that the list shows under the filter in use.
-- The file is ready for download within 10 seconds of the request.
-
-**Edge cases:**
-- The filter matches no order → the download is not offered and the list says that it is empty.
-
-**Questions:**
-1. In which file format is the list exported? → the product owner
-
-**Reference:** BR.0040, NFR.0020
-```
-
-The words of the story are the same in both. The export adds a blank
-line after the heading and puts every sentence and every item on one
-line. Had the story come from a small change with the intent as its
-parent, its Reference would hold a POS only. The export would then
-end with the question and carry no Reference part.
-
 ## See also
 
 - [Write user stories](../use/write-user-stories.md): iterating them
   with `/forge user-stories` and making the export.
 - [The BRD](the-brd.md): the usual parent of the stories.
+- [Open questions](open-questions.md): how an open question is
+  written and what its mark of blocking is for.
 - [The solution design](the-solution-design.md): the layer that cites
   the stories.
 - [The work product](the-work-product.md): what stories from someone
@@ -425,4 +441,4 @@ end with the question and carry no Reference part.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

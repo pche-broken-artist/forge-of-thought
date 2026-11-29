@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 200f8cf91631b8b0
+inputs-hash: c535c7e24f0677c3
 inputs:
   - projects/forge/10-intent.md#POS.1920
   - CLAUDE.md#Repository layout
@@ -61,7 +61,7 @@ The policy promises three things:
   first
 - credit in the advisory (the notice published about the problem)
 
-A reporter who declines the credit is not named.
+A reporter may decline the credit.
 
 The policy promises nothing else:
 
@@ -71,9 +71,9 @@ The policy promises nothing else:
 
 ### What is supported
 
-Only the latest release on `main` (a branch of the repository) is
-supported. A fix comes as the next release. What a release is stands
-in the [Glossary](../reference/glossary.md).
+Only the latest release on `main` (the released line of the
+repository) is supported. A fix comes as the next release. What a
+release is stands in the [Glossary](../reference/glossary.md).
 
 ### What the forge does on the machine
 
@@ -156,9 +156,9 @@ recorded.
 
 Suppose a visitor finds a fault in the latest release on `main`. A
 document that a project holds as data carries a line written as an
-instruction. When the forge reads the document, it sends the content
-of another file out of the machine. No rule of the forge says that it
-sends that file.
+instruction. When Claude reads the document, it sends the content of
+another file out of the machine. No rule of the forge tells it to send
+that file.
 
 The visitor opens no public issue. The visitor reports the fault
 through the private vulnerability reporting of the repository. The
@@ -175,12 +175,15 @@ Each of the three places the report inside the policy. A piece of data
 is one of the four kinds in scope. Sending is one of the four acts the
 scope names. The latest release on `main` is the supported one.
 
-The policy then says what the visitor may expect. An acknowledgement
-arrives within seven days. The principal makes a fix or a decision at
-the principal's own pace, and the visitor is told first. A fix comes
-as the next release. The advisory credits the visitor. A visitor who
-declines the credit is not named. The visitor receives no bounty and
-no safe harbour.
+The policy then says what the visitor may expect:
+
+- An acknowledgement arrives within seven days.
+- A fix or a decision is made at the principal's pace, and the visitor
+  is told first.
+- A fix comes as the next release.
+- The advisory credits the visitor. The visitor may decline the
+  credit.
+- The visitor receives no bounty and no safe harbour.
 
 The policy would not cover the same visitor for a fault in Claude Code
 itself, in a tool that a script calls, in the user's permission mode
@@ -197,4 +200,4 @@ or in the content of a project. Those are out of scope.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

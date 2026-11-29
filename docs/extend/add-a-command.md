@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: c563fa4c606b880a
+inputs-hash: 43314fcc1a403021
 inputs:
   - .claude/reference/commands.md
   - .claude/skills/ledger/SKILL.md
@@ -45,10 +45,10 @@ Read the two smallest commands first, as models:
   argument. Its body is two short paragraphs. The first says what
   the command does and cites by path the script and the step of
   another skill it relies on. The second says what the command
-  writes.
+  writes and what it reads aloud.
 - `.claude/skills/end/SKILL.md`: a command without arguments. Its
-  body opens with one sentence on what the command is for and what
-  it writes, then gives numbered steps. Where a step touches what
+  body opens by saying what the command is for and what it leaves
+  alone, then gives numbered steps. Where a step touches what
   another command or a section of `CLAUDE.md` owns, it names the
   owner and repeats nothing of it.
 
@@ -64,9 +64,8 @@ render, each stand in one line in the
 | one file per member, in a directory beside `SKILL.md` | You create them only where the command dispatches over a roster. |
 | `.claude/reference/commands.md` | You add one row: the command with its arguments, and its purpose in a line. |
 
-The skill file alone makes the command, and no other file registers
-it. The table of commands lists it. `CLAUDE.md` names the table and
-carries no table of its own.
+The table of commands lists every command. `CLAUDE.md` names the
+table and carries no table of its own.
 
 ## Steps
 
@@ -98,7 +97,9 @@ Claude's judgement. What the command does to files decides it:
   principal's word, needs no guard. The word is already in its
   procedure.
 - A command that files the immutable record of a run the principal
-  asked for needs no guard, for the same reason.
+  asked for needs no guard, for the same reason. Claude proposes the
+  run of a reviewer or a research, and it starts on the principal's
+  word.
 - A command that shows a state map, a state report or a roster, such
   as `/forge`, `/ledger` or the bare `/check`, is Claude's to start.
   Claude is meant to propose them.
@@ -118,7 +119,7 @@ What holds a guarded command back is conduct:
   the text of the skill.
 - Behind this conduct stand the step-by-step method (such a step
   runs on the principal's word) and the wall on git (git is touched
-  through the scripts in `scripts/`, never directly).
+  through the scripts in `scripts/`).
 
 Why the guard is conduct and not a field of the harness is explained
 in [How the rules are held](../about/how-the-rules-are-held.md).
@@ -139,7 +140,7 @@ The front-matter carries two fields:
 The body holds the command itself:
 
 - It says what the command does and what it writes. Both models say
-  in one sentence what the command writes and what it leaves alone.
+  in one sentence what the command writes or leaves alone.
 - It describes the command's own job and nothing else.
 - It cites every mechanism of another by path and adds nothing to
   how that mechanism runs. A script is cited by the line that runs
@@ -194,7 +195,7 @@ makes it.
 Write the arguments as the other rows write them: square brackets
 around an argument that may be left out, angle brackets around one
 that must be given. Where the bare command does something of its
-own, the purpose says so, as in `bare = the check roster`.
+own, the purpose says what it does.
 
 The row is one line. What the command does in full is said by its
 skill, and the row repeats none of it.
@@ -216,7 +217,7 @@ design positions). For a new command it compares the table of
 commands with the skills in `.claude/skills/*/SKILL.md`, the
 contracts of the reviewer agents excepted. A skill without a row
 shows there, and so does a row without a skill. The check takes
-minutes at most, and a release can afford it every time.
+minutes at most, so that a release can afford it every time.
 
 You should now see a report that raises nothing about `/<name>`: the
 table and the skills agree.
@@ -273,7 +274,7 @@ it.
 
 1. The name `<name>` is no built-in of Claude Code and no row of the
    table of commands.
-2. The command changes no file the moment it runs. It is not
+2. The command is a state report that changes no document. It is not
    guarded.
 3. The file `.claude/skills/<name>/SKILL.md`:
 
@@ -320,9 +321,10 @@ that word alone.
   the change goes through.
 - [How the rules are held](../about/how-the-rules-are-held.md): why
   the guard is conduct and not a field of the harness.
-- [Commands](../reference/commands.md): the commands that exist.
+- [Commands](../reference/commands.md): the commands that exist
+  today.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the
+Generated on 2026-11-29 for version 7.26 from the files the
 front-matter names; never edited by hand.

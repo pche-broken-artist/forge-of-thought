@@ -531,9 +531,9 @@ public file, or may be quoted into one: the rule holds even where a
 fact would explain a finding.
 
 The reviewers are such subagents, on the session model (`model:
-inherit` — the whole forge runs on one model, but for the exceptions
-POS.0930 names; speed is bought with context, never with a weaker
-reviewer): one shape, strictly separate jobs. The critic
+inherit` — the whole forge runs on one model, and speed is bought with
+context, never with a weaker reviewer, but for the exceptions POS.0930
+names): one shape, strictly separate jobs. The critic
 (`/critique`) reads the quality of the documents, never the substance;
 the challengers (`/challenge`) the substance of the thinking, never the
 quality of a document; the checks (`/check`) mechanical conformance

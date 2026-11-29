@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 535a7ce5eec4a85c
+inputs-hash: c76b247ed3554b40
 inputs:
   - CLAUDE.md#What this workspace is
   - CLAUDE.md#Prime directives
@@ -74,7 +74,7 @@ read:
 - One mechanism lives in one place and is cited by path everywhere
   else.
 - Every isolated subagent reads its inputs from disk.
-- The whole forge runs on one model.
+- The whole forge runs on one model, with named exceptions.
 - The forge's behaviour never lives in the assistant's memory.
 - The forge explains itself through one command: `/man`.
 
@@ -206,7 +206,7 @@ told to enforce stands in the engine's settings file
   reading git and writing it: it allows a command that reads git,
   puts the few commands that finish the step of a conflict to the
   principal, and denies every other command of git, naming the
-  script of the forge to use instead
+  script of the forge to use instead where one exists
   ([Persistence in git](persistence-in-git.md)).
 - Attribution is switched off: `attribution.commit` is empty and
   `attribution.sessionUrl` is false. Claude Code then adds and
@@ -256,8 +256,14 @@ Other commands need no such guard:
 ### Inside a subagent
 
 An isolated subagent sees nothing of the conversation. It does
-receive the core as the session read it, the instance file and the
-assistant's memory, and it may take such a copy for the file on disk.
+receive what the session loaded at its start, and it may take such a
+copy for the file on disk:
+
+- the core as the session read it
+- the instance file
+- the assistant's memory
+- the state of git
+
 Every isolated subagent therefore reads every input from disk in its
 own run, whatever its job. It lets no instance fact into what it
 returns. Every agent that writes an outward-facing file says both
@@ -271,17 +277,23 @@ the session model, which is the model chosen for the session. It is
 chosen in one deliberate place, as a preference of the instance.
 Speed is bought with context and not with a weaker model: a render (a
 generated output) and a check each run in an isolated subagent that
-sees only its files, never the working conversation. Two exceptions
-are named:
+sees only its files, never the working conversation. The exceptions
+are named by kind:
 
 - The headless conversions behind `/publish`. A headless run has no
   session model, so each conversion takes a default of its own, as
   an explicit parameter.
-- The documentation writer. A mirrored page (a page that restates
-  what its inputs say) is written on a faster model. A derived page
-  (a page put together from evidence in several files) is written on
-  the session model. The choice is made mechanically, by how the
-  page is made, never per run.
+- The writer of a mirrored page of the documentation. A mirrored page
+  (a page that restates what its inputs say) is written on a faster
+  model. A derived page (a page put together from evidence in several
+  files) is written on the session model. The choice is made
+  mechanically, by how the page is made, never per run.
+- The light check, which verifies bookkeeping against the templates
+  and the rules. It runs on a model named by an alias that does not
+  age. The principal may ask for it on the session model at a run.
+  Every other check, the critic (the reviewer of the documents) and
+  the challengers (the reviewers of the thinking) stay on the session
+  model.
 
 ### Nothing in the assistant's memory
 
@@ -337,7 +349,8 @@ forge's scripts is held by the harness and not by conduct alone, on
 every way Claude can reach git. The purpose is one door to a write of
 git (one way in, through the forge's scripts) and one parser: this is
 why the PowerShell tool is closed to git whole. The parser is a
-heuristic, and what it cannot read it denies.
+heuristic, and what it cannot read it denies. The rule binds the
+forge and not the principal, whose own git from the shell stays free.
 
 **No blocking field.** The field that blocks the model from a command
 did not make Claude wait for the principal's word. It made Claude
@@ -355,8 +368,9 @@ decision and never an accident of a pin that has aged. Pinning single
 commands to a faster model is rejected for now: the routine commands
 are a small share of the work, they are slow for the size of the
 context they carry and not for the model, and every pin is a
-convention to keep. The documentation writer is an exception for a
-reason of its own: a mirrored page leaves the model no room.
+convention to keep. Two exceptions have reasons of their own. A
+mirrored page leaves the model no room. The light check verifies
+bookkeeping and runs at every save.
 
 **No memory.** The purpose is that every instance of the forge
 behaves the same and that a newcomer meets the same forge as the
@@ -375,9 +389,9 @@ settling the findings of a review, one by one.
 1. The principal sends a verdict on one finding. The harness runs the
    per-prompt hook and adds what it prints to the context of the
    turn. The one-item rule stands in front of Claude again, however
-   long ago the core was loaded. Claude acknowledges the verdict,
-   puts the next finding forward, closes it with the verdict line and
-   stops.
+   long ago the core was loaded. By that rule Claude acknowledges the
+   verdict, puts the next finding forward, closes it with the verdict
+   line and stops.
 2. The principal then asks, in free words, for the work to be saved.
    The request is the command. `/save` changes files the moment it
    runs, so it starts on this word and not before. Claude invokes
@@ -409,4 +423,4 @@ settling the findings of a review, one by one.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 5985ec3000a8b4b2
+inputs-hash: 32943e2a114af776
 inputs:
   - .claude/skills/critic-contract/SKILL.md
   - projects/forge/10-intent.md#POS.0400
@@ -14,8 +14,8 @@ inputs:
 
 # The critic
 
-The critic is the reviewer that judges how well the documents of a
-project are written, and never what they say. This page explains what
+The critic is the reviewer that judges the quality of a project's
+documents, and never the thinking in them. This page explains what
 a critic lens judges, why there are two lenses, how a lens works and
 what it returns. It is for whoever runs a critique, adds a lens or
 weighs the forge as a method.
@@ -78,7 +78,7 @@ What each lens goes after is listed in
 
 ### When a lens runs
 
-A lens runs on the principal's word alone, typed as
+A lens runs on the principal's word alone, given as
 `/critique <lens>`. Claude never starts a lens on its own judgement.
 No lens runs at a save. A release offers `critique essence` once and
 runs no reviewer on its own. How a lens is run is described in
@@ -101,7 +101,7 @@ composes and the principal judges) is read with its specification.
 The report names the file. Where the file gives the lens nothing to
 work on, the report says so and carries nothing else.
 
-A target narrows each lens in its own way:
+An artefact as the target narrows each lens in its own way:
 
 - `clarity` reads that artefact alone.
 - `essence` reads that artefact against its parent.
@@ -113,18 +113,19 @@ Without a target, a lens works on everything it reads.
 
 ### What a lens reads
 
-A lens reads the whole chain and the earlier reports. It modifies
-none of them:
+A lens has the whole chain and the earlier reports as its inputs. It
+modifies none of them:
 
 - the briefs;
 - the intent;
-- the [threads](../reference/glossary.md) of the project;
+- the [threads](../reference/glossary.md) of the project (matters set
+  aside to be taken up later);
 - every layer below the intent that exists;
 - the decisions (`decisions.md`);
 - the [ledger](../reference/glossary.md) (the file that shows the
   state of the project);
-- every file in `reviews/`, where the reports of the reviewers are
-  filed.
+- every file in `reviews/`, where the reports of the critic and of
+  the checks are filed.
 
 ### The way a lens works
 
@@ -133,7 +134,7 @@ none of them:
   or reopened. A filed finding is always reported under the ID it
   has, as still open, reopened or verified resolved.
 - **Rejected findings stay rejected.** A finding the principal
-  rejected is settled by a decision and is not raised again.
+  rejected is not raised again.
 - **New findings.** Each new finding carries a severity (high, medium
   or low) and one of the categories of the lens.
 - **Each artefact against its own definition.** An artefact is judged
@@ -153,7 +154,7 @@ none of them:
   of the chain. It never proposes substance. It proposes the fix of
   the document.
 
-A lens never reports these as defects in any artefact:
+A lens never reports these as defects:
 
 - a missing stakeholder list;
 - a missing RACI;
@@ -163,14 +164,13 @@ A lens never reports these as defects in any artefact:
 - absent priorities;
 - a missing section that may be a delegation.
 
-A lens never reports these as defects in a solution design:
+In a solution design it also never reports these as defects:
 
 - a part whose detail is left to the file it names;
 - a choice said to have had no real alternative;
-- a section deleted for being empty.
+- a section deleted because it was empty.
 
-Which filed findings a lens re-tests depends on the report that
-holds them:
+Not every report in `reviews/` is a report of a lens:
 
 - A report without a lens in its name belongs to the retired single
   critic. Its findings belong to a lens where they fall under the
@@ -201,10 +201,10 @@ where a file has one. Its matter has four parts:
   gates. The principal may ignore them without recording anything.
 - The sections of the lens itself, as the lens defines them.
 
-After the filing, the command offers a
-[walkthrough](../reference/glossary.md) (the conversation in which
-the principal gives a verdict on each finding). The states of the
-findings are kept as records, and the ledger is made from them.
+After the filing, a [walkthrough](../reference/glossary.md) is
+offered (the conversation in which the principal gives a verdict on
+one item at a time). The states of the findings are kept as records,
+and the ledger is made from them.
 
 ### One contract, one Lens section each
 
@@ -247,20 +247,20 @@ what it finds genuinely differs. The way is described in
   tokens, and what is spent is the principal's to decide. There is
   no other reason.
 - **Why the same model.** Speed is bought with context, never with a
-  weaker reviewer.
-- **Why testability is a recommendation.** Testability is
-  recommended, never required. Assignments are deliberately
-  high-level. Delegating the concretisation through a `DEL` item is
-  a legitimate outcome.
+  weaker reviewer. The exceptions the forge allows itself are recorded
+  in its intent.
+- **Why testability is a recommendation.** Assignments are
+  deliberately high-level. Delegating the concretisation through a
+  `DEL` item (a deliverable asked of the recipients) is a legitimate
+  outcome.
 - **Why deliberate omissions are not defects.** The principal sets
   direction. The assignment deliberately stays high-level, and its
   recipients are assumed competent and senior. A missing section may
   be a delegation. A solution design holds what cannot be read off
   the thing itself.
-- **Why a rejected finding is not raised again.** Findings are
-  advisory and the principal decides. The ID of a finding gives its
-  verdict a place. A finding without an ID has no place for its
-  verdict, and a rejected one would return at the next run.
+- **Why a rejected finding is not raised again.** The ID of a finding
+  gives its verdict a place. A finding without an ID has no place for
+  its verdict, and a rejected one would return at the next run.
 - **Why the command gives the IDs and never the lens.** The rule
   holds for every kind of reviewer alike, and three reasons are
   given:
@@ -273,9 +273,9 @@ what it finds genuinely differs. The way is described in
   The lens therefore returns its findings unnumbered, and reviewers
   of any kind may run in parallel.
 - **Why the critic and the checks share one sequence of IDs.** There
-  is one mechanism for every reviewer. With two, nobody could tell
-  why the findings of one reviewer are kept and those of another are
-  not.
+  is one mechanism for every reviewer. Otherwise a user could not
+  tell why the findings of one reviewer are kept and those of another
+  are not.
 
 For three rules the reason is not recorded:
 
@@ -327,4 +327,4 @@ What the example shows:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

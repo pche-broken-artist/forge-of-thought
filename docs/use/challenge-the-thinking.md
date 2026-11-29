@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: a9197a50b5aaed39
+inputs-hash: 1893c1b21900e394
 inputs:
   - .claude/skills/challenge/SKILL.md
   - .claude/skills/challenger-contract/SKILL.md#Output
@@ -10,118 +10,120 @@ inputs:
 
 # Challenge the thinking
 
-This page shows how to have a challenger persona attack the substance
-of your thinking with `/challenge`. It is for the principal (the person
-whose thinking is being forged) who wants a hard, isolated reading of an
-artefact before building on it. A persona is one isolated agent, a
-reviewer that sees nothing of your conversation with Claude. It judges
-what is claimed, never how the document is written.
+This page shows how you have a persona attack the substance of your
+thinking with `/challenge`, and it is for the principal, the person
+whose thinking is being forged. A persona is one isolated reviewer
+that looks for the blind spots it exists to find. The words of the
+forge are explained in the [Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Run it before the next layer is first derived from the target. For the
-intent, that means before the first layer below it. An accepted
-challenge is still cheap to absorb at that point.
+Run it before the next layer is first derived from the thing you
+challenge. For the intent, that means before the first layer below
+it. A challenge that is accepted at that point is still cheap to
+absorb.
 
 Run it again after any major shift of direction. Running it on a
-near-final artefact is late, but not useless.
+nearly final artefact is late, but it is not useless.
+
+The challenge reads the substance of the thinking and never the
+quality of a document. The wording, the structure and the
+completeness of a file are not its business.
 
 ## The command
-
-```
-/challenge [persona] [artefact|path] [slug]
-```
-
-A real example that can be typed as it stands, with a placeholder
-project slug:
 
 ```
 /challenge architect intent my-project
 ```
 
-The target is optional. It is an artefact (named as `/forge` names it) or
-any file of the project by its path. Without a target, the persona reads
-the whole chain. The slug is the project; where it is ambiguous, Claude
-asks.
+The three arguments are all optional.
 
-Bare `/challenge` prints the roster of personas and recommends which
-fits the project's subject. The recommendation is never a gate. The
-personas of today are listed in [Challenger
-personas](../reference/challenger-personas.md).
+- `persona`: the persona to run. Without it, the command only lists
+  the personas.
+- `artefact|path`: the target. Name an artefact as `/forge` names it,
+  or give any file of the project by its path. Without a target, the
+  whole chain is challenged.
+- `slug`: the project. Claude infers it from the context and asks
+  if it is ambiguous.
+
+Typed bare, `/challenge` lists the available personas and recommends
+which one fits the subject of your project. The recommendation is
+never a gate: you may run any persona. The personas of today are on
+[Challenger personas](../reference/challenger-personas.md).
 
 ## What happens
 
-1. Claude remakes the project's ledger (the state file built from the
-   documents at read time), so that the agent reads a current file.
-   You should now see no output of your own to act on; the run goes on to
-   the agent.
-2. Claude invokes the persona's agent on the project, passing only the
-   project path and the target. You should now see the agent at work; it
-   writes no file.
-3. The agent returns a report with three to seven challenges ordered by
-   severity, what is strong, and the questions it cannot answer from the
-   documents. You should now see Claude file the report in `challenges/`
-   under a dated name, which a script completes.
-4. Claude gives each challenge its own CHL number at its head. You should
-   now see each challenge carrying its number.
-5. Claude presents the report. You should now see the overall read first,
+1. Claude makes the project's ledger first. The ledger is the file
+   that holds the state of the project, made from its documents at the
+   time it is read, so that the persona reads a current file.
+   You should now see the ledger remade before any persona starts.
+2. One isolated agent, a subagent that sees nothing of your
+   conversation, attacks the substance of the target. It is given
+   only the project and the target. It writes no file. It returns a
+   report with three to seven challenges ordered by severity, what is
+   strong in the thinking, and the questions it cannot answer from the
+   documents.
+   You should now see the report come back to Claude.
+3. Claude gives each challenge its own number and files the report in
+   the `challenges/` folder of the project, under a dated name that a
+   script completes.
+   You should now see a new file there.
+4. Claude presents the report to you. It gives the overall read first,
    then each challenge compressed to two or three sentences. If Claude
-   disagrees with a challenge, it says so separately and marks that as its
-   own view. It does not defend earlier drafting choices.
-6. Where the answer to one of the agent's open questions exists in your
-   conversation but not in the documents, Claude answers it and flags it
-   to you. You should now see those flags; they usually mean something
-   true is missing from the intent.
-7. Claude offers a walkthrough of the challenges. You should now see that
-   offer, closed with the verdict line.
+   disagrees with a challenge, it says so plainly and separately,
+   marked as its own view. It does not defend earlier drafting
+   choices.
+   You should now see the overall read and the compressed challenges.
+5. Where the answers to the persona's open questions exist in your
+   conversation but not in the documents, Claude answers them and
+   flags them to you. They usually mean that something true is missing
+   from the intent.
+6. Claude ends by offering a walkthrough of the challenges. A
+   walkthrough settles a list one item per message, each closed with
+   a verdict line; how it runs is on
+   [Walk through a list](walk-through-a-list.md).
+   You should now see the offer of a walkthrough.
+
+## What the verdicts do
+
+`accept` means the challenge is mended through `/forge`, in the
+artefact it concerns, and the challenge is marked accepted. The other
+verdicts are those of the walkthrough. If you decline the walkthrough,
+the challenges wait.
+
+A rejected challenge is a normal and healthy outcome. So is a
+challenge that survives three rounds unresolved: park it and move on.
+A persona may be wrong, and why is explained on
+[The challenger](../about/the-challenger.md).
 
 ## What you have afterwards
 
-- A filed report in `challenges/`, dated and not edited afterwards.
-- Every challenge numbered and open, waiting for your verdict.
-
-If you decline the walkthrough, the challenges wait.
-
-## Settling the challenges
-
-The challenges are settled one by one in a walkthrough, described in
-[Walk through a list](walk-through-a-list.md). Here `accept` means the
-challenge is mended through `/forge` in the artefact it concerns, and its
-state becomes `accepted`. The other verdicts are those of the
-walkthrough.
-
-A rejected challenge is a normal, healthy outcome. So is a challenge
-that survives three rounds unresolved: park it and move on. Why a
-challenger can be wrong, and what it judges, is in [The
-challenger](../about/the-challenger.md).
-
-## If something goes wrong
-
-- The slug cannot be inferred from context: Claude asks which project is
-  meant.
-- No persona named: you get the roster, not a run.
-
-The owner records no other stop conditions or messages for this command.
+- A dated report in `challenges/`, immutable, with each challenge
+  numbered.
+- Each challenge settled by your verdict, or waiting for it.
+- For each accepted challenge, a change made through `/forge` in the
+  artefact it concerns.
 
 ## A worked example
 
-You have an intent at version 0.3 and have not yet derived anything from
-it. You type:
+You have written the intent of a project with the slug `my-project`
+and have derived nothing below it yet. You type:
 
 ```
-/challenge cto intent my-project
+/challenge architect intent my-project
 ```
 
-Claude remakes the ledger, runs the persona, and files the report. It
-then tells you the overall read in a few sentences, followed by, say,
-four challenges, the most severe first, each in two or three sentences.
-One of them Claude disagrees with, and says so, marked as its own view.
-The agent's question about a constraint is one you answered earlier in
-conversation; Claude answers it and flags that the intent does not yet
-say it. Claude offers a walkthrough. You accept the first challenge, so
-it is mended through `/forge intent`. You reject the second as not
-relevant to your aim. You park the third. The rejection is a healthy
-outcome, and nothing more is asked of it.
+Claude remakes the ledger and runs the persona on the intent. The
+report comes back with, say, four challenges: one major, three minor.
+Claude files it and shows you the overall read, then the four
+challenges in two or three sentences each. It adds, marked as its own,
+that it disagrees with the third, and why. Then it offers a
+walkthrough.
+
+You accept the first challenge, so Claude takes you through `/forge`
+to mend the intent where the challenge points. You reject the third,
+because the persona misread a decision you made on purpose, and you
+park the fourth. That is a healthy run.
 
 ## See also
 
@@ -130,4 +132,4 @@ outcome, and nothing more is asked of it.
 - [The challenger](../about/the-challenger.md): what the challenger judges and why it may be wrong.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 8be028e3d0fda84f
+inputs-hash: df1dd2e0b49d0566
 inputs:
   - CLAUDE.md#Prime directives
   - .claude/skills/docs-contract/SKILL.md#What must never reach a page or the map
@@ -25,8 +25,8 @@ wants to know what it fixes about language and what it leaves open.
 
 The forge dictates one thing about the language of a project: a
 project has one output language. The artefacts of the chain (the
-intent, the assignment and every later layer) are written in it. That
-language is the project's language.
+intent, [the assignment](the-assignment.md) and every later layer)
+are written in it. That language is the project's language.
 
 Three languages can meet in one project:
 
@@ -53,17 +53,18 @@ document are written in the project's language:
 - the artefacts of the chain;
 - the pages of the documentation, written in the project's language
   as its artefacts are;
-- a work specification, which follows the artefacts.
+- a work specification (the document that says how an output of the
+  project is made), which follows the artefacts.
 
-The file of a work specification carries the language that the
+The file made from a work specification carries the language that the
 `## Making` section of the specification says.
 
 **The briefs.** The briefs (the files `00-brief*.md`) are the single
 exception among the artefacts. A brief is kept in whatever language
 it is written in.
 
-**English as the operating language.** Everything else a project
-holds is always English, whatever the project's language:
+**English as the operating language.** Four kinds of document are
+always English, whatever the project's language:
 
 - records;
 - state;
@@ -77,7 +78,13 @@ a project of any language:
 - status words;
 - front-matter keys;
 - the fixed labels under which a story carries its parts, such as
-  `Edge cases` and `Risks`.
+  `Edge cases` and `Risks`;
+- the names of the forge's own things and of what it runs on, such
+  as a thread, a hook, a state word, a render or a branch.
+
+**The names in a conversation.** A conversation in another language
+keeps the names of the forge's things in English. It translates none
+of them.
 
 **The verb of a requirement.** The verb of a requirement follows the
 language of the artefact. In English the obligation is "shall" and
@@ -87,11 +94,11 @@ obligation of a requirement is, and why its verb follows the
 artefact's language, is explained in
 [The assignment](the-assignment.md).
 
-**Renders and the README.** A render may be in any language its
-recipe declares, and a translation is itself a render; a recipe in
-several languages is the subject of
-[Renders and recipes](renders-and-recipes.md). The README is English
-only. A translation of the README is a render.
+**Renders and the README.** A render (an output generated from the
+artefacts) may be in any language its recipe declares, and a
+translation is itself a render; a recipe in several languages is the
+subject of [Renders and recipes](renders-and-recipes.md). The README
+is English only. A translation of the README is a render.
 
 **The conversation language.** The working conversation runs in the
 principal's language. That language is configuration of one instance,
@@ -113,17 +120,22 @@ by Claude, the reviewers and the checks. They are never handed to the
 recipients of the artefacts. One operating language is what lets
 these readers read every project the same way.
 
-The conversation language is kept out of the rule on a different
-ground. It is configuration of one instance and not a rule of the
-system: it is set in that instance's own file and never presented
-outward.
+The names of the forge's things stay untranslated for another reason.
+A translated name is a second word for one thing. It hides which
+mechanism is meant.
+
+The conversation language stands outside the rule because it is
+configuration of one instance.
 
 For the other parts of the rule the reason is not recorded:
 
 - why a project has one output language and not several;
 - why the briefs are the exception among the artefacts;
-- why the notation is English in a project of any language;
-- why the README is English only.
+- why the rest of the notation (the ID prefixes, the status words,
+  the front-matter keys and the labels of a story) is English in a
+  project of any language;
+- why the README is English only;
+- why the conversation language is never presented outward.
 
 ## A worked example
 
@@ -132,11 +144,12 @@ English. The principal works on it in an instance whose conversation
 language is a third language. In one working conversation a
 requirement is added to the assignment, a research note is made on
 the way and a render is made for one audience. The table shows the
-language of each thing written.
+language of each thing.
 
-| What is written | Its language |
+| What is said or written | Its language |
 |---|---|
 | The conversation between the principal and Claude | the conversation language of the instance |
+| The words "thread" and "render" in that conversation | English, untranslated |
 | The text of the new requirement, in the assignment | the project's language, with that language's own verb of obligation |
 | The ID prefix of the requirement, the status words and the front-matter keys of the assignment | English, as notation |
 | The record of the change | English |
@@ -163,4 +176,4 @@ itself is presented nowhere outward.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

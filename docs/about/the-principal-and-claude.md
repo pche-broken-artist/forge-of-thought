@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: c26a592c4c5497b5
+inputs-hash: c28397ad0e129815
 inputs:
   - CLAUDE.md#Roles
   - CLAUDE.md#Prime directives
@@ -169,7 +169,8 @@ of what Claude assumed and what it chose, each choice with what it
 was chosen against. The same is said in plain words in the artefact,
 at the place each stands, until the principal has judged it. Nothing
 is derived from the proposal and nothing is done on it before his
-judgement.
+judgement. What a test can tell of work handed over is told by a
+test. The principal's judgement is for what no test can tell.
 
 Authorship belongs to the principal either way. The author is the one
 who sends a thing into the world and answers for it. Claude is a
@@ -180,8 +181,8 @@ tool.
 The roles are divided as they are for one reason: Claude is to
 amplify the principal's thinking, never to be its substitute. For
 that reason nothing enters the content on Claude's proposal alone.
-The principal is also the one who answers for the result: the author
-is the one who sends a thing into the world and answers for it.
+The principal is also the author, and therefore the one who answers
+for the result.
 
 The directives bind Claude, not the principal. They are written as
 Claude's conduct: what it asks, what it proposes and when it writes.
@@ -214,8 +215,7 @@ Four of the rules have a recorded reason:
 - **One mechanism lives in one place.** When a procedure is stated in
   two places, the two copies drift apart, and the copy that lacks a
   rule silently loses it. The rules of a mechanism are therefore
-  written once, in its own definition, and a request in free words
-  runs through that definition and by those rules.
+  written once, in its own definition.
 
 For the others the reason is not recorded:
 
@@ -224,7 +224,9 @@ For the others the reason is not recorded:
 - research before inventing;
 - advisory, never blocking;
 - "written" means a file, the second half of the rule on one write
-  per round.
+  per round;
+- the principal's request in free words is the command, a part of the
+  rule on one mechanism.
 
 ## A worked example
 
@@ -263,4 +265,4 @@ round, when Claude asks whether to write and the principal confirms.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

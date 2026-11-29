@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 41c0e9074e881723
+inputs-hash: 4820bee0c080b05b
 inputs:
   - CLAUDE.md#The system's own project
   - CLAUDE.md#Versioning & status
@@ -134,8 +134,11 @@ order:
    Type `/import-project <git-url>` with the address that the
    engine's `projects/README.md` carries (see
    [Bring in an existing project](../use/bring-in-an-existing-project.md)).
-   The clone runs on your word and lands in `projects/forge`. The
-   command writes nothing into the project.
+   To send the change as a pull request later, give the address of
+   your own fork of the project instead: `/save` pushes to the
+   repository a clone came from. The clone runs on your word and
+   lands in `projects/forge`. The command writes nothing into the
+   project.
 
    You should now see the directory `projects/forge`, the commit
    identity git resolved for it, and the recommendation to begin
@@ -225,27 +228,33 @@ order:
    on `main` only. `forge` means the whole here too: the engine and
    the project beside it. Among its steps, in order:
 
+   - It reads the state against the origin, and how what GitHub ran
+     on the last pushed commit ended. A run that failed stops the
+     release.
    - It runs the tests of the engine first, before any check. A red
      test stops the release.
    - It runs the checks: `engine` on the engine, `light` and
      `project` on the forge's own project. Findings are settled by
      walkthrough, that is one finding per message, each closed by
      your verdict.
+   - It offers one reading by a critic, `/critique essence`, and runs
+     it on your word only.
    - It reports the age of the documentation and offers `/document`
      (see
      [Generate the documentation](../use/generate-the-documentation.md)).
      The pages are regenerated on your word only.
    - It regenerates the README and the release notes from their
      recipes, every time, and tells you what materially changed. You
-     rule on the difference before the commit. No other render is
-     regenerated here, `CONTRIBUTING.md` included.
+     rule on the difference before the commit. Of the other renders
+     only the state render `projects/forge/renders/state.md` is made
+     here. `CONTRIBUTING.md` is not.
    - It saves the engine and the project as two commits. The renders
-     of the project's recipes land in the root of the engine. One
-     commit therefore holds the documents of the project, the other
-     the derived files of the engine. The message of the release is
-     drawn from the records of the intent's history since the last
-     release. At an approved major the tag is proposed and taken on
-     your word, one name in both repositories.
+     that belong to the root land in the engine. One commit therefore
+     holds the documents of the project, the other the derived files
+     of the engine. The message of the release is drawn from the
+     records of the intent's history since the last release. At an
+     approved major the tag is proposed and taken on your word, one
+     name in both repositories.
 
    You should now see two commits, one in the engine and one in the
    forge's own project, and `README.md` and `RELEASE-NOTES.md`
@@ -271,7 +280,7 @@ in another order:
 
 A change for the public engine stops before step 7 and is sent as a
 pull request. `CONTRIBUTING.md` gives the way step by step, from the
-fork of the repository to the pull request opened from it. The
+fork of each repository to the pull request opened from it. The
 easiest way is to open a discussion first. Whoever is unsure stops at
 the discussion, and the author makes the change.
 
@@ -348,6 +357,11 @@ run.
   `python scripts/forge-branch.py forge main`, after saving.
 - **`/release forge` refuses a repository behind or diverged from
   its origin.** It offers `/pull`.
+- **`/release forge` refuses a repository whose origin could not be
+  reached.** A release cannot finish without the origin.
+- **The run on GitHub failed.** The release says so as the script
+  printed it and goes on only on your word. A run still going on is
+  waited for.
 - **A red test stops the release.** The failures are reported as
   `/test` reports them. You go back to the fix, and the release does
   not run.
@@ -380,7 +394,8 @@ README of the project as the first file to read.
 
 1. The forge's own project is not yet on the machine. You type
    `/import-project <git-url>` with the address from
-   `projects/README.md`. The directory `projects/forge` appears.
+   `projects/README.md`, or with that of your fork where you mean to
+   send the change. The directory `projects/forge` appears.
 2. With the position and the item counted in, the change is more than
    a few lines. You type
    `python scripts/forge-branch.py forge readme-hint`.
@@ -404,15 +419,16 @@ README of the project as the first file to read.
    position. The round touched the operating layer, and
    `/check single-source-of-truth` fits as well where there is time
    for it.
-7. In your own clone you type `/release forge`. The tests run first,
-   the checks follow, the README and the release notes are
-   regenerated, and the engine and the project are saved as two
-   commits. The intent is updated and the README re-rendered: the
-   change is complete.
+7. In your own clone you save with `/save`, merge the branch into
+   `main` with git, which is never done by the release, and type
+   `/release forge` on `main`. The tests run first, the checks
+   follow, the README and the release notes are regenerated, and the
+   engine and the project are saved as two commits. The intent is
+   updated and the README re-rendered: the change is complete.
 
 Sent to the public engine, the same change ends differently after
-step 6. You save with `/save`, which pushes the branch to your fork,
-and open two pull requests from the branch:
+step 6. You save with `/save`, which pushes the branch to your fork
+of each repository, and open two pull requests from the branch:
 
 - one on the forge's own project, with the position, the item and
   their records;
@@ -453,4 +469,4 @@ and makes the release.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

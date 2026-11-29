@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: mirrored
-inputs-hash: 88ed088ca9a374e3
+inputs-hash: 30e859479df0937b
 inputs:
   - .claude/skills/man/SKILL.md
   - .claude/skills/manual/SKILL.md
@@ -10,21 +10,14 @@ inputs:
 
 # Look up a command, or ask how to do something
 
-This page is for you when you want to know what a command does, what a
-working method is, or how to get something done with the forge. `/man`
-is the forge's manual: it prints what you ask for, in the conversation
-language, and does nothing else. The forge has no second help command.
-The word `help` belongs to Claude Code itself, which is why the manual
-has the Unix name.
+This page is for anyone working in the forge who wants to read what a command or a working method does, or who knows what they need but not which command meets it. `/man` is the forge's manual: it prints what the files that own a command say, or answers a need you put in your own words. You are the principal here, the person whose thinking is being forged.
 
 ## When to use it
 
 - You want the list of commands and working methods.
-- You want to know what one command is for, which arguments it takes
-  and what its roster looks for before you run it.
-- You want the paragraph of one working method.
-- You have a need in your own words and do not know which command
-  meets it.
+- You want to know what one command takes and what it looks for before you run it.
+- You want one working method explained.
+- You have a need and no command in mind, for example "how do I put this project under version control".
 
 ## The command
 
@@ -32,112 +25,85 @@ has the Unix name.
 /man [command | method | question]
 ```
 
-`/manual` is an alias and takes the same arguments. The manual runs
-nothing, writes nothing and decides nothing. It reads the files that
-own each fact at the moment you call it, so what it prints is never
-older than the forge itself. The principal (whoever's thinking is
-being forged) is the one who reads the answer and chooses what to do
-with it.
+`/manual` is an alias that does the same with the same arguments. The word `help` is not used because it is Claude Code's own command, hence the Unix name.
+
+`/man` is read at the moment of the call from the files that own the information, so it is never out of date. It runs nothing it describes, writes nothing and decides nothing.
+
+Typed as they stand:
+
+```
+/man
+/man critique
+/man walkthrough
+/man how do I start a new project
+```
 
 ## What happens
 
-1. Bare `/man` prints the overview. The commands come as a list, each
-   with its arguments and its purpose cut to one line, `/man` and
-   `/manual` included. The working methods follow, each with the first
-   sentence of its paragraph. A last line tells you to type
-   `/man <command>` for a command and `/man <method>` for a method.
-   You should now see the two lists and that closing line.
-2. `/man <command>` prints the page of one command. It gives the
-   purpose, the arguments and the purpose of the command's row in full.
-   Where the command dispatches over a roster (checks, lenses,
-   personas or genres), it prints each entry with its description and
-   what the entry looks for, so that you know it before you run
-   anything. A last line names the skill file, for the reader who wants
-   the whole procedure. If no such command exists, the manual says so
-   and lists the commands. You should now see the command's purpose,
-   its arguments, its roster where it has one, and the skill file.
-3. `/man <method>` prints the paragraph of one working method in full
-   and, where a skill holds the shape of the method, the path of that
-   skill. The name matches without regard to case, and hyphens and
-   spaces count alike. If the name is unknown and is not a question,
-   the manual says so and lists the methods. You should now see the
-   method's paragraph and, where there is one, its skill.
-4. `/man <question>` takes anything that is neither a command nor a
-   method as a need in your own words. Claude reads the index of the
-   documentation, where every page carries the one question it
-   answers, and chooses the pages that meet your need. Where your
-   words can be read two ways that lead to different pages, it asks
-   once, in one sentence, and waits. It then reads the chosen pages,
-   and the skill they name where the detail matters. You should now
-   see the answer, built in this order:
-   - the way the forge has, with what you type;
-   - what matters to know on that way;
-   - where several ways fit, one recommended, with its reason;
-   - plainly, where the way leaves the forge (a repository to
-     initialise, a program to install), because the forge does not do
-     that part for you.
+1. Bare `/man` lists every command, with its arguments and its purpose in one line, and then every working method with the first sentence of its paragraph. `/man` and `/manual` are among the commands listed. The last line tells you to ask `/man <command>` or `/man <method>` for a page.
 
-   The pages read are named by path at the end of the answer.
-5. Where the forge has nothing for your need, the manual says so. It
-   names an open thread of the forge's own project if one carries the
-   need. What Claude would do without a mechanism is marked as its own
-   suggestion.
+   You should now see the commands and the methods, and the closing line.
+
+2. `/man <command>` prints one command's page: its purpose, its arguments and the fuller statement of its purpose from the table of commands. Where the command works over a roster (the checks, the critic's lenses, the challenger's personas, the genres), it prints every member of that roster with its description and with what that member looks for, so that you know what a check, a lens, a persona or a genre examines before you run it. It closes with one line naming the file of the command's skill, for the reader who wants the whole procedure.
+
+   You should now see the purpose, the arguments, the roster where there is one, and the path of the skill file.
+
+   If no command has that name, it says so and prints the list of commands.
+
+3. `/man <method>` prints the whole paragraph of one working method and, where a skill holds the method's shape, the path of that skill. The name is matched without regard to case, and a hyphen and a space count as the same.
+
+   You should now see the paragraph, and the skill path where there is one.
+
+   If the name matches no method and is not a question either, it says so and lists the methods.
+
+4. `/man <anything else>` takes your words as a need. Claude reads the index of the documentation, where every page carries the one question it answers, and chooses the pages whose question meets your need. Where your need can be read two ways that lead to different pages, it asks once, in one sentence, and waits for your answer. It then reads the chosen pages, and the skill or definition a page names where the detail matters. An article listed in the index is long, so it reads the article's headings first and then only the part that answers. Nothing is answered from memory: every mechanism in the answer was read in that run.
+
+   You should now see an answer in plain sentences.
+
+5. The answer is shaped the same way every time:
+   - First the way the forge has, with what you type.
+   - Then what matters on that way.
+   - Where several ways fit, one is recommended, with its reason, once.
+   - Where the way leaves the forge, it says so plainly, for example a repository to initialise or a program to install, because the forge does not do that for you.
+   - At the end, the pages it read, named by path.
+
+6. Where the forge has nothing for your need, it says so. It names an open thread of the forge's own project if one carries the need. What Claude would do without a mechanism is marked as its own, not as the forge's.
+
+   You should now see either the way or a plain statement that there is none.
 
 ## What you have afterwards
 
-You have an answer on the screen and nothing else: no file is written,
-no command has run and no decision is taken. The language is the
-conversation language, with command names, paths and front-matter keys
-staying in English.
+Text in the conversation, in the conversation language. Only the notation stays English: command names, file paths, front-matter keys and the names of the methods, each followed by its translation once. No file is written and no command has run. A question shows you a way; you decide whether to take it.
 
 ## If something goes wrong
 
-- A command name that does not exist: the manual says so and lists the
-  commands.
-- A method name that does not exist and does not read as a question:
-  the manual says so and lists the methods.
-- A question answered "nothing for this": the forge has no mechanism
-  for the need. The manual says so instead of inventing one.
-- A question answered from pages that look stale: the answer is only as
-  current as the documentation index. See [Generate the
-  documentation](generate-the-documentation.md) for the run that makes
-  it.
+- A name that is neither a command nor a method is read as a question. If you meant a command, check its spelling against the bare `/man` list.
+- If the answer to a question seems to miss the need, say the need in other words. The pages are chosen by the question each one answers, so a clearer need chooses better pages.
+- The question answer depends on the documentation's index. It is made by the documentation run, described on [Generate the documentation](generate-the-documentation.md). Without that index, the manual has no pages to choose from.
 
 ## A worked example
 
-A command page. You type a command name, here `<command>` stands for
-any command of the overview:
+A command page:
 
 ```
-/man <command>
+/man critique
 ```
 
-The manual prints the command's purpose, its arguments and the full
-purpose of its row. If the command has a roster, each entry follows
-with its description and what it looks for. The last line names the
-skill file, `.claude/skills/<command>/SKILL.md`.
+It prints the purpose of `/critique` and its arguments, then each lens the critic has, with its description and what it looks for, and ends with the path `.claude/skills/critique/SKILL.md`. Nothing runs.
 
-A question. You type your need in your own words:
+A question:
 
 ```
-/man how do I <something I want done>?
+/man how do I keep a copy of my project on another machine
 ```
 
-The manual finds no command and no method by that name, so it reads
-the documentation index and the pages whose question meets your need.
-It answers in plain sentences: first the way the forge has, with the
-line you type; then what matters on that way; then, if two ways fit,
-the one it recommends and why. If part of the way happens outside the
-forge, it says so. The answer closes with the paths of the pages it
-read.
+Suppose the index has a page that answers how a project is saved and shared. Claude reads that page and the skill it names, and answers in this order: the command to type, what matters about it (for instance what it does to the remote), and, because setting up a remote repository is not something the forge does, a plain sentence saying that this step is yours. It ends with the paths of the pages it read. If it had found two pages that fit the need differently, it would first have asked one question to choose between them.
 
 ## See also
 
-- [Commands](../reference/commands.md): the same table of commands, as
-  a page.
-- [Generate the documentation](generate-the-documentation.md): the run
-  that makes the index the manual reads to answer a question.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Commands](../reference/commands.md): the same table of commands, as a page.
+- [Generate the documentation](generate-the-documentation.md): the run that makes the index the manual reads to answer a question.
+- [The public folders of the engine](../about/the-public-folders.md): the articles the index lists and the manual may answer from.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.

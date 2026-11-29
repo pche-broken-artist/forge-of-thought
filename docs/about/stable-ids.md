@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-11-29
+version: 7.26
 made: derived
-inputs-hash: 1f23f7cc1b04605e
+inputs-hash: 7d022e79ccef5221
 inputs:
   - CLAUDE.md#ID scheme
   - projects/forge/10-intent.md#POS.0200
@@ -17,7 +17,7 @@ inputs:
 
 A stable ID is the address of one item of a document: a prefix, a dot
 and a number, such as `REQ.0010`, given once and kept. This page
-explains how the IDs are formed, why an ID is never renumbered and
+explains how the IDs are formed, what a stable ID is good for and
 what happens in the one case where two items carry the same number.
 It is for whoever uses the forge, extends it or evaluates it.
 
@@ -33,8 +33,9 @@ Every [item](../reference/glossary.md) carries an ID of the form
 - No zero is added to an existing ID.
 - Every sorting of IDs is numeric by prefix and number.
 
-An ID is global and stable. It is never renumbered. An item may move
-from one group to another without a change of its ID.
+An ID is global and stable. It is never renumbered, with one exception
+described below. An item may move from one group to another without a
+change of its ID.
 
 The numbers are given like this:
 
@@ -65,6 +66,7 @@ ways:
 
 - a merge of two branches that each took the same number
 - an edit by hand
+- work in two windows
 - documents born apart
 
 However the two items came to one number, they are settled the same
@@ -160,8 +162,8 @@ position.
 
 ### Why a thread carries its origin
 
-A thread (prefix `THR`) carries its origin. The origin is one of
-these:
+A thread (prefix `THR`) is one matter of a project set aside to be
+taken up later. It carries its origin. The origin is one of these:
 
 - the principal's word
 - a document, named by its path
@@ -223,4 +225,4 @@ after the settlement
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
