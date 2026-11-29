@@ -61,6 +61,9 @@ scripts/                   # forge-save / forge-pull / forge-status
                            # the registration of the merge driver ours and
                            # its settings, the
                            # guard, the identity per host),
+                           # forge-statusline (the forge's status line
+                           # for Claude Code, optional, switched on
+                           # and off by itself; POS.2090),
                            # forge-check (the mechanical clauses of
                            # a check as a program, with its module
                            # forge_check; the trial of THR.0530),

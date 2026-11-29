@@ -1,5 +1,5 @@
 ---
-description: First run after cloning the engine — create and fill CLAUDE.local.md by interview, set the session model to the forge's default, offer the git identity per host, the global guard and the registration of the merge driver `ours`, written through `scripts/forge-config.py`; never overwrites
+description: First run after cloning the engine — create and fill CLAUDE.local.md by interview, set the session model to the forge's default, offer the forge's status line, the git identity per host, the global guard and the registration of the merge driver `ours`, written through `scripts/forge-config.py`; never overwrites
 ---
 
 Prepare this instance of the forge (POS.1050). Run after cloning the
@@ -65,8 +65,8 @@ speak whatever language the user speaks to you.
      `forge-status` reports the registration afterwards, ok or the
      keys missing.
 2. **`.claude/settings.local.json`**.
-   - If it already exists: report the model it names and do not touch
-     it.
+   - If it already exists: report the model it names and touch nothing
+     of it but the status line below.
    - Otherwise create it with `{ "model": "fable" }`, the strongest
      model, and tell the user in one sentence: the session is set to
      Fable, which the forge including the blind reviewers runs on,
@@ -75,6 +75,13 @@ speak whatever language the user speaks to you.
      account does not offer Fable
      (`/model` does not list it), write the strongest model it lists
      and say which. A notice, not a question.
+   - Then offer the **forge's status line** once (POS.2090, SOL.1030):
+     in one sentence what it shows, and that it is optional and can be
+     switched off with `--off` at any time; on the user's word run
+     `python scripts/forge-statusline.py --on`. Where the script
+     reports a status line of the user's own, show it and offer `--on
+     --replace` apart, again on his word. Declined: say that asking
+     for it in a word later switches it on.
 3. Finish by pointing at the next step from the Quickstart: start a
    new project with `/new-project <slug>`, or bring an existing one
    with `/import-project <git-url>`.
