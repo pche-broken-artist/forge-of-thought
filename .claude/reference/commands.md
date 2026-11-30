@@ -14,7 +14,7 @@ this file and carries no table of its own.
 | `/import-project <git-url>` | bring an existing project into `projects/` |
 | `/forge [slug]` | the state map of a project |
 | `/forge <state> [slug]` | iterate the target artefact through its definition |
-| `/ingest [file] [slug] [--bundle name]` | store, register and index external input in sources/; bare = sweep sources/ |
+| `/ingest [file \| address] [slug] [--bundle name]` | store, register and index external input, a file, pasted text or a web page, in sources/; bare = sweep sources/ |
 | `/render <recipe> [slug]` | regenerate a render from its recipe |
 | `/publish <recipe> [slug]` | make the designed file from a render, through a model |
 | `/document [slug]` | generate the documentation of the engine or of a project into docs/ |

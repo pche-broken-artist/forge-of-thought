@@ -12,6 +12,22 @@ before the brief.
 store it as `sources/<slug>.md`, the slug proposed from its content,
 with a two-line header (origin: pasted into the conversation; date),
 and register it like any file.
+**With a web address (`http://` or `https://`):** the page behind it
+is the source. The address in the principal's command is his word for
+the download of that one page; no link on it is followed. Run
+`python scripts/doc2md.py <address> --name <short-slug> -o sources/`,
+the slug proposed from the address or the title: the script downloads
+the page into the engine's `tmp/` and converts it, and the extract
+`sources/<short-slug>.md` is the source, with no question of step 3.
+The extract is then cut to the page's own content, without a
+question: what the site puts around it goes, its menu, search,
+tracking images, the author's card, the newsletter and the footer;
+the content itself stays word for word, its title, date and author
+with it, and the reply says what was cut (Origin: "extract of
+`<address>`, downloaded <date> (markitdown), cut to the article").
+Step 0 is done on the extract, before step 4: on personal matter the
+extract is settled or deleted before anything is registered. The Date
+of step 2 is the page's own where it says one, else the ingest date.
 **Without arguments:** sweep mode — scan `sources/` for files not yet
 in the index and register them all; and report files changed since
 registration (modification time later than the Date of the index
