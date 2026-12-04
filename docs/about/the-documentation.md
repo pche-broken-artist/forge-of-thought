@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 0475376da9f45845
+inputs-hash: 2b9491c9fee82821
 inputs:
   - CLAUDE.md#Document chain
   - .claude/skills/document/SKILL.md
@@ -28,277 +28,159 @@ inputs:
 
 # The documentation
 
-The documentation of a project is a set of pages of one topic each in
-`docs/`, with an index that names each reader's path through them.
-This page explains what the documentation is, who reads it, how one
-run makes it and why it is generated rather than written. It is for
-all three readers of the documentation: the user, the extender and
-the evaluator.
+The documentation of a project is a set of pages of one topic each,
+kept in the project's `docs/` folder, with an index that names a path
+through them for each kind of reader. This page explains what the
+documentation is, who it is written for, how one run makes it and
+why it is generated rather than written by hand. It is for the user
+who works with the forge, the extender who adds to it and the
+evaluator who wants to understand it without running it.
 
 ## What it is
 
-### Pages, an index and three readers
+The documentation is a set of pages in `docs/`, one topic per page.
+An index, `docs/README.md`, lists every page with the one question it
+answers. The index also names each reader's path: three to five pages
+in the order that reader reads them.
 
-Every page has one topic. The pages are kept with the project. They
-are readable where the project is published and in a clone. The index
-(`docs/README.md`) lists every page with one line: the question the
-page answers. It also names a path for each reader: a few pages in
-the order he reads them.
+There are three readers, in this order of weight:
 
-The documentation has three readers, in this order of weight:
-
-1. **The user** clones the thing and works with it. For the engine
-   (what the forge runs on: its core, skills, agents, templates and
-   scripts), he clones the forge and forges his own thinking in it.
-2. **The extender** adds to it. For the engine, he adds an artefact,
-   a lens, a persona, a genre, a check, a command or a script. Each
-   of these terms has its line in the
-   [Glossary](../reference/glossary.md).
-3. **The evaluator** never runs it and wants to understand what it is
-   and how it works. He gets the concept pages and nothing made for
-   him alone.
+- **The user**: clones the forge and forges his own thinking in it.
+- **The extender**: adds an artefact, a lens, a persona, a genre, a
+  check, a command or a script.
+- **The evaluator**: never runs it and wants to understand what it is
+  and how it works. He gets the concept pages and nothing made for
+  him alone.
 
 The reason for this order is not recorded.
 
-### Five sections
+The pages fall into five sections by the reader's journey, the same
+for every project:
 
-The pages lie in five sections by the reader's journey, the same for
-every project. Each section is a directory under `docs/`:
-
-- `start/`: how-to pages on what the thing is, what must be on the
-  machine, the first setup and the first result.
-- `use/`: one page per job the thing has a command or a procedure
+- **Start**: what the thing is, what must be on the machine, the first
+  setup, the first result.
+- **Use**: one page per job the thing has a command or a procedure
   for.
-- `about/`: one page per concept and per kind of artefact or part,
+- **About**: one page per concept and per kind of artefact or part,
   the reasons included.
-- `extend/`: what the thing is made of, how a change is made, proved
-  and recorded, and one page per kind of addition.
-- `reference/`: the commands, the rosters, the conventions, the
-  layout, the scripts, the templates and a glossary. This section
-  mirrors its owners and never explains.
+- **Extend**: what it is made of, how a change is made, proved and
+  recorded, one page per kind of addition.
+- **Reference**: the commands, the rosters, the conventions, the
+  layout, the scripts, the templates and a glossary.
 
-A section or a page with no material is left out, never left empty. A
-project that is not installed has no install page, and that is no
+A section or a page with no material is left out, never left empty.
+A project that is not installed has no install page, and that is no
 gap.
 
-### One kind per page
+Each page is of one kind, and the kind says what content belongs on
+it:
 
-Each page is of one kind. The kind says what content belongs on the
-page and what does not:
+- **A how-to**: what the person does, step by step, and what he sees;
+  never the reasons.
+- **An explanation**: what a thing is, how it works and why; never a
+  procedure and never a listing.
+- **A reference**: facts in the structure of what it mirrors; never
+  an explanation.
 
-- A **how-to** carries what the reader does, step by step where there
-  are steps, and what he sees. It never carries the reasons.
-- An **explanation** carries what a thing is, how it works and why it
-  is so. It is never a procedure and never a listing.
-- A **reference** states facts in the structure of what it mirrors: a
-  table where its input is a table. It never explains.
-
-Each page opens with what it is for and for whom, and it stands on
-its own.
-
-Two rules hold across the sections:
-
-- One rule of the forge has one home page: the page whose kind and
-  topic it is. Every other page that touches the rule says one
-  sentence and links. The same matter written on two pages is a
-  defect of the plan, not of the writer.
-- Every page is reached from another page. The index is not the only
-  way in: at least one other page links to it, at a place where a
-  reader of that other page would ask for it.
-
-### Generated, never written by hand
-
-The documentation is generated from the project's documents. It is
-never composed or maintained by hand. Each page is made from its
-owners: the files in which its topic is stated. A page is made in one
-of two ways, and its front-matter says which:
-
-- A **mirrored** page restates what its owners say, in the reader's
-  words.
-- A **derived** page puts together what no single file says, from
-  named evidence in several files.
-
-A page is never invented. What the files do not support is left out
-and reported, never guessed. An example that shows the shape a
-template or a convention defines, plainly generic and taken from no
-project, counts as a mirror of that owner. A diagram drawn from what
-the owners say counts the same.
-
-A page is not a render. A render is an output for one audience,
-generated from a recipe: a versioned file that says how the render is
-made. No recipe stands behind a page, and the command `/render` has
-no part in the documentation. See
-[Renders and recipes](renders-and-recipes.md).
-
-### The documentation map
-
-The pages are made from the documentation map (`docs-map.md`). It
-holds one entry per page, with everything a writer needs to make that
-page alone. Three things hold for it:
-
-- It lies beside the ledger of the owning project, never in `docs/`.
-  The ledger is the file of a project's state, which a script makes
-  at read time. The owning project is the project that owns the
-  documentation: for the engine the forge's own project
-  (`projects/forge`), for a project the project itself.
-- Its header carries only its target (`engine` or the slug of the
-  project) and its owner (the owning project).
-- It is never shown to the reader. The scripts and the writers read
-  it.
-
-The entry of the documentation map and the front-matter of a page are
-described field by field in
-[Documentation map](../reference/documentation-map.md).
-
-### The language of the pages
+One rule of the forge has one home page: the page whose kind and
+topic it is. Every other page that touches the rule says one sentence
+about it and links to the home page. The same matter written on two
+pages is a defect of the plan, not of the writer. Every page is
+reached from at least one other page. The index is therefore not the
+only way in.
 
 The pages are written in the project's language, as its artefacts
-(the documents of its chain) are. The project file sets that
-language. The README stays English. See [Languages](languages.md).
+are. The README stays English. Which language each kind of document
+carries is explained in [Languages](languages.md).
 
-### What lies under `docs/` and is not the documentation
+The documentation is not a render. A render is an audience-specific
+output that `/render` makes from a recipe, as
+[Renders and recipes](renders-and-recipes.md) explains. No recipe
+stands behind a page.
 
-The two public folders of the engine, `docs/videos/` and
-`docs/articles/`, do not belong to the documentation: the planner,
-the state script and the check leave them alone, and the index lists
-the articles alone. See
-[The public folders of the engine](the-public-folders.md).
+Two public folders lie under the engine's `docs/`: the videos and the
+articles. They do not belong to the documentation. The planner does
+not map them, and the scripts that compute the state and check the
+pages leave them alone. The index lists the articles alone, each with
+its title and opening paragraph. What the two folders are is
+explained in [The public folders of the engine](the-public-folders.md).
 
 ## How it works
 
-### One command, one run
+The documentation is generated, never composed by hand. Each page
+either mirrors the files that own its topic or is derived from named
+evidence in several files. Its front-matter says which. A mirrored
+page restates what its inputs say. A derived page puts together what
+no single file says, by a reasoning its entry names.
 
-One command makes the documentation: `/document [slug]`. Bare, its
-target is the engine: the owning project is `projects/forge` and the
-pages land in `docs/` at the engine root. With a slug, its target is
-that project, and the pages land in `projects/<slug>/docs/`. The run
-asks nothing. The reason it asks nothing is not recorded. Claude
-never runs the command on its own judgement. Running it is the topic
-of [Generate the documentation](../use/generate-the-documentation.md).
+### The map
 
-One documentation run:
+Every page is made from one entry of the documentation map,
+`docs-map.md`. The map lies beside the ledger of the owning project.
+The ledger is the project's state file, made from its documents when
+it is read. The map is never in `docs/` and never shown to the
+reader. Its header carries two fields only:
 
-```text
-   the target on disk  +  the previous documentation map, from git
-                                |
-                                v
-                 +------------------------------+
-                 | planner                      |
-                 | plans every page             |
-                 +------------------------------+
-                                |
-                                v
-       docs-map.md: one entry per page, beside the ledger
-                                |
-                                v
-                 +------------------------------+
-                 | scripts/docs-state.py        |
-                 | hashes each entry, its       |
-                 | inputs and the rule the      |
-                 | pages are made by            |
-                 +------------------------------+
-                    |           |            |
-                  keep       remove    new, regenerate
-                    |           |            |
-                the page    the page   one task file
-                stays       is deleted per page
-                                             |
-                                             v
-                 +------------------------------+
-                 | writers, one per page        |
-                 | each reads its task and the  |
-                 | inputs its entry names       |
-                 +------------------------------+
-                                |
-                                v
-                 +------------------------------+
-                 | scripts/docs-index.py        |
-                 | derives docs/README.md from  |
-                 | the documentation map        |
-                 +------------------------------+
-                                |
-                                v
-                 +------------------------------+
-                 | scripts/docs-check.py        |
-                 | scans the pages before they  |
-                 | are kept                     |
-                 +------------------------------+
-                                |
-                                v
-       the ledger made again; the run's report; what the run
-       could not place, filed in reviews/
-```
+- `target`: `engine` or the project's slug.
+- `owner`: the project that owns the documentation.
 
-The index script derives the index from the documentation map: the
-reader paths as links and one line per page, with the version of the
-owning project's intent. The intent is the trunk of a project's chain
-of documents, which starts at a brief. The check script scans the
-pages for three things:
+Nothing in the header changes with a run. The map of the previous run
+is therefore taken from git, as it was last committed. Each field of
+an entry and of a page's front-matter is listed in
+[Documentation map](../reference/documentation-map.md).
 
-- broken links;
-- long dashes in prose;
-- instance facts (facts of one installation).
+### The two agents and the scripts
 
-A page that fails the scan is made again once. A page that fails
-twice is left out of the documentation and reported. At the end the
-ledger is made again, and the run reports the pages new, regenerated,
-kept and removed.
+One command makes the documentation: `/document` for the engine,
+`/document <slug>` for a project. Its steps are listed in
+[Generate the documentation](../use/generate-the-documentation.md).
+The run asks nothing. It uses two agents and three scripts. Each
+agent is a subagent: an isolated agent that sees nothing of the
+conversation and reads its inputs from disk.
 
-### Two agents under one contract
+- **The planner** (`docs-planner`): reads the target on disk and
+  writes the map. It writes no page.
+- **The writer** (`docs-writer`): makes one page. One writer runs per
+  page. It sees its own entry and the inputs the entry names, and no
+  other page. The paths of the page's links are computed by the state
+  script and handed to the writer ready to copy.
 
-Two agents make the documentation: a planner, and a writer per page.
-Each runs as an isolated subagent: a run of Claude of its own that
-sees nothing of the conversation and reads every input from disk.
+The two agents share one contract, the skill `docs-contract`. The
+contract owns their conduct and isolation, the kinds of a page, the
+voice and the sentence of a page, and what must never reach a page.
+A mirrored page is written on a faster model. A derived page is
+written on the session model, as the planner is.
 
-- The planner reads the target on disk and writes the documentation
-  map. It writes no page and changes no file of the target.
-- A writer makes one page from its entry of the documentation map and
-  from the inputs the entry names. The entry reaches it as a task
-  file. It sees no other page. It keeps a fixed page shape with one
-  outline per kind of page.
+The three scripts each do one job:
 
-Both work under one contract
-(`.claude/skills/docs-contract/SKILL.md`). The contract holds what
-the two share:
-
-- the isolation;
-- the kinds of a page;
-- what must never reach a page or the documentation map;
-- the voice and the sentence of a page.
-
-The planner and the writer of a derived page run on the session model
-(the model the conversation with Claude runs on). The writer of a
-mirrored page runs on a faster model. The reason: a smaller model
-drifts where its task leaves it room, and a mirrored page leaves it
-none. The choice is made mechanically by the page's entry, never per
-run.
+- `scripts/docs-state.py`: computes which pages are new, to be
+  regenerated, kept or removed, and writes one task per writer.
+- `scripts/docs-index.py`: derives the index from the map.
+- `scripts/docs-check.py`: scans the pages for broken links, long
+  dashes in prose and instance facts before they are kept.
 
 ### What the planner reads
 
 For the engine, the planner reads:
 
-- `CLAUDE.md` (the core);
-- every file under `.claude/reference/` (the reference files, which
-  are read on demand);
-- every file under `.claude/skills/` (the skills);
-- every file under `.claude/agents/` (the agents);
-- `.claude/settings.json` (the settings);
-- every file under `templates/` (the templates);
-- the help header of every script under `scripts/`;
-- in the owning project: the briefs, the intent, the threads, the
-  solution design, the decisions and the recipes. The recipes are
-  among them for the pinned facts they own and no other file carries,
-  such as the install lines.
+- the core file `CLAUDE.md`;
+- every file under `.claude/reference/`;
+- the skills, the agents and the settings;
+- the templates;
+- the help header of every script, never its body;
+- in the owning project (the forge's own project): the briefs, the
+  intent, the threads, the solution design, the decisions and the
+  recipes.
 
-The owning project of the engine is the forge's own project. The
-engine's documentation is therefore made where that project is cloned
-beside the engine. The paths `projects/forge/...` that the pages cite
-are the paths of that clone. See
+The engine's documentation is therefore made where the forge's own
+project is cloned beside the engine. The paths `projects/forge/...`
+that the pages cite are the paths of that clone. How the engine and
+its projects lie side by side is explained in
 [Projects and the engine](projects-and-the-engine.md).
 
 For a project, the planner reads:
 
-- its briefs, its intent and its threads;
+- its briefs, intent and threads;
 - the layers below the intent;
 - its ledger;
 - the indexes of `sources/` and `research/`;
@@ -306,252 +188,189 @@ For a project, the planner reads:
 - whatever those documents point to on disk.
 
 What a project wants documented beyond that is not a setting of its
-own. The reason is not recorded.
+own.
 
-The planner never reads the renders or the README of the target: they
-are outputs, not owners. It never reads the files of an instance, and
-no instance fact reaches a page.
+### Only what changed is remade
 
-### Which pages a run writes
+A run regenerates only the pages whose inputs changed. The state
+script decides this mechanically from content hashes, never by
+judgement. It hashes each entry together with every input the entry
+names. An input may be a whole file or a named part of a file, such
+as one section by its heading or one item by its ID. A part is hashed
+as that part. A change elsewhere in the file therefore leaves the page
+as it is.
 
-A run regenerates only the pages whose inputs changed. The decision
-is mechanical, made from the inputs and never by judgement. The
-purpose: a run stays cheap and the page names stay stable.
+The rule the pages are made by is hashed with the inputs: the
+writer's definition and the contract. Their whitespace is normalised
+first. A change of the rule regenerates every page made by the old
+rule. A re-wrap of the rule's lines regenerates nothing.
 
-For every entry the state script (`scripts/docs-state.py`) computes
-one hash from three things:
+### On `main` only
 
-- the text of the entry;
-- the content of every input the entry names;
-- the rule the pages are made by (the writer's definition and the
-  contract).
+A run is made on `main` only. It refuses a repository that is behind
+or diverged from its origin, or whose origin could not be reached.
+The pages are taken as `ours` at a merge: git keeps this side's file
+and drops the other. In the rebase of `/save` that rule turns round.
+Pages made on a `main` nobody compared with its origin would then
+silently lose to older ones.
 
-An input is a whole file or a named part of a file, such as a section
-by its heading or an item by its ID. A part is hashed as that part. A
-change elsewhere in the file therefore leaves the page as it is.
-
-The rule is hashed with its whitespace normalised. A change of the
-rule regenerates every page made by the old one. A re-wrap of the
-rule regenerates nothing.
-
-Every page carries in its front-matter the hash it was made from
-(`inputs-hash`). The script compares the two hashes and gives each
-page its state:
-
-- `new`: no page lies at the path.
-- `regenerate`: a page exists and its hash differs. An input, the
-  entry or the rule changed.
-- `keep`: a page exists with the same hash.
-- `remove`: no entry names the page, or the planner marked its entry
-  for removal.
-
-A writer is launched for the pages that are `new` or `regenerate`,
-and for no other.
-
-### The previous documentation map
-
-The planner is given the documentation map of the previous run where
-one exists. With it the planner keeps every path that still has
-material. The run takes that previous map from git, as it was last
-committed. The header of the documentation map carries no field that
-changes with a run, and so none that points to a previous map. The
-recorded reason for such a header: a field that changes is a certain
-conflict.
-
-### Only on `main`
-
-A run is made on the branch `main` only. For the engine and a project
-alike it refuses a repository in one of these states:
-
-- behind its origin (the remote repository);
-- diverged from its origin;
-- with an origin that could not be reached.
-
-The reason lies in how git merges the pages. At a merge a page is
-taken as `ours`: git keeps one's own version of the page and merges
-no two generated texts. In the rebase that a save makes, that choice
-turns round. A save is the command `/save`, which commits and pushes
-the work. A freshly made file would then silently lose to an older
-one. Pages made on a `main` that nobody compared with its origin
-would silently lose to older ones too. Two branches that both make
-the documentation also conflict on the server, and such a conflict is
-settled by making the documentation again.
-
-### What a release does
-
-A release (the command `/release`) never regenerates the
-documentation on its own judgement. Run by hand, it reports the age
-of the index against the version of the intent and offers
-`/document`. Run with `--auto`, it asks once before anything runs.
-The pages pass under the eyes of the principal (the person whose
-thinking is forged), as every regenerated render does.
+A release never runs the documentation on its own judgement. By hand,
+`/release` reports the age of the index against the intent's version
+and offers `/document`. With `--auto`, it asks once before anything
+runs.
 
 ### A page is never mended by hand
 
-A page is never mended by hand. The next run writes the page again
-from its owners, and the mend is gone. Only a mend in the file that
-owns the matter survives, and the page takes it at the next run. See
+A page is never mended by hand. The next run writes it again from its
+owners, and the mend is gone. Only a mend in the file that owns the
+matter survives, and the page takes it at the next run. How such a
+change is made is shown in
 [Change a documentation page](../extend/change-a-documentation-page.md).
 
 ### What a run cannot place
 
-A run meets three kinds of matter it cannot place:
+Some things a run cannot place:
 
-- a fact a page needs and no file owns;
-- a matter on which the documentation map and an owner disagree;
+- a fact that no file owns;
+- a matter on which the map and an owner disagree;
 - a reason a page wants and no file records.
 
-Each is a finding of the run. The run files its findings in
-`reviews/` as a report of its own, in the shape of a check's report.
-They are settled as a check's findings are: in a walkthrough, where
-the principal decides them one by one. A mend lands in the owner,
-never on a page. The reason for the report: the documentation finds
-what no other check does. An open finding that concerns the
-documentation map is given to the planner at the next run. The
-planner then brings that entry to its owner's wording. The report and
-its settling are explained in [The check](the-check.md).
+Each is a finding of the run. Nothing is invented to fill the gap. A
+page that wants a reason no file gives says that the reason is not
+recorded. The findings are filed in `reviews/` as a check's report.
+They are settled as a check's findings are, by walkthrough: one item
+per message, each closed with the principal's verdict. The principal
+is the person whose thinking is forged. The documentation run borrows
+the check's shape. The reason is that the documentation finds what no
+other check does. How a check reports and is settled is explained in
+[The check](the-check.md).
 
-Nothing is invented to fill a gap. A fact without an owner waits for
-the principal to give it a home. A page that wants a reason no file
-records says that the reason is not recorded. Where the principal
-wants the reason on the page, it enters the intent in a round of its
-own and reaches the page at the next run.
+### The index answers questions
 
-### The index and the manual
+Every page carries the one question it answers, and the index prints
+it. The manual `/man` reads the index to answer a need said in free
+words. It chooses the pages whose question meets the need and answers
+from them, as
+[Look up a command, or ask how to do something](../use/look-up-a-command.md)
+shows.
 
-The index has a second reader: the manual (`/man`). Every page
-carries the one question it answers, and the index prints it. Asked a
-need in free words, the manual reads the index and chooses the pages
-whose question meets the need. See
-[Look up a command, or ask how to do something](../use/look-up-a-command.md).
+### One documentation run
+
+```mermaid
+flowchart TD
+    G["git: the map as last committed"] -->|previous map| P
+    P["1. Plan: docs-planner reads the target on disk"] -->|writes| M["docs-map.md beside the ledger"]
+    M --> S["2. State: docs-state.py hashes entries and inputs"]
+    S -->|"new / regenerate"| T["one task file per page"]
+    S -->|remove| R["3. Remove: pages without an entry deleted"]
+    T --> W["4. Write: one docs-writer per page"]
+    W --> D["pages in docs/"]
+    D --> I["5. Index: docs-index.py derives docs/README.md"]
+    I --> C["6. Check: docs-check.py scans the pages"]
+    C --> L["7. Record and report: ledger remade"]
+    L --> F["what the run could not place, filed in reviews/"]
+```
 
 ## Why
 
-**Why pages of one topic.** The README was the whole documentation of
-the engine and poor as one: it was three things at once. A page of
-one topic can say a thing well. People inside the company and outside
-it should understand the forge and use it in full. The README is cut
-to what orients and points.
+The README was the whole documentation of the engine, and it was poor
+as one. It did three things at once. A page of one topic can say a
+thing well. Readers should be able to understand the forge and use it
+in full.
 
-**Why generated.** A page that is generated from its owners cannot
-drift from what it mirrors.
+The documentation is generated from its owners. The reason is that a
+generated page cannot drift from what it mirrors. Only pages whose
+inputs changed are regenerated. The purpose is that a run stays cheap
+and the names of the pages stay stable.
 
-**What is rejected.** Three other directions are rejected:
+The choices behind it, each with what it was chosen against:
 
-- *A recipe per page, with the documentation as renders of
-  `/render`.* Every page would have a recipe to iterate by hand. A
-  recipe is a tool the principal shapes. A page is to come from the
-  project's documents with no hand in between. The documentation map
-  replaces the recipes: one generated entry per page.
-- *A site or a wiki for the documentation, for now.* The code host
-  shows Markdown pages and the README of a directory as they stand.
-  Pages in the repository are therefore readable without a build, a
-  host or a second place to keep current. A site stays possible later
-  over the same pages.
-- *A hand-kept file of the philosophy in the project root.* The why
-  lives in the brief and the intent already, and a hand-kept copy
-  would drift from them. The pages of `about/` are derived from those
-  two. The pitch stays a render.
+- **A command of its own, not a recipe per page.** A recipe is a tool
+  the principal shapes by hand. A page is to come from the project's
+  documents with no hand in between. The map replaces the recipes,
+  one generated entry per page.
+- **Pages in the repository, not a site or a wiki now.** GitHub shows
+  Markdown pages and the README of a folder as they stand. The pages
+  are readable without a build, a host or a second place to keep
+  current. A site stays possible later over the same pages.
+- **No hand-kept file of the philosophy.** The reasons already live in
+  the brief and the intent, and a hand-kept copy would drift from
+  them. The About pages are derived from those two.
+- **The index named `README.md`.** GitHub shows a folder's README as
+  its front page.
+- **The map beside the ledger, not in `docs/`.** A visitor of the
+  documentation would not understand it.
+- **No field in the map's header that changes with a run.** Such a
+  field would be a certain conflict at a merge. The previous map is
+  taken from git instead.
+- **Inputs by a named part, not a whole file.** The body of a file
+  changes at every round. A page citing one item would be regenerated
+  for every other. The cost is that a moved heading or a renumbered
+  ID loses the part and regenerates the page, which is the safe side.
+- **The rule hashed with the inputs, not a switch that forces a
+  run.** The state stays computed, never judged. The cost is that a
+  change of the writer's definition or the contract regenerates every
+  page.
+- **Outlines per kind and a one-line question per page, not the
+  writer's judgement.** The writer's judgement does not converge.
+- **A faster model for a mirrored page only.** A mirrored page leaves
+  the model no room. The choice is made by the page's entry, never per
+  run.
 
-**The choices of the build.** Each was made against an alternative:
+The reason the run asks no question is not recorded.
 
-- The index is named `README.md`, not `index.md`. The code host shows
-  the README of a directory as its front page.
-- The documentation map lies beside the ledger, not in `docs/`. A
-  visitor of the documentation would not understand it.
-- An input is hashed by its named part. The alternative was to hash a
-  file's body without its front-matter. The body changes at every
-  round of work too, and a page that cites one item would still be
-  regenerated for every other. The cost: a moved heading or a
-  renumbered ID loses the part and regenerates the page, which is the
-  safe side.
-- The rule the pages are made by is hashed with the inputs. The
-  alternative was a switch that forces a run. With the hash the state
-  stays computed, never judged. The cost: a change of the writer's
-  definition or of the contract regenerates every page.
-- Each kind of page has a fixed outline, and each entry has one line
-  for the index. The alternative was to trust the writer's judgement,
-  and that judgement does not converge.
+## A worked example
 
-## A worked example: one entry of the documentation map
+A generic entry of the map, for a concept page of a project, in the
+shape of the map's template:
 
-The entry below is invented and belongs to no project. It shows the
-shape the template `templates/docs-map.md` defines, for a project
-with the placeholder slug `<slug>`. The paths of its inputs are
-relative to the project's directory.
-
-```text
-### docs/about/the-weekly-report.md
-- title: The weekly report
-- line: What is the weekly report, and why has it three parts?
+```
+### docs/about/<concept>.md
+- title: <The concept>
+- line: What is <the concept>, and why does the project have it?
 - kind: explanation
-- reader: user, evaluator
-- says: The weekly report is one page in three parts. What each part
-  holds and why it is there. One worked example: an invented report.
+- reader: evaluator
+- says: What <the concept> is, how it works in the project, and the
+  reason the intent gives for it.
 - inputs:
-  10-intent.md#The weekly report
-  sources/00-INDEX.md
+  10-intent.md#<item ID>
 - links:
   `docs/reference/glossary.md`: every term of the project in one line.
-- must-not: no name of a team; no figure of a real report.
-- made: derived
-- evidence: the section of the intent gives the three parts and the
-  reason for each; the index of the sources names the form the report
-  follows; the page puts the two together.
+- must-not: no value of an instance.
+- made: mirrored
 - state: new
 ```
 
-What a run does with this entry:
+Read field by field:
 
-- **The first run.** No page lies at `docs/about/the-weekly-report.md`,
-  and the state is `new`. The state script writes one task file: the
-  entry word for word, the path of the page, the date, the version
-  the page is made for, the hash the page is to carry and the titles
-  of the pages it links to. A writer reads the task, then the section
-  "The weekly report" of the intent and the index of the sources, and
-  nothing else of the project. The entry says `derived`, and the
-  writer runs on the session model. The page it writes carries
-  `made: derived` and the hash in its front-matter.
-- **A later run, after another section of `10-intent.md` changed.**
-  The entry names one section of that file, and the section is hashed
-  as that part. The hash is the same, the state is `keep`, and the
-  page is not touched.
-- **A later run, after the section "The weekly report" changed.** The
-  hash differs, the state is `regenerate`, and a writer makes the
-  page again.
-- **A run after the project dropped the weekly report.** The planner
-  finds no material for the page and marks the entry `remove`. The
-  page is deleted.
-- **A reason is missing.** Suppose the intent gives no reason for the
-  third part. The page says that the reason is not recorded, the
-  writer reports the place, and the run files it as a finding.
+- The heading is the page's path, relative to the project's root.
+- `title` is the heading the page will carry, and the title a link
+  cites.
+- `line` is the one question the page answers, printed in the index.
+- `inputs` names one item of the intent, not the whole file. A change
+  to any other item leaves this page as it is.
+- `links` gives the one sentence the writer will know of the linked
+  page. The writer never sees that page.
+- `made: mirrored` puts the page on the faster model. A derived page
+  would also carry `evidence`: what it is put together from, and by
+  what reasoning.
+- `state: new` says no page exists yet at the path. At the next run
+  the state script sets `keep` or `regenerate` from the hashes.
 
-The page is reached from another page: at least one other entry of
-the same documentation map names `docs/about/the-weekly-report.md`
-under its `links`. Its `line` is what the index prints, and what the
-manual reads to find the page.
+Every term of the forge used here is defined in one line in the
+[Glossary](../reference/glossary.md).
 
 ## See also
 
-- [Generate the documentation](../use/generate-the-documentation.md):
-  running `/document`.
-- [Change a documentation page](../extend/change-a-documentation-page.md):
-  changing a page through its owners.
-- [Documentation map](../reference/documentation-map.md): the map's
-  entry and the page's front-matter, field by field.
-- [Renders and recipes](renders-and-recipes.md): the renders, which
-  the pages are not.
-- [The check](the-check.md): the check, whose report shape and
-  settling the documentation run borrows.
-- [The public folders of the engine](the-public-folders.md): the two
-  folders under `docs/` that the documentation leaves alone.
-- [Projects and the engine](projects-and-the-engine.md): the forge's
-  own project, cloned beside the engine by whoever develops it.
-- [Languages](languages.md): which language each kind of document
-  carries, the pages among them.
-- [Look up a command, or ask how to do something](../use/look-up-a-command.md):
-  the manual that reads the index to answer a question.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Generate the documentation](../use/generate-the-documentation.md): running `/document`.
+- [Change a documentation page](../extend/change-a-documentation-page.md): changing a page through its owners.
+- [Documentation map](../reference/documentation-map.md): the map's entry and the page's front-matter, field by field.
+- [Renders and recipes](renders-and-recipes.md): the renders, which the pages are not.
+- [The check](the-check.md): the check, whose report shape and settling the documentation run borrows.
+- [The public folders of the engine](the-public-folders.md): the two folders under `docs/` that the documentation leaves alone.
+- [Projects and the engine](projects-and-the-engine.md): the forge's own project, cloned beside the engine by whoever develops it.
+- [Languages](languages.md): which language each kind of document carries, the pages among them.
+- [Look up a command, or ask how to do something](../use/look-up-a-command.md): the manual that reads the index to answer a question.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

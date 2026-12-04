@@ -1,6 +1,6 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
 inputs:
   - projects/forge/docs-map.md
@@ -12,7 +12,7 @@ This is the documentation of Forge of Thought: pages of one topic
 each, generated from the engine as it stands, for three readers.
 Every page stands on its own; start where your question is.
 
-Generated on 2026-11-29 for Forge of Thought at version 7.26
+Generated on 2026-12-04 for Forge of Thought at version 7.30
 (the version of the engine's intent; a release carries the same
 number).
 
@@ -42,7 +42,7 @@ number).
 - [Write user stories](use/write-user-stories.md): How do you break a BRD, or a small change of the intent, into user stories with `/forge user-stories`, and hand the stakeholders their export?
 - [Design the solution](use/design-the-solution.md): How do you iterate the solution design with `/forge solution-design`?
 - [Work a work product](use/work-a-work-product.md): How do you make an output of the project with work of its own, a model, an analysis, a worked task, with `/work`?
-- [Register a source](use/register-a-source.md): How do you store, register and catalogue external input with `/ingest`?
+- [Register a source](use/register-a-source.md): How do you store, register and catalogue a file, a web page or pasted text with `/ingest`?
 - [Research a topic](use/research-a-topic.md): How do you get a planned, checked and indexed research with `/research`, quick or deep, on one model family or two?
 - [Compose a recipe](use/compose-a-recipe.md): How do you compose or iterate a render recipe by genre with `/recipe`?
 - [Render an output](use/render-an-output.md): How do you regenerate a render, and its plain file, with `/render`?

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 54a513358f6c28f9
+inputs-hash: dce947701105c74b
 inputs:
   - CLAUDE.md#What this workspace is
   - CLAUDE.md#Roles
@@ -16,68 +16,71 @@ inputs:
 
 # What Forge of Thought is
 
-Forge of Thought is a workshop in which a thought is tempered into a
-chain of versioned documents: an idea of any kind is put together in
-a first document and worked from one document to the next, under
-review by agents that never saw the conversation in which they were
-written. This page says in a few plain sentences what the forge is,
-before anything is installed. It is for a reader who is about to use
-the forge and for a reader who is weighing it.
+Forge of Thought is a workshop where a thought is tempered and shaped
+into a chain of versioned documents, under review by agents that
+never saw the conversation. This page says what it is in plain words,
+for someone who meets it for the first time and has installed
+nothing yet: a person who wants to use it, or one who wants to judge
+it.
 
 ## What it is
 
-The forge runs in Claude Code (Anthropic's agent for the command
-line). The slash commands, the skills, the agents and the hooks of
-Claude Code are the mechanisms of the forge, and the forge is what
-they are told. Claude (an AI working here as that agent) is one of
-the two roles of the forge. The other is the
-[principal](../reference/glossary.md) (the person whose thinking is
-forged).
+Forge of Thought is a place for forging thoughts. Any idea can enter
+it: a process redesign, a platform initiative, an organisational
+topic, anything. The idea travels a chain of versioned documents
+(files that keep their versions and a record of what changed), from
+the idea put together onward. Isolated reviewers attack it along the
+way.
 
-The principal supplies the ideas and the answers and decides
-everything about the content. The forge is not tied to one person:
-anyone can be the principal. Claude is the principal's cognitive
-extension. It owns the structure, the order and the discipline of
-the process. It proposes and never decides.
+It runs in Claude Code, Anthropic's agent for the command line.
+Claude is an AI, and here it works as that agent. The slash commands,
+the skills, the agents and the hooks of Claude Code are the forge's
+mechanisms: the forge is what they are told.
 
-The subject is deliberately left open: a process redesign, a
-platform initiative, an organisational topic, anything. The name
-says the same: thoughts are the raw material, of whatever kind, and
-the forged documents are the product.
+Two roles share the work:
+
+- **The principal**: the person whose thinking is forged. The
+  principal supplies the ideas, the answers and the decisions, and
+  has the final word on all content. Anyone can be the principal.
+- **Claude**: the principal's cognitive extension. It keeps the
+  structure, the order and the discipline of the process, and the
+  documents tidy. It proposes and never decides.
 
 ## How it works
 
-One person starts from a rough [brief](../reference/glossary.md)
-(the idea put together as a first document). With Claude that person
-works the brief into an [intent](../reference/glossary.md) by
-interview: Claude asks and the principal answers. The intent is the
-document below which a project takes the layers it needs (further
-documents of the chain, such as an assignment or a solution
-design). Many projects end at the intent. Isolated AI reviewers put
-the thinking under adversarial pressure from different angles. They
-never saw the working conversation: they are deliberately blind to
-it. Outputs for every audience are generated from the documents. The
-forge calls such an output a [render](../reference/glossary.md).
+One person works through it like this:
 
-A run of the forge ends where the principal is satisfied. Its
-outcome is a document the principal stands behind and nothing
-further. Nothing is implemented in the forge: it specifies. The
-mechanics are the same for any subject. The machinery that forges a
-platform assignment would forge the campaign of a role-playing
-game: an intent of the story, then materials rendered for the one
-who leads the game.
+1. The principal starts from a rough brief: the idea put together.
+2. Claude works the brief into an intent (the central document of
+   what is wanted) by an interview, drawing out by questions what the
+   principal has not yet put into words.
+3. Below the intent the project takes the layers it needs, such as
+   an assignment to hand over. Many projects end at the intent.
+4. Reviewers that run blind to the working conversation attack the
+   thinking from different angles.
+5. Outputs for every audience are generated from the documents.
+
+A run ends where the principal is satisfied. The outcome is a
+document he stands behind, nothing further.
 
 Technically, Forge of Thought is a git repository of slash commands,
-isolated agents, templates, scripts and conventions, bound to no
-domain.
+isolated agents, templates, scripts and the conventions that bind
+them, for Claude Code. It is bound to no domain: the same machinery
+that forges a platform assignment would forge a D&D campaign.
 
-The place to see the forge at work before reading on is the course
-page of the teaching videos at
-<https://pche-broken-artist.github.io/forge-of-thought/videos/>: each
-video of the course is a real session of the forge (one working
-conversation with Claude) cut to a few minutes, made from a
-[screenplay](../about/the-screenplay-and-its-player.md) render and
-played on a page in the browser.
+The [course page of the teaching videos](https://pche-broken-artist.github.io/forge-of-thought/videos/)
+is the place to see the forge at work before reading on. Each video
+is a real session of the forge cut to a few minutes, made from a
+screenplay render and played on a page in the browser.
+
+## Why
+
+- **Reviewers that never saw the conversation.** They are there to
+  put adversarial pressure on the thinking from different angles.
+- **The name.** Thoughts are the raw material, of whatever kind, and
+  nothing is presumed about them. The forged documents are the
+  product. The name says thought, not assignment, because the chain
+  is meant to grow layer by layer beyond the assignment.
 
 ## See also
 
@@ -90,4 +93,5 @@ played on a page in the browser.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the
+front-matter names; never edited by hand.

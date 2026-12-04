@@ -1,13 +1,13 @@
 ---
 project: forge
 render: release-notes
-generated: 2026-11-29
+generated: 2026-12-04
 recipe: recipes/release-notes.md v0.15
 inputs:
   - projects/forge/10-intent.history.md
   - projects/forge/10-intent.history.archive.md
   - projects/forge/40-solution-design.history.md
-  - projects/forge/10-intent.md v7.26
+  - projects/forge/10-intent.md v7.30
   - projects/forge/decisions.md
   - RELEASE-NOTES.md
 ---
@@ -18,6 +18,86 @@ One section per release of the engine, newest first, for the user who
 takes upgrades through `forge-pull`; Action required comes first in
 every section; the fine-grained log with the reasons lives in
 `projects/forge/10-intent.history.md`.
+
+## 7.30 - 2026-12-04
+
+### Changed
+- The layout of a project and of a library moved word for word from
+  CLAUDE.md, Repository layout, into
+  `.claude/reference/project-layout.md`, and CLAUDE.md keeps the root
+  of the engine alone (SOL.0640, SOL.0670, SOL.0720, THR.0240). For
+  you: the layout of a project is looked up in that file whenever a
+  file of a project is made, placed, named or looked for.
+
+### Fixed
+- `/new-project` no longer keeps the template comments in the two
+  recipes it scaffolds, only the line that names the skeleton, and its
+  wording says "the slug filled" (FND.5370, FND.5380, POS.2030). For
+  you: the recipes of a new project come out in the shape the templates
+  ask for.
+- The header of the `/ingest` skill names the web page and takes a file
+  or an address, and the row of `/recipe` in the table of commands
+  takes a genre or a recipe (FND.5390, FND.5400). For you: `/man` and
+  the table of commands describe the two commands truly.
+- The critic contract says what the Aim of the solution design says
+  today and no longer lists a part whose detail is left to its file
+  among what is never a defect (FND.5360, DEC.0490, POS.1400). For you:
+  a critic run on a solution design reads it against its current Aim.
+- Names and paths that a line break split inside their code span, in
+  the intent and in the solution design, stand whole on one line, the
+  wording left as it is (POS.0300, REJ.0340, SOL.0300, SOL.0330,
+  SOL.0630, SOL.0680, SOL.0840, SOL.0930, FND.5350, FND.5410). For you:
+  nothing to do.
+
+## 7.29 - 2026-12-04
+
+### Added
+- `.claude/reference/scripts.md` is the index of the forge's scripts,
+  one row per command with the first sentence of its header, made by
+  `python scripts/forge-scripts.py --write` from the headers and held
+  to them by a test, and the per-prompt hook tells Claude to read it
+  once in a conversation before anything else is done (POS.2100,
+  SOL.1050, SOL.0030, THR.0990). For you: Claude finds the script the
+  forge has for a job instead of doing the job by hand, and
+  `forge-scripts.py` run bare prints the listing, with a name the whole
+  header of one script.
+
+### Changed
+- The header of every script has one shape, a name line whose first
+  sentence is its row in the index, `SYNOPSIS` with every option, a
+  `Writes:` line and the examples last, and `--help` prints it
+  (SOL.0620). For you: `python scripts/<name>.py --help` prints the
+  whole header of any command.
+- The layout of the engine's root names the index of the scripts and
+  no longer lists them (SOL.1050, SOL.0950, SOL.1000, SOL.1010). For
+  you: a script is looked up in `.claude/reference/scripts.md`.
+
+## 7.28 - 2026-11-30
+
+### Changed
+- `/ingest` takes a web address: `scripts/doc2md.py` downloads that one
+  page by Python's standard library, no link on it followed, and the
+  extract is cut to the page's own content (POS.1040, SOL.0220). For
+  you: an article on the web is registered as a source by its address,
+  without what the site puts around it and without a tool to install.
+
+## 7.27 - 2026-11-29
+
+### Changed
+- A finding or a challenge that clashes with another of the same number
+  is renumbered wherever the ledger reads its state, in the heading of
+  every report that names it, in the subject of its `closed` record and
+  in the ID of its Verdict line, and the ledger script reports two
+  findings or two challenges with one number (POS.0220, POS.1640,
+  SOL.0680). For you: after a merge or work in two windows, a clash of
+  numbers is reported and settled everywhere it stands, so that a
+  closed item never settles an open one.
+
+### Fixed
+- `scripts/hook-git.py` reads its input as UTF-8 whatever the system's
+  encoding, so that every command is judged, and the forge's reads of
+  git take no optional lock. For you: the guard of git holds on a
+  system whose encoding is not UTF-8.
 
 ## 7.26 - 2026-11-29
 

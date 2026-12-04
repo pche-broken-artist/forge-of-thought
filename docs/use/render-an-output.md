@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: mirrored
-inputs-hash: a9deecd5aa32825b
+inputs-hash: 1685e57190c342ac
 inputs:
   - .claude/skills/render/SKILL.md
   - scripts/docs-check.py
@@ -11,11 +11,23 @@ inputs:
 
 # Render an output
 
-This page is for the user who wants to regenerate a render, and its plain file, from its recipe with `/render`. A render is an audience-specific output generated from the project's documents. A recipe is the versioned file that says how it is made. The principal (the person whose thinking is being forged) iterates the recipe, never the render.
+This page shows how to regenerate a render, and its plain file, with
+`/render`. A render is an audience-specific output generated from a
+project's documents, such as a pitch or a summary. It is written for
+the principal (the person whose thinking is forged), who runs the
+command whenever a recipe or its inputs have changed.
 
 ## When to use it
 
-Use it when a recipe or one of its inputs has changed and you want the render to follow, or when Claude has told you a render is stale and offered to regenerate it. A render is regenerated only on this command or by `/release`. Claude never does it on its own judgement.
+- A recipe or one of its inputs has changed and the render is
+  out of date.
+- A render does not exist yet and its recipe does.
+- You want the plain `.docx`, `.pptx` or video file made again beside
+  the render.
+
+A render is regenerated only on this command or by `/release`. Claude
+never regenerates one on its own judgement. It tells you a render is
+stale and offers.
 
 ## The command
 
@@ -23,89 +35,145 @@ Use it when a recipe or one of its inputs has changed and you want the render to
 /render <recipe> [slug]
 ```
 
-The recipe is the name of a file in the project's `recipes/` folder, without the extension. The slug names the project and may be left out when the project is clear from context. Claude asks if it is ambiguous.
+For example, for a recipe named `executive-summary` in a project with
+the placeholder slug `example-project`:
 
 ```
-/render readme my-project
+/render executive-summary example-project
 ```
+
+The slug is optional where the project is clear from context. If the
+recipe `recipes/<recipe>.md` does not exist, Claude offers to compose
+it with `/recipe` and stops.
 
 ## What happens
 
-1. Claude reads `recipes/<recipe>.md`. If the recipe does not exist, it offers to compose one through `/recipe` and stops.
+1. Claude reads the recipe and its declared inputs from disk. Where
+   the recipe reads the ledger (the state file made at read time from
+   the documents), Claude makes it first with its script.
 
-   You should now see the recipe found, or the offer to compose it.
+   You should now see the recipe and its inputs read at their current
+   versions.
 
-2. Claude reads the inputs the recipe declares, at their current versions, from disk. Where the recipe reads the ledger, Claude makes it first with its script, because the ledger is made at read time.
+2. A subagent (an isolated helper that sees only what it is given, not
+   this conversation) generates the Markdown from the recipe and its
+   inputs alone. It writes `renders/<recipe>.md`, or the path of the
+   recipe's `output:` if the recipe declares one. The file opens with
+   provenance front-matter (see [Render provenance](../reference/render-provenance.md)).
 
-   You should now see the inputs read, and the ledger remade where the recipe reads it.
+   You should now see the render file written, opening with its
+   front-matter.
 
-3. The Markdown is generated in isolation. Claude hands the work to a subagent (a separate Claude run that sees neither this conversation nor anything but the recipe and its inputs). The render is derived from the documents, not from what was said about them.
-
-   You should now see the subagent at work, and then the file written.
-
-4. The file is written to `renders/<recipe>.md`, or to the recipe's `output:` path where it declares one. An existing file is overwritten, since history lives in git. The render opens with provenance front-matter, which records the recipe and the inputs with their versions. The block is described in [Render provenance](../reference/render-provenance.md).
-
-   You should now see the render, opening with its provenance.
-
-5. Where the recipe declares `languages:`, the first language is the primary render. Each further language is then a translation, written as a file of its own, `renders/<recipe>.<lang>.md`, scene for scene and line for line. Nothing is re-cut. Each translation's provenance names the primary render it was made from.
+3. Where the recipe declares `languages:`, the subagent writes the
+   primary render first and then one translation per language, each as
+   a file of its own, `renders/<recipe>.<lang>.md`. A translation
+   follows the primary scene for scene and line for line. Nothing is
+   re-cut.
 
    You should now see one file per declared language.
 
-6. Back in the conversation, Claude scans the written file mechanically for facts of the instance with `python scripts/docs-check.py --file <render>`. A hit is said aloud and you judge it. A fact of the instance is regenerated out, never edited by hand.
+4. Back in the session (the running conversation with Claude), the
+   file is scanned mechanically for facts of your installation with
+   `python scripts/docs-check.py --file <render>`. A hit is said
+   aloud and you judge it.
 
-   You should now see either no hit, or a hit named for your judgement.
+   You should now see either no hit, or a hit named for you to judge.
 
-7. Claude verifies that the file exists and that its provenance is correct, and remakes the ledger. The ledger's Renders table reads the provenance. Nobody writes a row. Claude reports what was rendered from what.
+5. Claude verifies that the file exists and that its provenance is
+   correct. The ledger's Renders table reads that provenance. Nobody
+   writes a row. Claude remakes the ledger and reports what was
+   rendered from what.
 
-   You should now see a report of what was rendered from what.
+   You should now see a report of the render and its inputs.
 
-8. Where the recipe has a `## Format` section, the plain file is made beside the render:
-   - a `.docx` or `.pptx` through pandoc
-   - for a screenplay, the video or the player file through `scripts/md2video.py`, at the render or at the recipe's `output:`
+6. Where the recipe has a `## Format` section, the plain file is made
+   beside the render:
+   - a `.docx` or a `.pptx` through pandoc
+   - for a screenplay, the video or the player file through
+     `scripts/md2video.py`, at the render or at the recipe's `output:`
+     (see [Make a teaching video from a recipe](make-a-video-from-a-recipe.md))
 
-   The screenplay's formats are described in [Make a teaching video from a recipe](make-a-video-from-a-recipe.md). If a tool is missing, Claude says so aloud. The render stands and the plain file is not made.
+   A missing tool is said aloud, and the render stands.
 
-   You should now see the plain file beside the render, or the name of the missing tool.
+   You should now see the plain file beside the render, or a message
+   naming the tool that is missing.
 
-9. Where the Format names `png`, the picture is drawn in the render's own run and written to `renders/<recipe>.png`. The Markdown render then carries the provenance and a link to the picture, and nothing else. Nothing is converted afterwards.
+7. Where the Format names `png`, the render's own run draws the
+   picture and writes it to `renders/<recipe>.png`. The Markdown
+   render then holds the provenance and a link to the picture and
+   nothing else. Nothing is converted afterwards.
 
-   You should now see the picture in `renders/`.
+   You should now see the picture file and a render that only links
+   to it.
 
-10. Where a published file of the recipe exists, Claude tells you it is now older than its render. It remakes nothing. The designed file is made through a model by a separate command, described in [Publish a designed file](publish-a-designed-file.md).
+8. Where a published file of the recipe exists, Claude tells you it
+   is now older than its render. It remakes nothing: the designed
+   file is made through a model, on its own command (see
+   [Publish a designed file](publish-a-designed-file.md)).
 
-    You should now see the note that the published file is older than its render, where one exists.
+   You should now see that notice, if a published file exists.
 
 ## What you have afterwards
 
-- The render in `renders/`, or at the recipe's `output:` path, with its provenance.
-- One translation per further language, where the recipe declares them.
-- The plain file beside the render, where the recipe has a `## Format` section.
-- The ledger remade, its Renders table reading the new provenance.
+- The render, `renders/<recipe>.md` or the recipe's `output:` path,
+  with provenance front-matter.
+- One translation file per further language, where the recipe
+  declares `languages:`.
+- The plain file or the picture, where the recipe has a `## Format`
+  section.
+- A ledger remade, its Renders table reading the new provenance.
 
-Do not edit the render or its plain file by hand. To change them, change the recipe or its inputs and run the command again. A file you make yourself from them and keep in `renders/` under a name of its own, such as an edited copy or a PDF saved by hand, is yours. It is kept in git and the forge leaves it alone. The reason is in [Renders and recipes](../about/renders-and-recipes.md).
+The render and its plain file are never edited by hand: change the
+recipe or its inputs and regenerate. A file you make yourself from
+them and keep in `renders/` under a name of its own, such as an edited
+copy or a PDF saved by hand, is yours. It is kept in git and the forge
+leaves it alone (see [Renders and recipes](../about/renders-and-recipes.md)).
 
 ## If something goes wrong
 
-- The recipe does not exist: Claude offers to compose it through `/recipe` and stops.
-- A tool for the plain file is missing (pandoc, or Pillow and ffmpeg for a picture or a video): Claude says so aloud. The render stands and the plain file is not made. Install the tool and run the command again.
-- The scan finds an instance fact: Claude says it aloud and you judge it. A public fixed text of the recipe, or a fact of the engine's own history, stands. Otherwise the render is regenerated without it, never edited.
+- The recipe does not exist: Claude offers to compose it with
+  `/recipe` and stops.
+- The scan finds an instance fact: it is said aloud and you judge it.
+  A fact that does not belong is regenerated out, never edited by
+  hand.
+- A tool for the plain file is missing (pandoc, or Pillow and ffmpeg
+  for a video): the render stands, the plain file is not made, and
+  Claude says so. Install the tool and run the command again.
 
 ## A worked example
 
-You have changed an input of the recipe `summary` in the project `my-project`, and you type:
+A recipe `executive-summary` in the project `example-project` declares
+`languages:` with a primary language and a second language, and has a
+`## Format` section naming `docx`.
+
+You type:
 
 ```
-/render summary my-project
+/render executive-summary example-project
 ```
 
-Claude reads `recipes/summary.md`, reads its inputs from disk and generates the Markdown in isolation. It writes `renders/summary.md`, opening with provenance that names the recipe and each input with its version. The scan of the file finds nothing. The recipe has a `## Format` section naming `.docx`, so `renders/summary.docx` is made beside it through pandoc. A published file of the recipe exists, so Claude tells you it is now older than its render. You decide whether to publish it again.
+Claude finds that the recipe's inputs do not include the ledger, so it
+makes no ledger first. The subagent writes
+`renders/executive-summary.md` in the primary language, then
+`renders/executive-summary.<lang>.md` for the second language, the
+translation citing the primary render in its provenance. The scan of
+each file finds no instance fact. Claude verifies the provenance,
+remakes the ledger and reports each render with its inputs. Pandoc
+then makes a `.docx` beside each render. A published file of the
+recipe exists, so Claude tells you it is now older than its render.
 
 ## See also
 
-- [Render provenance](../reference/render-provenance.md): the front-matter block and the one definition of stale.
-- [Publish a designed file](publish-a-designed-file.md): the designed file, made through a model.
-- [Make a teaching video from a recipe](make-a-video-from-a-recipe.md): the screenplay's formats in full.
-- [Renders and recipes](../about/renders-and-recipes.md): why a render is generated and never a source of truth, and what becomes of the principal's own files beside it.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Render provenance](../reference/render-provenance.md): the
+  front-matter block and the one definition of stale.
+- [Publish a designed file](publish-a-designed-file.md): the designed
+  file, made through a model.
+- [Make a teaching video from a recipe](make-a-video-from-a-recipe.md):
+  the screenplay's formats in full.
+- [Renders and recipes](../about/renders-and-recipes.md): why a render
+  is generated and never a source of truth, and what becomes of the
+  principal's own files beside it.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

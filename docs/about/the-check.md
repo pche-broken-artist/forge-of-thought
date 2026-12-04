@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 90cb3ab5f6e4f22c
+inputs-hash: 97cb6908fb15f147
 inputs:
   - .claude/skills/check-contract/SKILL.md
   - .claude/skills/check/SKILL.md
@@ -15,179 +15,181 @@ inputs:
 
 # The check
 
-A check is an isolated reviewer that verifies whether files follow the
-current conventions of the engine, mechanically and nothing more. This
-page is for anyone who wants to know what a check looks at, why it
-changes nothing itself, who files what it reports and when a check
-runs.
+A check is a reviewer that verifies whether the files of a project, or
+of the engine, follow the current conventions of the forge. This page
+explains what a check verifies, why it changes nothing, who files its
+report and which checks run when. It is for anyone who runs the forge,
+extends it with a check of their own, or weighs how its conformance is
+kept.
 
 ## What it is
 
-A check is a subagent: a separate run of Claude that sees nothing of
-the conversation and reads what it needs from disk. It is one of the
-three kinds of [isolated reviewers](isolated-reviewers.md). The three
-have separate jobs:
+A check verifies mechanical conformance. It asks whether the files of
+its target follow the current conventions of the engine, as set down in
+`CLAUDE.md` and in `templates/`.
 
-- the check: mechanical conformance with the conventions
-- the critic: the quality of the documents
-- the challenger: the substance of the thinking
+A check never judges substance and never judges the quality of a
+document. Substance belongs to the challengers, and the quality of a
+document belongs to the critic. A document that is wrong or unclear but
+conforms gets no word from a check. A rule worth tightening is a matter
+for the intent (the artefact that states what the forge wants), not for
+a check.
 
-A document that is wrong or unclear but conforms draws no word from a
-check. Whether a rule should be tightened is no matter for a check
-either: it belongs to the intent, the document that says what is
-wanted.
+Each check owns one concern, and no check owns another's. The checks
+the forge has, and what each verifies, are listed in
+[Checks](../reference/checks.md). Among them:
 
-Each check owns one concern and none another's. The target of a check
-is a project or the engine itself, and the check says which of the two
-it takes. The set of checks is open: the members are described in
-[Checks](../reference/checks.md), and a new one is made as
-[Add a check](../extend/add-a-check.md) says.
+- `light`: the bookkeeping that a save needs, such as front-matter
+  against its history companion, dependencies and resource indexes.
+- `project`: the structure of a project, its IDs, language,
+  immutable documents, recipes and renders.
+- `engine`: the core of the engine against itself and against the
+  forge's own intent.
+
+A check reads each rule it verifies at the rule's owner: `CLAUDE.md`, a
+template or a position of the forge intent. Its own file names the owner
+of each rule and never restates the rule.
+
+A check is one kind of isolated reviewer: a subagent (a separate agent
+that Claude launches and that sees nothing of the conversation) which
+reads every input from disk in its own run. What the three kinds of
+reviewer share, the model they run on among it, is said in
+[The isolated reviewers](isolated-reviewers.md).
 
 ## How it works
 
-### It reads the rules at their owners
+### Running a check
 
-The rules a check verifies have owners:
+The `/check` command runs a check, as
+[Check conformance](../use/check-conformance.md) shows step by step.
+Bare `/check` lists the checks and recommends which fits the moment.
+`/check <name> [slug]` runs one. Before it launches the check, Claude
+remakes the target's ledger (the file of the project's state, built from
+its documents when it is read), so that the check reads a current one.
+It then launches the check on the model that the check's own file names,
+with the target and nothing else. Several checks on one target may run
+at once.
 
-- `CLAUDE.md`
-- a template
-- a position of the forge's own intent
+### Read-only
 
-A check names the owner of each rule and reads the rule there. It
-never restates it.
+A check changes nothing: not a document, not the ledger, not an index.
+It returns its report as its answer and writes no file. Every fix is
+applied afterwards by Claude, on the word of the principal (the person
+whose thinking is being forged, who has the final say on all content).
 
-### It is read-only
+### What a report holds
 
-A check changes nothing: no document, no ledger, no index. (The ledger
-is the one file of a project that states where everything stands, made
-from the documents when it is read.) It returns its report and writes
-no file.
+A report holds findings only. What conforms is not reported under any
+label. Where a check's own file says that a state is a fact and not a
+finding, the report names it once as a fact.
 
-The command `/check` does the rest:
+Every finding is precise. It carries:
 
-1. It remakes the ledger first. The check then reads a current one.
-2. It launches the check on the target, with nothing else said to it.
-   The light check runs on a model of its own, named in its file, every
-   other on the session model, the one the conversation runs on (see
-   [The isolated reviewers](isolated-reviewers.md)).
-3. When the report has findings, it files the report in the `reviews/`
-   directory of the project and gives each new finding its ID. The
-   report of the engine lands in the engine's own project.
-4. It presents the report and offers the fixes.
+- where: the file and the line, or a range of lines;
+- the rule it breaks, with the rule's owner;
+- one proposed fix in a sentence.
 
-A report that says "conforms" is filed nowhere.
+Findings are ranked by severity: what would mislead or break first
+comes first, never the order in which they were found. A fix that is
+pure bookkeeping, such as a missing field of an index entry, may be
+marked "immediate fix", so that Claude can offer it at once.
 
-### It reports findings only
+### Known findings
 
-What conforms is not reported, under no label. A few states count as
-facts and not as findings, where the check says so, such as a project
-without a repository. Each is named once, in one line.
+Before it reports, a check reads the findings table of the target's
+ledger and its own earlier reports. A finding already filed is reported
+under the ID it has, as still open or reopened. A finding the principal
+has rejected, recorded by a decision, is not raised again. At most it is
+named once as a fact, with the decision cited.
 
-Every finding carries:
+### Who files the report
 
-- the place: the file and the line
-- the rule it breaks, with the rule's owner
-- one proposed fix, in a sentence
+The `/check` command files the report, never the check. It files a
+report only when the report has findings. A report that says "conforms"
+is filed nowhere.
 
-The findings are ranked by severity: what would mislead or break first
-comes first.
+Claude files reports one at a time. It writes each into the target
+project's `reviews/` as a dated file, the check's text word for word,
+and gives each new finding the next free `FND` ID of the project. It
+then remakes the ledger, presents the report to the principal and
+offers the immediate fixes as one step. It ends by offering a
+walkthrough (the forge's way of working a list one item per message,
+each closed with a verdict) of the remaining findings.
 
-### It remembers
+The documentation run also files, as a check's report, what it cannot
+place: see [The documentation](the-documentation.md).
 
-Before it reports, a check reads the findings in the target's ledger
-and its own earlier reports. What it does with a known finding depends
-on its state:
+### Advisory
 
-- A finding already filed is reported under the ID it has, as still
-  open or reopened.
-- A finding rejected by a recorded decision is not raised again. At
-  most it is named once as a fact, with the decision cited.
-
-### It is advisory
-
-Nothing blocks. The findings are settled by walkthrough, one finding
-per message, each closed with a verdict. The verdicts belong to the
-principal (the person whose thinking is forged, who decides on
-everything). A pure matter of bookkeeping, such as a missing field of
-an index entry, may be marked "immediate fix". Claude then offers it
-at once, as a step of its own, and applies it on the principal's word.
+Nothing a check finds blocks anything. What becomes of a finding is
+decided at the walkthrough by the principal. A finding may be parked,
+and a release may go on with a finding parked.
 
 ### Who runs which check
 
-Which checks run together is the caller's choice. Checks never call
-each other, and none runs on Claude's own judgement.
+The composition of checks belongs to the caller. Checks never call each
+other.
 
-| Caller | What it runs |
-|---|---|
-| `/save` | `light`; with `--quick`, none |
-| `/release` of a project | `light` and `project` on it |
-| `/release` of the engine | `engine` on the engine, `light` and `project` on the engine's own project |
-| the principal's word, through `/check` | any check |
-
-A finding does not stop a save unless the principal asks for its fix.
-A release by hand settles the findings before it goes on. When the
-principal orders it to go on first, what he has not settled is parked
-by that word. A release with `--auto` differs in two ways:
-
-- A fix in the operating layer (the files Claude works by) or in
-  bookkeeping that changes no position and no meaning of a rule is made
-  by Claude and listed before the save.
-- A finding that is severe, whose fix would change a position or a
-  rule, or that calls for a decision stops the release. Nothing is
-  parked on the principal's behalf.
+- `/save` runs the `light` check on every repository it saves, unless
+  it is told otherwise with `--quick`.
+- `/release` runs `light` and `project` on a project. For the engine it
+  runs `engine` on the engine root, and `light` and `project` on the
+  forge's own project. It reports the result always, even when clean.
+- Every other check runs only on the principal's word. No check runs on
+  Claude's own judgement.
 
 ## Why
 
-- **One mechanism for every reviewer.** The check runs on the mechanism
-  of the critic and the challenger. It can take further kinds of check
-  as they come.
-- **A finding has an ID.** A finding without one has no place for its
-  verdict. A rejected one would return at the next run, and nobody
-  could tell why one reviewer's findings are kept and another's are
-  not.
-- **The command files, not the check.** IDs are given in one place. Two
-  reviewers run at once would otherwise take the same ID. A check that
-  every save runs would otherwise write into the project at every save.
-- **The save runs only the light check.** The full check left the save
-  because it cost minutes and a walkthrough every time.
-- **The checks of a release come before its renders.** A render is an
-  output generated from the documents. A fix made in the walkthrough is
-  then already in what the renders are made from.
-- **A stale render is no finding.** A release regenerates the README
-  and the release notes anyway. The finding was void at every release
-  and noise everywhere else.
-
-Why a check leaves substance and quality alone is told only as a
-division of work among the three reviewers; a further reason is not
-recorded. Why each check owns one concern: the reason is not recorded.
+- **One mechanism for every reviewer.** A check runs on the same
+  mechanism as the critic and the challenger: a contract shared by all
+  checks, one agent per check, a roster and a run by hand.
+- **Read-only and advisory.** A check reports and proposes, and the
+  principal decides what is fixed.
+- **Findings get IDs.** A finding without an ID has no place for its
+  verdict. A rejected finding would then return at the next run, and a
+  user could not tell why one reviewer's findings are kept and
+  another's are not.
+- **The command files, not the check.** The IDs of a project's findings
+  are given in one place. A check that every save runs would otherwise
+  write into the project at every save. Two reviewers run at once would
+  otherwise take one ID. Because the check returns its findings
+  unnumbered and the command numbers and files them, reviewers of any
+  kind may run in parallel.
+- **The light check at the save, the full ones at the release.** The
+  full check left the save because it cost minutes and a walkthrough
+  every time.
+- **The checks before the renders.** A release runs its checks before
+  it regenerates its renders, so that a fix made at the walkthrough is
+  already in the inputs the renders are made from.
+- **A stale render is never a finding.** The release regenerates the
+  README and the release notes anyway, so such a finding was void at
+  every release and noise everywhere else. The state map of `/forge`
+  shows staleness instead.
+- **One concern per check, rules read at their owners, findings
+  only.** The reason is not recorded.
 
 ## A worked example
 
-A project `my-project` has an index of its sources. One entry was
-written without the field that says what the source is for, and the
-version in the header of one document differs from the one in the
-document's history.
+You save a project with the slug `my-project`. Before the commit,
+`/save` runs the `light` check on it.
 
-The principal types `/check light my-project`. The check reads its
-rules at their owners and returns two findings:
+1. Claude remakes the ledger of `my-project` and launches the `light`
+   check with the project's path.
+2. The check reads the project and finds one thing: an entry of
+   `sources/00-INDEX.md` lacks one of the fields its template gives.
+   It returns a report of one finding. The finding names the file and
+   line, the rule and its owner, and the fix, marked "immediate fix".
+3. Because the report has a finding, Claude files it as
+   `reviews/2026-12-04-check-light.md` in `my-project` and gives the
+   finding the next free ID, say `FND.0130`.
+4. Claude shows the report and offers the immediate fix as one step.
+   On the principal's word it adds the field, and the finding is
+   resolved.
+5. The save goes on. Had the principal parked the finding, the save
+   would have gone on all the same.
 
-1. The version in the header and the version in the history disagree.
-   It stands first, because it would mislead a reader. The finding
-   names the file and the line, the rule with its owner, and the fix:
-   set the header to the version the history has.
-2. The index entry lacks a field. The finding is marked "immediate
-   fix".
-
-The command files the report in the project's `reviews/` and gives
-both findings an ID. Claude presents them in that order. It offers the
-missing field at once, and the principal says yes. The walkthrough then
-takes the header, and the principal rejects the finding with a reason.
-That rejection is recorded as a decision.
-
-At the next save the light check runs again. The index conforms and is
-not mentioned. The header still differs, but the check reads in the
-ledger that this was decided and raises no finding. The run finds
-nothing, and nothing is filed.
+Had the check found nothing, its report would have said "conforms" and
+nothing would have been filed.
 
 ## See also
 
@@ -201,4 +203,5 @@ nothing, and nothing is filed.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter
+names; never edited by hand.
