@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-forge-report.py - the unique name of a reviewer's report: the time to
-the minute and four hex characters of a content hash appended to the
-name a report was filed under, in place.
+forge-report.py - give a reviewer's report its unique name, renaming
+the file in place.
 
 SYNOPSIS
     python scripts/forge-report.py <path>
 
 WHAT IT DOES
+    Writes: the name of the one file given, renamed in place.
+
     No model involved, no git. The command that files a report
     (`/critique`, `/challenge`, `/check`) writes it into the project's
     `reviews/` or `challenges/` under its date, kind and name,
@@ -25,8 +26,11 @@ WHAT IT DOES
     It refuses, exit 1, with the reason printed: a path that is not a
     file; a name that already carries the tail `-HHMM-<hash>`; a name
     that ends in a run number (`-2.md`), since the tail alone tells two
-    runs apart; a target
-    name that exists. It changes no name but the one it was given.
+    runs apart; a target name that exists. It changes no name but the
+    one it was given.
+
+WHAT IT NEEDS
+    Python 3.8 or newer. Nothing else.
 
 EXAMPLES
     python scripts/forge-report.py projects/forge/reviews/2026-10-18-critique-clarity.md

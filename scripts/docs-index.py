@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-docs-index.py - derive the documentation index from the documentation map.
+docs-index.py - derive the documentation index from the documentation
+map.
 
 SYNOPSIS
     python scripts/docs-index.py <map> <docs-dir> [--date YYYY-MM-DD]
 
 WHAT IT DOES
+    Writes: README.md of <docs-dir>, the index.
+
     Reads the documentation map a `docs-planner` run wrote (one entry
     per page; the reader of the map is `docs_map.py`) and writes
     `<docs-dir>/README.md`: one line per page, grouped by section in
@@ -32,14 +35,14 @@ NOTES
     says the same in words.
     The opening paragraph is fixed text of this script, the one place
     that owns it; the reading paths are the planner's, in the map
-    (POS.1450, SOL.0460). Run by `/document` (`.claude/skills/document/SKILL.md`).
+    (POS.1450, SOL.0460). Run by `/document`
+    (`.claude/skills/document/SKILL.md`).
 
 EXAMPLES
     python scripts/docs-index.py projects/forge/docs-map.md docs
     python scripts/docs-index.py projects/<slug>/docs-map.md projects/<slug>/docs
 """
 
-import argparse
 import datetime
 import sys
 from pathlib import Path
@@ -142,7 +145,7 @@ def render(front, entries, paths, map_rel, date, version, articles=()):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("map", help="path of the documentation map")
     ap.add_argument("docs", help="documentation directory; README.md is written into it")
     ap.add_argument("--date", default=datetime.date.today().isoformat())

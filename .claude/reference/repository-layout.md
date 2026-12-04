@@ -44,56 +44,13 @@ LICENSE                    # CC BY 4.0 — the engine is published
 .mailmap                   # the author's names in the history
                            # mapped to one handle; git's own
                            # mechanism, the history untouched
-scripts/                   # forge-save / forge-pull / forge-status
-                           # (git, and what waits on GitHub)
-                           # / forge-clone / forge-branch (git),
-                           # forge-github (one issue or discussion
-                           # of the origin read, one reply posted),
-                           # forge-ci (how what GitHub ran on the
-                           # origin's head ended, waited for after
-                           # a push),
-                           # forge-history (the history of one
-                           # item), forge-report (the unique name
-                           # of a report), forge-record (a record
-                           # or a decision appended at the end of
-                           # its file), forge-ledger (the ledger
-                           # made at read time), forge-migrate (a
-                           # project brought to the shape of a
-                           # release), forge-config (the user's
-                           # global git configuration through git:
-                           # the registration of the merge driver ours and
-                           # its settings, the
-                           # guard, the identity per host),
-                           # forge-statusline (the forge's status line
-                           # for Claude Code, optional, switched on
-                           # and off by itself; POS.2090),
-                           # forge-check (the mechanical clauses of
-                           # a check as a program, with its module
-                           # forge_check; the trial of THR.0530),
-                           # forge-engine (one packet run on a model
-                           # of another family over its CLI, the
-                           # answer back as a note), forge-cite
-                           # (every URL of a note opened before it
-                           # is filed; both of the brief research),
-                           # doc2md
-                           # (document →
-                           # Markdown), md2pptx (deck render →
-                           # PowerPoint), md2docx (render → Word),
-                           # each by pandoc or by a model, md2video
-                           # (screenplay render → video or player
-                           # events),
-                           # hook-walkthrough (the per-prompt hook
-                           # of .claude/settings.json), hook-git
-                           # (the wall between reading git and
-                           # writing it, a PreToolUse hook of the
-                           # same file), docs-state,
-                           # docs-index and docs-check (the
-                           # documentation: the state of its pages,
-                           # its index, its check); forge_repos,
-                           # forge_tools, forge_docs, docs_map and
-                           # forge_check
-                           # the modules the scripts share
-                           # (CLAUDE.md, Persistence, Portability)
+scripts/                   # the scripts of the forge and the modules
+                           # they share (CLAUDE.md, Persistence,
+                           # Portability); each with what it is for
+                           # in their index,
+                           # .claude/reference/scripts.md, made from
+                           # their headers by forge-scripts and
+                           # never listed here (POS.2100)
 tests/                     # the engine's tests (POS.1930): pytest
                            # over tests/, conftest.py with what they
                            # share, tests/fixture the synthetic
@@ -112,7 +69,8 @@ tmp/                       # CLAUDE.md, Repository layout
                            # documentation's planner and writer),
                            # reference (what is read on demand:
                            # the table of commands, the table of
-                           # prefixes and this layout),
+                           # prefixes, the index of the scripts and
+                           # this layout),
                            # settings (settings.json: the two
                            # hooks, the deny rule of the other
                            # shell, the two denies of the user's

@@ -2,13 +2,14 @@
 """
 forge-check.py - the mechanical clauses of a check, run as a program
 instead of a model: what the files fully determine, verified by
-reading them (THR.0530 of the forge intent, open; begun as the trial of
-2026-10-22, today the light check's mechanical clauses, `light <slug>`).
+reading them.
 
 SYNOPSIS
     python scripts/forge-check.py light <slug | path> [--out PATH]
 
 WHAT IT DOES
+    Writes: nothing; with --out the report, to that file.
+
     Runs the clauses of one check's Lens (.claude/agents/check-<name>.md)
     that are a comparison of files, and prints a report in the shape
     of the check contract (.claude/skills/check-contract/SKILL.md,
@@ -22,9 +23,11 @@ WHAT IT DOES
 
     light <slug>: the bookkeeping of one project, the clauses of the
     Lens of .claude/agents/check-light.md that are a comparison of
-    files; the clauses it leaves to reading are named in the report's
-    Left to reading section.
-    Reads only. Exit code 0 always; the report is the result.
+    files (THR.0530 of the forge intent); the clauses it leaves to
+    reading are named in the report's Left to reading section.
+    It reads only and prints the report; with --out PATH the report
+    is written to that file instead, its directory made where missing.
+    Exit code 0 always; the report is the result.
 
 WHAT IT NEEDS
     Python 3.8 or newer; git on PATH (the ledger asks it about a closed
@@ -37,7 +40,6 @@ EXAMPLES
     python scripts/forge-check.py light /tmp/fixture-copy      # a project by its path
 """
 
-import argparse
 import datetime
 import fnmatch
 import importlib.util
@@ -560,7 +562,7 @@ class Light:
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("check", choices=["light"], help="the check to run")
     ap.add_argument("slug", help="the project: its slug, or the path of its directory ('forge' = the engine's own project)")
     ap.add_argument("--out", help="write the report here instead of stdout")

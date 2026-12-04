@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-forge-config.py - read and write the global git configuration the
-forge needs, through git alone.
+forge-config.py - show or set the global git configuration the forge
+needs, through git alone: the registration of the merge driver ours,
+the guard against a guessed identity, and the identity per host.
 
 SYNOPSIS
     python scripts/forge-config.py
@@ -10,6 +11,9 @@ SYNOPSIS
     python scripts/forge-config.py --identity <host> <name> <email> [--replace]
 
 WHAT IT DOES
+    Writes: the user's global git configuration and, with --identity,
+    the identity file beside it. Nothing when run bare.
+
     The one door of the forge to the user's global git configuration
     (SOL.0150, SOL.0740 of the forge solution
     design). Every read and every write goes through
@@ -64,7 +68,6 @@ EXAMPLES
     python scripts/forge-config.py --identity github.com "Jane Doe" jane@example.com
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -169,7 +172,7 @@ def identity(host, name, email, replace):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("--register", action="store_true",
                     help="the merge driver ours and the settings it needs")
     ap.add_argument("--zdiff3", action="store_true",

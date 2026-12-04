@@ -29,11 +29,11 @@ What you verify:
      in its front-matter (`skills:`) exists as
      `.claude/skills/<name>/SKILL.md` — Claude Code skips a missing
      one silently.
-   - Scripts on disk ↔ the layout of the engine
-     (`.claude/reference/repository-layout.md`): every file in
-     `scripts/` is described there, its governing rule in CLAUDE.md
-     where it has one, and nothing described there is missing on
-     disk.
+   - Scripts on disk ↔ the index of the scripts
+     (`.claude/reference/scripts.md`, made from the scripts' headers;
+     POS.2100): every file in `scripts/` has its row there or stands
+     among the modules, its governing rule in CLAUDE.md where it has
+     one, and nothing named there is missing on disk.
    - README ↔ CLAUDE.md and the table of commands: same chain, same
      conventions, same command
      set, no contradictions — never currency: the README and the

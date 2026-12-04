@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 forge-engine.py - run one packet on a model of another family and bring
 its answer back as a note. The CLI adapter of the forge: one script, one
@@ -5,12 +6,16 @@ table of engines, the login the user's (made once outside the forge, in
 the engine's own tool), the forge carrying no key, account or
 configuration (POS.0800, research of 2026-10-23).
 
+SYNOPSIS
     python scripts/forge-engine.py <engine> --packet <dir> --out <file>
         [--model <word>] [--effort low|medium|high|xhigh|max]
         [--timeout <seconds>] [--schema <file.json>] [--allow-all]
-        [--sandbox] [--prompt <text>]
+        [--sandbox] [--no-profile] [--prompt <text>]
 
 WHAT IT DOES
+    Writes: the note at --out; the envelope of the run into the packet
+    folder; the engine's profile, .home/, into the folder above it.
+
     1. Finds the engine's CLI on PATH and checks its version against
        the floor where a bug is known (antigravity: 1.1.1, the Windows
        pipe bug of `agy -p`); refuses below it.
@@ -62,6 +67,11 @@ WHAT IT DOES
        answer has none. The caller files, indexes and remakes the
        ledger (the command's steps).
 
+WHAT IT NEEDS
+    Python 3.8 or newer. The engine's own CLI on PATH, at or above the
+    floor of step 1, with the user's login made once in that tool
+    (antigravity: `agy`). `forge_tools.py` beside it.
+
 ENGINES (one row each; a new engine is a row and its pair in COMMANDS)
     antigravity   `agy -p <prompt> --add-dir <packet> --output-format json
                    --print-timeout <s>s --disable-slash-commands
@@ -102,7 +112,6 @@ EXAMPLES
     python scripts/forge-engine.py antigravity --packet tmp/research/2026-10-24-topic/plan-review --out tmp/research/2026-10-24-topic/plan-review/antigravity.md --allow-all
 """
 
-import argparse
 import hashlib
 import json
 import os
@@ -113,7 +122,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_tools import fail, say, tool, utf8_console  # noqa: E402
+from forge_tools import fail, parser, say, tool, utf8_console  # noqa: E402
 
 DEFAULT_PROMPT = (
     "Read the file packet.md in your workspace directory and do exactly "
@@ -251,7 +260,7 @@ def with_front_matter(text, fields):
 
 def main():
     utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], add_help=True)
+    ap = parser(__doc__)
     ap.add_argument("engine", choices=sorted(ENGINES))
     ap.add_argument("--packet", required=True, help="the packet folder, holding packet.md")
     ap.add_argument("--out", required=True, help="the note to write")

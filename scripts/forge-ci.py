@@ -7,19 +7,20 @@ SYNOPSIS
     python scripts/forge-ci.py [slug | path] [--wait] [--limit <minutes>]
 
 WHAT IT DOES
-    Read-only, no model: it changes nothing and fetches nothing. For
-    the engine and every project that is a repository, or with a slug
-    or a path for that one ('forge' means the engine and the forge's
-    own project beside it, POS.1980), it takes the commit the origin's
-    branch stands at as git last saw it - the upstream of the branch
-    checked out, which a push or a fetch has just set - and reads
-    through gh how what GitHub ran on it ended (forge_repos.github_ci,
-    POS.2070): passing, failing, running or none. A failed job is
-    named with its workflow and the step it stopped at, and below it
-    stands what says why: what GitHub noted at the job, or the part of
-    the job's log that says it, pytest's short summary where the log
-    has one. Everything GitHub ran on the commit is read, a deployment
-    as much as a test.
+    Writes: nothing.
+
+    No model, and it fetches nothing. For the engine and every project
+    that is a repository, or with a slug or a path for that one
+    ('forge' means the engine and the forge's own project beside it,
+    POS.1980), it takes the commit the origin's branch stands at as git
+    last saw it - the upstream of the branch checked out, which a push
+    or a fetch has just set - and reads through gh how what GitHub ran
+    on it ended (forge_repos.github_ci, POS.2070): passing, failing,
+    running or none. A failed job is named with its workflow and the
+    step it stopped at, and below it stands what says why: what GitHub
+    noted at the job, or the part of the job's log that says it,
+    pytest's short summary where the log has one. Everything GitHub ran
+    on the commit is read, a deployment as much as a test.
 
     With --wait it asks again every quarter of a minute until no job
     is running and then says how they ended: the reading after a push
@@ -44,11 +45,10 @@ WHAT IT NEEDS
 
 EXAMPLES
     python scripts/forge-ci.py forge --wait    # after a push of the engine
-    python scripts/forge-ci.py flow-ba         # one project, as it stands now
+    python scripts/forge-ci.py <slug>          # one project, as it stands now
     python scripts/forge-ci.py                 # the engine and every project
 """
 
-import argparse
 import sys
 import time
 from pathlib import Path
@@ -100,8 +100,7 @@ def read(path, sha, wait, limit):
 
 def main(argv=None):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(prog="forge-ci.py",
-                                 description=" ".join(__doc__.strip().split("\n\n")[0].split()))
+    ap = ft.parser(__doc__, prog="forge-ci.py")
     ap.add_argument("slug", nargs="?",
                     help="one repository: a project's slug or the path of its directory ('forge' = the engine "
                          "and the forge's own project beside it); bare = the engine and every project")

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
-doc2md.py - convert documents (Word / PowerPoint / PDF / Excel) to
-Markdown using markitdown.
+doc2md.py - convert documents (Word, PowerPoint, PDF, Excel and more)
+or a web page by its address to Markdown, through markitdown.
 
 SYNOPSIS
     python scripts/doc2md.py <input> [<input> ...] [-o <dir>] [--suffix <text>]
-        [--recurse] [--force] [--as-list] [--markitdown-path <exe>]
-        [--dry-run] [--list-tools]
+        [--name <name>] [--recurse] [--force] [--as-list]
+        [--markitdown-path <exe>] [--dry-run] [--list-tools]
 
 WHAT IT DOES
+    Writes: <name>.md beside each document, or in the directory of -o;
+    a web page it downloads, into the engine's tmp/. Nothing with
+    --dry-run or --list-tools.
+
     Accepts three input notations, which can be mixed and repeated:
       1) a single file name   doc2md.py report.docx
       2) glob / star notation doc2md.py "*.pdf" "docs/**/*.pptx"
@@ -52,7 +56,6 @@ EXAMPLES
     python scripts/doc2md.py https://example.org/article/ --name article -o sources
 """
 
-import argparse
 import glob
 import re
 import shutil
@@ -163,7 +166,7 @@ def resolve_inputs(token, base, recurse, as_list, depth=0):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("inputs", nargs="*", help="files, globs, list files, directories or web addresses")
     ap.add_argument("--name", help="the name of the file a single web address is downloaded as")
     ap.add_argument("-o", "--out-dir", help="where to write the .md files (default: next to each source)")

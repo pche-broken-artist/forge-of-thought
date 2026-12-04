@@ -16,7 +16,7 @@ import pytest
 CASES = [
     # reading
     ("git status", "allow"), ("git status --short", "allow"), ("git log --oneline -5", "allow"),
-    ("git -C projects/flow-ba status", "allow"), ("git --no-pager log -3", "allow"),
+    ("git -C projects/fixture status", "allow"), ("git --no-pager log -3", "allow"),
     ("git diff HEAD~1 -- CLAUDE.md", "allow"), ("git show HEAD:README.md", "allow"),
     ("git ls-files projects/forge", "allow"), ("git blame -L 1,5 CLAUDE.md", "allow"),
     ("git fetch origin", "allow"), ("git fetch --all", "allow"), ("git ls-remote origin", "allow"),
@@ -28,7 +28,7 @@ CASES = [
     ("git config user.name", "allow"), ("git config --get-regexp 'includeIf.*'", "allow"),
     ("git stash list", "allow"), ("git worktree list", "allow"), ("git reflog", "allow"),
     ("git rev-parse --abbrev-ref HEAD", "allow"), ("git symbolic-ref --short HEAD", "allow"),
-    ("git log --oneline | head -5", None), ("cd projects/flow-ba && git status", None),
+    ("git log --oneline | head -5", None), ("cd projects/fixture && git status", None),
     ("git status && git log -1", "allow"), ("git --version", "allow"), ("git", "allow"),
     ("git describe --tags", "allow"), ("git merge-base main origin/main", "allow"),
     ("git log --format=%H -1", "allow"), ("git diff --stat", "allow"),

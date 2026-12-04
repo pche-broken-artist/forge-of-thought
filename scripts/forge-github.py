@@ -11,6 +11,9 @@ SYNOPSIS
         [--project <slug | path>] [--dry-run]
 
 WHAT IT DOES
+    Writes: with `read -o` one new file; with `reply` one comment on
+    GitHub. Nothing with `read` alone or with --dry-run.
+
     No model, no git. The repository is the one the origin of the
     engine names, or with --project the origin of that project, a slug
     or the path of its directory (forge_repos.project_path). The
@@ -56,12 +59,11 @@ WHAT IT NEEDS
 EXAMPLES
     python scripts/forge-github.py read 19
     python scripts/forge-github.py read 19 -o projects/forge/sources/github-issues/discussion-19-overview.md
-    python scripts/forge-github.py read 4 --project forge-ui
+    python scripts/forge-github.py read 4 --project <slug>
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md --dry-run
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md
 """
 
-import argparse
 import datetime
 import sys
 from pathlib import Path
@@ -280,8 +282,7 @@ def reply(args, owner, name, root):
 
 def main(argv=None):
     ft.utf8_console()
-    p = argparse.ArgumentParser(prog="forge-github.py",
-                                description=" ".join(__doc__.strip().split("\n\n")[0].split()))
+    p = ft.parser(__doc__, prog="forge-github.py")
     sub = p.add_subparsers(dest="what", required=True)
     r = sub.add_parser("read", help="print one issue or discussion with its comments")
     r.add_argument("number", type=int)

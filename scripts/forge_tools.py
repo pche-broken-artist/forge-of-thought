@@ -4,7 +4,9 @@ finding an external tool on PATH, resolving paths, running a tool, the
 headless Claude Code run; and the console set to UTF-8, which every
 script that prints the text of documents or paths calls first, because a
 Windows console defaults to a code page that cannot print the documents'
-characters (CLAUDE.md, Persistence, Portability). Not a command.
+characters (CLAUDE.md, Persistence, Portability); and the parser of a
+command, whose --help prints the script's header (SOL.0620 of the forge
+solution design). Not a command.
 
 WHAT THE CONVERSIONS NEED (the one owner of this text)
     Every tool is resolved from PATH and never installed by a script
@@ -26,11 +28,22 @@ WHAT THE CONVERSIONS NEED (the one owner of this text)
         /plugin install document-skills@anthropic-agent-skills
 """
 
+import argparse
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+
+def parser(doc, prog=None):
+    """The argument parser of a script. Its --help prints the script's
+    whole header and then the arguments as the parser has them: the
+    header is where a script's help is written (SOL.0620 of the forge
+    solution design), and the usage argparse makes stands beside its
+    SYNOPSIS, so that an option one of the two lacks is seen."""
+    return argparse.ArgumentParser(prog=prog, description=doc.strip(),
+                                   formatter_class=argparse.RawDescriptionHelpFormatter)
 
 
 def utf8_console():

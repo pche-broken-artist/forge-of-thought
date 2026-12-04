@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-docs-check.py - mechanical check of the generated documentation.
+docs-check.py - check the generated documentation against its map and
+the rules of a page, or scan one file for instance facts (what names
+the principal or this machine) before it is quoted or published.
 
 SYNOPSIS
     python scripts/docs-check.py <map> <docs-dir> [--fact PATTERN ...]
     python scripts/docs-check.py --file <path> [--fact PATTERN ...]
 
 WHAT IT DOES
+    Writes: nothing.
+
     Verifies the pages under <docs-dir> against the map and against the
     rules of a page (`.claude/agents/docs-writer.md`), and prints every
     failure with its file and line:
@@ -54,7 +58,6 @@ EXAMPLES
     python scripts/docs-check.py --file README.md
 """
 
-import argparse
 import re
 import sys
 from pathlib import Path
@@ -125,7 +128,7 @@ def scan_file(path, engine_root, fact_patterns):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("map", nargs="?")
     ap.add_argument("docs", nargs="?")
     ap.add_argument("--fact", action="append", default=[], help="a pattern that must not appear")

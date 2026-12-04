@@ -7,6 +7,10 @@ SYNOPSIS
     python scripts/forge-save.py [slug | path] [-m MESSAGE | -F FILE] [--tag NAME]
 
 WHAT IT DOES
+    Writes: git of the engine and of the projects: every change
+    committed, a tag where asked, the commits rebased onto the origin
+    and pushed.
+
     The engine (this repository) and the projects under projects/ are
     separate git repositories; the engine tracks no project, its own
     project projects/forge is a repository of its own beside it
@@ -26,8 +30,9 @@ WHAT IT DOES
     script in one short command, or given through -m; both at once are
     refused. Given none, the script makes one of the same shape from
     the files, 'save N file(s)' with the files in the body, one to a
-    line. After the commit it prints the subject alone. Only
-    where the remote's branch has moved on as well, the histories
+    line. After the commit it prints the subject alone.
+
+    Only where the remote's branch has moved on as well, the histories
     diverged, are the remote changes integrated first, by rebase; a
     branch that is merely ahead is pushed as it stands, so that a merge
     made by hand - the integrator's merge of a branch, a contributor's
@@ -36,22 +41,26 @@ WHAT IT DOES
     upstream - a rebase finished by hand, a push that failed - is pushed
     the same way, so that the push has a door (SOL.0780 of the forge
     solution design); a branch with no upstream yet reaches the remote
-    with its first commit. A rebase that conflicts is left standing, the
-    commit made and nothing lost: the script prints the files in
-    conflict and the step that follows, the step of a conflict, as
-    CLAUDE.md, Persistence, has it, then this script again, which pushes
-    the clean repository that is ahead. A repository with a rebase or a
-    merge already in progress is refused before anything is staged, so
-    that conflict markers are never committed. Without an origin the
-    commit is kept locally and reported. With --tag <name> (one
-    repository, so a slug is required) the commit is tagged and the tag
-    pushed with it; when there is nothing to commit, the current HEAD is
-    tagged, so a tag can mark a state before a large change; with
-    'forge' the tag goes on both, the engine and the project beside it,
-    the same name, so that one release is one tag in both repositories
-    (POS.1980). An existing tag is refused. The script never sets an
-    identity, a remote or initialises a repository. It never uses
-    git add -f and never git clean.
+    with its first commit.
+
+    A rebase that conflicts is left standing, the commit made and
+    nothing lost: the script prints the files in conflict and the step
+    that follows, the step of a conflict, as CLAUDE.md, Persistence,
+    has it, then this script again, which pushes the clean repository
+    that is ahead. A repository with a rebase or a merge already in
+    progress is refused before anything is staged, so that conflict
+    markers are never committed.
+
+    Without an origin the commit is kept locally and reported. With
+    --tag <name> (one repository, so a slug is required) the commit is
+    tagged and the tag pushed with it; when there is nothing to commit,
+    the current HEAD is tagged, so a tag can mark a state before a
+    large change; with 'forge' the tag goes on both, the engine and the
+    project beside it, the same name, so that one release is one tag in
+    both repositories (POS.1980). An existing tag is refused.
+
+    The script never sets an identity, a remote or initialises a
+    repository. It never uses git add -f and never git clean.
 
 WHAT IT NEEDS
     Python 3.8 or newer; git on PATH. `forge_repos.py` beside it.
@@ -66,7 +75,6 @@ EXAMPLES
     python scripts/forge-save.py forge --tag v3.33 # save the engine and tag the commit
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -172,7 +180,7 @@ def save_repo(name, path, message, tag):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("slug", nargs="?", help="one repository: a project's slug or the path of its directory ('forge' = the engine); bare = every one with changes")
     ap.add_argument("-m", "--message", help="commit message (default: made from the files)")
     ap.add_argument("-F", "--message-file", help="a file holding the commit message: a subject and, after a blank line, a body")

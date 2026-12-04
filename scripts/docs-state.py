@@ -8,6 +8,10 @@ SYNOPSIS
     python scripts/docs-state.py <map> --previous <path>   # the map as last committed, for the planner
 
 WHAT IT DOES
+    Writes: the `- state:` lines of the map and the task files in
+    <tmp-dir>, every *.md there removed first; with --previous only
+    the file at <path>.
+
     Reads the documentation map (`docs_map.py` is its reader) and, for
     every entry, hashes the entry's text (its `state` line excepted)
     together with the content of every input the entry names: a whole
@@ -19,8 +23,8 @@ WHAT IT DOES
     (`.claude/skills/docs-contract/SKILL.md`), with their whitespace
     normalised, so that a change of the rule a page is made by
     regenerates every page made by the old one and a re-wrap of the
-    rule regenerates nothing;
-    the planner's rules reach the pages through the entries it writes.
+    rule regenerates nothing; the planner's rules reach the pages
+    through the entries it writes.
     The page that exists at the entry's path carries in its
     front-matter the hash it was made from, `inputs-hash`; the two are
     compared and the entry's `state` is set in the map:
@@ -38,12 +42,19 @@ WHAT IT DOES
     <tmp-dir>: the engine root, the page's path, the date, the version
     the page is made for (the owning project's intent beside the map),
     the hash the page is to carry, the entry verbatim and the links
-    of the pages it links to, ready to copy. The task is a `docs-writer` agent's whole
-    prompt (`.claude/skills/document/SKILL.md`, step 4).
+    of the pages it links to, ready to copy. The task is a
+    `docs-writer` agent's whole prompt
+    (`.claude/skills/document/SKILL.md`, step 4).
 
     An input the map names and the disk does not have, a file or a
     part, is reported and hashed as missing; the page is regenerated
     and its writer will report the gap.
+
+    With --previous <path> it does one other thing and stops: it
+    writes the map as git last committed it to <path> and prints the
+    path, or prints `none` where the map was never committed or the
+    project is outside git; the previous map of a documentation run
+    (SOL.0700).
 
 WHAT IT NEEDS
     Python 3.8 or newer. `docs_map.py` beside it. Nothing else.
@@ -59,7 +70,6 @@ EXAMPLES
     python scripts/docs-state.py projects/<slug>/docs-map.md projects/<slug>/docs --tasks tmp/docs-tasks
 """
 
-import argparse
 import datetime
 import hashlib
 import posixpath
@@ -189,7 +199,7 @@ def previous_map(map_path, out):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("map")
     ap.add_argument("docs", nargs="?")
     ap.add_argument("--tasks", help="directory for the writers' task files")

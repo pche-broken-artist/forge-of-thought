@@ -1,17 +1,21 @@
+#!/usr/bin/env python3
 """
-forge-cite.py - verify the citations of a research note before it is
-filed: every URL in the note is opened and its state reported, and an
-arXiv abstract page is read for its title, which must match the words
-the note gives the source. The one mitigation of fabricated citations
-with a measured effect is to resolve the URL (research of 2026-10-24,
-keeping the quality and currency of web sources, F5); this script does
-that for the forge, so that nobody checks fourteen links by hand.
+forge-cite.py - check that every web address a research note cites
+opens, before the note is filed, or measure how far the notes of two
+engines in a research bundle are independent. The one mitigation of
+fabricated citations with a measured effect is to resolve the URL
+(research of 2026-10-24, keeping the quality and currency of web
+sources, F5); this script does that for the forge, so that nobody
+checks fourteen links by hand.
 
+SYNOPSIS
     python scripts/forge-cite.py <note.md | bundle-dir> [--timeout 20]
         [--out <report.md>]
     python scripts/forge-cite.py --independence <bundle-dir>
 
 WHAT IT DOES
+    Writes: nothing; with --out the report, to that file.
+
     1. Reads the note, or every *.md of a bundle directory, and collects
        every http(s) URL with the entry it stands in: the list item
        with its wrapped lines and the items nested under it, and for a
@@ -50,12 +54,15 @@ WHAT IT DOES NOT DO
     agent's record; what the check finds goes into the synthesis
     (.claude/skills/research/SKILL.md, step 6).
 
+WHAT IT NEEDS
+    Python 3.8 or newer; the network, but for --independence, which
+    touches none. `forge_tools.py` beside it.
+
 EXAMPLES
     python scripts/forge-cite.py tmp/research/2026-10-24-trial/source-quality/antigravity.md
     python scripts/forge-cite.py projects/forge/research/2026-10-24-topic/ --out tmp/research/2026-10-24-topic/cite-report.md
 """
 
-import argparse
 import html
 import re
 import socket
@@ -65,7 +72,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_tools import say, utf8_console  # noqa: E402
+from forge_tools import parser, say, utf8_console  # noqa: E402
 
 URL = re.compile(r"https?://[^\s<>\[\]\"'`]+")
 TRAIL = ".,;:!?]}'\""
@@ -213,7 +220,7 @@ def independence(bundle):
 
 def main():
     utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = parser(__doc__)
     ap.add_argument("target", help="a note, or a bundle directory")
     ap.add_argument("--independence", action="store_true", help="measure the independence of the engines' notes in a bundle")
     ap.add_argument("--timeout", type=int, default=20, help="seconds per URL; default 20")

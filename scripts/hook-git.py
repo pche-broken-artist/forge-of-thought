@@ -3,7 +3,13 @@
 hook-git.py - PreToolUse hook of the engine on the Bash tool: the wall
 between reading git and writing it (POS.0550, POS.1200, SOL.0520).
 
+SYNOPSIS
+    python scripts/hook-git.py            # as a hook: the tool's JSON on stdin
+    python scripts/hook-git.py --judge    # one command on stdin, the verdict printed
+
 WHAT IT DOES
+    Writes: nothing.
+
     Claude Code runs this script before every Bash command Claude
     sends (configured in .claude/settings.json; the PowerShell tool
     stays closed to git whole by a deny rule, so that there is one
@@ -46,8 +52,7 @@ WHAT IT DOES
 WHAT IT NEEDS
     Python 3.8 or newer on PATH as `python`. Nothing else.
 
-USAGE
-    python scripts/hook-git.py            # as a hook: JSON on stdin
+EXAMPLES
     echo 'git status' | python scripts/hook-git.py --judge   # one command, the verdict printed
 """
 import json

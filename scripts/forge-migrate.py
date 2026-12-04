@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
 """
-forge-migrate.py - bring one project to the shape of the first release
-of the brief `collaboration` (SOL.0800 of the forge solution design):
-the project file, headers without changing fields, the state in
-records, threads as files, the attributes, the ledger out of git.
+forge-migrate.py - bring one project to the shape today's engine
+reads, a dry run unless --apply and taken back by --undo; --comments
+and --blocker are two later steps of the same kind, for the templates'
+comments and for the blocking mark of a TBC.
 
 SYNOPSIS
     python scripts/forge-migrate.py <slug | path>            # dry run
@@ -12,6 +13,16 @@ SYNOPSIS
     python scripts/forge-migrate.py <slug | path> --blocker [--apply]
 
 WHAT IT DOES
+    Writes: nothing in a dry run. With --apply the files of the
+    project its steps change, git's index for ledger.md and the
+    manifest in the engine's tmp/; with --undo it restores them from
+    git.
+
+    The shape is that of the first release of the brief
+    `collaboration` (SOL.0800 of the forge solution design): the
+    project file, headers without changing fields, the state in
+    records, threads as files, the attributes, the ledger out of git.
+
     The shape of a project is a set of marks, one per step, never an
     engine version in the project: the project file exists (B0), no
     header of an artefact, a specification, a recipe, an index or the
@@ -87,6 +98,7 @@ WHAT IT DOES
 
     The author of every record it writes is the handle of the instance
     file (CLAUDE.local.md, `Author:`); without it the script refuses.
+
     `--apply` refuses, where the project is a repository of its own
     (forge_repos.own_repo), a working tree with unsaved changes to
     tracked files (an untracked file is no risk: --undo restores tracked
@@ -94,17 +106,20 @@ WHAT IT DOES
     could not be reached and any branch but main: the migration is one
     large change, run once, on one clone, and a clone that cannot see
     the origin cannot know it is the one; everyone else pulls. A
-    project outside git gets none of these
-    refusals: the forge runs no git on it, the way back is the backup
-    its user takes before --apply, --undo refuses there, and a run that
-    stops midway is finished by running it again, the marks being the
-    memory (POS.1740). It commits nothing; `/save` follows. `--undo`
-    takes back the last `--apply` from the script's own manifest
-    (tmp/forge-migrate-<slug>.json at the engine root): changed and
-    deleted tracked files restored from the index, created files
-    removed, the ledger put back into the index, the .gitignore line
-    taken out. The slug `forge` is the forge's own project, a repository
-    of its own beside the engine (POS.1980).
+    project outside git gets none of these refusals: the forge runs no
+    git on it, the way back is the backup its user takes before
+    --apply, --undo refuses there, and a run that stops midway is
+    finished by running it again, the marks being the memory
+    (POS.1740). It commits nothing; `/save` follows.
+
+    `--undo` takes back the last `--apply` from the script's own
+    manifest (tmp/forge-migrate-<slug>.json at the engine root):
+    changed and deleted tracked files restored from the index, created
+    files removed, the ledger put back into the index, the .gitignore
+    line taken out.
+
+    The slug `forge` is the forge's own project, a repository of its
+    own beside the engine (POS.1980).
 
 WHAT IT NEEDS
     Python 3.8 or newer; git on PATH. forge_repos.py and forge_tools.py
@@ -119,7 +134,6 @@ EXAMPLES
     python scripts/forge-migrate.py fixture --blocker  # which TBC would take the mark
 """
 
-import argparse
 import datetime
 import json
 import os
@@ -810,7 +824,7 @@ def undo(t):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("slug", help="the project: its slug, or the path of its directory ('forge' = the engine's own project)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--apply", action="store_true", help="perform the missing steps")
