@@ -1,6 +1,6 @@
 ---
-description: Register external input (a file, or text pasted into the conversation) in sources/ — store, ask what it is for, catalogue, nothing more
-argument-hint: "[file-or-path] [project-slug] [--bundle name]"
+description: Register external input (a file, a web page by its address, or text pasted into the conversation) in sources/ — store, ask what it is for, catalogue, nothing more
+argument-hint: "[file | address] [project-slug] [--bundle name]"
 ---
 
 Ingest external input into the project (slug from the second argument or

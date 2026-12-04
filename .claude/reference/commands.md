@@ -18,7 +18,7 @@ this file and carries no table of its own.
 | `/render <recipe> [slug]` | regenerate a render from its recipe |
 | `/publish <recipe> [slug]` | make the designed file from a render, through a model |
 | `/document [slug]` | generate the documentation of the engine or of a project into docs/ |
-| `/recipe [genre] [slug]` | compose or iterate a render recipe by genre; bare = the genre roster |
+| `/recipe [genre \| recipe] [slug]` | compose or iterate a render recipe by genre; bare = the genre roster |
 | `/thread [text \| THR.NNNN] [slug]` | work the threads of a project: bare = the open threads, a text = the birth of a thread, an ID = that thread taken up |
 | `/work [name] [slug]` | work a work product: its specification and its file; bare = the project's work products |
 | `/critique [lens] [artefact \| path] [slug]` | run a critic lens on the quality of the documents; bare = the lens roster |

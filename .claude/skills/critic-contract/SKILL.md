@@ -70,11 +70,11 @@ file in `reviews/`.
   analysis, MECE decomposition, table of contents, absent priorities
   (the same file, Requirement style) or a missing section that may be
   a delegation (CLAUDE.md, prime directive 5). A solution design
-  holds what cannot be read off the thing itself
-  (`.claude/skills/forge/states/solution-design.md`, Aim), so never
-  report as defects: a part whose detail is left to the file it names, a
-  choice said to have had no real alternative, or a section deleted
-  because it was empty.
+  holds what is designed, whole enough that the thing can be built
+  from it without a look at what realises it
+  (`.claude/skills/forge/states/solution-design.md`, Aim); never
+  report as defects: a choice said to have had no real alternative, or
+  a section deleted because it was empty.
 - **Testability is a recommendation, not a rule** (the same file,
   Requirement style): untestable wording goes in the Recommendations
   section, never as a finding.

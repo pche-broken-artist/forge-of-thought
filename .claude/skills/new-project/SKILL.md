@@ -59,8 +59,7 @@ steps 3–5 below do not apply.
      slug filled, the sample record removed
    - `projects/$0/recipes/readme.md` from `templates/recipe-readme.md`
      and `projects/$0/recipes/release-notes.md` from
-     `templates/recipe-release-notes.md` — slug and date filled, the
-     template comments kept for the first `/recipe` iteration, each
+     `templates/recipe-release-notes.md` — the slug filled, each
      with its companion `recipes/<recipe>.history.md` from
      `templates/history.md` (its first records, 0.1 scaffolded); their renders
      are `/release`'s (`.claude/skills/release/SKILL.md`), not this command's
