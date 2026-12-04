@@ -7,8 +7,8 @@ Output: `RELEASE-NOTES.md` in the project root (POS.1000 of the forge
 intent). Thought projects only — a library has no intent and
 therefore no release notes; its history is git.
 
-That every thought project carries this recipe is CLAUDE.md,
-Repository layout's; when its render is made,
+That every thought project carries this recipe is
+`.claude/reference/project-layout.md`'s; when its render is made,
 `.claude/skills/release/SKILL.md`'s; the skeleton owns the shape
 (POS.0730 of the forge intent).
 

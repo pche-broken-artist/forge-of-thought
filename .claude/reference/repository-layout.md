@@ -1,8 +1,9 @@
 # Repository layout — the root of the engine
 
 The root of the engine, file by file, each with what it is for; the
-entries that carry a rule and the layout of a project and of a library
-stand in CLAUDE.md, Repository layout, which names this file.
+entries that carry a rule stand in CLAUDE.md, Repository layout, which
+names this file, and the layout of a project and of a library in
+`.claude/reference/project-layout.md`.
 
 ```
 CLAUDE.md                  # the universal core
@@ -69,8 +70,9 @@ tmp/                       # CLAUDE.md, Repository layout
                            # documentation's planner and writer),
                            # reference (what is read on demand:
                            # the table of commands, the table of
-                           # prefixes, the index of the scripts and
-                           # this layout),
+                           # prefixes, the index of the scripts,
+                           # this layout and the layout of a
+                           # project),
                            # settings (settings.json: the two
                            # hooks, the deny rule of the other
                            # shell, the two denies of the user's

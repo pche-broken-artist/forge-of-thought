@@ -322,7 +322,7 @@ class Light:
                 if file and file not in files:
                     self.add("medium", f"The published companion `{self.rel(c)}` names `{file}`, which is not in `published/`",
                              self.where(c, fc.line_of(text, r"^file:", re.M)),
-                             "CLAUDE.md, Repository layout (the companion: the provenance of the published file)",
+                             "`.claude/reference/project-layout.md` (the companion: the provenance of the published file)",
                              "the file beside its companion, or the companion removed with the file")
             # a file of published/ no companion names is the principal's own and never a finding (POS.1910)
         # the work files against their specifications' Inputs (POS.1520)
@@ -365,7 +365,7 @@ class Light:
             front, body = fd.split_front(text)
             if not re.fullmatch(r"THR\.\d{4,5}\.md", f.name):
                 self.add("low", f"`{self.rel(f)}` is not named `THR.NNNN.md`", self.where(f),
-                         "CLAUDE.md, Repository layout (`threads/THR.NNNN.md`); `templates/thread.md`", "one file per thread, named by its ID")
+                         "`.claude/reference/project-layout.md` (`threads/THR.NNNN.md`); `templates/thread.md`", "one file per thread, named by its ID")
                 continue
             if front is None:
                 self.add("medium", f"The thread `{self.rel(f)}` has no header", self.where(f, 1),
