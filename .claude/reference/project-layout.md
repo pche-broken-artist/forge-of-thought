@@ -15,9 +15,11 @@ projects/<slug>/           # kind: thought — the chain
                                       # ledger, Office lock files, the
                                       # noise of the operating systems
                                       # (templates/gitignore)
-  README.md  RELEASE-NOTES.md         # renders (Document chain, Renders)
+  README.md  RELEASE-NOTES.md         # renders (CLAUDE.md, Document
+                                      # chain, Renders)
   docs-map.md  docs/                  # the documentation and its map
-                                      # (Document chain, Documentation)
+                                      # (CLAUDE.md, Document chain,
+                                      # Documentation)
   logo.png                            # optional project avatar
   project.md                          # the project file: slug, kind,
                                       # language (POS.1590)
@@ -28,10 +30,11 @@ projects/<slug>/           # kind: thought — the chain
                                       # each, open and closed (/thread)
   00-brief-<name>.md                  # later briefs, one per whole
   <file>.history.md                   # history companion
-                                      # (Versioning & status)
+                                      # (CLAUDE.md, Versioning & status)
   <file>.history.archive.md           # a history table before the
                                       # log, immutable
-  decisions.md  ledger.md             # decisions; the ledger (Ledger)
+  decisions.md  ledger.md             # decisions; the ledger
+                                      # (CLAUDE.md, Ledger)
   ledger.archive.md                   # the hand-kept ledger at the
                                       # migration, immutable
   sources/00-INDEX.md                 # resource index (rewritten)
