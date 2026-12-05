@@ -450,14 +450,9 @@ and a rejected one is not raised again; the state words are
 what a save and a release run is theirs to say
 (`.claude/skills/save/SKILL.md`, `.claude/skills/release/SKILL.md`). The
 challenger has personas, the critic has lenses, the check has checks:
-one agent file each (`challenger-<persona>`, `critic-<lens>`,
-`check-<name>`), the shared behaviour of each kind preloaded from one
-contract skill (`.claude/skills/challenger-contract/SKILL.md`,
-`.claude/skills/critic-contract/SKILL.md`,
-`.claude/skills/check-contract/SKILL.md`, named in the agent's
-front-matter; the skeleton of a lens file is
-`templates/challenger-definition.md`, `templates/critic-definition.md`,
-`templates/check-definition.md`), only the Lens section its own; new
+one agent file each, the shared behaviour of its kind preloaded from
+one contract skill named in the agent's front-matter, only the Lens
+section its own; new
 personas, lenses and checks only by the principal's decision, and only
 where what they find genuinely differs. A contract owns conduct and
 isolation, the subject and its boundary, the way of working and the
