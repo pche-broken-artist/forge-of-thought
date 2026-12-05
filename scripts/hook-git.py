@@ -21,7 +21,7 @@ WHAT IT DOES
       - the commands that finish a conflict and its step, named one
         by one: ask, so that the harness puts the command to the
         principal and runs it on his yes (the step of a conflict:
-        CLAUDE.md, Persistence). They are `add` without --force and
+        .claude/skills/save/SKILL.md). They are `add` without --force and
         without the interactive flags, `rebase --continue` and
         `rebase --abort`, `merge --continue` and `merge --abort`,
         `merge <branch>` with one name and no flag, and `checkout
@@ -363,7 +363,7 @@ def judge_verb(verb, args):
     if verb == "bundle" and args and args[0] in ("verify", "list-heads"):
         return "allow", "git bundle reads"
     # the step of a conflict: ask, the principal's yes runs it (R6.01)
-    ask = lambda what: ("ask", f"git {verb}: {what}; the step of a conflict runs on the principal's yes (CLAUDE.md, Persistence)")
+    ask = lambda what: ("ask", f"git {verb}: {what}; the step of a conflict runs on the principal's yes (.claude/skills/save/SKILL.md)")
     if verb == "add":
         flags, pos = flags_and_positionals(args)
         for f in flags:

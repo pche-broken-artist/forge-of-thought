@@ -330,13 +330,9 @@ principal and runs on his yes (POS.1200, POS.1710); how many scripts
 there are is not a rule. Merging is git's, by hand or by merge
 request: the integrator merges on his own clone with git itself,
 outside the forge's scripts, and what git leaves standing is settled
-in the step of a conflict below. A conflict `forge-save` meets is
-left standing, not aborted, and settled in the step of a conflict:
-Claude lays both sides out as a walkthrough, the principal decides,
-Claude writes the wording, and the finishing commands of git run on
-the hook's ask; what the forge promises two people on one project is
-POS.1750's, and the record files merge as text, two tails kept both.
-Immutability of documents is a process rule, not a git mechanism.
+in the step of a conflict, which is the save skill's
+(`.claude/skills/save/SKILL.md`), read whenever a rebase or a merge
+stands in conflict.
 
 **Portability.** The forge runs beyond Windows; `scripts/` is the only
 platform-bound layer and is written to run unchanged on Linux and macOS;
