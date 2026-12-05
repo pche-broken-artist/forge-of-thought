@@ -40,6 +40,14 @@ WHAT IT DOES
     reports this state and offers; it never pulls or merges on its own
     (POS.1490 of the forge intent).
 
+    For a repository on a branch other than main, --remote adds a "to
+    main:" line under it: "ahead N, behind M", the commits the branch
+    has that the origin's main lacks and those main has that the branch
+    lacks, which is what a merge into main will meet; "could not be
+    read", with git's own reason, where the origin's main was not
+    reached. On main the line is left out. The merge itself stays
+    git's.
+
     With --remote it also tries to read what waits on GitHub outside
     git, through gh: a "github:" line under the "remote:" line with the
     open pull requests, the open issues and the discussions nobody of
@@ -108,6 +116,9 @@ def show_repo(name, path, remote=False):
         state = fr.remote_state(path)
         colour = "green" if state == "up to date" else "yellow"
         fr.say("   remote:      " + state, colour)
+        to_main = fr.main_state(path)
+        if to_main:
+            print("   to main:     " + to_main)
         waiting = fr.github_waiting(path)
         fr.say("   github:      " + waiting[0],
                "yellow" if len(waiting) > 1 or waiting[0].startswith("could not") else "green")
