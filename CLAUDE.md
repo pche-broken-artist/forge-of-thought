@@ -10,7 +10,7 @@ text it opens, under the heading where it opens a section, and only
 where the part changes. A heading goes with every part that has text
 under it. A sentence added to this file goes under the mark of its
 part. The marks sort the text for an export of a part: they are no
-rule of conduct and nothing cites them. -->
+rule of conduct and nothing cites them (POS.2120). -->
 
 ## What this workspace is
 <!-- part: framework -->
@@ -377,7 +377,7 @@ signed-off versions.**
 - `1.1, 1.2, …` changes made after approval, not yet approved themselves
 - `2.0` the next approved version, incorporating all changes since 1.0
 
-A header carries nothing that changes with a round (POS.1570). It
+A header carries nothing that changes with an operation (POS.1570). It
 carries `version` and `status` (`draft | approved | superseded`),
 beside what does not change with the work: `project`, a brief's
 `title` and `author`, an index's `directory`. The date and the last
@@ -485,12 +485,12 @@ read time and never in git (POS.1600).
 documents, as its header says in full (SOL.0680), and writes it
 gitignored.
 
-Nobody writes a row: what only the ledger knew lives in records, a
-field of an index entry, a published companion or a decision's
-Verdict (POS.1610, `templates/history.md`). Every command that
-changes state remakes the ledger by the script. An unfinished
-conversation is saved into its thread of the intent, never into the
-ledger.
+Nobody writes a row: the state of a document that its body does not
+say lives in records, a field of an index entry, a published companion
+or a decision's Verdict (POS.1610, `templates/history.md`). Every
+command that changes state remakes the ledger by the script. An
+unfinished conversation is saved into its thread of the intent, never
+into the ledger.
 
 ## Commands
 What a command does in full is its skill's
