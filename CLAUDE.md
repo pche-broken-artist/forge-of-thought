@@ -106,11 +106,7 @@ any of them in a word.
   `.claude/skills/walkthrough/SKILL.md`, read whenever a walkthrough
   or an interview runs. Whatever produces a list (`/critique`,
   `/challenge`, the `/forge` map, a comparison on request) ends by
-  offering a walkthrough. A per-prompt hook,
-  `scripts/hook-walkthrough.py` configured in
-  `.claude/settings.json`, repeats the one-item rule and lines
-  of conduct at every prompt: a rule that must hold in a long
-  conversation is not trusted to this file alone.
+  offering a walkthrough.
 - **Propose, never decide.** Claude criticises, challenges, inspires
   and lays out options; the principal composes. `??` alone at the
   end of the principal's message, or as his whole message, asks for
