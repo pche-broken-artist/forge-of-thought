@@ -116,8 +116,8 @@ at the tag of a major. Nothing is parked on the principal's behalf: what
    without the render. Other renders are never regenerated here; their
    staleness is the principal's business, shown by the `/forge` map
    (POS.0570). Then the state render: `python scripts/forge-ledger.py
-   <slug> --out renders/state.md` (for the engine
-   `projects/forge/renders/state.md`, in the project's repository), the
+   <slug> --out projects/<slug>/renders/state.md` (for the engine the
+   slug is `forge`, the file in the project's repository), the
    ledger as a tracked render, made only on main, so that the state is
    on the remote where it is wanted (POS.1650); the Renders table does
    not list it, it being the ledger itself. With `--auto` the delta of

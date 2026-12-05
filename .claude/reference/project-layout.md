@@ -21,6 +21,8 @@ projects/<slug>/           # kind: thought — the chain
                                       # (CLAUDE.md, Document chain,
                                       # Documentation)
   logo.png                            # optional project avatar
+  LICENSE                             # optional: the licence of a
+                                      # project published openly
   project.md                          # the project file: slug, kind,
                                       # language (POS.1590)
   00-brief.md  10-intent.md           # the trunk of every project
