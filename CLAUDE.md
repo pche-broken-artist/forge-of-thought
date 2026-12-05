@@ -254,10 +254,7 @@ POS.1320.
    principal's command, never by `/render`, by `/release` or on Claude's
    own judgement. A plain or a published file is tracked in git like any
    render output and never edited by hand: the Markdown render stays the
-   source of truth. An output in the engine's `docs/videos/` is
-   in a public folder, served by GitHub Pages and left alone by
-   `/document`; so is the file a work specification sends into
-   `docs/articles/` by the `output:` of its `## Making` (POS.1540).
+   source of truth.
 4. **Documentation** is generated, never composed by hand: pages of
    one topic each in `docs/` with an index, for the user, the
    extender and the evaluator, in a standard outline of five
@@ -274,11 +271,6 @@ is made, placed, named or looked for. Here stand the entries of the
 root that carry a rule.
 
 ```
-SECURITY.md                # the security policy — the principal's
-                           # own text, no render (POS.1920)
-CODE_OF_CONDUCT.md         # the code of conduct — the Contributor
-                           # Covenant 3.0 word for word, no render
-                           # (POS.1920)
 tmp/                       # the engine's working folder: packets,
                            # envelopes and profiles of runs on
                            # another engine (tmp/research/<run>/),
@@ -313,23 +305,6 @@ outside the forge's scripts, and what git leaves standing is settled
 in the step of a conflict, which is the save skill's
 (`.claude/skills/save/SKILL.md`), read whenever a rebase or a merge
 stands in conflict.
-
-**Portability.** The forge runs beyond Windows; `scripts/` is the only
-platform-bound layer and is written to run unchanged on Linux and macOS;
-the tests run in CI at every push (POS.1960, `/test`; the matrix:
-`.github/workflows/tests.yml`) and how a run ended is read after
-every push and by the map (POS.2070), the conversions tested for their
-failure without the
-tool alone and the per-prompt hook a writing rule until a run says
-otherwise: Python 3.8 or newer, run as `python scripts/<name>.py`
-(`python` on PATH is the one prerequisite of the scripts; a system that
-has only `python3` gives it that name), with nothing Windows-only —
-paths composed with `pathlib`, external tools (`git`, `markitdown`,
-`pandoc`, `claude`) resolved from PATH, usage examples in the scripts'
-help free of Windows-specific paths and invocations (POS.0830). Each
-script carries its help in its module docstring; what several scripts
-share lives in a module beside them (`forge_repos.py`, `forge_tools.py`,
-`forge_docs.py`, `docs_map.py`, `forge_check.py`), never twice.
 
 Whatever makes a derived file or migrates a project, `/release`,
 `/publish`, `/document` and `/migrate`, runs on `main` only, refuses a
@@ -460,16 +435,13 @@ a line, is `.claude/reference/commands.md`, read when a command is
 looked for.
 
 ## The system's own project
-`projects/forge/` is Forge of Thought itself run through its own
-process, a repository of its own beside the engine, public under the
-same account, cloned beside it by whoever develops the engine and
-needed by no user (POS.1980): its brief, intent (design positions
-POS, rejected directions REJ) with its threads (THR), decisions and
-ledger; its README and release notes are the engine's, renders per
-Document chain, Renders from `projects/forge/recipes/`, whose root
-renders land in the engine root by their `output:`, so a release of
-the engine lands in two commits. A process change is complete only
-once that intent is updated and the README re-rendered.
+What holds only while the forge itself is developed, the portability
+of its scripts, the files of its public repository and its own
+project, `projects/forge/`, is `.claude/reference/development.md`,
+read before a script, a test, a skill, an agent or a template of the
+engine is changed and when the forge's own project is worked. A
+process change is complete only
+once the intent of that project is updated and the README re-rendered.
 
 ## Templates
 Use `templates/*` as canonical skeletons for every new project. A
