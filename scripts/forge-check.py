@@ -345,7 +345,7 @@ class Light:
             if outside:
                 self.add("medium", f"The work file `{self.rel(wf)}` cites {', '.join(outside)}, which its specification's Inputs do not name",
                          [self.where(wf, cited[i]) for i in outside[:6]],
-                         "POS.1520 of the forge intent (the file has moved past the way and the why); CLAUDE.md, Document kinds (work)",
+                         "POS.1520 of the forge intent (the file has moved past the way and the why); .claude/reference/document-kinds.md (work)",
                          f"name the items among the Inputs of `{self.rel(spec)}` at its next write, or cut the citation from the file")
         # the thread files
         tkeys = fc.template_keys("thread")
