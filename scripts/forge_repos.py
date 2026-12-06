@@ -9,8 +9,9 @@ issues and the unanswered discussions through gh, or the one line
 saying why it could not read; POS.1970), how what GitHub ran on a
 commit ended (`github_ci`: passing, failing with what failed,
 running, or none; POS.2070), the address of a repository on GitHub
-read from its origin (`github_origin`) and the two requests to GitHub
-through gh (`gh_graphql`, `gh_rest`), the files of the
+read from its origin (`github_origin`) and the three requests to
+GitHub through gh (`gh_graphql`, `gh_rest`, `gh_rest_send`), the
+files of the
 global git configuration as git reads them (`global_config_files`),
 the registration of the merge driver ours on the machine
 (`registration_state`; SOL.0740) and coloured output. Not a command.
@@ -184,6 +185,21 @@ def remote_state(path):
     return "up to date"
 
 
+def fetch_tags(path):
+    """Fetch every tag of the origin into `path`: (new tags, git's
+    reason or None). git's own following of tags brings a tag only with
+    the commits a fetch downloads, so a tag made at the origin on a
+    commit the clone already has, a release tagged on GitHub, never
+    arrives without it. An existing tag is never moved or deleted: one
+    that points elsewhere at the origin is refused by git and its
+    reason returned. Used by forge-pull."""
+    before = set(git_out(["tag", "-l"], path).split())
+    fetched = git(["fetch", "--tags", "origin"], path)
+    after = set(git_out(["tag", "-l"], path).split())
+    reason = None if fetched.returncode == 0 else _first_line(fetched.stdout)
+    return sorted(after - before), reason
+
+
 def main_state(path):
     """The branch of `path` against the origin's main after a fetch of
     it, for a repository that is on another branch: 'ahead N, behind M',
@@ -290,6 +306,32 @@ def gh_rest(path, cwd):
         return r.stdout, None
     lines = ((r.stderr or "") + "\n" + (r.stdout or "")).splitlines()
     return None, next((l.strip() for l in lines if l.strip()), "gh failed")
+
+
+def gh_rest_send(path, payload, cwd):
+    """One write to GitHub's REST API through gh, a POST, as (answer,
+    said) in the way of `gh_graphql`: the payload is handed to gh on
+    standard input as JSON, so that no text meets the command line;
+    `answer` is what gh printed, parsed, or None; `said` is None where
+    gh ended well and otherwise why it did not, in its own first line.
+    For what GraphQL cannot write, a release; used by forge-github
+    alone."""
+    import json
+    gh = shutil.which("gh")
+    if not gh:
+        return None, "gh not on PATH"
+    r = subprocess.run([gh, "api", path, "--method", "POST", "--input", "-"],
+                       input=json.dumps(payload),
+                       cwd=str(cwd), text=True, encoding="utf-8", errors="replace",
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        answer = json.loads(r.stdout)
+    except ValueError:
+        answer = None
+    if r.returncode == 0:
+        return answer, None
+    lines = ((r.stderr or "") + "\n" + (r.stdout or "")).splitlines()
+    return answer, next((l.strip() for l in lines if l.strip()), "gh failed")
 
 
 # How GitHub's state of what it ran on a commit is said (POS.2070).

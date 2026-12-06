@@ -6,9 +6,15 @@ is what the header promises: the shape of what is read, every page of
 the comments, a refusal instead of a cut text, a file never
 overwritten, and one comment posted, or none on a dry run. The
 refusal on an origin that is not GitHub is run as the forge runs the
-script, on the fixture's throwaway repository.
+script, on the fixture's throwaway repository. A release is tested
+the same way: the two requests through gh (forge_repos.gh_rest,
+gh_rest_send) and the three readings of git are functions of the
+test, the release notes a file in a temporary directory; what the
+log and the origin's tags give is read once on the fixture's
+repository. The joining of lines is tested on texts.
 """
 import datetime
+import json
 
 import pytest
 
@@ -204,7 +210,8 @@ def test_a_reply_is_one_comment_with_the_text_of_the_file(script, tmp_path, caps
     text.write_bytes("﻿Thank you.\r\nIt is fixed.\r\n".encode("utf-8"))
     assert script.main(["reply", number, "-F", str(text)]) == 0
     assert gh.words().count("mutation") == 1
-    assert gh.calls[-1] == ("mutation", {"id": node, "body": "Thank you.\nIt is fixed."})
+    # one paragraph wrapped over two lines goes out as one line
+    assert gh.calls[-1] == ("mutation", {"id": node, "body": "Thank you. It is fixed."})
     assert capsys.readouterr().out.rstrip().endswith(url)
 
 
@@ -244,3 +251,291 @@ def test_the_address_of_github_is_read_from_the_origin(repo, git_env, monkeypatc
                     "https://github.com/acme/widgets"):
         git(["remote", "set-url", "origin", address], repo, git_env)
         assert fr.github_origin(repo) == ("acme", "widgets", address)
+
+
+# --- the joining of lines -------------------------------------------------
+
+def test_the_lines_of_a_paragraph_and_of_a_list_item_are_joined(script):
+    text = "\n".join([
+        "A paragraph wrapped",
+        "over three",
+        "lines.",
+        "",
+        "- an item that runs",
+        "  over two lines",
+        "- a second item",
+        "  1. a numbered one inside,",
+        "     wrapped too",
+        "",
+        "  a paragraph of the list,",
+        "  wrapped",
+        "",
+        "> a quoted thought",
+        "> that goes on",
+        "and ends lazily",
+    ])
+    assert script.joined(text) == "\n".join([
+        "A paragraph wrapped over three lines.",
+        "",
+        "- an item that runs over two lines",
+        "- a second item",
+        "  1. a numbered one inside, wrapped too",
+        "",
+        "  a paragraph of the list, wrapped",
+        "",
+        "> a quoted thought that goes on and ends lazily",
+    ])
+
+
+def test_what_is_not_prose_stays_as_it_stands(script):
+    text = "\n".join([
+        "## A heading",
+        "under it a line",
+        "and one more",
+        "",
+        "| a | b |",
+        "|---|---|",
+        "| 1 | 2 |",
+        "",
+        "```",
+        "python scripts/x.py",
+        "  --flag",
+        "```",
+        "",
+        "    code by indentation",
+        "    its second line",
+        "",
+        "A line with a hard break  ",
+        "and the next one",
+        "wrapped.",
+        "",
+        "Title",
+        "---",
+        "> - a list",
+        "> - in a quote",
+    ])
+    assert script.joined(text) == "\n".join([
+        "## A heading",
+        "under it a line and one more",
+        "",
+        "| a | b |",
+        "|---|---|",
+        "| 1 | 2 |",
+        "",
+        "```",
+        "python scripts/x.py",
+        "  --flag",
+        "```",
+        "",
+        "    code by indentation",
+        "    its second line",
+        "",
+        "A line with a hard break  ",
+        "and the next one wrapped.",
+        "",
+        "Title",
+        "---",
+        "> - a list",
+        "> - in a quote",
+    ])
+
+
+def test_a_text_that_is_not_wrapped_comes_out_unchanged(script):
+    text = "One line.\n\nAnother.\n\n- a\n- b"
+    assert script.joined(text) == text
+
+
+# --- a release ------------------------------------------------------------
+
+NOTES = """---
+render: release-notes
+---
+
+# Widgets - Release Notes
+
+One section per release.
+
+## 2.3 - 2026-12-05
+
+### Added
+- A thing that is new and whose line
+  is wrapped. For you: nothing
+  to do.
+
+## 2.2 - 2026-12-04
+
+### Fixed
+- A thing mended.
+
+## 2.1 - 2026-12-01
+
+### Changed
+- An older thing.
+
+## 2.0 - 2026-11-20
+
+### Added
+- The major.
+"""
+
+BODY_23 = "\n".join([
+    "## 2.3 - 2026-12-05",
+    "",
+    "### Added",
+    "- A thing that is new and whose line is wrapped. For you: nothing to do.",
+    "",
+    "## 2.2 - 2026-12-04",
+    "",
+    "### Fixed",
+    "- A thing mended.",
+])
+
+SHA = "0b830da" + "0" * 33
+
+
+class Releases:
+    """What stands in for GitHub's releases: `existing` is what the
+    reading of the tag's release answers, the 404 of gh where the tag
+    has none; `made` is what the POST answers; every call is kept."""
+
+    NONE = (None, "gh: Not Found (HTTP 404)")
+
+    def __init__(self, existing=NONE, made=None):
+        self.existing = existing
+        self.made = made if made is not None else (
+            {"html_url": "https://github.com/acme/widgets/releases/tag/v2.3",
+             "discussion_url": "https://github.com/acme/widgets/discussions/30"}, None)
+        self.read, self.sent = [], []
+
+    def get(self, path, cwd):
+        self.read.append(path)
+        return self.existing
+
+    def send(self, path, payload, cwd):
+        self.sent.append((path, payload))
+        return self.made
+
+
+@pytest.fixture
+def releasing(script, monkeypatch, tmp_path):
+    """The script with a repository of the test: the release notes
+    above in a temporary root, the log holding the releases 2.0, 2.1
+    and 2.3, the origin holding the tags named; returns a function
+    that puts a `Releases` in place of gh and returns it."""
+    (tmp_path / "RELEASE-NOTES.md").write_text(NOTES, encoding="utf-8")
+    monkeypatch.setattr(script.fr, "ENGINE_ROOT", tmp_path)
+    log = {(2, 0): "the major", (2, 1): "an older thing", (2, 3): "a thing that is new"}
+    monkeypatch.setattr(script, "released", lambda root: dict(log))
+    monkeypatch.setattr(script, "commit_of", lambda ref, root: SHA)
+
+    def put(tags=("v2.3",), log_too=None, **kw):
+        if log_too:
+            log.update(log_too)
+        monkeypatch.setattr(script, "tag_on_origin", lambda tag, root: tag in tags)
+        fake = Releases(**kw)
+        monkeypatch.setattr(script.fr, "gh_rest", fake.get)
+        monkeypatch.setattr(script.fr, "gh_rest_send", fake.send)
+        return fake
+
+    return put
+
+
+def test_a_release_takes_its_title_from_the_log_and_its_text_from_the_notes(script, releasing, capsys):
+    gh = releasing()
+    assert script.main(["release", "v2.3", "--announce"]) == 0
+    assert gh.read == ["repos/acme/widgets/releases/tags/v2.3"]
+    # 2.2 has no release commit, so its section goes out with 2.3; 2.1 was released
+    assert gh.sent == [("repos/acme/widgets/releases", {
+        "tag_name": "v2.3", "name": "v2.3 - a thing that is new", "body": BODY_23,
+        "make_latest": "true", "discussion_category_name": "Announcements"})]
+    out = capsys.readouterr().out
+    assert 'released v2.3 of acme/widgets, "v2.3 - a thing that is new", announced in Announcements:' in out
+    assert out.rstrip().endswith("https://github.com/acme/widgets/releases/tag/v2.3\n"
+                                 "https://github.com/acme/widgets/discussions/30")
+
+
+def test_a_dry_run_makes_no_release(script, releasing, capsys):
+    gh = releasing()
+    assert script.main(["release", "v2.3", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert gh.sent == []
+    assert out.startswith('would release v2.3 of acme/widgets, "v2.3 - a thing that is new":\n\n')
+    assert out.rstrip().endswith(BODY_23)
+
+
+def test_a_summary_opens_the_release_above_the_notes(script, releasing, tmp_path, capsys):
+    gh = releasing()
+    summary = tmp_path / "summary.md"
+    summary.write_text("This release brings\na new thing.\n\nNothing to do.\n", encoding="utf-8")
+    assert script.main(["release", "v2.3", "-F", str(summary)]) == 0
+    assert gh.sent[0][1]["body"] == "This release brings a new thing.\n\nNothing to do.\n\n" + BODY_23
+    empty = tmp_path / "empty.md"
+    empty.write_text("\n", encoding="utf-8")
+    assert script.main(["release", "v2.3", "-F", str(empty)]) == 1
+    assert "is empty: nothing to post" in capsys.readouterr().out
+    assert len(gh.sent) == 1
+
+
+def test_a_release_made_up_late_names_its_commit_and_is_not_the_latest(script, releasing, capsys):
+    gh = releasing(tags=())
+    assert script.main(["release", "v2.1", "--target", "0b830da", "--title", "v2.1 - late"]) == 0
+    path, payload = gh.sent[0]
+    assert payload == {"tag_name": "v2.1", "name": "v2.1 - late", "make_latest": "false",
+                       "target_commitish": SHA,
+                       "body": "## 2.1 - 2026-12-01\n\n### Changed\n- An older thing."}
+    assert "the tag made at 0b830da, not the latest:" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv, tags, said", [
+    (["release", "2.3"], ("v2.3",), "is no tag of a release"),
+    (["release", "v2.3"], (), "the origin has no tag v2.3"),
+    (["release", "v2.3", "--target", "0b830da"], ("v2.3",), "has the tag v2.3 already"),
+    (["release", "v2.2"], ("v2.2",), "no commit `release 2.2: ...`"),
+    (["release", "v2.4", "--title", "v2.4 - x"], ("v2.4",), "has no section 2.4"),
+])
+def test_a_release_that_cannot_be_made_is_refused_before_github_is_asked(
+        script, releasing, capsys, argv, tags, said):
+    gh = releasing(tags=tags)
+    assert script.main(argv) == 1
+    assert said in capsys.readouterr().out
+    assert gh.read == [] and gh.sent == []
+
+
+def test_a_tag_that_has_a_release_is_refused(script, releasing, capsys):
+    there = json.dumps({"html_url": "https://github.com/acme/widgets/releases/tag/v2.3"})
+    gh = releasing(existing=(there, None))
+    assert script.main(["release", "v2.3"]) == 1
+    assert "v2.3 has a release already: https://github.com/acme/widgets/releases/tag/v2.3" \
+        in capsys.readouterr().out
+    assert gh.sent == []
+
+
+def test_what_gh_could_not_read_or_make_of_a_release_is_said(script, releasing, capsys):
+    gh = releasing(existing=(None, "gh: To get started with GitHub CLI, please run:  gh auth login"))
+    assert script.main(["release", "v2.3"]) == 1
+    assert "gh auth login" in capsys.readouterr().out and gh.sent == []
+    releasing(made=({"message": "Validation Failed"}, "gh: Validation Failed (HTTP 422)"))
+    assert script.main(["release", "v2.3"]) == 1
+    assert "the release was not made: gh: Validation Failed (HTTP 422)" in capsys.readouterr().out
+    releasing(made=({"html_url": "https://github.com/acme/widgets/releases/tag/v2.3"}, None))
+    assert script.main(["release", "v2.3", "--announce"]) == 0
+    assert "no address of an announcement came back" in capsys.readouterr().out
+
+
+def test_the_log_and_the_tags_of_the_origin_are_read_from_git(load_script, repo, git_env, monkeypatch):
+    module = load_script("forge-github")
+    for name, value in git_env.items():
+        monkeypatch.setenv(name, value)
+    for subject in ("release 1.2: the first thing", "mend a word", "release 1.10: the tenth, later"):
+        git(["commit", "-q", "--allow-empty", "-m", subject], repo, git_env)
+    assert module.released(repo) == {(1, 2): "the first thing", (1, 10): "the tenth, later"}
+    assert module.tag_on_origin("v1.10", repo) is False
+    git(["tag", "v1.10"], repo, git_env)
+    git(["push", "-q", "origin", "v1.10"], repo, git_env)
+    assert module.tag_on_origin("v1.10", repo) is True
+    assert module.commit_of("v1.10", repo) == git(["rev-parse", "HEAD"], repo, git_env)
+    with pytest.raises(module.Refusal):
+        module.commit_of("no-such-thing", repo)
+    git(["remote", "set-url", "origin", str(repo.parent / "gone.git")], repo, git_env)
+    with pytest.raises(module.Refusal, match="could not be asked"):
+        module.tag_on_origin("v1.10", repo)

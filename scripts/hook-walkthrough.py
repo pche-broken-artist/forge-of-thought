@@ -17,7 +17,7 @@ WHAT IT DOES
     holds the full shape. Then five lines of conduct: use the forge's
     scripts, found through their index, .claude/reference/scripts.md,
     read once in a conversation before anything else is done
-    (POS.2100); run the
+    (POS.2100), and git through the Bash tool alone; run the
     forge's skill at once wherever one covers what is asked; explain
     and ask before running a command of one's own; change nothing that
     was not agreed and approved; and that every question asking the
@@ -47,7 +47,8 @@ LINES = [
     "what each is for are listed in .claude/reference/scripts.md: if that page is not in this "
     "conversation yet, read it now, before you do anything else; the whole header of one: "
     "`python scripts/forge-scripts.py <name>`. "
-    "git: read directly, every write through scripts/forge-*.py (the hook denies the rest).",
+    "git: through the Bash tool alone, never PowerShell; read directly, every write through "
+    "scripts/forge-*.py (the hook denies the rest).",
     "Skills: where the forge has a skill for what is asked or for what you are about to do, "
     "run the skill at once, never its work by hand.",
     "Own commands: before running anything of your own that is not plain reading, say what it does "

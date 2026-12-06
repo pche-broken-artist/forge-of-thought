@@ -1,5 +1,5 @@
 ---
-description: Release one repository from main — its tests, its checks with walkthrough, the documentation, README and release notes, then /save with the release message and the tag at an approved major; --auto runs through and stops only at a serious thing
+description: Release one repository from main — its tests, its checks with walkthrough, the documentation, README and release notes, then /save with the release message and the tag of the version, and for the engine its release on GitHub; --auto asks at the start, stops once before the save and only at a serious thing besides
 argument-hint: '[project-slug] [-m "message"] [--tag name] [--auto]'
 ---
 
@@ -7,24 +7,31 @@ Release one repository from `main` (POS.1100): the checks POS.1140
 composes, settled by walkthrough (POS.0570), the documentation, the
 README and the release notes regenerated from the settled sources
 under the principal's eyes (POS.0810, POS.1000), and then `/save`
-(`.claude/skills/save/SKILL.md`) with the release message and, at an
-approved major, the tag. The repository is named by its slug, `forge`
+(`.claude/skills/save/SKILL.md`) with the release message and the
+tag of the version, and for the engine its release on GitHub. The
+repository is named by its slug, `forge`
 meaning the whole, the engine and the forge's own project cloned
 beside it, saved as two commits (POS.1980); without a slug, ask which
 repository — a release is always one repository, never a sweep. The
 order is the position's:
-checks, documentation, README and release notes, state render, save;
-the README reads the documentation's index, so the documentation
+checks, documentation, README and release notes, state render, save,
+the release on GitHub; the README reads the documentation's index, so the documentation
 comes first.
 
 `--auto` runs the whole release through (POS.1100): the checks and their
-agents, the documentation, the renders and the save with the drafted
-message, no step put to the principal but the one question of the
-documentation (step 4) and the one proposition before the save (step 6),
-the model and the size of every run of agents said as information. It
-stops only where a thing is serious, as each step below says, and always
-at the tag of a major. Nothing is parked on the principal's behalf: what
-`--auto` cannot settle stays open, and the release waits for his word.
+agents, the documentation, the renders, the save with the drafted
+message and the tag, and the release on GitHub. What can be asked at
+the start is asked there, before anything runs, in one message: whether
+the documentation runs (step 4) and, where the intent's version is an
+integer, that the release is a major, with what POS.0300 of the forge
+intent asks a major to pass where the forge is released (step 6). Then
+no step is put to the principal but the one proposition before the save
+(step 6); after his word the release runs to its end alone, the tag, the
+push, the wait for the run on GitHub and the release there (step 7). The
+model and the size of every run of agents are said as information. It
+stops only where a thing is serious, as each step below says. Nothing is
+parked on the principal's behalf: what `--auto` cannot settle stays
+open, and the release waits for his word.
 
 1. Determine the state from `python scripts/forge-status.py --remote`
    (the forge reads state by its script). A
@@ -94,8 +101,8 @@ at the tag of a major. Nothing is parked on the principal's behalf: what
    the release carries current pages and the README reads the
    current index; on his no, or silence, run nothing. A release by
    hand never regenerates the documentation on its own (POS.1450);
-   with `--auto` the release asks once, before anything runs, whether
-   the documentation runs, the default yes, and on yes runs it as a
+   with `--auto` the release asks at its start, before anything runs,
+   whether the documentation runs, the default yes, and on yes runs it as a
    part of the release, the models and the number of pages said
    before the writers are launched.
 5. Only once the findings are settled and the documentation stands,
@@ -124,7 +131,11 @@ at the tag of a major. Nothing is parked on the principal's behalf: what
    the regenerated files is not ruled on here but carried into the one
    proposition before the save (step 6); the one stop here is a hit of
    the scan (`/render` step 6) that the released version did not already
-   carry. A hit the released version carried stands as before.
+   carry. A hit the released version carried stands as before. What the
+   released version carried is read by `python scripts/docs-check.py
+   --file <render> --since <ref>`, the ref the tag of the last release,
+   or, where that tag is missing from the clone, the commit of the last
+   release by its subject (`git log --grep="^release " -1`).
 6. Then run `/save --quick` for this repository through its own
    definition (`.claude/skills/save/SKILL.md`): without the `light`
    check, which step 2 ran already and which nothing made since reads,
@@ -135,18 +146,34 @@ at the tag of a major. Nothing is parked on the principal's behalf: what
    and the rows of its archive where the span reaches before the log,
    the primary record (POS.0310), unless `-m` was supplied; for a
    library, whose history is git, the version is omitted and the
-   subject says what changed — and, when the
-   intent's version is an integer (an approved major), the tag
-   `v<major>`, proposed and taken on the principal's word (a rule of the
-   procedure, not a gate in the script). Before proposing the tag of a
-   major of the forge intent, name what POS.0300 of that intent asks a
-   major to pass — a reminder on the principal's word, never a gate. Any
-   other tag is his request, as `/save` has it. With `--auto` the
-   release stops here once: one proposition carrying what it fixed on
-   its own (step 2), one line each, what materially changed in the
-   regenerated files (step 5) and the drafted message; the push on the
-   principal's word (POS.1100, CHL.0700); the tag of a major is never
-   taken by `--auto`: the release stops before it and asks.
+   subject says what changed — and the tag `v<intent version>`, at
+   every release and a major alike, which is told by its zero after the
+   dot (`v8.0`); a library, without a version, has none (a rule of the
+   procedure, not a gate in the script). Before the release of a major
+   of the forge intent, name what POS.0300 of that intent asks a major
+   to pass — a reminder on the principal's word, never a gate. Any other
+   tag is his request, as `/save` has it. Where the engine is released,
+   the same proposition carries the summary of the release on GitHub
+   (step 7), drafted by Claude in a few sentences of plain speech for
+   the people who use the forge: what the release brings them and what
+   they have to do, if anything. With `--auto` the release stops here
+   once: one proposition carrying what it fixed on its own (step 2), one
+   line each, what materially changed in the regenerated files (step 5),
+   the drafted message, the tag and the summary; the push and all after
+   it on the principal's word (POS.1100, CHL.0700).
+7. Where the engine is released, its release on GitHub, a matter of the
+   forge's development (`.claude/reference/development.md`): once the
+   save has pushed and the run GitHub started on the pushed commit has
+   passed (`python scripts/forge-ci.py forge --wait`), the summary is
+   written to `tmp/release-summary-<version>.md` and `python
+   scripts/forge-github.py release v<version> -F
+   tmp/release-summary-<version>.md --announce` makes the release, its
+   body the summary and the sections of `RELEASE-NOTES.md` since the
+   last release, and its announcement in the Discussions; the two
+   addresses it prints are reported. A failed run on GitHub stops the
+   release before this step and is said as the script printed it; the
+   release on GitHub is made on the principal's word once the run is
+   mended. A project's release has no release on GitHub.
 
 The check is advisory (POS.0430): the principal may order the release
 at any moment regardless of findings, and the findings he has not

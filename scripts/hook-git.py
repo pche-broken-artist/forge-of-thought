@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-hook-git.py - PreToolUse hook of the engine on the Bash tool: the wall
-between reading git and writing it (POS.0550, POS.1200, SOL.0520).
+hook-git.py - PreToolUse hook of the engine on the Bash and the
+PowerShell tool: the wall between reading git and writing it, and git
+kept to the Bash tool (POS.0550, POS.1200, SOL.0520).
 
 SYNOPSIS
     python scripts/hook-git.py            # as a hook: the tool's JSON on stdin
@@ -10,10 +11,15 @@ SYNOPSIS
 WHAT IT DOES
     Writes: nothing.
 
-    Claude Code runs this script before every Bash command Claude
-    sends (configured in .claude/settings.json; the PowerShell tool
-    stays closed to git whole by a deny rule, so that there is one
-    parser and one door). The script reads the command from the
+    Claude Code runs this script before every Bash and every
+    PowerShell command Claude sends (configured in
+    .claude/settings.json). git runs through the Bash tool alone, so
+    that there is one parser and one door: a PowerShell command in
+    which any part calls git is denied whatever the verb, the reason
+    saying that git runs through the Bash tool, so that the next try
+    goes there and not round again. The Bash tool is the one the forge
+    has on every platform, Git Bash on Windows. For a Bash command the
+    script reads the command from the
     hook's JSON on stdin, splits it at the shell's separators, and
     judges every part that calls git:
       - a reading verb (status, log, diff, show, fetch, ...) with
@@ -61,6 +67,8 @@ import shlex
 import sys
 
 DOOR = "the scripts in scripts/ are the only door to a write of git (CLAUDE.md, Persistence; POS.1200)"
+BASH_ONLY = ("git runs through the Bash tool alone, where this hook reads it: send the same command"
+             " to the Bash tool (a write of git still goes through the scripts in scripts/)")
 
 # the script of the forge that does what the denied verb would do
 INSTEAD = {
@@ -191,7 +199,10 @@ def mentions_git_inside(token):
 WRAPPERS = {"sh", "bash", "zsh", "dash", "ksh", "fish", "eval", "exec", "xargs", "env", "nohup",
             "timeout", "command", "builtin", "nice", "ionice", "time", "sudo", "doas", "watch",
             "setsid", "flock", "stdbuf", "noglob", "busybox", "find", "pwsh", "powershell",
-            "cmd", "script"}
+            "cmd", "script",
+            # PowerShell's own ways to run what they are given
+            "iex", "invoke-expression", "start-process", "saps", "start", "invoke-command",
+            "icm", "start-job", "sajb"}
 # interpreters run what they are given only with inline code; a script of the forge
 # given a message that names git is text (THR.0400, the refusal of 2026-09-26)
 INTERPRETERS = {"python", "python3", "perl", "ruby", "node"}
@@ -441,6 +452,22 @@ def judge(command):
     return None, ""
 
 
+def judge_powershell(command):
+    """(verdict, reason) for a PowerShell command: deny where any part
+    calls git, whatever the verb, since git runs through the Bash tool
+    alone; None otherwise, the rest left to the harness."""
+    verdict, _ = judge(command)
+    if verdict is None:
+        # a reading git beside another command is left to the harness in
+        # Bash; here any part that calls git is enough
+        parts = split_parts(command) or []
+        if not any(part and is_git(next((t for t in part
+                                         if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)), ""))
+                   for part in parts):
+            return None, ""
+    return "deny", BASH_ONLY
+
+
 def main(argv):
     data = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     if "--judge" in argv:
@@ -451,10 +478,11 @@ def main(argv):
         hook = json.loads(data) if data.strip() else {}
     except json.JSONDecodeError:
         return 0
-    if hook.get("tool_name") != "Bash":
+    tool = hook.get("tool_name")
+    if tool not in ("Bash", "PowerShell"):
         return 0
     command = (hook.get("tool_input") or {}).get("command") or ""
-    verdict, reason = judge(command)
+    verdict, reason = (judge if tool == "Bash" else judge_powershell)(command)
     if verdict is None:
         return 0
     print(json.dumps({"hookSpecificOutput": {

@@ -102,6 +102,44 @@ def test_judge(load_script, command, expected):
     assert verdict == expected, reason
 
 
+@pytest.mark.parametrize("command,expected", [
+    ("git status", "deny"),                         # even a reading git: the Bash tool is its one door
+    ("git log --oneline | Select-Object -First 5", "deny"),
+    ("Get-ChildItem; git push", "deny"),
+    ("iex \"git push origin main\"", "deny"),
+    ("Invoke-Expression 'git commit -m x'", "deny"),
+    ("Start-Process git -ArgumentList push", "deny"),
+    ("python scripts/forge-save.py forge -m \"git notes\"", None),   # a message that names git is text
+    ("Get-ChildItem tmp", None),
+])
+def test_powershell_never_runs_git(load_script, command, expected):
+    hook = load_script("hook-git")
+    verdict, reason = hook.judge_powershell(command)
+    assert verdict == expected, reason
+    if verdict:
+        assert "the Bash tool" in reason
+
+
+@pytest.mark.parametrize("tool,verdict", [("PowerShell", "deny"), ("Bash", "allow"), ("Read", None)])
+def test_the_hook_answers_by_the_tool(engine_root, tool, verdict):
+    hook = json.dumps({"tool_name": tool, "tool_input": {"command": "git status"}})
+    r = subprocess.run([sys.executable, str(engine_root / "scripts" / "hook-git.py")],
+                       input=hook.encode("utf-8"), capture_output=True)
+    assert r.returncode == 0, r.stderr
+    out = r.stdout.decode("utf-8").strip()
+    if verdict is None:
+        assert out == ""
+    else:
+        assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == verdict
+
+
+def test_the_settings_hang_the_hook_on_both_shells(engine_root):
+    settings = json.loads((engine_root / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    matchers = [h["matcher"] for h in settings["hooks"]["PreToolUse"]
+                if any("hook-git.py" in " ".join(x.get("args", [])) for x in h["hooks"])]
+    assert matchers == ["Bash|PowerShell"]
+
+
 def test_a_command_outside_the_systems_encoding_is_judged(engine_root):
     # The bytes of "ň" in UTF-8 cannot be decoded in cp1250, the code
     # page of a Czech Windows: read as text, the hook failed and the

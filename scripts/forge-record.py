@@ -6,10 +6,12 @@ nowhere else.
 
 SYNOPSIS
     python scripts/forge-record.py history <project> <document>
-        --subject <subject> --kind <kind> [--reason <text>]
-        [--action <text>] [--was <text>] [--instance <path>] [--dry-run]
+        --subject <subject> --kind <kind> [--reason <text> | --reason-file <path>]
+        [--action <text>] [--was <text> | --was-file <path>]
+        [--instance <path>] [--dry-run]
     python scripts/forge-record.py decision <project>
-        --title <line> --decision <text> --reason <text>
+        --title <line> (--decision <text> | --decision-file <path>)
+        (--reason <text> | --reason-file <path>)
         [--verdict "<ID> rejected"]... [--instance <path>] [--dry-run]
 
 WHAT IT DOES
@@ -60,6 +62,14 @@ WHAT IT DOES
     After the write the script reads the last record back with
     forge_docs.records and refuses if it is not the one it wrote.
 
+    A long text is given in a file rather than in the command:
+    `--was-file`, `--reason-file` and `--decision-file` read the field
+    from a file in the engine's tmp/, the lines of a paragraph joined
+    by a space and the paragraphs of `Was` divided by `<br>`. A command
+    with a command inside it, `--was "$(cat file)"`, is put to the
+    principal by the harness at every record; the file is not. A field
+    given both ways is refused.
+
     --dry-run prints what would be written and writes nothing: the
     reflection before a write shows the records as this script will
     write them.
@@ -71,6 +81,7 @@ WHAT IT NEEDS
 EXAMPLES
     python scripts/forge-record.py history forge 10-intent.md --subject THR.0880 --kind created
     python scripts/forge-record.py history forge 10-intent.md --subject POS.1400 --kind changed --reason "the principal's word" --was "the old wording"
+    python scripts/forge-record.py history forge 10-intent.md --subject POS.1100 --kind changed --reason "the principal's word" --was-file tmp/was.txt
     python scripts/forge-record.py decision forge --title "A decision in one line" --decision "What was decided." --reason "Why." --verdict "FND.4680 rejected"
 """
 
@@ -208,6 +219,26 @@ def decision(args, root):
     return target, text
 
 
+def from_files(args):
+    """Each `--<field>-file` read into its field: the lines of a
+    paragraph joined by a space, the paragraphs of `Was` divided by
+    `<br>` as the record has them, of any other field by a space. A
+    long text goes through a file, so that the command carries no
+    command of its own (a `$(cat ...)` puts every record to the
+    principal, since the harness asks for a command inside a command)."""
+    for name in ("reason", "was", "decision"):
+        path = getattr(args, f"{name}_file", None)
+        if path is None:
+            continue
+        if getattr(args, name, None):
+            raise Refusal(f"--{name} and --{name}-file both given: one of them")
+        if not path.is_file():
+            raise Refusal(f"no file {path} for --{name}-file")
+        paragraphs = [" ".join(p.split()) for p in re.split(r"\n\s*\n", path.read_text(encoding="utf-8"))]
+        paragraphs = [p for p in paragraphs if p]
+        setattr(args, name, ("<br>" if name == "was" else " ").join(paragraphs))
+
+
 def main(argv=None):
     ft.utf8_console()
     p = ft.parser(__doc__, prog="forge-record.py")
@@ -220,12 +251,16 @@ def main(argv=None):
     h.add_argument("--reason")
     h.add_argument("--action")
     h.add_argument("--was")
+    h.add_argument("--was-file", type=Path, help="the Was read from a file, its paragraphs divided by <br>")
     d = sub.add_parser("decision", help="one DEC at the end of decisions.md")
     d.add_argument("project")
     d.add_argument("--title", required=True)
-    d.add_argument("--decision", required=True)
-    d.add_argument("--reason", required=True)
+    d.add_argument("--decision")
+    d.add_argument("--decision-file", type=Path, help="the Decision read from a file")
+    d.add_argument("--reason")
     d.add_argument("--verdict", action="append", default=[])
+    for s in (h, d):
+        s.add_argument("--reason-file", type=Path, help="the reason read from a file")
     for s in (h, d):
         s.add_argument("--instance", type=Path, default=fr.ENGINE_ROOT / "CLAUDE.local.md",
                        help="the instance file the author is read from (default: CLAUDE.local.md at the engine root)")
@@ -235,6 +270,7 @@ def main(argv=None):
     try:
         if not root.is_dir():
             raise Refusal(f"no project {fr.project_label(args.project)}")
+        from_files(args)
         target, text = (history if args.what == "history" else decision)(args, root)
     except Refusal as e:
         print(f"forge-record: {e}")

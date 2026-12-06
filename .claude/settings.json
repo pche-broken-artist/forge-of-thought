@@ -4,10 +4,13 @@
     "sessionUrl": false
   },
   "permissions": {
+    "allow": [
+      "Bash(python scripts/*)",
+      "PowerShell(python scripts/*)"
+    ],
     "deny": [
       "Read(~/.ssh/**)",
-      "Read(~/.aws/**)",
-      "PowerShell(git *)"
+      "Read(~/.aws/**)"
     ]
   },
   "hooks": {
@@ -26,13 +29,20 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "python",
             "args": [
               "${CLAUDE_PROJECT_DIR}/scripts/hook-git.py"
+            ]
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/hook-scripts.py"
             ]
           }
         ]

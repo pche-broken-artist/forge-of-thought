@@ -24,6 +24,31 @@ script carries its help in its module docstring; what several scripts
 share lives in a module beside them (`forge_repos.py`, `forge_tools.py`,
 `forge_docs.py`, `docs_map.py`, `forge_check.py`), never twice.
 
+## GitHub
+What calls `git` serves any remote and belongs to the framework; what
+calls `gh` serves GitHub alone and belongs here. The requests to
+GitHub go through `gh` from one module, `forge_repos.py` (`gh_graphql`,
+`gh_rest`, `gh_rest_send`), and are made by `forge-github.py` (the
+issues and discussions read and answered, the release of the engine),
+`forge-ci.py` and `forge-status.py` (how a run on GitHub ended, what
+waits there).
+
+Every release of the engine gets a release on GitHub, made by
+`/release` step 7 through `forge-github.py release`: its tag the
+release's, its body a summary written for the release and the
+sections of `RELEASE-NOTES.md` since the last release, and an
+announcement in the Discussions, category Announcements. Text posted
+to GitHub is not hard-wrapped, since GitHub keeps a line break of a
+paragraph: `forge-github.py` (`joined`) joins the lines of every
+paragraph it posts, and the rule lives there alone.
+
+Git runs through the Bash tool alone: `hook-git.py` hangs on the Bash
+and the PowerShell tool (`.claude/settings.json`) and refuses git in
+PowerShell, so that one shell is the same experience on every system.
+A developer on Windows may take the PowerShell tool away on their own
+machine, with `"deny": ["PowerShell"]` in `.claude/settings.local.json`;
+the shared settings never do.
+
 ## The files of the public repository
 ```
 SECURITY.md                # the security policy — the principal's

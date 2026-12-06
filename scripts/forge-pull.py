@@ -30,6 +30,12 @@ WHAT IT DOES
     pull and is no error. "Diverged" is said only of histories that
     diverged.
 
+    Of an origin reached it fetches every tag, since git brings a tag
+    by itself only with the commits a fetch downloads and a release
+    tagged on GitHub sits on a commit the clone already has. The new
+    tags are named; an existing tag is never moved, and one the origin
+    has elsewhere is said with git's reason and left.
+
     After a pull it prints where the repository moved from and to
     (before: <hash> <subject>, after: <hash> <subject>) and the
     subjects of the commits between, so that the releases crossed
@@ -85,6 +91,11 @@ def main(argv):
             fr.say(fr.label(name, state + " - nothing pulled"), "yellow")
             unreached.append(name)
             continue
+        new_tags, why = fr.fetch_tags(path)
+        if new_tags:
+            fr.say(fr.label(name, "tags fetched: " + ", ".join(new_tags)), "grey")
+        if why:
+            fr.say(fr.label(name, "tags not all fetched - " + why), "yellow")
         if state == "no upstream":
             fr.say(fr.label(name, "no upstream - the origin has no such branch; nothing to pull"), "grey")
             continue

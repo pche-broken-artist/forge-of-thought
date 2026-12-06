@@ -65,6 +65,45 @@ def test_action_comes_before_was(project, tmp_path, run_script):
     assert (last["reason"], last["action"], last["was"]) == ("r", "run /migrate", "old")
 
 
+def test_a_long_text_goes_through_a_file(project, tmp_path, run_script):
+    was = tmp_path / "was.txt"
+    was.write_text("**The old wording,** with `code` and \"quotes\" | kept;\nits second line.\n\n"
+                   "A second paragraph.\n", encoding="utf-8")
+    reason = tmp_path / "reason.txt"
+    reason.write_text("the principal's word,\nover two lines\n", encoding="utf-8")
+    r = record(run_script, project, instance(tmp_path), "--subject", "POS.0020", "--kind", "changed",
+               "--reason-file", reason, "--was-file", was)
+    assert r.returncode == 0, r.stdout + r.stderr
+    last = fd.records(project / "10-intent.history.md")[-1]
+    assert last["reason"] == "the principal's word, over two lines"
+    assert last["was"] == ("**The old wording,** with `code` and \"quotes\" | kept; its second line."
+                           "<br>A second paragraph.")
+
+
+def test_a_field_given_twice_or_a_missing_file_is_refused(project, tmp_path, run_script):
+    history = project / "10-intent.history.md"
+    before = history.read_bytes()
+    was = tmp_path / "was.txt"
+    was.write_text("old\n", encoding="utf-8")
+    inst = instance(tmp_path)
+    for args in (("--was", "old", "--was-file", was), ("--was-file", tmp_path / "none.txt")):
+        r = record(run_script, project, inst, "--subject", "POS.0020", "--kind", "changed", "--reason", "r", *args)
+        assert r.returncode == 1, r.stdout
+    assert history.read_bytes() == before
+
+
+def test_a_decision_from_files(project, tmp_path, run_script):
+    decision = tmp_path / "decision.txt"
+    decision.write_text("What was\ndecided.\n", encoding="utf-8")
+    reason = tmp_path / "reason.txt"
+    reason.write_text("Why it was.\n", encoding="utf-8")
+    r = run_script("forge-record", "decision", project, "--instance", instance(tmp_path),
+                   "--title", "One line", "--decision-file", decision, "--reason-file", reason)
+    assert r.returncode == 0, r.stdout + r.stderr
+    text = (project / "decisions.md").read_text(encoding="utf-8")
+    assert "- **Decision:** What was decided." in text and "- **Reason:** Why it was." in text
+
+
 def test_refusals_leave_the_file_untouched(project, tmp_path, run_script):
     history = project / "10-intent.history.md"
     before = history.read_bytes()

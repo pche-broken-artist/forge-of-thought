@@ -29,7 +29,7 @@ this file and carries no table of its own.
 | `/check [check] [slug]` | run a check on a project or on the engine; bare = the check roster |
 | `/test [pytest arguments]` | run the engine's tests; the sum back, a red test as pytest printed it |
 | `/save [slug] [-m "message"] [-F file] [--tag name] [--quick]` | save one repository, or every one with changes; `--quick` without the check |
-| `/release [slug] [-m "message"] [--tag name] [--auto]` | release one repository from `main`; `--auto` runs through and stops only at a serious thing |
+| `/release [slug] [-m "message"] [--tag name] [--auto]` | release one repository from `main`, tagged with its version, the engine's also on GitHub; `--auto` asks at the start, stops once before the save and otherwise only at a serious thing |
 | `/pull [slug]` | look at the remote and, clean and behind, pull one repository or every one with an origin |
 | `/github [number] [slug]` | take up what a visitor wrote on GitHub: bare = what waits, a number = that issue or discussion read, then registered, threaded and answered on the principal's word |
 | `/end` | end a session: what lives only in the conversation, what is unsaved, what a shutdown would lose |

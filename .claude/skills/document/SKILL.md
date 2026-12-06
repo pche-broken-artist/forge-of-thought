@@ -37,13 +37,17 @@ scripts read `docs/` without them, and the index lists the articles
    of the last documentation report that concern the map (the
    ledger's Findings, source `check-documentation`), so that the
    planner brings those entries to their owners' wording instead of
-   carrying them over. The planner reads the target on disk and
+   carrying them over, and the file it writes its report to,
+   `tmp/docs-tasks/reports/planner.md`, with the same report as its
+   answer. The planner reads the target on disk and
    writes the map. Its report gives the counts,
-   the Unowned list and what did not fit: keep them for step 7.
+   the Unowned list and what did not fit: step 7 reads them from the
+   file.
 2. **State.** Run `python scripts/docs-state.py <map> <docs-dir>
    --tasks tmp/docs-tasks` (the engine's gitignored `tmp/`): what it
-   computes and writes is its header's. Read its summary; the state
-   is the script's, never a judgement.
+   computes and writes is its header's. Read its summary, the count
+   of the writers by model among it; the state is the script's, never
+   a judgement.
 3. **Remove.** Delete the pages listed as `remove`. Say which.
 4. **Write the pages.** For every task file launch one agent
    `docs-writer` (Agent tool, type `docs-writer`) whose prompt names the
@@ -55,24 +59,27 @@ scripts read `docs/` without them, and the index lists the articles
    before the launch (CLAUDE.md, Working methods, Step by step). Up to
    twenty run at once; launch the rest as the first return. Every writer
    reads its inputs from disk and writes its page with the `inputs-hash`
-   its task gives it. Collect the reports: what the inputs did not
-   support goes to step 7.
+   its task gives it, and its report to the file the task names: what
+   the inputs did not support goes to step 7 from there.
 5. **Index.** Run `python scripts/docs-index.py <map> <docs-dir>`;
    what it derives is its header's.
-6. **Check.** Run `python scripts/docs-check.py <map> <docs-dir>`;
-   what it verifies is its header's. A page that fails is regenerated
-   once with the failure named in its task; a page that fails twice
-   is reported and left out of the documentation (deleted, its entry
-   marked `remove` in the map by hand, said aloud), never mended by
-   hand.
+6. **Check.** Run `python scripts/docs-check.py <map> <docs-dir>
+   --tasks tmp/docs-tasks`; what it verifies is its header's, and it
+   writes the failures of a page into that page's task. A page that
+   fails is regenerated once, its writer launched on that task as in
+   step 4, and the check run again; a page the script says failed
+   twice is reported and left out of the documentation (deleted, its
+   entry marked `remove` in the map by hand, said aloud), never
+   mended by hand.
 7. **Record and report.** Remake the owning project's ledger, `python
    scripts/forge-ledger.py <slug>`: its Renders table reads the index's
    provenance (`docs/README.md`, front-matter), nobody writes a row.
    Report: pages new, regenerated, kept and removed, and the check's
    result. Then file what the run could not place as the run's own
-   report (POS.1450): the Unowned list and what did not fit, from the
-   planner; what the writers left out, a claim the map asked for and no
-   input carried; every place where a writer wanted a reason and none is
+   report (POS.1450), read from the agents' reports by `python
+   scripts/docs-state.py --reports tmp/docs-tasks`: the Unowned list
+   and what did not fit, from the planner; what the writers left out,
+   a claim the map asked for and no input carried; every place where a writer wanted a reason and none is
    recorded. One finding per matter, in the shape the check contract
    gives a report (`.claude/skills/check-contract/SKILL.md`, Output),
    the Unowned and the disagreements of map and owner as medium, an

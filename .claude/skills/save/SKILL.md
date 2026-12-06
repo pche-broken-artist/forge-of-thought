@@ -59,8 +59,8 @@ the script's note in the report. Saves made directly from the shell,
    asks for a tag without naming it, propose `v<intent version>` of
    that repository's intent and take his word or his own name — any
    name git accepts (`pre-save-release-split` as readily as a
-   number). The one fixed name, `v<major>` at an approved major, is
-   `/release`'s rule; it runs this command with it (POS.1100).
+   number). The one fixed name, `v<intent version>` at every release,
+   is `/release`'s rule; it runs this command with it (POS.1100).
 4. Only then run `python scripts/forge-save.py $ARGUMENTS`, `--quick`
    left out, and report the
    outcome — the script itself prints the commit's file summary and

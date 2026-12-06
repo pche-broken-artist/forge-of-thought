@@ -6,11 +6,13 @@ from the content of its inputs, and prepare the writers' tasks.
 SYNOPSIS
     python scripts/docs-state.py <map> <docs-dir> --tasks <tmp-dir> [--date YYYY-MM-DD]
     python scripts/docs-state.py <map> --previous <path>   # the map as last committed, for the planner
+    python scripts/docs-state.py --reports <tmp-dir>      # what the agents of the run reported
 
 WHAT IT DOES
     Writes: the `- state:` lines of the map and the task files in
-    <tmp-dir>, every *.md there removed first; with --previous only
-    the file at <path>.
+    <tmp-dir>, every *.md there removed first, and of <tmp-dir>/reports/
+    every *.md but the planner's; with --previous only the file at
+    <path>; nothing with --reports.
 
     Reads the documentation map (`docs_map.py` is its reader) and, for
     every entry, hashes the entry's text (its `state` line excepted)
@@ -42,9 +44,21 @@ WHAT IT DOES
     <tmp-dir>: the engine root, the page's path, the date, the version
     the page is made for (the owning project's intent beside the map),
     the hash the page is to carry, the entry verbatim and the links
-    of the pages it links to, ready to copy. The task is a
-    `docs-writer` agent's whole prompt
-    (`.claude/skills/document/SKILL.md`, step 4).
+    of the pages it links to, ready to copy, and the file the writer
+    writes its report to, `<tmp-dir>/reports/<the task's name>`. The
+    task is a `docs-writer` agent's whole prompt
+    (`.claude/skills/document/SKILL.md`, step 4). The summary says how
+    many tasks are of a mirrored page and how many of a derived one,
+    the `made` of the entry, so that the models of the writers are
+    said before they are launched (POS.0930).
+
+    The agents' reports are files, so that the run's own report is
+    made from them and not from a session that may no longer hold
+    them: the planner writes `<tmp-dir>/reports/planner.md`, before
+    this script runs and therefore kept by it, every writer the file
+    its task names. With --reports <tmp-dir> the script prints them,
+    the planner's first and then the writers' by name, each under its
+    file name, and stops (`.claude/skills/document/SKILL.md`, step 7).
 
     An input the map names and the disk does not have, a file or a
     part, is reported and hashed as missing; the page is regenerated
@@ -68,6 +82,7 @@ NOTES
 EXAMPLES
     python scripts/docs-state.py projects/forge/docs-map.md docs --tasks tmp/docs-tasks
     python scripts/docs-state.py projects/<slug>/docs-map.md projects/<slug>/docs --tasks tmp/docs-tasks
+    python scripts/docs-state.py --reports tmp/docs-tasks
 """
 
 import datetime
@@ -152,12 +167,15 @@ def link_line(page, target, titles):
     return f"- [{titles[target]}]({posixpath.relpath(target, posixpath.dirname(page))})"
 
 
-def task_text(entry, root, docs_dir, date, version, digest, titles):
+def task_text(entry, root, docs_dir, date, version, digest, titles, report=None):
     rel = entry["path"][len("docs/"):]
     page = (docs_dir / rel).resolve()
     body = "\n".join(entry["lines"]).rstrip() + "\n"
     linked = docs_map.linked_paths(entry)
     tl = "\n".join(link_line(entry["path"], p, titles) for p in linked) or "- none"
+    close = (f"Write the page, then write your report, in a few lines, to `{report}`"
+             f" and give the same lines as your answer.\n" if report else
+             "Write the page, then report in a few lines.\n")
     return (
         f"Target root (input paths are relative to it): `{root}`.\n"
         f"Page to write: `{page}` (this is `{entry['path']}`; relative links are computed from that place).\n"
@@ -166,8 +184,30 @@ def task_text(entry, root, docs_dir, date, version, digest, titles):
         f"inputs-hash to carry in the front-matter, exactly: {digest}\n\n"
         f"Your entry from the map, verbatim:\n\n{body}\n"
         f"Links of the pages your entry links to, ready to copy, their paths computed from your page:\n\n{tl}\n\n"
-        f"Write the page, then report in a few lines.\n"
+        + close
     )
+
+
+REPORTS = "reports"          # the agents' reports, beside the tasks
+PLANNER_REPORT = "planner.md"
+
+
+def print_reports(tasks_dir):
+    """Every report the agents of a run wrote, the planner's first and
+    then the writers' by name, each under its file name; empty ones
+    left out."""
+    where = Path(tasks_dir) / REPORTS
+    files = sorted(where.glob("*.md"), key=lambda p: (p.name != PLANNER_REPORT, p.name))
+    shown = 0
+    for f in files:
+        text = f.read_text(encoding="utf-8", errors="replace").strip()
+        if not text:
+            continue
+        print(f"== {f.name}\n{text}\n")
+        shown += 1
+    if not shown:
+        print(f"no report in {where.as_posix()}")
+    return 0
 
 
 def previous_map(map_path, out):
@@ -200,13 +240,19 @@ def previous_map(map_path, out):
 def main(argv):
     ft.utf8_console()
     ap = ft.parser(__doc__)
-    ap.add_argument("map")
+    ap.add_argument("map", nargs="?")
     ap.add_argument("docs", nargs="?")
     ap.add_argument("--tasks", help="directory for the writers' task files")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--previous", metavar="PATH",
                     help="write the map as last committed to PATH and stop: the previous map of a run (SOL.0700)")
+    ap.add_argument("--reports", metavar="TASKS-DIR",
+                    help="print the reports the planner and the writers wrote beside the tasks, and stop")
     a = ap.parse_args(argv)
+    if a.reports:
+        return print_reports(a.reports)
+    if not a.map:
+        ap.error("a map, or --reports <tasks-dir>")
     map_path = Path(a.map)
     if a.previous:
         return previous_map(map_path, Path(a.previous))
@@ -223,6 +269,12 @@ def main(argv):
     tasks_dir.mkdir(parents=True, exist_ok=True)
     for old in tasks_dir.glob("*.md"):
         old.unlink()
+    reports_dir = tasks_dir / REPORTS
+    reports_dir.mkdir(exist_ok=True)
+    for old in reports_dir.glob("*.md"):
+        if old.name != PLANNER_REPORT:   # the planner's, written before this step, is this run's
+            old.unlink()
+    writers = {"mirrored": 0, "derived": 0, "not said": 0}
     titles = {e["path"]: e["fields"].get("title", "").strip() for e in entries}
     version = docs_map.intent_version(map_path)
 
@@ -245,8 +297,12 @@ def main(argv):
         counts[state] += 1
         if state != "keep":
             name = rel.replace("/", "-").replace(".md", "") + ".md"
-            (tasks_dir / name).write_text(task_text(e, root, docs_dir, a.date, version, digest, titles),
+            report = (reports_dir / name).resolve()
+            (tasks_dir / name).write_text(task_text(e, root, docs_dir, a.date, version, digest, titles,
+                                                    report),
                                           encoding="utf-8", newline="\n")
+            made = e["fields"].get("made", "").strip()
+            writers[made if made in writers else "not said"] += 1
         # locate the entry's lines in the file and replace the state line
         start = new_lines.index(e["lines"][0])
         end = start + len(e["lines"])
@@ -262,6 +318,11 @@ def main(argv):
     })
     print(f"entries {len(entries)}: new {counts['new']}, regenerate {counts['regenerate']}, "
           f"keep {counts['keep']}; remove {len(remove)}; tasks written to {tasks_dir}")
+    line = (f"writers: {writers['mirrored']} mirrored (the faster model), "
+            f"{writers['derived']} derived (the session model)")
+    if writers["not said"]:
+        line += f", {writers['not said']} with no `made` (the session model)"
+    print(line)
     for r in remove:
         print(f"  remove: {r}")
     for page, m in all_missing:

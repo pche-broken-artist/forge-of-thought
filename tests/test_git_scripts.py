@@ -270,6 +270,32 @@ def test_pull_fast_forwards_a_clean_repository_that_is_behind(repo, other_clone,
     assert "up to date" in r.stdout
 
 
+def test_pull_fetches_a_tag_made_at_the_origin_on_a_commit_it_has(repo, other_clone, git_env, run_script):
+    # A release tagged on GitHub: the commit is the clone's already, so
+    # git's own following of tags never brings the tag (2026-12-06).
+    git(["tag", "v1.1"], other_clone, git_env)
+    git(["push", "-q", "origin", "v1.1"], other_clone, git_env)
+    r = run_script("forge-pull", repo, env=git_env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "tags fetched: v1.1" in r.stdout and "up to date" in r.stdout
+    assert "v1.1" in git(["tag", "-l"], repo, git_env).split()
+    r = run_script("forge-pull", repo, env=git_env)
+    assert "tags fetched" not in r.stdout
+
+
+def test_pull_moves_no_tag_of_its_own(repo, other_clone, git_env, run_script):
+    git(["tag", "v1.1"], repo, git_env)
+    mine = git(["rev-parse", "v1.1"], repo, git_env)
+    change(other_clone)
+    git(["commit", "-q", "-am", "other: a light"], other_clone, git_env)
+    git(["tag", "v1.1"], other_clone, git_env)
+    git(["push", "-q", "origin", "main", "v1.1"], other_clone, git_env)
+    r = run_script("forge-pull", repo, env=git_env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "tags not all fetched - " in r.stdout and "pulled" in r.stdout
+    assert git(["rev-parse", "v1.1"], repo, git_env) == mine
+
+
 def test_pull_refuses_unsaved_changes_and_a_diverged_history(repo, other_clone, git_env, run_script):
     change(repo)
     r = run_script("forge-pull", repo, env=git_env)

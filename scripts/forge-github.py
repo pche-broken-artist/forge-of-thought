@@ -1,25 +1,41 @@
 #!/usr/bin/env python3
 """
 forge-github.py - read one issue or discussion of a repository on
-GitHub with its comments, or post one reply to it; nothing else on
-GitHub.
+GitHub with its comments, post one reply to it, or make the GitHub
+release of a tag with its announcement; nothing else on GitHub.
 
 SYNOPSIS
     python scripts/forge-github.py read <number> [--project <slug | path>]
         [-o <file>]
     python scripts/forge-github.py reply <number> -F <file>
         [--project <slug | path>] [--dry-run]
+    python scripts/forge-github.py release <tag> [-F <file>] [--announce]
+        [--title <text>] [--target <commit>]
+        [--project <slug | path>] [--dry-run]
 
 WHAT IT DOES
     Writes: with `read -o` one new file; with `reply` one comment on
-    GitHub. Nothing with `read` alone or with --dry-run.
+    GitHub; with `release` one release on GitHub, with --announce its
+    discussion too, and with --target the tag it hangs on. Nothing
+    with `read` alone or with --dry-run.
 
-    No model, no git. The repository is the one the origin of the
+    No model; of git it reads only, the log and the tags of the
+    origin. The repository is the one the origin of the
     engine names, or with --project the origin of that project, a slug
     or the path of its directory (forge_repos.project_path). The
     script carries no address and takes none, so it reaches no
     repository but one cloned here. GitHub is asked through gh
-    (forge_repos.gh_graphql).
+    (forge_repos.gh_graphql, gh_rest, gh_rest_send).
+
+    What it posts is not wrapped. GitHub keeps every line break of a
+    comment, a release and a discussion, and the forge's prose is
+    hard-wrapped at about 72 columns, so before a text goes out the
+    lines of every paragraph, list item and quoted paragraph are
+    joined into one (`joined`). A fenced or indented block of code, a
+    table row, a heading, a rule, a line of HTML and a line that ends
+    in a hard break, two spaces or a backslash, stay as they are. The
+    file a text is read from may stay wrapped. This is the one place
+    the rule lives, for `reply` and `release` alike.
 
     read finds what carries the number, a discussion or an issue, and
     prints it as Markdown in the shape of a file of the bundle
@@ -34,7 +50,8 @@ WHAT IT DOES
     carries more replies than one request returns, the script refuses
     and writes nothing, never a file that is cut.
 
-    reply posts the text of the file -F names, as it stands, as one
+    reply posts the text of the file -F names, its lines joined as
+    said above and nothing else changed, as one
     comment on that issue or discussion, under the login gh carries,
     and prints the address of the comment. A reply cannot be taken
     back in silence: the session posts one on the principal's word
@@ -42,15 +59,41 @@ WHAT IT DOES
     the text would go, under which login, and the text, and posts
     nothing.
 
-    It edits nothing, closes nothing and deletes nothing: a reading
-    and one comment are all it can do.
+    release makes the GitHub release of the tag `v<version>`. Its
+    title is `<tag> - <what the release brings>`, read from the
+    subject of the commit `release <version>: ...` in the log, or
+    what --title gives. Its text is `RELEASE-NOTES.md` at the root of
+    the repository: the section of that version and every section
+    above the last release before it, a release being a version with
+    such a commit, headings kept, lines joined. With -F the text of
+    that file opens the release, above the sections: the summary
+    written for people, what the release brings and what a user has
+    to do, which the notes below do not say in sentences. With
+    --announce GitHub opens a discussion in the category
+    Announcements, linked to the release. The tag is git's: it stands on the origin already, set
+    by the save of the release (forge-save --tag), and the script
+    refuses where it does not. The one exception is a release made up
+    late: --target names the commit, and GitHub makes the tag there.
+    The release is marked the latest only where no later version has a
+    release commit. It prints the address of the release and of the
+    announcement. --dry-run prints what would be made and the text,
+    and makes nothing.
+
+    It edits nothing, closes nothing and deletes nothing: a reading,
+    one comment and one release are all it can do.
 
     It refuses, exit 1 with the reason and nothing written or posted:
     a project that does not exist; an origin that is not on GitHub; a
     number that is neither an issue nor a discussion there, a pull
     request among them; whatever kept gh from answering, in gh's own
     words; a file of -o that exists or whose directory does not; a
-    file of -F that does not exist, is not UTF-8 or is empty.
+    file of -F that does not exist, is not UTF-8 or is empty; for a
+    release, a tag that is not `v<version>`, a tag that has a release
+    already, a tag the origin does not have without --target and one
+    it has with it, an origin that could not be asked, a --target
+    that is no commit, a version without a section in the release
+    notes, and a version without a release commit where no --title is
+    given.
 
 WHAT IT NEEDS
     Python 3.8 or newer; git on PATH; gh on PATH and logged in.
@@ -62,9 +105,14 @@ EXAMPLES
     python scripts/forge-github.py read 4 --project <slug>
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md --dry-run
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md
+    python scripts/forge-github.py release v7.34 -F tmp/release-summary.md --announce --dry-run
+    python scripts/forge-github.py release v7.34 -F tmp/release-summary.md --announce
+    python scripts/forge-github.py release v7.26 --target 0b830da   # a release made up late
 """
 
 import datetime
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -250,17 +298,105 @@ def read(args, owner, name, root):
             f"{count} comment" + ("" if count == 1 else "s"))
 
 
-def reply(args, owner, name, root):
-    path = args.file
+_FENCE = re.compile(r"^\s{0,3}(```|~~~)")
+_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\S")
+# A line that stands alone and is never joined to its neighbours: a
+# heading, a table row, a line of HTML, a rule or the underline of a
+# heading, the definition of a link.
+_ALONE = re.compile(r"^\s{0,3}(?:#{1,6}(?:\s|$)|\||<|(?:[-*_=]\s*){3,}$|\[[^\]]+\]:\s)")
+_DEEP = re.compile(r"^(?: {4}|\t)")
+
+
+def joined(text):
+    """The text with the lines of every paragraph, list item and
+    quoted paragraph joined into one, for GitHub keeps every line
+    break of what is posted. What is left as it stands is said in the
+    header; the one place the rule of not wrapping lives."""
+    out = []                # the lines that are finished
+    cur = None              # the line being built, None between blocks
+    quoted = False          # the line being built is a quoted paragraph
+    fence = None            # the mark of the fenced block we are in
+    code = False            # we are in an indented block of code
+    listed = False          # a list stands above: an indented paragraph continues it
+
+    def close():
+        nonlocal cur, quoted
+        if cur is not None:
+            out.append(cur)
+        cur, quoted = None, False
+
+    for line in text.split("\n"):
+        mark = _FENCE.match(line)
+        if fence:
+            out.append(line)
+            if mark and mark.group(1) == fence:
+                fence = None
+            continue
+        if mark:
+            close()
+            fence = mark.group(1)
+            out.append(line)
+            continue
+        if not line.strip():
+            close()
+            out.append("")
+            code = False
+            continue
+        if code:
+            out.append(line)
+            continue
+        if cur is None and _DEEP.match(line) and not listed and not _ITEM.match(line):
+            code = True
+            out.append(line)
+            continue
+        if _ALONE.match(line):
+            close()
+            out.append(line)
+            listed = False
+            continue
+        if _ITEM.match(line):
+            close()
+            cur, listed = line, True
+            continue
+        hard = cur is not None and (cur.endswith("  ") or cur.endswith("\\"))
+        if line.lstrip().startswith(">"):
+            inner = line.lstrip()[1:].strip()
+            if (cur is None or not quoted or hard or not inner
+                    or _ITEM.match(inner) or _ALONE.match(inner) or _FENCE.match(inner)):
+                close()
+                cur, quoted = line, True
+            else:
+                cur = cur.rstrip() + " " + inner
+            continue
+        if cur is None or hard:
+            close()
+            cur = line
+            if not line[:1].isspace():
+                listed = False
+        else:
+            cur = cur.rstrip() + " " + line.strip()
+    close()
+    return "\n".join(out)
+
+
+def posted_text(path):
+    """The text of the file -F names as it goes out: read as UTF-8,
+    the line breaks brought to one form, the lines joined; a refusal
+    where there is no such file, it is not UTF-8 or it is empty."""
     if not path.is_file():
         raise Refusal(f"no file {path}")
     try:
         body = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         raise Refusal(f"{path} is not UTF-8")
-    body = body.replace("\r\n", "\n").replace("\r", "\n").strip()
+    body = joined(body.replace("\r\n", "\n").replace("\r", "\n").strip())
     if not body:
         raise Refusal(f"{path} is empty: nothing to post")
+    return body
+
+
+def reply(args, owner, name, root):
+    body = posted_text(args.file)
     kind, item, _, login = find(owner, name, args.number, root)
     where = f"{kind} #{item['number']} of {owner}/{name}, \"{item['title']}\", as {login}"
     if args.dry_run:
@@ -280,6 +416,134 @@ def reply(args, owner, name, root):
     return f"posted to {where}:\n{node}"
 
 
+# The category of a repository's discussions a release is announced in.
+ANNOUNCEMENTS = "Announcements"
+NOTES = "RELEASE-NOTES.md"
+_TAG = re.compile(r"^v(\d+(?:\.\d+)*)$")
+_SECTION = re.compile(r"^## (\d+(?:\.\d+)*)(?:\s|$)")
+_RELEASED = re.compile(r"^release (\d+(?:\.\d+)*):\s*(.*)$")
+
+
+def number(version):
+    """`7.33` as (7, 33), so that versions sort as numbers."""
+    return tuple(int(part) for part in version.split("."))
+
+
+def released(root):
+    """The releases the log of the repository holds, as {number: what
+    the release brings}: every commit whose subject is `release
+    <version>: ...` (the save skill gives a release that subject)."""
+    found = {}
+    for subject in fr.git_out(["log", "--format=%s", "--grep=^release [0-9]"], root).splitlines():
+        m = _RELEASED.match(subject)
+        if m:
+            found.setdefault(number(m.group(1)), m.group(2).strip())
+    return found
+
+
+def tag_on_origin(tag, root):
+    """Whether the origin has the tag; a refusal where it could not be
+    asked, so that an origin out of reach is never read as no tag."""
+    r = fr.git(["ls-remote", "--tags", "origin", f"refs/tags/{tag}"], root)
+    if r.returncode != 0:
+        lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+        raise Refusal("the origin could not be asked for its tags: "
+                      + (lines[0] if lines else "git failed"))
+    return bool((r.stdout or "").strip())
+
+
+def commit_of(ref, root):
+    """The commit a word names, whole, or a refusal."""
+    sha = fr.git_out(["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], root)
+    if not sha:
+        raise Refusal(f"{ref} is no commit of this repository")
+    return sha
+
+
+def notes_of(version, before, root):
+    """The text of the release: the sections of the release notes
+    above `before`, the last release before this one, down from the
+    section of `version`, as they stand in the file, newest first."""
+    path = root / NOTES
+    if not path.is_file():
+        raise Refusal(f"no {NOTES} in {root}")
+    sections, cur = [], None
+    for line in path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n"):
+        if line.startswith("## "):
+            m = _SECTION.match(line)
+            cur = [number(m.group(1)), [line]] if m else None
+            if cur:
+                sections.append(cur)
+        elif cur:
+            cur[1].append(line)
+    top = number(version)
+    if not any(n == top for n, _ in sections):
+        raise Refusal(f"{NOTES} has no section {version}")
+    taken = [lines for n, lines in sections if n <= top and (before is None or n > before)]
+    return "\n\n".join("\n".join(lines).strip("\n") for lines in taken)
+
+
+def release(args, owner, name, root):
+    tag = args.tag
+    m = _TAG.match(tag)
+    if not m:
+        raise Refusal(f"{tag} is no tag of a release: a release hangs on v<version>, as v7.34")
+    version = m.group(1)
+    top = number(version)
+    summary = posted_text(args.file) if args.file else None
+    log = released(root)
+    title = args.title or (f"{tag} - {log[top]}" if log.get(top) else None)
+    if not title:
+        raise Refusal(f"the log has no commit `release {version}: ...` to take the title from:"
+                      " give --title")
+    earlier = [n for n in log if n < top]
+    body = joined(notes_of(version, max(earlier) if earlier else None, root))
+    if summary:
+        body = summary + "\n\n" + body
+    latest = not any(n > top for n in log)
+    target = commit_of(args.target, root) if args.target else None
+    there = tag_on_origin(tag, root)
+    if there and target:
+        raise Refusal(f"the origin has the tag {tag} already: --target is for a tag it does not have")
+    if not there and not target:
+        raise Refusal(f"the origin has no tag {tag}: the save of the release sets it"
+                      " (forge-save --tag); for a release made up late name --target <commit>")
+    text, said = fr.gh_rest(f"repos/{owner}/{name}/releases/tags/{tag}", root)
+    if text is not None:
+        try:
+            url = json.loads(text).get("html_url")
+        except (ValueError, AttributeError):
+            url = None
+        raise Refusal(f"{tag} has a release already" + (f": {url}" if url else ""))
+    if "404" not in (said or ""):
+        raise Refusal(said or "gh answered nothing on the release of the tag")
+    what = f"{tag} of {owner}/{name}, \"{title}\""
+    if args.announce:
+        what += f", announced in {ANNOUNCEMENTS}"
+    if target:
+        what += f", the tag made at {target[:7]}"
+    if not latest:
+        what += ", not the latest"
+    if args.dry_run:
+        return f"would release {what}:\n\n{body}"
+    payload = {"tag_name": tag, "name": title, "body": body,
+               "make_latest": "true" if latest else "false"}
+    if target:
+        payload["target_commitish"] = target
+    if args.announce:
+        payload["discussion_category_name"] = ANNOUNCEMENTS
+    answer, said = fr.gh_rest_send(f"repos/{owner}/{name}/releases", payload, root)
+    answer = answer if isinstance(answer, dict) else {}
+    url = answer.get("html_url")
+    if said or not url:
+        raise Refusal("the release was not made: "
+                      + (said or answer.get("message") or "gh answered with no address of a release"))
+    lines = [f"released {what}:", url]
+    if args.announce:
+        lines.append(answer.get("discussion_url") or "no address of an announcement came back")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     ft.utf8_console()
     p = ft.parser(__doc__, prog="forge-github.py")
@@ -292,7 +556,17 @@ def main(argv=None):
     w.add_argument("-F", "--file", type=Path, required=True, help="the file whose text is posted")
     w.add_argument("--dry-run", action="store_true",
                    help="print where the text would go and the text, post nothing")
-    for s in (r, w):
+    g = sub.add_parser("release", help="make the GitHub release of a tag from the release notes")
+    g.add_argument("tag", help="the tag of the release, v<version>")
+    g.add_argument("--announce", action="store_true",
+                   help=f"open a discussion in {ANNOUNCEMENTS}, linked to the release")
+    g.add_argument("-F", "--file", type=Path,
+                   help="the file whose text opens the release, above the release notes")
+    g.add_argument("--title", help="the title, instead of the one read from the release commit")
+    g.add_argument("--target", help="for a release made up late: the commit GitHub makes the tag at")
+    g.add_argument("--dry-run", action="store_true",
+                   help="print what would be made and the text, make nothing")
+    for s in (r, w, g):
         s.add_argument("--project",
                        help="the project whose repository is meant, a slug or a path (default: the engine)")
     args = p.parse_args(argv)
@@ -303,7 +577,7 @@ def main(argv=None):
         owner, name, origin = fr.github_origin(root)
         if not owner:
             raise Refusal(f"the origin of {root} is not on GitHub ({origin or 'no origin'})")
-        said = (read if args.what == "read" else reply)(args, owner, name, root)
+        said = {"read": read, "reply": reply, "release": release}[args.what](args, owner, name, root)
     except Refusal as e:
         print(f"forge-github: {e}")
         return 1
