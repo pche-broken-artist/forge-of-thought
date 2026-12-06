@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: ef25238087468dbb
+inputs-hash: 498676b656fe4f99
 inputs:
   - CLAUDE.md#Document chain
   - CLAUDE.md#Document kinds
@@ -17,279 +17,209 @@ inputs:
 
 # Sources and research
 
-Sources and research are the two kinds of resource a project keeps
-beside its chain (the numbered documents of a project: a brief, the
-[intent](../reference/glossary.md) and the layers the project needs
-below it). A source is an external input, kept as it arrived. A
-research is a durable answer to a question. This page explains why
-both are immutable, why registering a source is not the same as
-taking it in, and what the index of each directory is for. It is
-written for someone who works with the forge and for someone who
-weighs it.
+A source is an external input kept in a project as it arrived, and a
+research is a durable answer to one question that Claude worked out.
+This page explains why both are immutable, why registering a source
+does not mean using it, and what the index beside them is for. It is
+written for anyone who uses the forge and for anyone who weighs
+whether its way of handling material can be trusted. The terms of
+the forge are explained in one line each in the
+[Glossary](../reference/glossary.md).
 
 ## What it is
 
-A **source** is an external input, such as a transcript, an offer, a
-document or a standard. It comes from outside the project and is
-registered through `/ingest` (the procedure:
-[Register a source](../use/register-a-source.md)). It lives in the
-`sources/` directory of its project under a plain slug filename. It
-is immutable once it is registered. It may arrive at any stage of a
-project's life.
+The principal is the person whose thinking is being forged. He
+decides what enters his work, and the two resource directories of a
+project hold what he works from:
 
-A source has one form, and never both by default:
+- `sources/`: external inputs, such as transcripts, offers,
+  documents and standards.
+- `research/`: answers Claude found to questions of the project.
 
-- text: a text file, or the Markdown extract of a binary file;
-- a functional binary: a file that is used as a thing, such as a
-  deck template, a graphic or a logo.
+A source is immutable once it is registered. It has a plain slug
+filename, which is a short lower-case name joined by hyphens.
 
-A **bundle** is a set of related files that is kept as one source: a
-subdirectory `sources/<slug>/` with one entry in the index. A
-downloaded site with its index is a bundle. So is a document with
-its attachments. A bundle is one of two things:
+A source has one form. It is either text or a functional binary,
+never both by default:
 
-- a whole that arrived at once: it is immutable as a whole from its
-  registration;
-- a stream of one origin that keeps arriving, such as the issues of
-  a repository or the minutes of a standing meeting: it grows, and
-  each file is immutable from its own registration.
+- Text: a file that is text already, or the Markdown extract of a
+  binary, made by `scripts/doc2md.py` and never by ad-hoc parsing.
+- A functional binary: a file kept as a thing that is used as it
+  is, such as a deck template, a graphic or a logo.
 
-What a visitor wrote on GitHub may be registered as a source of a
-growing bundle (the procedure:
-[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)).
+Keeping both the original and its extract is the exception, and it
+needs the principal's explicit word.
 
-A **research** is a durable answer to one question, written by
-Claude through `/research` (the procedure:
-[Research a topic](../use/research-a-topic.md)). It lives in the
-`research/` directory of its project. A research has one of two
-shapes:
+A page behind a web address is taken the same way. The address in
+the principal's command is his word for downloading that one page.
+No link on the page is followed. The extract is the source, cut to
+the page's own content.
 
-- a single note: the answer to one question;
-- a bundle: a research of several questions, with the plan and the
-  synthesis at its head and one note per question per
-  [engine](../reference/glossary.md).
+A set of related files is a bundle: a subdirectory
+`sources/<slug>/` that counts as one source with one entry in the
+index. Examples are a downloaded site with its index, or a document
+with its attachments. A bundle is one of two things:
 
-A research is immutable and dated: its name opens with the date, as
-in `YYYY-MM-DD-<topic>.md`. A research is planned before it is
-searched, as [How a research is made](the-research.md) explains.
+- A whole that arrived at once: immutable as a whole from its
+  registration.
+- A stream of one origin that keeps arriving, such as the issues of
+  a repository or the minutes of a standing meeting: it grows, each
+  new file added on the principal's word with its own entry, each
+  file immutable from its own registration.
 
-Every `sources/` and `research/` directory carries an **index** (the
-file `00-INDEX.md`). It is a light catalogue of what resources exist
-and what they are for. With it Claude and the principal (the person
-whose thinking is forged) know both without reading the files again.
+What a visitor wrote on GitHub, an issue or a discussion, may be
+registered as a source in such a growing bundle, as
+[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)
+describes.
 
-```
-sources/
-  00-INDEX.md              the index, one entry per source
-  <slug>.md                a text source, or the extract of a binary
-  <slug>.<ext>             a functional binary
-  <slug>/                  a bundle: one source, one entry above
-    00-INDEX.md            the bundle's own index, one entry per file
-    <file>
-research/
-  00-INDEX.md              the index of the research
-  YYYY-MM-DD-<topic>.md    a research of one question
-  YYYY-MM-DD-<topic>/      a research of several questions
-    00-plan.md             the plan and the synthesis
-    <card>.<engine>.md     one note per question per engine
-```
+A research is a durable answer to one question. A research of one
+question is a single note. A research of several questions is a
+bundle: the plan and the synthesis stand at its head, and below them
+one note per question per engine (an engine here is the model family
+that searched). A research note is immutable from its creation. A
+research is planned before it is searched, as
+[How a research is made](the-research.md) explains.
 
 ## How it works
 
 ### Registration is not intake
 
-`/ingest` stores, registers and catalogues a source. It does nothing
-more. What a source is for is individual, for example:
+A source is registered through the ingest command, which stores,
+registers and catalogues it and does nothing more; the steps are in
+[Register a source](../use/register-a-source.md). Registering a
+source does not mean that its content is used.
 
-- a standard to verify against;
-- inspiration;
-- a counter-example;
-- a meeting record;
-- material to absorb.
+What a source is for is individual. It may be a standard to verify
+against, an inspiration, a counter-example, a meeting record or
+material to absorb. That purpose is the source's Role, a free-text
+field of its index entry.
 
-This is the source's Role: a free-text field of its entry in the
-index. The Role is the principal's word. Before the entry is
-written, Claude always asks "what is it for?". It never infers the
-Role unasked. The principal answers with the Role, or tells Claude
-to infer it. An inferred Role is written with the mark *(inferred)*.
+The Role is the principal's word. Before the entry is written,
+Claude asks what the source is for. The principal answers with the
+role, or tells Claude to infer it. An inferred role is written
+marked *(inferred)*.
 
-The principal alone directs how and when a source is used, in
-whatever work the principal chooses. When content of a source does
-enter the intent, that is the principal's explicit act, cited with
-provenance to the file. What someone said in a meeting is never
-silently promoted to the principal's own position.
+The principal alone directs how and when a source is used. When the
+content of a source enters the intent (the project's central
+artefact), it is his explicit act. That content is cited with
+provenance to the file it came from.
 
-### One form per source
+Before a source is stored, personal matter stops the command, and
+Claude asks the principal what to do. Personal matter is a named
+private person, an identifying detail, health or anything of the
+kind.
 
-When a source is registered, every binary file gets one question:
-convert to Markdown? The question comes for a file that stands alone
-and for a file inside a bundle alike.
+### A source that changes
 
-- Yes: one script of the forge (`scripts/doc2md.py`) writes the
-  extract as a Markdown file. That extract is the source, and the
-  original is not copied into the project.
-- No: the binary is the source, as a functional thing.
+A file dropped into `sources/` by hand is registered by the next
+sweep of the ingest command. A file changed since its registration
+is reported with a question. In a project of the kind `thought` a
+changed source is a breach of immutability to be settled: a new
+source beside it, the original restored, or the change knowingly
+accepted. In a project of the kind `library` a change is the
+owner's normal maintenance, and the index entry is corrected.
 
-Keeping both is the exception, on the principal's explicit word. An
-extract is never produced by ad-hoc parsing.
+A newer state of anything recorded is a new file:
 
-### A newer state is a new file
-
-A source or a research note is not edited when the world it records
-moves on. A newer state is a new file:
-
-- for a research: the research is run again;
-- for a document that arrives in a new version: a further file of a
-  bundle of one origin, whose index says which file is the newest
-  and which it supersedes.
-
-A growing bundle takes each new file on the principal's word,
-through `/ingest`, with an entry of its own in the bundle's index.
-
-One kind of project differs. In a library (a project that holds
-material shared across projects and has no chain) a changed document
-is the normal case: its owner maintains it. The index entry is then
-corrected and its date moved.
+- A newer state of the world is a new source.
+- A newer answer is a research run again.
+- A document that arrives in a new version is a further file of a
+  bundle of one origin, and the bundle's index says which file is the
+  newest and which it supersedes.
 
 ### The index
 
-An index has one entry per resource, in fixed fields of free text.
-The entry of a source has these fields:
+Every `sources/` and `research/` directory carries a `00-INDEX.md`,
+the resource index. It is a light catalogue of what exists there and
+what it is for, in fixed fields of free text. A source's date,
+origin and form are fields of its entry. The date is recorded on a
+best-effort basis and never demanded from the principal.
 
-- **What**: what the resource is, in one or two sentences.
-- **Origin**: where it came from, such as an author, a URL or a
-  meeting.
-- **Date**: the date and where it was taken from: the content, the
-  file or the ingest. It is recorded best effort and never asked of
-  the principal.
-- **Form**: text, the extract of an original, or a binary.
-- **Role**: what the source is for, in free text.
-- **Use for**: what to reach for it for, that is the questions it
-  answers best.
+A bundle keeps its own `00-INDEX.md` inside. It appears in the top
+index as one entry pointing into it. There are two levels, never
+deeper, and the top index never repeats what the bundle holds. The
+opening paragraph of a bundle's index says whether the bundle
+arrived whole or grows.
 
-The entry of a research has these fields:
+The index tracks nothing: no state of processing and no positions.
+It is an automatic input of no command. A contradiction between the
+intent and a resource is not a finding (a finding is the result of a
+reviewer). Claude reaches for a file by its own judgement or when the
+principal asks for it. The index is freely rewritten, while the files
+under it stay immutable.
 
-- **Question**: what the note set out to answer.
-- **Answer in short**: two or three lines of the conclusion.
-- **Consult when**: the situations in which the note is worth
-  opening.
-
-A bundle appears in the index of its directory as one entry. For a
-bundle of sources, that entry points to the bundle's own
-`00-INDEX.md` inside it. The index of `sources/` never repeats the
-bundle's contents. There are two levels of index and never more. The
-bundle's index is the same catalogue one level down:
-
-- a header: the bundle's slug, the project, a date and the origin of
-  the whole;
-- an opening paragraph: what the whole bundle is, why it entered
-  `sources/`, and whether it arrived whole or grows;
-- one entry per file: the fields of a source's entry, in the same
-  order.
-
-Where a bundle arrives without an index, one is created at
-registration. File-level detail is not lost: provenance in the
-intent cites an individual file by its path, and the bundle's index
-lists its contents.
-
-The index tracks nothing: no processing state and no positions. It
-is an automatic input of no command. Neither `/forge` (the command
-through which a document of the chain is worked) nor the reviewers
-(`/critique` and the challengers) confront the chain with the
-material on their own. A contradiction between the intent and a
-resource is not a finding (a reviewer's result). Claude reaches for
-a file by its own judgement, or when the principal asks, for
-example: "check the assessment against the requirements in file X".
-
-The index is freely rewritten, while the files under it stay
-immutable. The ledger (the one file that shows the state of a
-project, made by a script at read time) holds registration only: a
-Sources table and a Research table, with no content columns. The
-date of a source is recorded in its index entry and shown in the
-ledger.
-
-### Personal matter stops an ingest before the store
-
-`/ingest` takes a file, and it takes text pasted into the
-conversation as well. Before anything is stored, personal matter
-stops the command, and Claude asks. Personal matter is anything
-such as a named private person, an identifying detail or health.
+A research is made through the research command, as
+[Research a topic](../use/research-a-topic.md) describes; its index
+entry says the question, the answer in short and when to consult
+it.
 
 ## Why
 
-**Why a source and a research note are immutable.** Each records a
-moment: a state of the world that the forge did not make and has no
-business editing. A newer state is therefore a new file, never a
-change to the old one. The purpose is that every citation in the
-intent keeps pointing at the text it was made from.
+**One form per source.** The repository carries what the forge works
+with, which is text. A binary nobody reads from git is weight without
+use. A binary that is used as a thing is kept because it is used.
 
-**Why registration is not intake.** What a source is for differs
-from one source to the next. A source may be a counter-example, a
-mere inspiration or a record of what someone else said. For that
-reason a contradiction between the intent and a source is not a
-finding, and no command confronts the chain with a source on its
-own. Content of a source enters the intent only by the principal's
-explicit act, with provenance. The purpose is that what someone
-said is never silently promoted to the principal's own position.
+**A web page cut to its own content.** What a site puts around an
+article is not the source. It may also carry personal matter of
+people the article does not concern.
 
-**Why the Role is asked before the entry is written.** The entry
-then carries its Role from its birth, and no later hand changes it.
+**Personal matter stops the command before the store.** A source is
+immutable from its registration and travels into git. What has
+entered cannot be taken back, so the question must come before the
+store.
 
-**Why a source has one form.** The repository carries what the
-forge works with, and that is text. A binary that nobody reads from
-git is weight without use. A binary that is used as a thing is kept
-for that use.
+**The Role asked before the entry is written.** The entry then
+carries its role from its birth, and no later hand changes it.
 
-**Why the index is a catalogue and nothing more.** The index is a
-working aid, not a record of thinking. Its entries are free text in
-one shape for every index: Role and Use for are what an index is
-for, and a table does not carry them. The ledger holds registration
-only. The purpose is that nothing is described in two places. A
-date is never demanded from the principal: an origin date is
-metadata, not ceremony. The reason for the limit of two levels of
-index is not recorded.
+**Source content enters the intent only by the principal's act.** In
+this way what someone said in a meeting is never silently promoted
+to the principal's own position.
 
-**Why personal matter stops an ingest before the store.** A source
-is immutable from its registration and travels into git. What has
-entered cannot be taken back. The question must therefore come
-before the store.
+**Sources and research notes are immutable.** They record a moment:
+a state of the world the forge did not make and has no business
+editing. A newer state therefore goes into a new file. So every
+citation of the intent keeps pointing at the text it was made from.
 
-**Why a research is kept.** For a key topic Claude researches
-current best practice rather than inventing. Outside inspiration is
-a legitimate input. A durable answer is stored in `research/` and
-is not left in the conversation.
+**Research is stored.** Durable findings are kept in `research/` and
+not left in the conversation, because for key topics Claude looks up
+current best practice rather than inventing.
+
+**A bundle is one source.** The detail of single files is not lost:
+provenance in the intent cites individual files by path, and the
+bundle's index lists its contents. Why related files are gathered as
+one source rather than registered one by one, the reason is not
+recorded.
+
+**The index tracks nothing and is read by no command.** It is a
+working aid, not a record of thinking. A contradiction with a source
+is not a finding, because the source may be a counter-example, a
+mere inspiration or a record of what someone else said.
+
+**One shape for every index.** Role and Use for are what an index is
+for, and a table does not carry them.
 
 ## A worked example
 
-One entry of the index of `sources/`, for an invented source of an
-invented project:
+A generic entry of a `sources/00-INDEX.md`, in the shape the
+template gives, for a standard the principal wants to check his
+work against:
 
 ```markdown
-### `supplier-offer.md`
-- **What:** The written offer of a supplier for the service the project is about, with prices and terms.
-- **Origin:** Sent by the supplier after the first meeting.
-- **Date:** 2026-03-02, from the content
-- **Form:** extract of supplier-offer.pdf
-- **Role:** a counter-example: the terms the principal does not want to accept
-- **Use for:** the supplier's prices, the limits of the service, the wording of the terms
+### `example-standard.md`
+- **What:** A published standard for the structure of requirement
+  documents, as a Markdown extract.
+- **Origin:** The standard's publisher, downloaded as a PDF.
+- **Date:** 2026-01-15, from the content
+- **Form:** extract of example-standard.pdf
+- **Role:** a standard to verify against
+- **Use for:** checking whether the sections of an artefact match
+  what the standard expects
 ```
 
-The entry reads as follows:
-
-- The Form says the file is an extract. The PDF it was made from was
-  not copied into the project.
-- The Date says where the date was taken from. Nobody was asked for
-  it.
-- The Role is the principal's answer to "what is it for?". Had the
-  principal told Claude to infer it, the line would carry the mark
-  *(inferred)*.
-- The Role names a counter-example. A contradiction between this
-  offer and the intent is therefore expected, and it is not a
-  finding.
-- Nothing in the entry says whether the offer has been used. The
-  index tracks no processing state.
-- Should the supplier send a revised offer, the file above stays as
-  it is. The newer state is a new file.
+The Form says the extract is the source and the PDF was not kept.
+The Role is what the principal answered when Claude asked what the
+source is for. Nothing in the entry says whether the standard has
+been read or applied, because the index tracks nothing.
 
 ## See also
 
@@ -304,4 +234,5 @@ The entry reads as follows:
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the
+front-matter names; never edited by hand.

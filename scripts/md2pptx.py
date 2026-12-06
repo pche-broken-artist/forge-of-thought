@@ -10,6 +10,8 @@ SYNOPSIS
         [--model <model>]
 
 WHAT IT DOES
+    Writes: the .pptx beside the definition, or at the path of -o.
+
     Two engines, chosen by --engine (CLAUDE.md, Document chain,
     Renders):
 
@@ -39,13 +41,12 @@ WHAT IT NEEDS
     installed. This script installs nothing.
 
 EXAMPLES
-    python scripts/md2pptx.py projects/agentic-platform/renders/agentic-platform-it-deck.md   # the deck render of a thought project on an agentic platform
+    python scripts/md2pptx.py projects/<slug>/renders/<recipe>.md   # the deck render of a thought project
     python scripts/md2pptx.py deck.md --template projects/lib-acme/sources/acme.potx   # a template kept in a library project
     python scripts/md2pptx.py deck.md --engine pandoc
     python scripts/md2pptx.py deck.md --recipe recipes/deck.md -o published/deck.pptx
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -55,7 +56,7 @@ import forge_tools as ft  # noqa: E402
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("md", help="the Markdown deck definition, one section per slide")
     ap.add_argument("--engine", choices=["pandoc", "claude"], default="claude",
                     help="claude (default): the designed deck through a model; pandoc: a plain deck, deterministic")

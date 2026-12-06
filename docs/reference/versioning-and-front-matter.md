@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: mirrored
-inputs-hash: fb6ff11f1a473b62
+inputs-hash: 09defd4c918ea83b
 inputs:
   - CLAUDE.md#Versioning & status
   - templates/intent.md
@@ -16,10 +16,10 @@ inputs:
 
 # Versioning and front-matter
 
-This page states the version scheme of the forge and the header fields
-(the front-matter) of an artefact, a brief, a recipe, a work
-specification and a resource index, for the user, the extender and the
-evaluator. The principal is whoever's thinking is being forged.
+This page lists the version scheme and the header fields (the
+front-matter) of an artefact, a brief, a recipe, a work specification
+and a resource index, for anyone who writes, reads or checks these
+documents. The principal is whoever's thinking is being forged.
 
 ## The version scheme
 
@@ -34,49 +34,54 @@ Integers denote signed-off versions.
 
 ## What a header carries
 
-A header carries `version` and `status`, beside what does not change
-with the work: `project`, a brief's `title` and `author`, an index's
-`directory`. It carries nothing that changes with a round of work. The
-date and the last change of a document are computed from its history by
-whatever reads them (the history command, the ledger), never carried in
-the header.
+A header carries nothing that changes with a round of work. It holds
+`version` and `status`, and beside them what does not change with the
+work: `project`, a brief's `title` and `author`, an index's
+`directory`.
+
+The date and the last change of a document are computed from its
+history by whatever reads them. They are never carried in the header.
 
 ## The status rule
 
-- `status` is one of `draft`, `approved`, `superseded`.
-- Status must agree with the number: an integer version is `approved`,
-  anything else is not.
-- A recipe carries no status.
+The status words are `draft`, `approved` and `superseded`.
+
+Status must agree with the number: an integer version is `approved`,
+and anything else is not.
 
 ## The history companion
 
 Every versioned document keeps its history in an append-only companion
-beside it, named `<file>.history.md`, never in its body. The body is the
-current state, the companion the record. The shape of the record is on
-[History companion](history-companion.md).
+named `<file>.history.md`, beside the document and never in its body.
+The body is the current state, the companion the record. For the
+shape of a record, see [History companion](history-companion.md).
 
-## The header fields by kind
+## The header fields by document
 
-### Artefact (intent and the layers below it)
+### Artefact
 
-Fields of the intent template:
+An artefact is a document of the chain, such as the intent.
 
 | Field | Value |
 |---|---|
-| `version` | `0.1` in a new file |
+| `version` | the version, as in the scheme above |
 | `status` | `draft`, `approved` or `superseded` |
 | `project` | the project's slug |
-| `audience` | who reads the artefact (the intent template has `principal + Claude only`) |
+| `audience` | who reads the document |
 
-The BRD and the user stories add one field:
+### BRD and user stories
+
+A BRD and a set of user stories carry the four fields of an artefact
+and add one.
 
 | Field | Value |
 |---|---|
-| `parent` | the document the artefact is made from |
+| `parent` | the document the BRD or the stories are made from |
 
-- A BRD takes `20-assignment.md` or `10-intent.md`.
-- User stories take `30-brd.md` or `10-intent.md` (a small change, on the
-  principal's word).
+For a BRD the parent is the assignment or the intent. For user stories
+the parent is the BRD, or the intent where the principal says a small
+change needs no BRD. A BRD or stories made from a source are a work
+product, not an artefact of the chain.
 
 ### Brief
 
@@ -84,35 +89,36 @@ The BRD and the user stories add one field:
 |---|---|
 | `project` | the project's slug |
 | `title` | the working title |
-| `author` | the principal's handle |
-| `version` | `0.1` in a new file |
-| `status` | `draft` in a new file |
+| `author` | the principal |
+| `version` | the version, as in the scheme above |
+| `status` | `draft`, `approved` or `superseded` |
 
-Only this header is fixed; the text below it is free-form.
+Only this header is fixed. The text below it is free-form.
 
 ### Recipe
 
+A recipe carries no `status`.
+
 | Field | Value |
 |---|---|
 | `project` | the project's slug |
-| `purpose` | the purpose of the render |
-| `audience` | who the render is for |
-| `version` | `0.1` in a new file |
-| `output` | optional; overrides the default `renders/<recipe>.md`; read relative to the project root, a leading slash meaning the engine root |
-| `languages` | optional; the first language is primary, the rest its translations, one render per language as `renders/<recipe>.<lang>.md` |
+| `purpose` | what the render is for |
+| `audience` | who reads the render |
+| `version` | stays `0.x` unless the principal names an integer, from which the count goes on |
+| `output` | optional: a path that overrides the default `renders/<recipe>.md`, read relative to the project root |
+| `languages` | optional: the first language is primary, the rest are its translations, one render per language as `renders/<recipe>.<lang>.md` |
 
-- A recipe has a `version` and no `status`.
-- A recipe stays at `0.x` unless the principal names an integer, from
-  which the count goes on. Claude never proposes an integer.
+An integer version of a recipe is the principal's own mark, not an
+approval. Claude never proposes one.
 
 ### Work specification
 
+A work specification carries the four fields of an artefact and adds
+one.
+
 | Field | Value |
 |---|---|
-| `version` | `0.1` in a new file |
-| `status` | `draft`, `approved` or `superseded` |
-| `project` | the project's slug |
-| `file` | `work/<name>.<ext>`: the file this specification makes, named by the work alone |
+| `file` | the path of the file the specification makes, `work/<name>.<ext>`, named by the work alone |
 
 ### Resource index
 
@@ -132,4 +138,4 @@ research plan carry no version either; their front-matter is on
 - [Research note and bundle](research-bundle.md): the front-matter of a research note and plan, which carry no version.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

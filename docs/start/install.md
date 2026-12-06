@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: d9a07310d457af14
+inputs-hash: 5e8049fb6e909f29
 inputs:
   - projects/forge/recipes/readme.md#Pinned facts (not rendered)
   - CLAUDE.md#Portability
@@ -30,56 +30,36 @@ inputs:
 
 # Install what the forge needs
 
-Forge of Thought is installed as a clone of one git repository, the
-[engine](../reference/glossary.md), and is worked in Claude Code (the
-command-line program `claude`). This page says what must be on your
-machine before the forge runs, in the order a newcomer needs it, and
-what you see when each step worked. It is for anyone who is about to
-use the forge for the first time. What you are installing is said in
-one paragraph on [What Forge of Thought is](what-it-is.md).
+The forge is a set of files (the engine) that Claude runs inside
+Claude Code, Anthropic's command-line tool. This page lists what must
+be on your machine before the forge runs, in the order you need it,
+and the optional tools that only some commands use. It is for anyone
+installing the forge for the first time. What you are installing is
+described in [What Forge of Thought is](what-it-is.md); the words of
+the forge are explained in one line each in the
+[Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Use it once on every machine the forge is to run on, before the first
-run. A program that is already there in the version named needs no
-new install.
+Use it once on each machine where you want to work with the forge,
+before the first setup. Come back to the optional tools of the last
+step when a command tells you that one is missing.
 
-The forge runs beyond Windows. What a run has shown, and what it has
-not, is this:
+The scripts are written to run unchanged on Linux and macOS as well as
+on Windows. The engine's tests run in CI on Linux and Windows at every
+push. They cover, among others, the git scripts, the ledger (the
+summary of a project's state that a script makes from its documents),
+the light check and the git hook's judgement of a command. The
+conversions are tested only for how they fail when their tool is
+missing. The per-prompt hook is a writing rule (a rule the code is
+written to, not yet proved by a run) until a run says otherwise.
+Nothing has run on macOS: there, the whole set is the writing rule
+alone.
 
-- The scripts are the only layer of the forge bound to a platform.
-  They are written to run unchanged on Linux and macOS.
-- The engine's tests run in CI, that is automatically at every push,
-  on Linux and Windows. Among what they cover are the git scripts,
-  the [ledger](../reference/glossary.md) (the state of a project, made
-  from its documents), the [light check](../reference/glossary.md) and
-  the judgement of the git hook over a command.
-- The conversions of documents are tested only for their failure
-  without the tool.
-- The per-prompt hook is a writing rule until a run says otherwise:
-  the script is written by the rule, and no run has confirmed it yet.
-- Nothing has run on macOS. There the whole set is the writing rule
-  alone.
+## The command
 
-The two hooks are scripts that Claude Code starts by itself. Step 2
-says what they are.
-
-## What you do
-
-You install three programs, clone the engine and start Claude Code in
-the clone:
-
-1. git;
-2. Python 3.8 or newer, answering to the name `python`;
-3. Claude Code, with a paid Claude subscription;
-4. a clone of the engine;
-5. `claude`, started from the root of that clone.
-
-The optional tools come last, each one when you first want what it
-serves.
-
-Of the five, the line that brings the forge itself is the clone. As it
-is typed:
+The one command that gives you the forge, once git, Python and Claude
+Code are installed:
 
 ```
 git clone https://github.com/pche-broken-artist/forge-of-thought
@@ -87,216 +67,141 @@ git clone https://github.com/pche-broken-artist/forge-of-thought
 
 ## What happens
 
-### 1. Install git
+1. **Install git.** The forge's git scripts need nothing beyond git.
+   Version 2.36 or newer is needed where the first setup is to write
+   your git identity per host, because that setting uses a form of
+   git's configuration that 2.36 introduced.
+   You should now see a git version of 2.36 or newer when you run
+   `git --version`.
 
-Install git by your system's own means. It must be on PATH, that is
-found by its name from any directory of a terminal. Beyond Python
-(step 2), the git scripts of the forge need nothing but git. Version
-2.36 or newer is needed where `/setup`, the command of the first
-setup, is to write the identity per host. What that is, is said on
-[Set up the forge](setup.md).
+2. **Install Python 3.8 or newer, on PATH as a real executable named
+   `python`.** The forge's scripts are Python, and so are its two
+   hooks (small scripts that Claude Code runs on its own, one at every
+   prompt and one before every shell command Claude sends). Claude
+   Code starts both hooks as `python` directly, without a shell. A
+   shell alias from `python` to `python3` therefore does not reach
+   them: the name must exist as a real executable.
+   - On Debian or Ubuntu, install the package `python-is-python3`.
+   - Elsewhere on Linux and on macOS, make a symlink:
+     `ln -s "$(command -v python3)" /usr/local/bin/python`.
 
-You should now see git found by its name in a terminal, in version
-2.36 or newer where the first setup is to write the identity per
-host.
+   You should now see Python 3.8 or newer when you run
+   `python --version`.
 
-### 2. Install Python and give it the name `python`
+3. **Install Claude Code.** It needs a paid Claude subscription. Its
+   usage draws from the same pool as Claude chat. Install it by one of
+   these lines:
+   - Windows: `irm https://claude.ai/install.ps1 | iex`
+   - macOS and Linux: `curl -fsSL https://claude.ai/install.sh | bash`
+   - with npm: `npm install -g @anthropic-ai/claude-code`
 
-Python 3.8 or newer must be on PATH as a real executable named
-`python`. The scripts of the forge are Python and are run as
-`python scripts/<name>.py`. `python` on PATH is their one
-prerequisite.
+   Sign in when you run `claude` for the first time.
+   You should now see Claude Code start and wait for your prompt.
 
-The two hooks of the forge are Python too. A hook is a script that
-Claude Code starts by itself at a fixed moment:
+4. **Clone the engine from its public home.** Clone it with git, by
+   the command above; never copy its files into a folder. The scripts
+   refuse an engine that is not a git repository.
 
-- the per-prompt hook, at every prompt you send: it repeats to Claude
-  the rules that must hold in a long conversation;
-- the git hook, before every Bash command Claude sends: it judges
-  every part of the command that calls git.
+   The engine is all you clone. The forge's own project (the forge
+   developed through its own process, in `projects/forge`) is a
+   repository of its own. No user needs it, and nothing a user runs
+   reads it. Only whoever develops the engine clones it beside the
+   engine; how is described in
+   [Make a change to the forge](../extend/how-a-change-is-made.md).
+   You should now see a folder `forge-of-thought` whose folder
+   `projects/` holds no project.
 
-Claude Code starts both hooks as `python`, without a shell. A shell
-alias therefore does not reach them.
+5. **Always start `claude` from the engine root.** The engine root is
+   the top folder of your clone. Started there, Claude Code loads
+   `CLAUDE.md` and `CLAUDE.local.md`, the files that tell Claude how
+   the forge works on this machine.
+   You should now see Claude Code running in the `forge-of-thought`
+   folder.
 
-A system that has only `python3` gives it the name `python`:
+6. **Install an optional tool when you want the command that needs
+   it.** None of these is needed to start. Each is found on PATH, and
+   no script of the forge installs any of them.
+   - **markitdown**, for the conversions of `/ingest` (Word,
+     PowerPoint, PDF, Excel and web pages into Markdown):
+     `pip install "markitdown[docx,pptx,pdf,xlsx,xls]"`
+   - **pandoc**, for the plain Word and PowerPoint files that
+     `/render` makes: install it once from
+     https://pandoc.org/installing.html.
+   - **Pillow and ffmpeg**, for the video format of a screenplay
+     render: `pip install pillow`, and ffmpeg on PATH. The player
+     format of a screenplay needs nothing beyond Python.
+   - **The `document-skills` plugin**, for `/publish`, unless Claude
+     Code already brings the docx and pptx skills. Install it once
+     from inside Claude Code by these two commands in turn:
+     `/plugin marketplace add anthropics/skills`, then
+     `/plugin install document-skills@anthropic-agent-skills`.
+   - **The command-line tool of a second engine**, for a research that
+     asks the same questions of two model families (see
+     [Research a topic](../use/research-a-topic.md)). Today this is
+     `agy`, the engine named `antigravity`, at version 1.1.1 or newer;
+     the forge refuses an older one. The forge asks only that the
+     tool is on PATH and that you have signed in to it once, in the
+     tool itself. How it is installed and signed in is described in
+     the tool's own documentation. The forge carries no key and no
+     account for it.
+   - **GitHub's command-line tool `gh`**, on PATH and logged in. With
+     it, the state map (the overview of the engine and your projects
+     that `/forge` shows) says what waits on GitHub outside git and
+     how what GitHub ran ended. The same tool reads that result after
+     a push. `/github` uses it to read an issue or a discussion and to
+     post a reply. Without it, those lines say that they could not
+     read and why, and everything else works.
+   - **pytest**, for a contributor only:
+     `python -m pip install pytest`. It is the one thing a contributor
+     installs beyond `python` to run the engine's tests through
+     `/test` (see [Run the tests](../use/run-the-tests.md)). A user
+     never runs the tests and installs nothing for them.
 
-- on Debian or Ubuntu, by the package `python-is-python3`;
-- elsewhere on Linux and on macOS, by a symlink:
-
-  ```
-  ln -s "$(command -v python3)" /usr/local/bin/python
-  ```
-
-You should now see `python`, typed by exactly that name in a
-terminal, start Python 3.8 or newer.
-
-### 3. Install Claude Code
-
-Claude Code needs a paid Claude subscription. Install it by one of
-these lines:
-
-- Windows: `irm https://claude.ai/install.ps1 | iex`
-- macOS or Linux: `curl -fsSL https://claude.ai/install.sh | bash`
-- or: `npm install -g @anthropic-ai/claude-code`
-
-You sign in on the first run, which is step 5.
-
-You should now see `claude` found by its name in a terminal.
-
-### 4. Clone the engine
-
-Clone the engine from its public home:
-
-```
-git clone https://github.com/pche-broken-artist/forge-of-thought
-```
-
-Clone it, never copy it. The git scripts of the forge refuse an
-engine that is not a git repository.
-
-The engine is all you clone. The forge's own project
-(`projects/forge`, that is Forge of Thought itself run through its
-own process) is a repository of its own and is needed by no user.
-Only whoever develops the engine clones it beside the engine. How
-that is done is said on
-[Make a change to the forge](../extend/how-a-change-is-made.md).
-
-You should now see the directory of the clone, with `CLAUDE.md` and
-`scripts/` at its root and a directory `projects/` that holds a line
-on what belongs in it and no project.
-
-### 5. Start `claude` from the engine root
-
-Always start `claude` from the root of the clone, the engine root.
-That is where `CLAUDE.md` and `CLAUDE.local.md` load from. On its
-first run Claude Code has you sign in. Usage draws from the same pool
-as Claude chat.
-
-You should now see Claude Code signed in, open in the engine root and
-waiting for your prompt.
-
-### 6. Add the optional tools when you want what they serve
-
-Nothing of this step is needed for the first run. Every command-line
-tool below is resolved from PATH. No script of the forge installs any
-of them: you install each yourself, once. What each script needs is
-listed on [Scripts](../reference/scripts.md).
-
-- **markitdown**: for the conversion of Word, PowerPoint, PDF and
-  Excel documents to Markdown when `/ingest` registers them as
-  sources. The conversion runs through `doc2md.py`. Install
-  markitdown with
-  `pip install "markitdown[docx,pptx,pdf,xlsx,xls]"`.
-- **pandoc**: for the plain Word and PowerPoint files that `/render`
-  makes through `md2docx.py` and `md2pptx.py`. Install it with
-  `winget install JohnMacFarlane.Pandoc` on Windows, with
-  `brew install pandoc` on macOS, with your package manager on Linux.
-- **Pillow and ffmpeg**: for the video format of a
-  [screenplay](../reference/glossary.md), made behind `/render` by
-  `md2video.py`. Install Pillow with `pip install pillow`. Put ffmpeg
-  on PATH with `winget install Gyan.FFmpeg` on Windows, with
-  `brew install ffmpeg` on macOS, with your package manager on Linux.
-  The player format, which plays in the browser, needs nothing beyond
-  Python.
-- **The `document-skills` plugin**: for `/publish`, which makes a
-  Word or PowerPoint file through Claude Code and its document
-  skills. You do not need the plugin where Claude Code already brings
-  the docx and pptx skills. Install it once, by two lines typed into
-  Claude Code while it runs interactively:
-
-  ```
-  /plugin marketplace add anthropics/skills
-  /plugin install document-skills@anthropic-agent-skills
-  ```
-
-- **The command-line tool of a second engine**: for a research on two
-  model families (see [Research a topic](../use/research-a-topic.md)).
-  A second engine is a model of another family, reached through its
-  own command-line tool. Today the forge has one such row in its
-  table of engines: `antigravity`, whose tool is `agy`, at version
-  1.1.1 or newer. The forge asks only that the tool is on PATH and
-  that you have signed in once, in the tool itself. How the tool is
-  installed and signed in is said by the tool's own documentation.
-  The forge carries no key and no account.
-- **`gh`**, the command-line tool of GitHub, on PATH and logged in.
-  Without it the lines of the state map say that they could not read,
-  and why, and everything that does not need it works. The state map
-  is what `/forge` reports on where a project stands. `gh` serves:
-  - the lines of the state map that say what waits on GitHub outside
-    git: the open pull requests, the open issues and the discussions
-    nobody of the repository has answered;
-  - the line of the state map that says how what GitHub ran on the
-    last commit of the origin's branch ended;
-  - the reading of that result after a push;
-  - `/github`, which reads an issue or a discussion and posts a
-    reply.
-- **pytest**: for a contributor only. `python -m pip install pytest`
-  is the one thing a contributor installs beyond `python` to run the
-  engine's tests (see [Run the tests](../use/run-the-tests.md)). A
-  user of the engine never runs the tests and installs nothing for
-  them.
-
-You should now see each command-line tool you installed found by its
-name in a terminal. For markitdown,
-`python scripts/doc2md.py --list-tools` checks that it is reachable.
+   What each script needs, one by one, is listed in
+   [Scripts](../reference/scripts.md).
+   You should now see the command that needed the tool run without
+   saying that the tool is missing.
 
 ## What you have afterwards
 
-- git, Python under the name `python` and Claude Code on your
-  machine;
-- a clone of the engine, with no project in `projects/`;
-- Claude Code signed in and started in the engine root.
-
-What comes next is the first setup: [Set up the forge](setup.md).
+A clone of the engine, Python reachable as `python`, and Claude Code
+signed in and started from the engine root. The next step is the
+first run of `/setup`, described in [Set up the forge](setup.md).
 
 ## If something goes wrong
 
-- **The system has only `python3`, or `python` is a shell alias.**
-  The scripts and the hooks need a real executable named `python`.
-  Give Python that name by the package or the symlink of step 2.
-- **A git script refuses the engine.** The engine was copied, not
-  cloned, and is not a git repository. Clone it from its public home
-  (step 4).
-- **`claude` was started from another directory.** `CLAUDE.md` and
-  `CLAUDE.local.md` do not load. Leave Claude Code and start it again
-  from the engine root (step 5).
-- **A conversion fails for want of its tool.** The failure names the
-  tool and how it is installed. No script installs it: install it
-  yourself (step 6).
-- **The run on a second engine is refused.** The script refuses, with
-  the reason, a tool that is missing or that is older than the
-  version its row asks for (1.1.1 for `antigravity`).
-- **A line on GitHub says it could not read.** `gh` is missing or
-  not logged in, the origin is not on GitHub, or there is no network.
-  The line says which, and the rest of the report goes on.
-- **`/github` refuses.** It gives the reason, in `gh`'s own words
-  where something kept `gh` from answering. Nothing is written or
-  posted.
-- **`No module named pytest`.** The tests did not run. Install the
-  runner with `python -m pip install pytest`.
+- **A script says "The engine is not the top of a git repository
+  (clone it, do not copy it)."** The engine was copied, not cloned.
+  Clone it with `git clone` as in step 4 and work in the clone.
+- **The hooks do not run, although `python3` works in your shell.**
+  The name `python` exists only as an alias. Install
+  `python-is-python3` or make the symlink, as in step 2.
+- **A line of the forge says it could not read GitHub.** The line
+  names the cause: no `gh`, no login, an origin that is not on GitHub,
+  or no network. Install `gh` and log in where you want those lines;
+  nothing else depends on it.
+- **A research on two engines refuses the second engine.** Its tool is
+  not on PATH, or its version is below the floor. Install or update it
+  by its own documentation and sign in to it once.
+- **`/test` says `No module named pytest`.** Install it with
+  `python -m pip install pytest`.
 
 ## A worked example
 
-The sequence as it is typed where Claude Code is installed by the
-line for macOS and Linux. Words in angle brackets are a placeholder:
-what stands there depends on your system. The symlink line is typed
-only where the system has `python3` alone. On Debian or Ubuntu the
-package of step 2 takes its place. On Windows the Claude Code line is
-the Windows line of step 3.
+One installation on Linux or macOS, as typed, with `<folder>` standing
+for the folder where you keep your clones:
 
 ```
-<install git, by your system's own means>
-<install Python 3.8 or newer, by your system's own means>
-ln -s "$(command -v python3)" /usr/local/bin/python
+git --version
+python --version
 curl -fsSL https://claude.ai/install.sh | bash
-cd <the directory you keep your work in>
+cd <folder>
 git clone https://github.com/pche-broken-artist/forge-of-thought
 cd forge-of-thought
 claude
 ```
 
-After the last line Claude Code has you sign in, and the first setup
-follows.
+Inside Claude Code, signed in, you then type `/setup`.
 
 ## See also
 
@@ -307,13 +212,13 @@ follows.
   uses a second engine.
 - [Run the tests](../use/run-the-tests.md): the tests a contributor
   runs with `/test`.
-- [Make a change to the forge](../extend/how-a-change-is-made.md):
-  how whoever develops the engine clones the forge's own project
-  beside it and sends a change.
+- [Make a change to the forge](../extend/how-a-change-is-made.md): how
+  whoever develops the engine clones the forge's own project beside it
+  and sends a change.
 - [Scripts](../reference/scripts.md): every script with what it needs
   and its options.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the
+Generated on 2026-12-04 for version 7.30 from the files the
 front-matter names; never edited by hand.

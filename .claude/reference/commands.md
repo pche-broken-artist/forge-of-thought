@@ -14,11 +14,11 @@ this file and carries no table of its own.
 | `/import-project <git-url>` | bring an existing project into `projects/` |
 | `/forge [slug]` | the state map of a project |
 | `/forge <state> [slug]` | iterate the target artefact through its definition |
-| `/ingest [file] [slug] [--bundle name]` | store, register and index external input in sources/; bare = sweep sources/ |
+| `/ingest [file \| address] [slug] [--bundle name]` | store, register and index external input, a file, pasted text or a web page, in sources/; bare = sweep sources/ |
 | `/render <recipe> [slug]` | regenerate a render from its recipe |
 | `/publish <recipe> [slug]` | make the designed file from a render, through a model |
 | `/document [slug]` | generate the documentation of the engine or of a project into docs/ |
-| `/recipe [genre] [slug]` | compose or iterate a render recipe by genre; bare = the genre roster |
+| `/recipe [genre \| recipe] [slug]` | compose or iterate a render recipe by genre; bare = the genre roster |
 | `/thread [text \| THR.NNNN] [slug]` | work the threads of a project: bare = the open threads, a text = the birth of a thread, an ID = that thread taken up |
 | `/work [name] [slug]` | work a work product: its specification and its file; bare = the project's work products |
 | `/critique [lens] [artefact \| path] [slug]` | run a critic lens on the quality of the documents; bare = the lens roster |
@@ -35,5 +35,5 @@ this file and carries no table of its own.
 | `/end` | end a session: what lives only in the conversation, what is unsaved, what a shutdown would lose |
 | `/spinoff <project> <group> <slug>` | split a group into its own project |
 | `/migrate [slug] [--comments \| --blocker]` | bring a project to the shape of a release that changed the shape of files; `--comments` replaces the skeletons' comments by the line that names the skeleton; `--blocker` brings a TBC's mark of blocking to the one wording |
-| `/man [command \| method \| question]` | the forge's manual, read from its own definitions; a need in free words gets the way the forge has for it |
+| `/man [command \| method \| [--deep] question]` | the forge's manual, read from its own definitions; a need in free words gets the way the forge has for it, with `--deep` also how the thing works in general |
 | `/manual …` | alias of `/man` |

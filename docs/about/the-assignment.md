@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 180c66e8c05ede82
+inputs-hash: bcb051d9d809cb2b
 inputs:
   - .claude/skills/forge/states/assignment.md
   - templates/assignment.md
@@ -18,25 +18,25 @@ inputs:
 
 # The assignment
 
-The assignment is the handover document of a project: it carries the
-in-scope substance of the [intent](../reference/glossary.md) to the
-recipients (those the work is handed to), complete and precise. This
-page says what the assignment is, what makes it complete, where
-assigning ends and solving begins, and why its items are worded as
-they are. It is for a reader who is about to hand work over through
-the forge, and for a reader who weighs whether that way of handing
-over holds.
+The assignment is the handover document of the chain. It carries the
+substance of the intent that is in scope to the recipients, complete
+and precise. This page explains what makes an assignment complete,
+where assigning ends and solving begins, and why its items are
+written the way they are. It is for the user who makes assignments
+and for the evaluator who wants to know what the forge promises of
+one.
 
 ## What it is
 
-The assignment is the file `20-assignment.md` of a project. It is the
-distilled handover document for the recipients: complete, precise,
-structured, self-contained and versioned. It carries the whole
-in-scope substance of the intent. The recipients are to act on it
-without the principal in the room. The principal is the person whose
-thinking is being forged.
+The assignment is the file `20-assignment.md` of a project. It is
+the distilled document handed to the recipients: complete, precise,
+structured, self-contained and versioned. The recipients may be a
+team, colleagues or the principal's own future self. The principal
+is the person whose thinking is being forged, who holds the final
+word on all content.
 
-The assignment tells the recipients:
+The assignment is made so that the recipients can act on it without
+the principal in the room. They learn from it:
 
 - who they are;
 - what must be true at the end;
@@ -44,326 +44,238 @@ The assignment tells the recipients:
 - what they shall not do;
 - what the principal has left open on purpose.
 
-An assignment assigns. It does not solve. The boundary between the
-two is the kind of content, never its amount. The machinery of
-executing delivery belongs to the recipients. Any apparatus, such as
-a stakeholder matrix or an impact analysis, may appear where the
-principal judges it part of setting direction.
+They should also know the end and the reason for it well enough to
+act rightly where the plan no longer fits.
+
+An assignment assigns. It does not solve.
 
 ## Who writes and reads it
 
-The principal and Claude write the assignment together. The substance
-belongs to the principal. The wording is written by Claude, in the
-Requirement style. Where the intent is silent on something the
-assignment needs, Claude raises it as an open question and does not
-fill it.
+The principal and Claude write it together. The substance is the
+principal's. The wording is Claude's, in the Requirement style (the
+set of rules for how an item is worded, listed in full in
+[Requirement style and Story style](../reference/requirement-style.md)).
 
-A change of substance does not start in the assignment. Claude
-proposes it to the intent first. Only a fix of wording is made in the
-assignment directly.
-
-The recipients read the assignment and act on it. A question the
-assignment leaves to the recipients is part of the assignment: they
-decide and report back.
+The recipients read it. Its front-matter names them as the audience.
 
 ## Made from
 
-The assignment is made from three inputs:
+The assignment is made from the project's intent, read together
+with the project's threads (matters of the project set aside to be
+taken up later). Claude also reads the project's decisions and the
+ledger, which is the one file that holds the state of the project,
+built from the documents whenever it is read.
 
-- the intent (`10-intent.md`), read with the project's
-  [threads](../reference/glossary.md) (`threads/`);
-- the project's decisions (`decisions.md`);
-- the ledger (the file that states where the project stands).
-
-Its definition (`.claude/skills/forge/states/assignment.md`) says how
-the assignment is found. Its template (`templates/assignment.md`)
-gives the shape of the result. The history of the assignment is kept
-in a companion file (`20-assignment.history.md`), never in the
-assignment itself.
+A change of substance never starts in the assignment. Claude
+proposes it to the intent first, and the assignment follows. Only a
+change of wording is made in the assignment directly.
 
 ## What it holds
 
-The header carries the version, the status (`draft`, `approved` or
-`superseded`), the project and the audience (`recipients`). The
-sections follow in this order:
+The skeleton is `templates/assignment.md`. Narrative stands only in
+the first two sections. Everything else is an item with a stable ID
+of the form `PREFIX.NNNN`, so that it can be cited and traced. Why
+every item carries one is explained in [Stable IDs](stable-ids.md).
 
-- **Purpose & Context**: why the assignment exists, what problem or
-  opportunity it addresses and what the reader needs in order to act.
-  It holds no solutioning.
-- **Objective**: what must be true at the end.
-- **Scope**: what is in scope, as a short plain list, and what is out
-  of scope, as `OOS` items.
-- **Requirements**: `REQ` items, grouped under plain headings when
-  clusters emerge.
-- **Constraints**: `CON` items, the deliberate boundaries the
-  recipients respect and do not challenge.
-- **Assumptions**: `ASM` items, what the requirements rest on and
-  what must stay true.
-- **Deliverables**: `DEL` items, what the recipients bring back and
-  when. A deliverable may delegate specification work.
-- **Open Questions**: `TBC` items, each with an owner.
-- **Success Criteria**: `SCR` items. The section may be absent, or
-  delegated through a `DEL` item.
-- **Terms**: the prefixes and the terms the document actually uses.
+| Section | What it holds | Prefix |
+|---|---|---|
+| Purpose & Context | why the assignment exists and what the reader needs in order to act, without solutioning | none |
+| Objective | what must be true at the end | none |
+| Scope | what is in scope, as a short list, and what is out of scope | OOS |
+| Requirements | the obligations, grouped under plain headings where clusters emerge | REQ |
+| Constraints | deliberate boundaries the recipients respect and do not challenge | CON |
+| Assumptions | what the requirements rest on and what must stay true | ASM |
+| Deliverables | what the recipients bring back and when | DEL |
+| Open Questions | each question with an owner | TBC |
+| Success Criteria | optional: may be absent, or delegated by a DEL item | SCR |
+| Terms | only the prefixes and terms the document uses | none |
 
-Narrative is confined to Purpose & Context and Objective. Everything
-in the numbered sections is an item with a stable ID. The page
-[Stable IDs](stable-ids.md) says why every item carries an ID.
+Constraints, Assumptions and Success Criteria are deleted when they
+are empty. Every assignment keeps a Terms section, so that it can be
+forwarded without anyone explaining it by word of mouth. A term
+defined there is capitalised in the item text.
 
-Each requirement is an obligation in the indicative. In English the
-obligation is **shall** and **shall not**, strictly. An
-[artefact](../reference/glossary.md) in another language uses that
-language's own verb of obligation, under the same rule of kind: never
-a conditional, a permission or a wish. The forge names no word of any
-other language. Which language an artefact is written in is said on
-the page [Languages](languages.md).
+The history of the assignment is kept in a companion file beside
+it, `20-assignment.history.md`, never in its body.
 
-Items carry no priorities. Everything in an assignment is essential
-by default, and an exception carries a note reading *optional*.
-Testability is recommended, not required. Success criteria are
-wanted, not compulsory. A negative mandate (an out-of-scope item or a
-do-not) ranks equally with a positive one.
+### How an item is worded
 
-The assignment is read without its author beside it. Every assignment
-carries a Terms section, and defined terms are capitalised in item
-text. An item does not depend on an external link to be understood,
-agreed or later tested.
+Each item states an obligation in the indicative. In English the
+verbs are **shall** and **shall not**, strictly. The softer verbs
+(would, could, should, might, may) are not used. MoSCoW wording (the
+scheme that sorts items into must, should, could and won't) is not
+used either.
 
-The whole rule set is on the page [Requirement style and Story
-style](../reference/requirement-style.md).
+An assignment written in another language uses that language's own
+verb of obligation, under the same rule of kind. It is never a
+conditional, a permission or a wish. The forge names no word of any
+other language. Which language an assignment is written in is
+explained in [Languages](languages.md).
+
+Further rules of the wording:
+
+- Each item covers one idea, is written once and is written in full,
+  correct sentences.
+- No item carries a priority, and there is no priority column.
+  Everything in an assignment is essential. An exception carries a
+  note reading *optional*.
+- Testability is recommended, not required.
+- An item does not depend on an external link to be understood,
+  agreed or later tested.
+- An item that forbids (out of scope, do not) ranks equally with one
+  that requires.
 
 ## Complete when
 
-An assignment is complete when two things hold:
+An assignment is complete when nothing the recipients would need is
+left to assumption. A matter that is delegated or left open on
+purpose is complete. A matter on which the assignment is silent is
+not.
 
-- Nothing the recipients would need is left to assumption.
-- The recipients know what must be true at the end, and why, well
-  enough to act rightly where the plan no longer fits.
+Leaving a matter out is legitimate only as an explicit delegation:
 
-Complete does not mean that everything is specified. A matter
-delegated to the recipients is complete. A matter left open on
-purpose is complete. A matter passed over in silence is not. Leaving
-a matter out is legitimate only as an explicit delegation: a `DEL`
-item or a `TBC` item.
+- a DEL item, which hands the work to the recipients as a
+  deliverable;
+- a TBC item, which names an open question and its owner.
 
-Nothing is omitted for brevity's sake. There is no size target in
-either direction: length is whatever fidelity requires. The defect is
-excess of the wrong kind, that is solving instead of assigning, never
-length as such.
+Nothing is left out for brevity's sake. There is no size target in
+either direction: the length is whatever fidelity requires. The
+defect is content of the wrong kind, never length as such.
 
-The definition names the areas an assignment has to answer:
+Success criteria are wanted, but they are not compulsory. They may
+be present, delegated to the recipients as a deliverable, or
+deliberately absent. A delegation of success criteria is a
+legitimate outcome, not a defect.
 
-- the recipients: who they are, what they already know and what they
-  will do with the assignment;
-- the objective: what must be true at the end;
-- the cut: what of the intent is theirs now, what is expressly later
-  and what is out of scope;
-- the line between assigning and solving: what is specified, what is
-  theirs to decide and bring back, what is left open on purpose and
-  whose it is;
-- the boundaries: what they shall not do, what is not to be
-  challenged and what the whole rests on;
-- success: criteria present, delegated or deliberately absent;
-- self-containment: what must be defined for the assignment to be
-  read without the principal in the room.
+### Where assigning ends
 
-An area may stay empty when it was considered and found not to apply.
-When the assignment is complete, Claude offers the approval. The
-offer is a recommendation, never a gate.
+The boundary between assigning and solving is the kind of content,
+never its amount. The machinery of executing delivery belongs to the
+recipients. Apparatus such as a stakeholder matrix or an impact
+analysis is not banned. It may appear where the principal judges it
+part of setting direction.
 
 ## How it is found
 
-The assignment is found in a joint pass of the principal and Claude.
-The pass has three phases and is no new kind of interview. The page
-[Distil an assignment](../use/distil-an-assignment.md) gives the pass
-as a procedure.
+The assignment is found in one joint pass of three phases. It uses
+no new kind of interview. How you run it, step by step, is described
+in [Distil an assignment](../use/distil-an-assignment.md).
 
-1. **Questions up front.** Claude asks one question per message, and
-   only what is for the principal to say and the intent does not
-   answer:
-   - who the recipients are;
-   - what is delegated and what is specified;
-   - whether success criteria are present, delegated or deliberately
-     absent;
-   - what is later.
+1. **Questions up front.** Claude asks, one question per message,
+   only what belongs to the principal and the intent does not
+   answer. Examples are who the recipients are, what is delegated,
+   whether there are success criteria and what is later. Where the
+   intent answers everything, there are no questions. A question on
+   substance the intent has not settled means the intent is not
+   ready, and the work goes back to it.
+2. **The recast.** Claude writes the whole draft from the intent.
+   With it Claude makes a provenance map: each group of items, the
+   items in it and the positions of the intent they came from. The
+   provenance map also lists the in-scope positions that landed
+   nowhere and the items that came from no position. Both lists
+   should be empty. The provenance map is a tool of the pass and is
+   not part of the assignment.
+3. **The walkthrough by group.** A walkthrough is the way the forge
+   puts a list of items to the principal: one item per message, each
+   closed with a verdict. Here one item of the walkthrough is one
+   group of the assignment, shown with its sources and with what in
+   it is delegated, open, optional or later. A question on a single
+   item is settled before the walkthrough moves on.
 
-   Where the intent answers everything, there is no question.
-2. **The recast.** Claude writes the whole draft from the intent, and
-   with it the provenance map. The provenance map shows, group by
-   group, the items and the positions of the intent they came from. A
-   position is an item of the intent that says what the principal
-   holds or wants. The provenance map also names the in-scope
-   positions that landed nowhere and the items that came from no
-   position, which are drift. Both are to be none. The provenance map
-   is a tool of the pass, not part of the assignment.
-3. **The walkthrough by group.** A walkthrough is a list worked one
-   item per message, each item closed by the principal's verdict.
-   Here one item is one group of the assignment: what it covers, from
-   which positions it came, what in it is delegated or open, and what
-   is optional or later. The principal gives one verdict per group. A
-   question on a single item is opened and closed before the pass
-   moves on.
-
-Where no assignment exists yet, the pass runs whole. Where an
-assignment stands and the intent has moved, the pass runs on what
-changed, and the provenance map shows what the change touched.
-
-A question on substance that the intent has not settled means that
-the intent is not ready. The work then returns to the intent. Many
-questions are evidence of that, never its measure. Claude says at the
-start whether the intent is ready to be derived from. That statement
-is never a gate.
-
-After the pass Claude offers `/critique essence`, the independent
-test of drift. The test never runs on Claude's own judgement. Its
-findings are settled in an ordinary walkthrough.
+After the pass Claude offers a review of the assignment by an
+independent reviewer as a test of drift from the intent. It runs
+only on the principal's word. When the assignment is complete,
+Claude offers its approval as a recommendation, never as a gate.
 
 ## Why
 
-### Complete, not short
+**Why items and not prose.** An item with a stable ID can be cited,
+reviewed, traced into the layer below and changed one at a time.
+Prose cannot be pointed at.
 
-The recipients act without the principal in the room. What the
-assignment passes over in silence, they would have to assume. Where
-the plan no longer fits, they have to know the end and the reason
-well enough to act rightly. The goal is to have the assignment right,
-not short. For that reason a silent omission is a defect, and length
-is not.
+**Why completeness and not brevity.** The goal is to have the
+assignment right, not short. A silent omission is therefore a
+defect, and only an explicit delegation may leave a matter out.
 
-### The boundary is the kind of content
+**Why the kind of content draws the line.** What keeps a document an
+assignment is that it assigns and does not solve. The defect the
+forge guards against is excess of the wrong kind, solving instead of
+assigning, never length as such.
 
-What keeps a document an assignment is the kind of content, never its
-amount. No apparatus is banned as such: a stakeholder matrix, an
-impact analysis or a table of contents may appear where the principal
-judges it part of setting direction. It is the recipients' machinery
-only when it belongs to executing delivery. Why the line is drawn by
-kind and not by amount: the goal is to have the assignment right, so
-the defect is solving instead of assigning, never length as such.
+**Why an obligation in the indicative.** An obligation in the
+indicative is testable and binds. The softer verbs leave the
+recipient to guess what is required. MoSCoW puts a priority where
+completeness belongs. Why the English verbs are shall and shall not
+in particular is not given here: the reason is not recorded in a
+form this page can carry.
 
-### Items, not prose
+**Why no priorities.** Everything in an assignment is essential, and
+an exception is marked *optional* on its item. Priority tags on
+items (such as critical, important, nice-to-have) were rejected in
+favour of this rule. Beyond that rule, the reason is not recorded.
 
-An item with a stable ID can be cited, reviewed, traced into the
-layer below and changed one at a time. Prose cannot be pointed at.
+**Why testability is only recommended.** Assignments are
+deliberately high-level. Delegating the concrete form of an item to
+the recipients through a DEL item is a legitimate outcome.
 
-### An open question carries an owner and no more
-
-An open question of an assignment carries its owner. It carries no
-mark of what it holds up. The definition of the assignment names
-nothing an open question could keep the assignment from, and a field
-nothing reads is filled without meaning.
-
-### An obligation in the indicative
-
-An obligation in the indicative is testable and binds. The softer
-verbs (would, could, should, might, may) leave the recipient to guess
-what is required. For that reason an item is never a conditional, a
-permission or a wish. MoSCoW wording (must have, should have and the
-like) is not used either: it puts a priority where completeness
-belongs.
-
-### The verb follows the language of the artefact
-
-The other way would be to keep `shall` in an artefact of every
-language and to have a [render](../reference/glossary.md) turn it
-into the language's verb. That way is rejected, for three reasons:
+**Why the verb follows the language of the artefact.** The
+alternative was to keep shall in an assignment of every language and
+let a render (an output generated from the artefact for an audience)
+turn it into the language's own verb. It was rejected for three
+reasons:
 
 - one requirement would have two wordings;
 - every render would need a translation;
 - the document the stakeholders approve would not be the one the
-  [chain](../reference/glossary.md) holds.
+  chain holds.
 
-### No priorities
+**Why one skeleton.** Separate templates for different genres of
+assignment were rejected. One universal skeleton with optional
+sections gives everything arriving from the principal a consistent
+shape.
 
-Everything in an assignment is essential. Priority tags on items,
-such as `critical`, `important` and `nice-to-have`, are rejected in
-favour of that rule, with the note *optional* for an exception.
+**Why a joint pass of three phases.** The pass does not go item by
+item. Most items are craft derived from the intent, and a verdict on
+each would be ceremony. The pass does not simply read the whole
+draft either. Without the provenance map one sees what is there,
+not what is missing.
 
-### Testability and success criteria
-
-Assignments are deliberately high-level. Delegating the
-concretisation to the recipients through a `DEL` item is a legitimate
-outcome. The same holds for success criteria: handing them to the
-recipients as a deliverable ("define success criteria and return") is
-a legitimate outcome, not a defect.
-
-### A Terms section
-
-Every assignment carries a Terms section. The purpose: the assignment
-can be forwarded without anyone explaining it by word of mouth.
-
-### One template
-
-Separate templates per genre of assignment are rejected in favour of
-one template with optional sections. The purpose: everything that
-arrives from the principal has a consistent shape.
-
-### A joint pass of three phases
-
-Two other ways are not used. The first is a verdict item by item:
-most items are craft derived from the intent, and a verdict on each
-is ceremony. The second is reading the whole draft: without the
-provenance map one sees what is there, not what is missing. By group,
-dozens of items pass in a handful of messages, nothing is skipped and
-the provenance is visible at each.
-
-### The name
-
-The name "assignment" is kept deliberately. It does not preclude
-further layers below the assignment. Two other names are rejected.
-"Charter" carries project-management ceremony and implies a project,
-which many assignments are not. "Mandate" is rejected outright by the
-principal: the reason is not recorded.
+**Why the name.** The name "assignment" was kept deliberately. It
+does not rule out further layers below it. "Charter" was rejected.
+It carries the ceremony of project management and implies a
+project, which many assignments are not. "Mandate" was rejected by
+the principal outright. The reason for that rejection is not
+recorded.
 
 ## A worked example
 
-One requirement of an assignment written in English, with what stands
-beside it. The content is a placeholder.
+A generic requirement group, as it might stand in the Requirements
+section, with a term defined in Terms:
 
 ```markdown
-## Requirements
-
-### Answering
-- **REQ.0010** Every Request shall receive an answer.
-
-## Deliverables
-- **DEL.0010** The recipients shall define the time within which a
-  Request is answered and return it by <date>.
-
-## Terms
-REQ requirement · DEL deliverable
-
-| Term | Meaning |
-|---|---|
-| Request | A question a customer sends in. |
+### Access
+- **REQ.0010** The Onboarding Process shall give every new member
+  access to the shared workspace on the first working day.
+- **REQ.0020** The Onboarding Process shall not grant administrative
+  rights by default.
+- **REQ.0030** The recipients shall keep a list of the workspaces a
+  member can reach. *optional*
 ```
 
-The requirement is one idea in one full sentence. It is an obligation
-in the indicative: either every Request received an answer or one did
-not, and the recipients know that it binds. It carries no priority,
-since every item is essential. "Request" is capitalised, which
-signals that the Terms section defines it. The item is understood
-without anything outside the document.
+Each item is one obligation, in the indicative, in a full sentence.
+"Onboarding Process" is capitalised because the Terms section
+defines it. No item carries a priority. The third is marked
+*optional* as the one exception. Written as "The Onboarding Process
+should give access" or as "Must have: access on day one", the first
+item would leave the recipients to guess whether it binds.
 
-The requirement does not say how quickly a Request is answered.
-Passed over in silence, that would be a gap: the recipients would
-have to assume. The deliverable hands the matter to them in so many
-words. The assignment is then complete on this point and still solves
-nothing. How answers are produced is machinery of executing delivery
-and belongs to the recipients. The requirement stays high-level,
-which the style allows: testability is recommended, not required.
-
-The same matter in wordings the Requirement style does not use:
+Where the principal wants the recipients to work out the detail, the
+assignment says so instead of staying silent:
 
 ```markdown
-- Every Request should receive an answer.
-- Every Request may receive an answer.
-- Must have: an answer to every Request.
+- **DEL.0010** The recipients shall define the success criteria for
+  onboarding and return them with their plan.
 ```
-
-The first two leave the recipient to guess what is required. The
-third puts a priority where completeness belongs.
-
-In an assignment written in another language the same item uses that
-language's own verb of obligation.
 
 ## See also
 
@@ -372,10 +284,10 @@ language's own verb of obligation.
 - [Stable IDs](stable-ids.md): why every item carries an ID.
 - [Languages](languages.md): which language an artefact is written
   in.
-- [Requirement style and Story
-  style](../reference/requirement-style.md): the rule set.
+- [Requirement style and Story style](../reference/requirement-style.md):
+  the rule set.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the
+Generated on 2026-12-04 for version 7.30 from the files the
 front-matter names; never edited by hand.

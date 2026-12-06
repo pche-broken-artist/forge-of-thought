@@ -13,6 +13,9 @@ SYNOPSIS
         [--verdict "<ID> rejected"]... [--instance <path>] [--dry-run]
 
 WHAT IT DOES
+    Writes: one record at the end of a history companion, or one
+    decision at the end of decisions.md. Nothing with --dry-run.
+
     No model, no git. The histories and the decisions are append-only
     (CLAUDE.md, Document kinds; templates/history.md,
     templates/decisions.md): a record is one line, or a decision one
@@ -35,9 +38,9 @@ WHAT IT DOES
     header first (POS.1630); the author the handle of the instance
     file. `--action` is what the user must do after the change,
     written with the change itself. `decision` writes the next DEC of
-    the project's sequence,
-    ten above the highest, in the shape of templates/decisions.md,
-    the Decision and the Reason wrapped at 72 columns.
+    the project's sequence, ten above the highest, in the shape of
+    templates/decisions.md, the Decision and the Reason wrapped at 72
+    columns.
 
     The author is read from the instance file, `**Author:**` in
     CLAUDE.local.md at the engine root, or the file `--instance`
@@ -49,9 +52,8 @@ WHAT IT DOES
     outside created | changed | closed | removed | approved; a record
     other than `created` without a reason, and a `created` record with
     one, which the shape of the log leaves out; a line break in any
-    field;
-    ` | `, `Action: ` or `Was: ` inside the subject, the kind, the
-    reason or the action, which would break the record's fields
+    field; ` | `, `Action: ` or `Was: ` inside the subject, the kind,
+    the reason or the action, which would break the record's fields
     (`Was` comes last and may carry them); paragraphs of `Was` are
     divided by `<br>`. The line endings of the file are kept, CRLF or
     LF, and a file that does not end in a line break gets one first.
@@ -62,13 +64,16 @@ WHAT IT DOES
     reflection before a write shows the records as this script will
     write them.
 
+WHAT IT NEEDS
+    Python 3.8 or newer. `forge_docs.py`, `forge_repos.py` and
+    `forge_tools.py` beside it; the instance file, for the author.
+
 EXAMPLES
     python scripts/forge-record.py history forge 10-intent.md --subject THR.0880 --kind created
     python scripts/forge-record.py history forge 10-intent.md --subject POS.1400 --kind changed --reason "the principal's word" --was "the old wording"
     python scripts/forge-record.py decision forge --title "A decision in one line" --decision "What was decided." --reason "Why." --verdict "FND.4680 rejected"
 """
 
-import argparse
 import datetime
 import re
 import sys
@@ -205,7 +210,7 @@ def decision(args, root):
 
 def main(argv=None):
     ft.utf8_console()
-    p = argparse.ArgumentParser(prog="forge-record.py", description=__doc__.strip().split("\n")[0])
+    p = ft.parser(__doc__, prog="forge-record.py")
     sub = p.add_subparsers(dest="what", required=True)
     h = sub.add_parser("history", help="one record at the end of a history companion")
     h.add_argument("project")

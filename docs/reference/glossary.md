@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 2567bc6c580c94fb
+inputs-hash: b83947a192a1b1f2
 inputs:
   - CLAUDE.md
   - .claude/reference/id-prefixes.md
@@ -51,8 +51,12 @@ inputs:
   - projects/forge/10-intent.md#POS.2060
   - projects/forge/10-intent.md#POS.2070
   - projects/forge/10-intent.md#POS.2090
+  - projects/forge/10-intent.md#POS.2100
+  - projects/forge/10-intent.md#POS.1040
   - projects/forge/10-intent.md#Elicitation
   - projects/forge/40-solution-design.md#SOL.0500
+  - projects/forge/40-solution-design.md#SOL.0620
+  - .claude/reference/scripts.md
   - .claude/skills/forge/states/brief.md
   - .claude/skills/forge/states/intent.md
   - .claude/skills/forge/states/assignment.md
@@ -199,7 +203,7 @@ tells the forge in prose.
 | history companion | `<file>.history.md`: the append-only file beside every versioned document that keeps its history, the body of the document being the current state and the companion the record. | `CLAUDE.md`, Versioning & status |
 | record | One line of a history companion for one change, appended and never rewritten: the date, the version, the author, the subject, the kind and the reason. | `templates/history.md` |
 | record of state | A record that carries the current version and does not raise it: the mining of a brief, a finding or a challenge settled, the state of a work product. | `templates/history.md` |
-| archive | A file kept as it stood and immutable: `ledger.archive.md`, the hand-kept ledger at the migration, and `<file>.history.archive.md`, a history table from before the log. | `CLAUDE.md`, Repository layout; `templates/ledger.md` |
+| archive | `ledger.archive.md`: the hand-kept ledger as it stood at the migration, immutable, whose rows are read for every item without a record of the new shape. | `templates/ledger.md` |
 | decision | A record of the append-only `decisions.md` with the prefix `DEC`: what the principal decided and why; a later decision supersedes it by a new record that names it. | `templates/decisions.md` |
 | Verdict line (of a decision) | The line of a decision that rules on a finding or a challenge, one per ID: rejected, parked until a named condition, or obsolete. | `templates/decisions.md` |
 | ledger | `ledger.md`: the single source of truth for the state of a project, built from the documents by `python scripts/forge-ledger.py <slug>`, with no row written by anybody. | `CLAUDE.md`, Ledger |
@@ -215,9 +219,10 @@ tells the forge in prose.
 | Term | Meaning | Defined in |
 |---|---|---|
 | source | An external input as it arrived, such as a transcript, an offer, a document or a standard: kept in `sources/` and immutable once registered. | `CLAUDE.md`, Document kinds and Document chain |
+| web page as a source | A page behind an address given to `/ingest`: the address is the principal's word for the download of that one page, no link on it is followed, and its extract, cut to the page's own content, is the source. | `.claude/skills/ingest/SKILL.md`, With a web address; `projects/forge/10-intent.md`, Growth path |
 | bundle | A set of related files stored as `sources/<slug>/`: one source with one index entry, which points to the bundle's own index. | `.claude/skills/ingest/SKILL.md`, step 1 |
 | growing bundle | A bundle of one origin that keeps arriving, named with `--bundle <name>`: each new file is stored inside it with its own entry in the bundle's index and is immutable from its own registration. | `.claude/skills/ingest/SKILL.md`, step 1 |
-| extract | The Markdown that `scripts/doc2md.py` makes from a binary file: the extract is then the source, registered, indexed and immutable. | `.claude/skills/ingest/SKILL.md`, step 3 |
+| extract | The Markdown that `scripts/doc2md.py` makes from a binary file or a web page: the extract is then the source, registered, indexed and immutable. | `.claude/skills/ingest/SKILL.md`, step 3 and With a web address |
 | resource index | `00-INDEX.md` in every `sources/` and `research/` directory: a light catalogue of what resources exist and what they are for, which tracks no state and is an automatic input of no command. | `CLAUDE.md`, Document chain |
 | Role | The free-text field of a source's index entry that says what the source is for: the principal's word, asked before the entry is written. | `.claude/skills/ingest/SKILL.md`, step 4 |
 | research | A durable answer to one question, made by `/research` and kept immutable in `research/`: one question is a research note, several questions are a research bundle. | `CLAUDE.md`, Document kinds |
@@ -245,7 +250,7 @@ tells the forge in prose.
 | run folder | `tmp/research/YYYY-MM-DD-<topic>/`: the folder of one research run, with its packets, envelopes and profiles, kept for inspection. | `.claude/skills/research/SKILL.md`, Course, steps 3 and 8 |
 | profile | The settings `scripts/forge-engine.py` gives another engine for one run: a copy of the machine's own settings for that tool with what the engine may read and do denied, kept in the run folder while the settings themselves stay untouched. | `scripts/forge-engine.py`, header |
 | envelope | The JSON answer of one run of another engine, with its status, its response and its usage, saved beside the packet as `envelope.json`. | `scripts/forge-engine.py`, header |
-| working folder | `tmp/` at the engine root: the one working folder of the forge; the folder is in git, its contents never are, and nothing in it is a source of truth. | `tmp/README.md`; `projects/forge/10-intent.md`, Operating environment |
+| working folder | `tmp/` at the engine root: the one working folder of the forge; the folder is in git, its contents never are, and nothing in it is a source of truth. | `tmp/README.md`; `CLAUDE.md`, Repository layout; `projects/forge/10-intent.md`, Operating environment |
 
 ## Renders, published files and work products
 
@@ -269,7 +274,7 @@ tells the forge in prose.
 | public folder | The engine's `docs/videos/`: the folder to which a project's recipe may send its format file by its `output:` path, and which `/document` leaves alone. | `CLAUDE.md`, Document chain; `projects/forge/10-intent.md`, Growth path |
 | public folder of articles | The engine's `docs/articles/`: the folder to which a work specification may send a copy of its file by the `output:` path of its `## Making`, and which `/document` leaves alone. | `CLAUDE.md`, Document chain; `projects/forge/10-intent.md`, Growth path |
 | article | The file of a work product copied into `docs/articles/`: it has no kind, its specification and history stay in its project, and the documentation's index lists it with its title and its opening paragraph. | `projects/forge/10-intent.md`, Growth path; `CLAUDE.md`, Document kinds |
-| state render | `renders/state.md`: the ledger as a tracked render, written by `/release` on `main`. | `.claude/skills/release/SKILL.md`, step 5; `CLAUDE.md`, Repository layout |
+| state render | `renders/state.md`: the ledger as a tracked render, written by `/release` on `main`. | `.claude/skills/release/SKILL.md`, step 5 |
 | work product | An output of a project made with work of its own, neither an artefact nor a render: two files in `work/`, the file that holds the content and the specification beside it. | `.claude/skills/work/SKILL.md`; `CLAUDE.md`, Document kinds |
 | specification | `work/<name>.spec.md`: the versioned file of a work product that holds the way and the why, that is the task, the inputs, the method, the assumptions, what is open and how the file is made. | `.claude/skills/work/SKILL.md`; `projects/forge/10-intent.md`, Document chain |
 
@@ -295,11 +300,11 @@ tells the forge in prose.
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| project | A directory `projects/<slug>/` with its project file, of the kind `thought` or `library`: under git it is a repository of its own, which the engine's repository ignores. | `CLAUDE.md`, Repository layout and Persistence (git) |
+| project | A directory `projects/<slug>/` with its project file, of the kind `thought` or `library`: under git it is a repository of its own, which the engine's repository ignores. | `CLAUDE.md`, Repository layout and Persistence (git); `templates/project.md` |
 | project file | `project.md`: written once at the creation of a project, it holds the slug, the kind and the language of the project. | `templates/project.md`; `projects/forge/10-intent.md`, Document chain |
 | kind (of a project) | The field `kind` of the project file: `thought` or `library`. | `templates/project.md` |
-| thought project | A project of the kind `thought`: it carries the chain, from the brief and the intent down. | `CLAUDE.md`, Repository layout |
-| library | A project of the kind `library` (`projects/lib-<name>/`): material shared across projects, with no chain and with documents maintained by their owner. | `CLAUDE.md`, Repository layout |
+| thought project | A project of the kind `thought`: the one whose ledger keeps every table, the briefs and the documents of the chain among them. | `templates/project.md`; `templates/ledger.md` |
+| library | A project of the kind `library` (`projects/lib-<name>/`): documents maintained by their owner, cited by other projects by path, with a ledger that keeps no table of a chain. | `templates/project.md`; `.claude/skills/ingest/SKILL.md`, step 6; `templates/ledger.md` |
 | dependency (of a project) | A citation of a document that lives in another project, a library or any other: the document is cited by path and never copied, and the ledger's Dependencies table lists the citation. | `.claude/skills/ingest/SKILL.md`, step 6; `templates/ledger.md`, Dependencies |
 | project outside git | A project that is not under git: a property and not a defect; it is migrated as any other, and none of the refusals of git applies to it. | `projects/forge/10-intent.md`, Operating environment |
 | the forge's own project | `projects/forge/`: Forge of Thought itself run through its own process, kept as a repository of its own beside the engine, cloned by whoever develops the engine and needed by no user. | `CLAUDE.md`, The system's own project |
@@ -350,12 +355,14 @@ tells the forge in prose.
 | reference | A page that states facts in the structure of what it mirrors, free of interpretation: it never explains. | `.claude/skills/docs-contract/SKILL.md`, The kinds of a page |
 | pinned fact | A fact of the project that no file of the project owns yet, such as a prerequisite, how a tool is installed or the public home of the repository: kept in the readme recipe's section "Pinned facts (not rendered)" and read there by the documentation's planner. | `templates/recipe-readme.md`, Pinned facts (not rendered) |
 | Unowned | The section of the documentation map that lists every fact a page needs and no file supports, with the page that needs it: the writer leaves the fact out. | `.claude/agents/docs-planner.md`, The map |
-| reference file read on demand | A file under `.claude/reference/` that `CLAUDE.md` names and that is read when its matter is looked for: the table of the commands, the table of the ID prefixes, the layout of the engine's root. | `CLAUDE.md`, Commands, ID scheme and Repository layout |
+| reference file read on demand | A file under `.claude/reference/` that `CLAUDE.md` names and that is read when its matter is looked for: the table of the commands, the table of the ID prefixes, the layout of the engine's root and the layout of a project and of a library. | `CLAUDE.md`, Commands, ID scheme and Repository layout |
 
 ## The engine's own files
 
 | Term | Meaning | Defined in |
 |---|---|---|
+| the header of a script | The help every script carries in its module docstring, in one shape for a command: a first line `<name>.py - <what it is for>`, then `SYNOPSIS`, `WHAT IT DOES` opening with a line `Writes:`, `WHAT IT NEEDS`, and `EXAMPLES` last. | `projects/forge/40-solution-design.md`, The scripts and their platform; `CLAUDE.md`, Persistence (git), Portability |
+| the index of the scripts | `.claude/reference/scripts.md`: every script with the first sentence of its header, made from the headers by `python scripts/forge-scripts.py --write`, never edited by hand, and read by Claude once in a conversation before anything else is done. | `.claude/reference/scripts.md`; `projects/forge/10-intent.md`, Operating environment |
 | test | A test of the engine's scripts, kept in `tests/` beside them and run through `/test`: a project has none, and a user of the engine never runs them. | `.claude/skills/test/SKILL.md`; `projects/forge/10-intent.md`, Operating environment |
 | fixture | `tests/fixture`: a synthetic thought project of the current shape, marked `fixture: true` in its project file, on a copy of which every test works. | `projects/forge/10-intent.md`, Operating environment; `templates/project.md` |
 | CI | The run of the engine's tests at every push and pull request of the engine, on Linux and Windows. | `projects/forge/10-intent.md`, Operating environment; `CLAUDE.md`, Persistence (git) |
@@ -368,4 +375,4 @@ tells the forge in prose.
 - [What the forge is and is not](../about/what-it-is-and-is-not.md):
   the forge in prose.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

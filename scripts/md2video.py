@@ -9,6 +9,10 @@ SYNOPSIS
         [--name <name>] [-o <file>] [--frame <seconds> <file.png>]
 
 WHAT IT DOES
+    Writes: <name>.mp4 or <name>.html-player.js beside the render, or
+    at the path of -o; under docs/videos/ also the player page
+    index.html; with --frame one PNG.
+
     Reads a screenplay render of the genre `screenplay` (CLAUDE.md,
     Document chain, Renders; the shape: templates/recipe-screenplay.md):
     the YAML front-matter for the language, a title card, a card of what
@@ -68,7 +72,6 @@ EXAMPLES
     python scripts/md2video.py projects/acme/renders/first-steps.en.md --format video --pace 4,8,16 --frame 75 check.png
 """
 
-import argparse
 import json
 import re
 import subprocess
@@ -599,7 +602,7 @@ def renew_player_page(folder):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("md", help="the screenplay render")
     ap.add_argument("--format", choices=["video", "html-player"], required=True,
                     help="video: an MP4 of the simulated terminal; html-player: the timed events for docs/videos/index.html")

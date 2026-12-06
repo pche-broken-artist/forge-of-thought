@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: mirrored
-inputs-hash: 35bafa22f14df53a
+inputs-hash: 49218783a7748342
 inputs:
   - .claude/skills/setup/SKILL.md
   - templates/CLAUDE.local.md
@@ -13,26 +13,25 @@ inputs:
 
 # Set up the forge
 
-This page is for you on the first run after cloning the engine. It
-shows what `/setup` asks, what it writes and where it stops to wait
-for your word. Run it before any other work. The machine must be
-ready first: see [Install what the forge needs](install.md).
+`/setup` is the first command you run after cloning the forge. It
+prepares your instance: it records who you are, sets the git identity,
+registers what git needs for the forge's files and chooses the model.
+This page is for the person who has just cloned the engine and has
+installed what it needs (see [Install what the forge needs](install.md)).
 
-The forge's course page shows the forge at work, one job per video,
-before you start a project of your own:
-https://pche-broken-artist.github.io/forge-of-thought/videos/
+Two terms are used throughout. The principal is the person whose
+thinking is being forged, which is you. Claude is the agent that
+talks with you and runs the commands. Terms of the forge that are not
+explained here are in the [Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Use it once on a new machine, straight after cloning the engine. Use
-it again where git reads another global configuration file in another
-place (a network home at work, a local profile at home): `/setup` runs
-once in each such place. On an instance that already has its files it
-is safe to run again, because it touches nothing that is already set.
+Run it once, before any other work, from the engine root. Run it again
+on a machine where git reads its global file from another place (a
+network home at work, a local profile at home), because the git
+settings below are made once in each place.
 
 ## The command
-
-Start `claude` from the engine root and type:
 
 ```
 /setup
@@ -40,155 +39,171 @@ Start `claude` from the engine root and type:
 
 ## What happens
 
-1. **`CLAUDE.local.md` is made.** Claude copies the template to the
-   engine root and fills it by a short interview, one question at a
-   time. It asks first for the conversation language, so that every
-   later question arrives in it. Then it asks who the principal is by
-   role (the person whose thinking is being forged). Then it asks for
-   the principal's short handle, which stands as the author of every
-   history record the principal decides. The file is gitignored and
-   never committed.
-   You should now see `CLAUDE.local.md` at the engine root with three
-   lines: Principal, Conversation language and Author.
+1. Claude creates `CLAUDE.local.md` at the engine root from its
+   template. It does this by a short interview, one question at a
+   time, and the questions arrive in the language you choose first:
+   - the conversation language, which comes first;
+   - who the principal is, by role (for example "the CTO");
+   - the principal's short handle, which stands as the author of
+     every history record you decide.
 
-   If the file already exists, `/setup` reports what it holds and
-   changes nothing. It only offers, one by one, the lines the template
-   has and your file lacks, and writes each on your word.
+   You should now see `CLAUDE.local.md` at the engine root, filled
+   with these three lines. The file is gitignored and never
+   committed. If the file already exists, Claude reports what it
+   holds, changes nothing, and offers one by one only the lines the
+   template has and the file lacks.
 
-2. **The git identity is shown.** The identity is git's, not the
-   forge's. Claude runs `python scripts/forge-config.py`, which
-   changes nothing. It names the global git configuration file git
-   reads, the registration of the merge driver `ours`, the guard, a
-   global identity if one is set, and the per-host identity stanzas.
-   You should now see one line for each of these.
+2. Claude shows the git identity. The identity is git's own, so
+   Claude works through `python scripts/forge-config.py`, which first
+   shows what the global git configuration holds. It changes nothing
+   when run bare.
 
-3. **You name your hosts.** Claude asks for the git hosts you will
-   push to, with a name and an e-mail for each. You may leave this for
-   later. On your word Claude makes one call per host:
+   You should now see the file git reads, the registration, the
+   guard, any global identity and the per-host stanzas.
+
+3. You name the hosts you push to, with a name and an e-mail for
+   each, or you leave it for later. On your word Claude makes one
+   call per host:
 
    ```
    python scripts/forge-config.py --identity <host> <name> <email>
    ```
 
-   The call writes the per-host stanzas into the global configuration
-   and an identity file beside it. A stanza or identity file that
-   already differs is reported and left. `/setup` shows it and offers
-   `--replace` for it apart, again on your word.
-   You should now see each stanza and the identity file reported as
-   written, or as already there.
+   The call writes the per-host stanzas and an identity file beside
+   the global file. A stanza or an identity file that differs from
+   what you gave is reported and left alone. Only `--replace`, offered
+   apart and on your word, rewrites it.
 
-4. **The guard is offered.** `python scripts/forge-config.py --guard`
-   makes a repository on a host with no stanza fail aloud instead of
-   taking a default identity. Where a global name or e-mail survives,
-   the guard only bites once that identity is gone, so Claude offers
-   `python scripts/forge-config.py --guard --unset-identity` as well.
-   Both run only on your word.
-   You should now see the guard line of the bare run read
-   `user.useConfigOnly = true`.
+   You should now see each host reported as written, or as already
+   there and left.
 
-5. **The merge driver is registered.** Once per machine, and once in
-   each place where git reads another global file, Claude offers
-   `python scripts/forge-config.py --register`, and `--zdiff3` apart.
-   These settings hold for every repository on the machine. The
-   setting `merge.renormalize` only evens out line endings at a merge.
-   Nothing already set is overwritten: a key that carries another
-   value is reported and left. Afterwards,
-   `python scripts/forge-status.py` reports the registration as `ok`
-   or names the keys that are missing.
-   You should now see `registration:      ok`.
+4. Claude offers the global guard, which makes a repository on a host
+   with no stanza fail aloud instead of taking a default identity:
 
-   Why the identity is git's, why the scripts are the only door and
-   what the merge driver is for is explained in
+   ```
+   python scripts/forge-config.py --guard
+   ```
+
+   The guard only bites once no global name or e-mail is left. Where
+   the bare run reported one, Claude offers, again on your word:
+
+   ```
+   python scripts/forge-config.py --guard --unset-identity
+   ```
+
+   You should now see the guard reported as set.
+
+5. Claude offers, once per machine and once in each place where git
+   reads another global file, the registration of the merge driver
+   `ours` and the git settings it needs:
+
+   ```
+   python scripts/forge-config.py --register
+   ```
+
+   `--zdiff3` is offered apart. These settings hold for every
+   repository on the machine. The setting `renormalize` only evens
+   line endings at a merge. Nothing already set is overwritten.
+   Why the forge works this way is in
    [Persistence in git](../about/persistence-in-git.md).
 
-6. **`.claude/settings.local.json` is made.** If it does not exist,
-   Claude creates it with the session model set to Fable, the
-   strongest model, on which the whole forge runs, the blind
-   reviewers included. Where your account does not list Fable, Claude
-   writes the strongest model it lists and says which. You can change
-   it at any time with `/model` or by editing the file. This is a
-   notice, not a question. If the file exists, Claude reports the
-   model it names and leaves it alone.
-   You should now see the model named in the file.
+   You should now see each key reported as written or already there.
+   Check it afterwards with `python scripts/forge-status.py`, which
+   reports the registration as ok or names the keys that are missing.
 
-7. **The status line is offered, once.** It is optional and can be
-   switched off again. On your word Claude runs
-   `python scripts/forge-statusline.py --on`. Where you already have a
-   status line of your own, Claude shows it and offers
-   `--on --replace` apart, on your word. If you decline, asking for it
-   in a word later switches it on. What it shows and how to switch it
-   on and off is on [Switch on the status line](../use/switch-on-the-status-line.md).
+   If you decline the identity, the guard or the registration, Claude
+   prints the commands for you to run by hand.
 
-8. **Claude points at the next step.** Start a project with
-   `/new-project <slug>`, or bring an existing one with
-   `/import-project <git-url>`. The identity is verified by git at the
-   first `/import-project`. The way from a new project to a saved
-   intent is [Get a first result](first-result.md).
+6. Claude creates `.claude/settings.local.json` with the session model
+   set to Fable, the strongest model, on which the whole forge runs,
+   the blind reviewers included. A session is one run of Claude Code
+   from start to end. Where your account does not list Fable, Claude
+   writes the strongest model it lists and says which. This is a
+   notice, not a question. You can change the model at any time with
+   `/model` or by editing the file. If the file already exists,
+   Claude reports the model it names and leaves it as it is.
+
+   You should now see `.claude/settings.local.json` with the model.
+
+7. Claude offers the forge's status line once. It is optional and
+   shows the state of your work at the foot of the screen. On your
+   word Claude runs:
+
+   ```
+   python scripts/forge-statusline.py --on
+   ```
+
+   A status line of your own is replaced only with `--on --replace`,
+   offered apart. What it shows and how to switch it off are in
+   [Switch on the status line](../use/switch-on-the-status-line.md).
+
+   You should now see the status line on the next screen, or Claude's
+   note that asking for it in a word later switches it on.
+
+8. Claude ends by pointing at the next step: `/new-project <slug>` to
+   start a project, or `/import-project <git-url>` to bring an
+   existing one. The identity is verified by git at the first
+   `/import-project`.
 
 ## What you have afterwards
 
-- `CLAUDE.local.md` at the engine root, gitignored.
-- Per-host stanzas and identity files in your global git
-  configuration, if you gave hosts.
-- The guard and the merge driver registration, if you agreed.
-- `.claude/settings.local.json` with the session model.
-- The status line, if you switched it on.
+- `CLAUDE.local.md`, with the language, the principal and the author
+  handle.
+- A per-host git identity, a guard and the registered merge driver
+  `ours`, as far as you accepted them. Each applies to every
+  repository on the machine.
+- `.claude/settings.local.json`, with the session model.
+- Optionally, the forge's status line.
 
-The fields of these files and settings are listed in
+The fields of these files are described in
 [Configuration](../reference/configuration.md).
 
 ## If something goes wrong
 
-- A key, stanza or identity file that carries another value is
-  reported in yellow and left. Nothing is overwritten unless you give
-  `--replace` for an identity.
-- The scripts need Python 3.8 or newer and git 2.36 or newer on PATH.
-- If you decline any step, Claude prints the command so that you can
-  run it by hand.
-- `python scripts/forge-status.py` shows at any time whether the
-  registration is complete.
-
-For a term you do not know, see the [Glossary](../reference/glossary.md).
+- A stanza or an identity file reported as carrying another value is
+  left as it is. Look at what is reported, then ask for `--replace` if
+  you want it rewritten.
+- The guard does not bite while a global name or e-mail stands. Use
+  `--guard --unset-identity` to remove them.
+- The registration is reported as missing keys. Run
+  `python scripts/forge-config.py --register`, or the commands Claude
+  printed, then check again with `python scripts/forge-status.py`.
+- Git reads another global file in another place. Run `/setup` there
+  as well.
 
 ## A worked example
 
-An instance with no files yet. You type `/setup`, and Claude asks the
-questions one at a time.
+You have cloned the engine and started Claude from its root.
 
-```
-Conversation language?  English
-Who is the principal?   the head of a small team
-Author handle?          <handle>
-```
+1. You type `/setup`. Claude asks for the conversation language and
+   you answer. It asks for your role and you answer "the founder". It
+   asks for your handle and you answer `<handle>`.
+2. Claude runs `python scripts/forge-config.py` and shows that no
+   identity stanza exists yet.
+3. You name one host, with `<name>` and `<email>`. Claude runs
+   `python scripts/forge-config.py --identity <host> <name> <email>`
+   and reports the two stanzas and the identity file as written.
+4. You accept the guard. Claude runs
+   `python scripts/forge-config.py --guard`. The bare run had shown a
+   global name, so Claude offers `--guard --unset-identity` and you
+   accept.
+5. You accept `python scripts/forge-config.py --register`. Claude
+   reports each key as written.
+6. Claude writes `.claude/settings.local.json` and says which model it
+   set.
+7. You decline the status line for now. Claude points at
+   `/new-project <slug>`.
 
-The resulting `CLAUDE.local.md` holds:
-
-```
-- **Principal:** the head of a small team
-- **Conversation language:** English
-- **Author:** <handle>
-```
-
-Claude then runs the bare `python scripts/forge-config.py`, and you
-give one host:
-
-```
-python scripts/forge-config.py --identity <host> <name> <email>
-python scripts/forge-config.py --guard --unset-identity
-python scripts/forge-config.py --register
-```
-
-`python scripts/forge-status.py` then shows `registration:      ok`.
-You accept the model notice and decline the status line. `/setup`
-ends by pointing at `/new-project <slug>` or `/import-project
-<git-url>`.
+Before you start a project of your own, the course page of the
+teaching videos at https://pche-broken-artist.github.io/forge-of-thought/videos/
+shows the forge at work, one job per video.
 
 ## See also
 
 - [Install what the forge needs](install.md): what must be on the
   machine first.
-- [Get a first result](first-result.md): from a new project to a
-  saved intent in one sitting.
+- [Get a first result](first-result.md): from a new project to a saved
+  intent in one sitting.
 - [Switch on the status line](../use/switch-on-the-status-line.md):
   what the status line shows and how it is switched on and off.
 - [Persistence in git](../about/persistence-in-git.md): why the
@@ -199,4 +214,4 @@ ends by pointing at `/new-project <slug>` or `/import-project
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

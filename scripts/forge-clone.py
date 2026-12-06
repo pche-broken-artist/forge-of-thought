@@ -7,6 +7,9 @@ SYNOPSIS
     python scripts/forge-clone.py <url>
 
 WHAT IT DOES
+    Writes: a new directory under projects/, the clone of the
+    repository.
+
     Clones the repository at the given URL into
     projects/<repository name> - the directory name falls out of the
     URL, and an existing directory is never overwritten. The commit
@@ -26,7 +29,6 @@ EXAMPLES
     python scripts/forge-clone.py git@example.com:team/my-idea.git
 """
 
-import argparse
 import re
 import sys
 from pathlib import Path
@@ -38,7 +40,7 @@ import forge_tools as ft  # noqa: E402
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("url", help="the repository to clone")
     a = ap.parse_args(argv)
     fr.need_git()

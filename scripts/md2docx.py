@@ -10,6 +10,8 @@ SYNOPSIS
         [--recipe <recipe.md>] [-o <file.docx>] [--model <model>]
 
 WHAT IT DOES
+    Writes: the .docx beside the render, or at the path of -o.
+
     Two engines, chosen by --engine (CLAUDE.md, Document chain,
     Renders):
 
@@ -65,7 +67,6 @@ EXAMPLES
     python scripts/md2docx.py brd.md --engine claude --recipe recipes/brd.md -o published/brd.docx
 """
 
-import argparse
 import re
 import sys
 import tempfile
@@ -113,7 +114,7 @@ def built_in_reference(pandoc, page_size):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("md", help="the Markdown render; its YAML front-matter is metadata and does not appear")
     ap.add_argument("--engine", choices=["pandoc", "claude"], default="pandoc",
                     help="pandoc (default): the plain document, deterministic; claude: the designed document")

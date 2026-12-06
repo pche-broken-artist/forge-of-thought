@@ -16,8 +16,8 @@ import forge_repos as fr
 
 
 def test_a_bare_word_is_a_slug_under_projects():
-    assert fr.project_path("flow-ba") == fr.ENGINE_ROOT / "projects" / "flow-ba"
-    assert fr.project_label("flow-ba") == "projects/flow-ba"
+    assert fr.project_path("fixture") == fr.ENGINE_ROOT / "projects" / "fixture"
+    assert fr.project_label("fixture") == "projects/fixture"
 
 
 def test_a_relative_path_is_the_directory_itself(tmp_path, monkeypatch):

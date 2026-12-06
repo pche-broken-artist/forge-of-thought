@@ -1,39 +1,55 @@
 #!/usr/bin/env python3
 """
-forge-statusline.py - the forge's status line for Claude Code, an
-optional piece: switched on in a user's own
-.claude/settings.local.json, offered by /setup, never in the shared
-settings (POS.2090).
+forge-statusline.py - print the forge's status line for Claude Code,
+or switch it on or off in a user's own settings (POS.2090).
 
-Claude Code runs it at every refresh with the session's JSON on stdin
-and shows what it prints, two lines:
-  1. where the session is: the project last named in /forge or
-     /thread and the session's name; the thread taken up with
-     /thread <ID> while it is open, else the count of the project's
-     open threads with the high and the blocking among them; the model
-     and its effort, the context, the prompt cache and the rate limits.
-  2. what is unsaved: the engine with its last tag and the commits
-     since, the forge's own project where it is cloned, and the other
-     projects that have changes, commits not pushed or commits not
-     pulled.
+SYNOPSIS
+    python scripts/forge-statusline.py            # the status line itself: Claude Code's JSON on stdin
+    python scripts/forge-statusline.py --on [--replace] [--settings <file>]
+    python scripts/forge-statusline.py --off [--settings <file>]
 
-The project and the thread are read from the commands the principal
-typed, as the session's transcript (`transcript_path`) holds them; that
-shape is Claude Code's own and not documented, so a change of it leaves
-the project out, never the line. Reads only: no network, no write but
-its cache files in the system temp directory; git and the threads are
-read at most once in CACHE_SECONDS, the transcript only where it grew.
+WHAT IT DOES
+    Writes: its cache files in the system temp directory; with --on or
+    --off the status line in the user's settings file.
 
-Switched on and off in the user's own settings, the engine's
-.claude/settings.local.json unless --settings names another file:
-  python scripts/forge-statusline.py --on              # switch it on
-  python scripts/forge-statusline.py --on --replace    # over a status line of his own, said back
-  python scripts/forge-statusline.py --off             # switch it off
-A status line of his own is never replaced without --replace, and
---off removes the forge's only. Run without arguments, it is the
-status line itself.
+    Claude Code runs it at every refresh with the session's JSON on
+    stdin and shows what it prints, two lines:
+      1. where the session is: the project last named in /forge or
+         /thread and the session's name; the thread taken up with
+         /thread <ID> while it is open, else the count of the project's
+         open threads with the high and the blocking among them; the
+         model and its effort, the context, the prompt cache and the
+         rate limits.
+      2. what is unsaved: the engine with its last tag and the commits
+         since, the forge's own project where it is cloned, and the
+         other projects that have changes, commits not pushed or
+         commits not pulled.
+
+    The project and the thread are read from the commands the
+    principal typed, as the session's transcript (`transcript_path`)
+    holds them; that shape is Claude Code's own and not documented, so
+    a change of it leaves the project out, never the line. Reads only:
+    no network, no write but its cache files in the system temp
+    directory; git and the threads are read at most once in
+    CACHE_SECONDS, the transcript only where it grew.
+
+    An optional piece, offered by /setup and never in the shared
+    settings: switched on and off in the user's own settings, the
+    engine's .claude/settings.local.json unless --settings names
+    another file.
+    A status line of his own is never replaced without --replace, and
+    --off removes the forge's only. Run without arguments, it is the
+    status line itself.
+
+WHAT IT NEEDS
+    Python 3.8 or newer; git on PATH. `forge_docs.py`, `forge_repos.py`
+    and `forge_tools.py` beside it.
+
+EXAMPLES
+    python scripts/forge-statusline.py --on              # switch it on
+    python scripts/forge-statusline.py --on --replace    # over a status line of his own, said back
+    python scripts/forge-statusline.py --off             # switch it off
 """
-import argparse
 import json
 import locale
 import re
@@ -44,6 +60,7 @@ from pathlib import Path
 
 from forge_docs import first_sentence, thread_files
 from forge_repos import ENGINE_ROOT, git_out, own_repo
+from forge_tools import parser
 
 CACHE_SECONDS = 15
 TAIL_BYTES = 256 * 1024
@@ -325,7 +342,7 @@ def main():
     except Exception:
         pass
     if len(sys.argv) > 1:
-        ap = argparse.ArgumentParser(description="the forge's status line, switched on or off (POS.2090)")
+        ap = parser(__doc__)
         g = ap.add_mutually_exclusive_group(required=True)
         g.add_argument("--on", action="store_true", help="switch it on")
         g.add_argument("--off", action="store_true", help="switch it off")

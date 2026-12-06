@@ -7,6 +7,9 @@ SYNOPSIS
     python scripts/forge-branch.py <slug | path> [branch]
 
 WHAT IT DOES
+    Writes: git of one repository where a branch is named: the branch
+    made where missing and checked out. Nothing where it only reports.
+
     Branches are voluntary in the Forge: whoever wants one gets it
     through this script and never types git; whoever does not works on
     main and never meets it. The script does two things and nothing
@@ -36,7 +39,6 @@ EXAMPLES
     python scripts/forge-branch.py /tmp/fixture-copy trial  # a project by its path
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -47,7 +49,7 @@ import forge_tools as ft  # noqa: E402
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("slug", help="the repository: a project's slug or the path of its directory ('forge' = the engine and the forge's own project beside it)")
     ap.add_argument("branch", nargs="?", help="the branch to switch to, created when missing")
     a = ap.parse_args(argv)

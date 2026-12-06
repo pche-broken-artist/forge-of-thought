@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
 """
-forge-status.py - report the git state of the Forge: the engine and
-every project.
+forge-status.py - report the git state of the engine and every
+project: unsaved changes, the branch, the last commit; with --remote
+also the state against the origin, what waits on GitHub and how its
+runs ended.
 
 SYNOPSIS
     python scripts/forge-status.py [slug | path] [--remote]
 
 WHAT IT DOES
-    Read-only, changes nothing. First the global configuration file
-    git actually reads, which /setup needs to know, and the
-    registration of the merge driver ours in it: "ok", or the keys that
-    are missing (the required keys of
-    `forge-config.py --register`, its header) - an unregistered
-    clone silently falls back to a conflict on the derived files
-    (SOL.0740 of the forge solution design). Then, for the
-    engine and each projects/<slug>, or with a slug or a path for
-    that one repository only ('forge' means the engine and the forge's
-    own project beside it, POS.1980): unsaved
-    changes (or "clean"), the
-    branch it is on, the last commit, and the origin - or "no origin" /
-    "not under git", and a user.name or user.email set in the
-    repository itself, which wins over the per-host stanza and which
-    the forge never sets (POS.0950, SOL.0550). Exists so that even reading git state goes through
-    the scripts.
+    Writes: nothing; with --remote git's record of each origin, by a
+    fetch, the working tree untouched.
+
+    First the global configuration file git actually reads, which
+    /setup needs to know, and the registration of the merge driver ours
+    in it: "ok", or the keys that are missing (the required keys of
+    `forge-config.py --register`, its header) - an unregistered clone
+    silently falls back to a conflict on the derived files (SOL.0740 of
+    the forge solution design).
+
+    Then, for the engine and each projects/<slug>, or with a slug or a
+    path for that one repository only ('forge' means the engine and the
+    forge's own project beside it, POS.1980): unsaved changes (or
+    "clean"), the branch it is on, the last commit, and the origin - or
+    "no origin" / "not under git", and a user.name or user.email set in
+    the repository itself, which wins over the per-host stanza and
+    which the forge never sets (POS.0950, SOL.0550). Exists so that
+    even reading git state goes through the scripts.
 
     With --remote it also fetches each repository's origin and reports
     the branch against it: "up to date", "behind N", "ahead N" or
@@ -31,23 +35,25 @@ WHAT IT DOES
     reason, where the origin could not be reached: a state is said only
     of an origin the script has just seen, and the script goes on to
     the next repository and ends green, a state reported being no
-    failure of the report. The fetch changes nothing in the
-    working tree; without the flag the script touches no network. The
-    forge reports this state and offers; it never pulls or merges on
-    its own (POS.1490 of the forge intent). With --remote it also
-    tries to read what waits on GitHub outside git, through gh: a
-    "github:" line under the "remote:" line with the open pull
-    requests, the open issues and the discussions nobody of the
-    repository has answered, one line each; whatever keeps it from
+    failure of the report. The fetch changes nothing in the working
+    tree; without the flag the script touches no network. The forge
+    reports this state and offers; it never pulls or merges on its own
+    (POS.1490 of the forge intent).
+
+    With --remote it also tries to read what waits on GitHub outside
+    git, through gh: a "github:" line under the "remote:" line with the
+    open pull requests, the open issues and the discussions nobody of
+    the repository has answered, one line each; whatever keeps it from
     reading - no gh, an origin that is not GitHub, no login, no
-    network - is one line saying so, and the script goes on
-    (POS.1970, SOL.0910). Below it, where GitHub ran anything on the
-    commit the origin's branch stands at, a "ci:" line says how it
-    ended, passing, failing or running, a failed job with its
-    workflow, the step it stopped at and what says why
-    (forge_repos.github_ci, POS.2070); an open pull request's line
-    ends with the state of its own. The waiting for a run that has
-    just begun is forge-ci's.
+    network - is one line saying so, and the script goes on (POS.1970,
+    SOL.0910).
+
+    Below it, where GitHub ran anything on the commit the origin's
+    branch stands at, a "ci:" line says how it ended, passing, failing
+    or running, a failed job with its workflow, the step it stopped at
+    and what says why (forge_repos.github_ci, POS.2070); an open pull
+    request's line ends with the state of its own. The waiting for a
+    run that has just begun is forge-ci's.
 
 WHAT IT NEEDS
     Python 3.8 or newer; git on PATH. `forge_repos.py` beside it. gh
@@ -57,11 +63,10 @@ WHAT IT NEEDS
 EXAMPLES
     python scripts/forge-status.py             # local state, no network
     python scripts/forge-status.py --remote    # the state against each origin as well
-    python scripts/forge-status.py flow-ba     # one project
+    python scripts/forge-status.py <slug>      # one project
     python scripts/forge-status.py /tmp/fixture-copy   # a project by its path
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -120,7 +125,7 @@ def show_repo(name, path, remote=False):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("slug", nargs="?", help="one repository: a project's slug or the path of its directory ('forge' = the engine and the forge's own project beside it); bare = the engine and every project")
     ap.add_argument("--remote", action="store_true",
                     help="fetch each origin and report the branch against it")

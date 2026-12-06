@@ -1,11 +1,13 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: d9ab2c56783b69cb
+inputs-hash: 86bc6d87f132b0ab
 inputs:
   - CLAUDE.md#Portability
   - .claude/reference/repository-layout.md
+  - .claude/reference/scripts.md
+  - scripts/forge-scripts.py
   - scripts/forge-status.py
   - scripts/forge_repos.py
   - .claude/agents/check-engine.md
@@ -18,315 +20,317 @@ inputs:
   - projects/forge/40-solution-design.md#SOL.0620
   - projects/forge/40-solution-design.md#SOL.0890
   - projects/forge/40-solution-design.md#SOL.0900
+  - projects/forge/40-solution-design.md#SOL.1050
 ---
 
 # Add a script
 
-A script is a Python program in `scripts/` at the root of the
-[engine](../reference/glossary.md) (the repository that holds the
-forge's rules, commands, scripts and templates), run as
-`python scripts/<name>.py`. This page is for whoever extends the forge
-by a script. It says how the script is written so that it runs beyond
-one platform, where its help stands, how it takes a project, where its
-working files go and how it is tested with the change that brings it.
+A script of the forge is a Python file in `scripts/` that does one
+mechanical job for Claude or for you, such as saving to git, making the
+ledger (the file that holds the state of a project) or converting a
+document. This page is for the extender: whoever adds a new script to
+the engine (the forge's own repository, beside which the projects
+live). It says how the script is written so that it runs on any
+system, describes itself in its header, comes with its test and is the
+one place its facts are written. Every term of the forge is explained
+in one line in the [Glossary](../reference/glossary.md).
 
 ## Before you start
 
-- Read [Make a change to the forge](how-a-change-is-made.md). A new
-  script is recorded and released as any change of the forge.
-- Look in [Scripts](../reference/scripts.md) for the scripts that
-  exist. Why the writing of git goes through them is said by
-  [Persistence in git](../about/persistence-in-git.md).
-- A model of another family needs no script of its own. It is a row
-  of the engine script: see [Add an engine](add-an-engine.md).
-- Have Python 3.8 or newer, with `python` on PATH. That is the one
-  prerequisite of the scripts. A system that has only `python3` gives
-  it that name.
-- Install the one thing the tests need beyond `python`:
-  `python -m pip install pytest`.
-- Know what a run has proven. The scripts are written to run
-  unchanged on Linux and macOS. The tests run in CI (the workflow
-  `.github/workflows/tests.yml`) on Linux and Windows at every push.
-  Nothing has run on macOS. A new script is therefore written to the
-  rules below, whatever machine it is written on.
+A new script is a change of the forge like any other. How a change is
+proved, recorded and released is [Make a change to the
+forge](how-a-change-is-made.md). The script is recorded and released as
+any change of the forge.
+
+Look first whether a script for the job exists already. The scripts
+that exist are listed, each with what it is for, in
+[Scripts](../reference/scripts.md). That list is made from the headers
+of the scripts themselves. Why a script is found through one page made
+from the headers is explained in [How the rules are
+held](../about/how-the-rules-are-held.md).
 
 ## The files
 
-| File | What it is |
-|---|---|
-| `scripts/<name>.py` | the script, with its help in its module docstring |
-| `scripts/<module>.py` | a shared module, only where several scripts share something |
-| `.claude/reference/repository-layout.md` | the layout of the engine's root, where every script is named in the comment on `scripts/` |
-| `CLAUDE.md` | the script's governing rule, where it has one |
-| `tests/test_<concern>.py` | the test, one file per concern |
-| `tests/conftest.py` | what the tests share |
-| `tests/fixture` | the synthetic fixture project that every test copies |
-| `pytest.ini` | how pytest runs the tests: `tests/` as the path, `scripts/` on the import path |
-| `tmp/` | the engine's working folder, where a script's working files go |
+- `scripts/<name>.py`: the new script.
+  A command has a main guard and is run as `python scripts/<name>.py`.
+- `scripts/forge_repos.py`, `scripts/forge_tools.py`,
+  `scripts/forge_docs.py`, `scripts/docs_map.py`,
+  `scripts/forge_check.py`: the five modules the scripts share.
+  They are imported and never run.
+- `.claude/reference/scripts.md`: the index of the scripts.
+  It holds one row per command and is written by
+  `python scripts/forge-scripts.py --write`, never by hand.
+- `tests/`: the engine's tests, one test file per concern.
+  `tests/conftest.py` holds what the tests share, and `tests/fixture`
+  is the synthetic project the tests copy.
+- `pytest.ini`: how pytest runs the tests.
+  It takes `tests/` as the test path and puts `scripts/` on the import
+  path, so a test imports a shared module by its name.
+- `CLAUDE.md`: where a script has a governing rule, the rule stands
+  here.
+- `tmp/`: the engine's working folder.
+  A script that needs working files writes them here.
 
-What several scripts share lives in one module beside them. There are
-five such modules today:
+What each shared module holds, and which scripts it serves:
 
-| Module | What it holds | The scripts it serves |
-|---|---|---|
-| `forge_repos.py` | the engine root, the git check, the list of repositories a bare or a slug form visits, running git, the one resolver of a project | the git scripts (`forge-save`, `forge-pull`, `forge-status`, `forge-clone`, `forge-branch`) |
-| `forge_tools.py` | a tool on PATH, resolving paths, the headless Claude Code run | the three conversions |
-| `forge_docs.py` | the front-matter, the records, the ledger tables, the index entries and the threads as the scripts read them | `forge-ledger`, `forge-migrate` and `forge-history` |
-| `docs_map.py` | the reader of the documentation map | the three documentation scripts (`docs-state`, `docs-index`, `docs-check`) |
-| `forge_check.py` | a finding and its report, the keys and comments a template owns | `forge-check` |
-
-The ledger is a project's state in tables, made at read time from its
-documents. The other terms of the table are explained in the
-[Glossary](../reference/glossary.md).
+- `forge_repos.py`: the engine root, the git check, the list of
+  repositories to visit and running git, for the five git scripts.
+  It also holds the one resolver of a project, described under Steps.
+- `forge_tools.py`: the parser, for every command that takes
+  arguments.
+  It also holds finding a tool on PATH, resolving paths and the
+  headless Claude Code run, for the three conversions.
+- `docs_map.py`: the reader of the documentation map, for the three
+  documentation scripts.
+- `forge_docs.py`: the front-matter, the records, the ledger tables,
+  the index entries and the threads as the scripts read them, for
+  `forge-ledger`, `forge-migrate` and `forge-history`.
+- `forge_check.py`: a finding and its report, and the keys and
+  comments a template owns, for `forge-check`.
 
 ## Steps
 
-1. **Write the docstring first.** Create `scripts/<name>.py`. Its
-   module docstring is its help. Under the line that names the script,
-   the docstring has four parts, each under its heading in capitals:
+### 1. Write it to run everywhere
 
-   - `SYNOPSIS`: the line as it is typed, `python scripts/<name>.py`
-     with its arguments;
-   - `WHAT IT DOES`: what the script reads, what it changes and what
-     it reports;
-   - `WHAT IT NEEDS`: Python 3.8 or newer, every external tool it
-     expects on PATH, the shared module beside it;
-   - `EXAMPLES`: lines that can be typed as they stand.
+The scripts are written to run unchanged on Linux and macOS as well as
+on Windows. Follow these rules:
 
-   The docstring is the one owner of these facts. A command that runs
-   the script cites the docstring and does not repeat it. The smallest
-   model of such a docstring is the one of `scripts/forge-status.py`.
+- Python 3.8 or newer.
+- The script is run as `python scripts/<name>.py`.
+  `python` on PATH is the one prerequisite of the scripts.
+- Nothing Windows-only.
+- Paths are composed with `pathlib`.
+- Processes are run through `subprocess` with argument lists, never
+  through a shell.
+- External tools (such as `git`, `markitdown`, `pandoc`, `claude`) are
+  resolved from PATH.
+  The script never installs one.
+- Colour only when the output goes to a terminal.
+- Usage examples in the header are free of platform-specific paths and
+  invocations.
+- No URL and no identity in the script.
+  No remote address, no author name, no first-run setup: git
+  configuration belongs to the user.
 
-2. **Write the script to the rules of portability.**
+The tests run in CI on Linux and Windows at every push. Nothing has
+run on macOS. For macOS these rules are all there is, so a new script
+is written to them.
 
-   - Nothing in it is Windows-only.
-   - Paths are composed with `pathlib`.
-   - Processes run through `subprocess` with argument lists, never
-     through a shell.
-   - External tools (`git`, `markitdown`, `pandoc`, `claude`) are
-     resolved from PATH. A script never installs a tool. Where the
-     tool is missing, the script fails with a message that names the
-     tool and how it is installed.
-   - Colour is used only on a terminal.
-   - The examples in the help are free of Windows-specific paths and
-     invocations.
-   - The script carries no URL and no identity: no remote URL, no
-     author identity, no first-run initialisation. The git
-     configuration belongs to whoever runs the forge.
+You should now see a script that uses no path, command or tool that
+exists on one system only.
 
-   The reason for these rules is that the forge runs beyond Windows,
-   and `scripts/` is its only platform-bound layer.
+### 2. Take a project by its slug or by its path
 
-3. **Take a project by its slug or by the path of its directory.**
-   This step applies to a script that takes a project. A bare word is
-   a slug and means `projects/<slug>`. Anything with a separator, or
-   an absolute path, is the directory itself, taken as given. Resolve
-   the argument through the one resolver, `project_path` of
-   `forge_repos.py`, and nowhere else. Three functions stand beside
-   it:
+A script that works on a project takes it in one of two forms:
 
-   - `is_path`: the rule that tells a path from a slug;
-   - `project_label`: how a report or a message names the target;
-   - `project_file`: the project's name, which is the `project` field
-     of its project file, or the directory's name without one.
+- a slug (the short name of a project): a bare word, meaning
+  `projects/<slug>`;
+- a path: anything with a separator, or absolute, is the project's
+  directory as given.
 
-   The reason is that a copy of a project in a temporary directory is
-   reached by a path and by nothing else. A path is also an argument
-   like any other, visible in the command. The commands of the forge
-   go on calling by slug.
+Do not write this rule again. Use the one resolver,
+`forge_repos.project_path`, which the shared module provides. The
+module also gives `is_path` (the rule itself), `project_label` (how a
+report names the target) and `project_file` (the project's name). A
+copy of a project in a temporary directory is reached by a path and by
+nothing else. Taking a path is what lets the tests run the script on a
+copy.
 
-4. **Put what several scripts share into a module.** What your script
-   needs and a module of the table above holds, it takes from that
-   module. What it shares anew with another script goes into a module
-   beside them, never into both scripts. A module is not a command.
-   Its docstring says what it holds, as the one of
-   `scripts/forge_repos.py` does.
+You should now see the script accept both `<slug>` and the path of a
+project's directory.
 
-5. **Send working files to `tmp/`.** `tmp/` at the engine's root is
-   the one working folder of the forge. A script that needs a
-   subfolder there makes it. A script never writes its working files
-   to the system's temporary directory. The folder exists on every
-   clone, and its contents never enter git. Nothing in it is a source
-   of truth: no check, no ledger and no history reads from it. A run
-   is kept for inspection and deleted by hand, never by a script.
+### 3. Share instead of repeating
 
-   The folder was chosen over the system's temporary directory for two
-   reasons. A run stays traceable on the machine. The profile of a run
-   on another engine has one path to name in its deny rules. The price
-   is a folder that is emptied by hand.
+What several scripts share lives in one module beside them and never
+twice. Before writing a helper, look in the five shared modules above.
+Where a new piece is needed by more than one script, it goes into the
+module whose concern it is. A module is imported by path from
+`scripts/`, as the existing scripts do.
 
-6. **Name the script in the layout.** Add the script to the comment
-   on `scripts/` in `.claude/reference/repository-layout.md`, with
-   what it is for in a clause, as the scripts there stand:
-   `forge-history (the history of one item)`. A shared module is
-   named in the same comment, among the modules the scripts share.
-   Where the script has a governing rule, the rule stands in
-   `CLAUDE.md`. The page
-   [Repository layout](../reference/repository-layout.md) shows the
-   layout as it reads today.
+You should now see no function in the new script that already exists
+in a shared module.
 
-7. **Write the test with the script.** A script is changed with its
-   test, and a pull request on a script carries the test. The tests
-   have one place, `tests/` at the engine's root, with one file per
-   concern. No script carries tests of its own. `tests/conftest.py`
-   holds what the tests share:
+### 4. Write the working files into `tmp/`
 
-   - `load_script`: a script with a hyphen in its name, loaded as a
-     module without running its main;
-   - `run_script`: a script run as the forge runs it,
-     `python scripts/<name>.py …` from the engine root, with an
-     environment;
-   - `project`: a copy of the fixture (the synthetic project in
-     `tests/fixture`);
-   - `git_env`: git with an empty global configuration and no system
-     one, and no terminal prompt;
-   - `repo` and `other_clone`: the copy as a repository with a bare
-     origin, and a second clone.
+`tmp/` at the engine's root is the one working folder of the forge.
+A script that keeps working files makes its own subfolder there. It
+never writes into the system's temporary directory. Nothing in `tmp/`
+enters git, and nothing in it is a source of truth: no check, ledger or
+history reads it. A run is kept there for inspection and deleted by
+hand, never by a script.
 
-   `pytest.ini` puts `scripts/` on the import path, so a test imports
-   a shared module by its name. A script with a hyphen in its name is
-   loaded through `load_script`. The tests run a script as a
-   subprocess rather than importing its main. What is tested is then
-   the command as the forge calls it.
+You should now see every working file of the script land under `tmp/`.
 
-   Three rules hold for the test:
+### 5. Write the header
 
-   - It works on a copy of the fixture in a temporary directory. It
-     never runs on a live repository, neither the engine nor a
-     project.
-   - A script that calls an external tool is tested for its failure
-     without the tool: the message names the tool and how it is
-     installed. For a script that calls pandoc, markitdown or a model
-     that is the whole test.
-   - It stays in proportion: enough to catch what a change of the
-     script breaks, never a suite for its own sake, and no coverage
-     figure as a target.
+Each script carries its help in its module docstring: its header. The
+header is the one place the script is described. The commands of the
+forge cite it instead of repeating it. The header of a command has one
+shape:
 
-   What the tests cover and what the fixture is stands in
-   [The tests](../about/the-tests.md).
+- It opens `<name>.py - <what it is for>`.
+  The first sentence names the jobs the script does, not the way it
+  does them. That sentence becomes the script's row in the index of the
+  scripts.
+- `SYNOPSIS`: every option the parser takes.
+- `WHAT IT DOES`: it opens with the line `Writes:`, which says what the
+  script writes, or `nothing`.
+  The reader can then tell a script that reads from one that writes
+  before running it.
+- `WHAT IT NEEDS`: the Python version, the shared modules beside it,
+  the external tools.
+- `EXAMPLES`: always last.
+
+Any further section stands between `SYNOPSIS` and `EXAMPLES`, under a
+name of its own. An example names no real project: it uses a
+placeholder such as `<slug>`. A header carries neither the way the
+script came to be nor a state that goes stale.
+
+Make the parser of a command with `forge_tools.parser`. That way
+`--help` prints the header. The header of a shared module is free of
+this shape.
+
+You should now see the header printed whole by
+`python scripts/forge-scripts.py <name>`.
+
+### 6. Write the index again
+
+Write the index of the scripts again in the same round in which you
+add the script. Do the same whenever you change the first sentence of
+a header:
+
+```
+python scripts/forge-scripts.py --write
+```
+
+The index is never edited by hand. Run bare, the same script lists the
+scripts and names every header out of shape, with what is wrong:
+
+```
+python scripts/forge-scripts.py
+```
+
+Whether the first sentence names every job of its script, and whether
+the `Writes:` line is true, no program can say. Read them yourself.
+
+You should now see the new script's row in
+`.claude/reference/scripts.md` and no header named out of shape.
+
+### 7. Write its test
+
+A script is changed with its test. The tests live in `tests/`, one
+test file per concern, run by `/test`. No script carries tests of its
+own. The tests share these, from `tests/conftest.py`:
+
+- `load_script`: a script with a hyphen in its name, loaded as a module
+  without running its main.
+- `run_script`: a script run as the forge runs it,
+  `python scripts/<name>.py` from the engine root.
+- `project`: a copy of the fixture.
+- `git_env`: git with an empty global configuration and no system one.
+- `repo` and `other_clone`: the copy as a repository with a bare
+  origin, and a second clone.
+
+Rules for the test:
+
+- Never a test on a live repository.
+  A test works on a copy of the fixture in a temporary directory.
+- A script that calls an external tool is tested for its failure
+  without the tool.
+  The test checks that the script names the tool and how it is
+  installed.
+- In proportion: enough to catch what a change of the script breaks.
+
+You should now see the new test pass under `/test`.
 
 ## Prove it
 
-1. Run the tests:
+Run the tests:
 
-   ```
-   /test
-   ```
+```
+/test
+```
 
-   Claude runs the whole suite from the engine root, as
-   `python -m pytest -q`. What you add is passed to pytest as it
-   stands:
+Among the tests, one fails where the index of the scripts and the
+headers differ, and one holds the shape of the headers. How to run the
+tests and read the result is [Run the tests](../use/run-the-tests.md).
+What the tests cover and what the fixture is: [The
+tests](../about/the-tests.md).
 
-   - `/test tests/test_<concern>.py` runs one file;
-   - `/test -k <word>` runs the tests whose name carries the word;
-   - `/test -x` stops at the first red test.
+Run the check of the engine:
 
-   You should now see the sum as pytest prints it, with every test
-   passed. A red test is reported word for word as pytest printed it,
-   the failing assertion included. Nothing is fixed on this command's
-   word: the fix is a round of its own, the script changed with its
-   test. If you see `No module named pytest`, the tests did not run:
-   install pytest with `python -m pip install pytest`. The command
-   changes nothing of the engine or of a project. More on it:
-   [Run the tests](../use/run-the-tests.md).
+```
+/check engine
+```
 
-2. Run the engine check:
-
-   ```
-   /check engine
-   ```
-
-   The check compares the scripts on disk with the layout of the
-   engine's root. It verifies three things:
-
-   - every file in `scripts/` is described in the layout;
-   - its governing rule stands in `CLAUDE.md` where it has one;
-   - nothing described in the layout is missing on disk.
-
-   You should now see no finding that names your script: one that the
-   layout does not describe is what this check is there to catch.
-
-Once the change is pushed, the same suite runs in CI: at every push
-and pull request, on Linux and Windows, on Python 3.8 and the newest.
-That run verifies portability for what the tests cover. For macOS
-there is no run.
+It verifies that every file in `scripts/` has its row in the index or
+stands among its modules, that its governing rule stands in `CLAUDE.md`
+where it has one, and that nothing named in the index is missing on
+disk.
 
 ## Record and release
 
-The new script is recorded and released as any change of the forge:
-[Make a change to the forge](how-a-change-is-made.md) says how. A
-release of the engine runs the tests first. A save never runs them.
+The new script is recorded and released as any change of the forge,
+as [Make a change to the forge](how-a-change-is-made.md) describes. A
+release of the engine runs the tests first. The same tests run in CI
+at every push.
 
 ## A worked example
 
-The script here is made up: `forge-example.py` prints the name of a
-project. Its docstring, written before anything else:
+Imagine a new script, `forge-example.py`, that lists the open threads
+of one project. Its header, in the shape above:
 
-```python
-"""
-forge-example.py - print the name of a project.
+```
+forge-example.py - list the open threads of one project, each with
+its title.
 
 SYNOPSIS
     python scripts/forge-example.py <slug | path>
 
 WHAT IT DOES
-    Read-only, changes nothing. Prints the name of the project: the
-    `project` field of its project file, the directory's name
-    without one.
+    Writes: nothing.
+
+    Reads the threads of the project named and prints one line for
+    each that is open.
 
 WHAT IT NEEDS
-    Python 3.8 or newer. `forge_repos.py` beside it.
+    Python 3.8 or newer. `forge_repos.py`, `forge_docs.py` and
+    `forge_tools.py` beside it. Nothing else.
 
 EXAMPLES
-    python scripts/forge-example.py my-project          # a project by its slug
-    python scripts/forge-example.py copies/my-project   # a project by its path
-"""
+    python scripts/forge-example.py <slug>
 ```
 
-The four parts say everything a command needs to cite. The examples
-carry a placeholder slug and a relative path, nothing of one platform.
-The script takes its project through `project_path` of
-`forge_repos.py`, which is why the docstring names that module under
-what it needs.
+The script takes the project through `forge_repos.project_path`, reads
+the threads through `forge_docs.py`, and makes its parser with
+`forge_tools.parser`. It calls no external tool. After writing it, you
+run `python scripts/forge-scripts.py --write`, and the index gains the
+row "list the open threads of one project, each with its title".
 
-The test that goes with it is one file, `tests/test_forge_example.py`,
-for this one concern. In words:
-
-- The test asks `tests/conftest.py` for `project` and for
-  `run_script`.
-- `project` gives it a copy of the fixture in a temporary directory.
-- Through `run_script` it runs the script as the forge runs it, with
-  the path of the copy as the argument. The copy is reached by its
-  path and by nothing else.
-- It expects the script to end without an error and to print the name
-  that the copy's project file gives.
-
-The script calls no external tool, so there is no test of a failure
-without one. It runs no git, so `git_env`, `repo` and `other_clone`
-stay unused. Had the script called pandoc, its test would run it
-without pandoc and expect a message that names pandoc and how it is
-installed.
-
-Then `/test tests/test_forge_example.py` runs the one file. The name
-`forge-example`, with its clause, goes into the comment on `scripts/`
-in the layout, and `/check engine` verifies that the layout and the
-disk agree.
+The test that goes with it, in words: a new test file in `tests/` for
+this concern takes `project`, a copy of the fixture. It runs the
+script through `run_script`, passing the copy by its path. It asserts
+that the open threads of the copy are listed and that no closed one
+is. Nothing of a real project is touched. Then `/test` and
+`/check engine` prove it, and the change is recorded and released.
 
 ## See also
 
 - [Make a change to the forge](how-a-change-is-made.md): proving,
   recording and releasing the change.
 - [Run the tests](../use/run-the-tests.md): running the tests.
-- [The tests](../about/the-tests.md): what the tests cover and what
-  the fixture is.
-- [Scripts](../reference/scripts.md): the scripts that exist.
-- [Repository layout](../reference/repository-layout.md): the layout
-  of the engine's root, where a script is named.
-- [Persistence in git](../about/persistence-in-git.md): why the
-  scripts are the only door.
-- [Add an engine](add-an-engine.md): a row of the engine script,
-  which needs no script of its own.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [The tests](../about/the-tests.md): what the tests cover and what the
+  fixture is.
+- [Scripts](../reference/scripts.md): the scripts that exist, the index
+  made from their headers.
+- [How the rules are held](../about/how-the-rules-are-held.md): why a
+  script is found through one page made from the headers.
+- [Persistence in git](../about/persistence-in-git.md): why the scripts
+  are the only door.
+- [Add an engine](add-an-engine.md): a row of the engine script, which
+  needs no script of its own.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the
+front-matter names; never edited by hand.

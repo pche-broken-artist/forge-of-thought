@@ -1,36 +1,37 @@
+#!/usr/bin/env python3
 """
 forge-ledger.py - make the ledger of a project at read time from its
 documents (SOL.0680 of the forge solution design; POS.1600 to
-POS.1640): the tables of templates/ledger.md, the Waiting rule, the
-reports of what the merged files cannot say, the archive for what has
-no record of the new shape.
+POS.1640).
 
 SYNOPSIS
     python scripts/forge-ledger.py <slug | path> [--out PATH]
 
 WHAT IT DOES
+    Writes: ledger.md of the project, or the file of --out in its
+    place; nothing where ledger.md is hand-kept or tracked by git.
+
     Reads twelve kinds of document and builds `ledger.md` in the shape
-    of templates/ledger.md, the template's own comments kept:
-    the project file (the header; a project of the shape before the
+    of templates/ledger.md, the template's own comments kept: the
+    project file (the header; a project of the shape before the
     migration, templates/project.md, gives its hand-kept ledger's
-    header instead), the
-    artefacts' headers (Briefs, Documents), the histories (the date of
-    a document, the mining of a brief, the state of a work product,
-    the `closed` record of a finding or a challenge), the decisions
-    (the Verdict lines), the index of the sources (Sources), the
-    research notes by their own front-matter, a bundle by its head
-    `00-plan.md` (Research), the
-    reviews and the challenges (Findings, Challenges), the provenance
-    of the renders and of the documentation index (Renders), the
-    published companions (Published, the state current or stale
-    against the render's generated date), the work specifications
-    (Work), the threads (Waiting) and `ledger.archive.md`, read for
-    every item without a record of the new shape, a newer record
-    overriding it; a project not yet migrated is read whole from its
-    hand-kept ledger as the archive. Dependencies are the citations of
-    another project's documents, `projects/<slug>/`, a library's or
-    any other's (POS.1020), in the chain, the indexes, the recipes,
-    the work and the research.
+    header instead), the artefacts' headers (Briefs, Documents), the
+    histories (the date of a document, the mining of a brief, the state
+    of a work product, the `closed` record of a finding or a
+    challenge), the decisions (the Verdict lines), the index of the
+    sources (Sources), the research notes by their own front-matter, a
+    bundle by its head `00-plan.md` (Research), the reviews and the
+    challenges (Findings, Challenges), the provenance of the renders
+    and of the documentation index (Renders), the published companions
+    (Published, the state current or stale against the render's
+    generated date), the work specifications (Work), the threads
+    (Waiting) and `ledger.archive.md`, read for every item without a
+    record of the new shape, a newer record overriding it; a project
+    not yet migrated is read whole from its hand-kept ledger as the
+    archive. Dependencies are the citations of another project's
+    documents, `projects/<slug>/`, a library's or any other's
+    (POS.1020), in the chain, the indexes, the recipes, the work and
+    the research.
 
     Waiting on principal and the Reports section follow the rule and
     the list of templates/ledger.md, where each is defined; a closed
@@ -52,12 +53,11 @@ WHAT IT NEEDS
 
 EXAMPLES
     python scripts/forge-ledger.py fixture                     # the fixture's ledger, written
-    python scripts/forge-ledger.py flow-ba --out tmp/flow-ba-ledger.md   # a dry run
+    python scripts/forge-ledger.py <slug> --out tmp/<slug>-ledger.md   # a dry run
     python scripts/forge-ledger.py forge                       # the engine's own project
     python scripts/forge-ledger.py /tmp/fixture-copy --out /tmp/ledger.md   # a project by its path
 """
 
-import argparse
 import datetime
 import re
 import sys
@@ -686,7 +686,7 @@ def compose(p):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
+    ap = ft.parser(__doc__)
     ap.add_argument("slug", help="the project: its slug, or the path of its directory ('forge' = the engine's own project)")
     ap.add_argument("--out", help="write here instead of the project's ledger.md (the dry run)")
     a = ap.parse_args(argv)

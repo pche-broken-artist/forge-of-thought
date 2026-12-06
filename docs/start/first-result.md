@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: derived
-inputs-hash: 859132d401e87e48
+inputs-hash: 6a3d5881df461923
 inputs:
   - projects/forge/recipes/readme.md#Instructions
   - projects/forge/recipes/readme.md#Pinned facts (not rendered)
@@ -17,163 +17,140 @@ inputs:
 
 # Get a first result
 
-The first result is an idea of yours turned into a brief, mined into a
-first intent and saved to git. This page takes you there in one
-sitting. It is for a new user of the forge, who is here the principal
-(the person whose thinking is being forged). Every term of the forge
-is explained in one line in the [Glossary](../reference/glossary.md).
+Getting a first result means going from nothing to a saved intent in
+one sitting. This page is for you, the principal (the person whose
+thinking is forged), once the forge is set up. It takes you through
+five steps. You make a project, you hand Claude a brief, Claude
+interviews you into a first intent, you put the project under git,
+and you save. Every act outside Claude is a step of its own. Terms
+of the forge are explained in one line each in the
+[Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Use it for your first project, once the forge is installed and set up
-on your machine. The first run that comes before is
-[Set up the forge](setup.md).
+Use it the first time you work with the forge, after
+[Set up the forge](setup.md). Start `claude` from the engine root,
+the folder you cloned.
 
-Have an idea ready, even a rough one. To see such work before you do
-it, open the
-[course page of the teaching videos](https://pche-broken-artist.github.io/forge-of-thought/videos/):
-every video on it is a real session (one working conversation with
-Claude) of the forge.
+If your project already exists as a git repository, there is another
+door. Clone it with `/import-project <git-url>`. It lands in
+`projects/<repository name>`. Then select it with
+`/forge <project-slug>` before any work, because Claude cannot guess
+it. The slug is the repository's name. That whole job is
+[Bring in an existing project](../use/bring-in-an-existing-project.md).
 
-## What you do
+Every teaching video is a real session of the forge, nothing staged.
+The course page at
+https://pche-broken-artist.github.io/forge-of-thought/videos/ shows
+this sitting on real work.
 
-Start `claude` from the engine root (the folder you cloned the forge
-into). The whole sitting is four commands to Claude and one act of
-your own:
+## The command
 
-1. To Claude: `/new-project my-idea`
-2. To Claude: `/forge intent`
-3. In your own terminal, at the engine root:
-   `git -C projects/my-idea init -b main`
-4. To Claude: `/save my-idea`
-5. To Claude, whenever you come back: `/forge my-idea`
+```
+/new-project my-idea
+```
 
-`my-idea` is a placeholder. A slug (the project's short name) is in
-lower case, with hyphens and no spaces.
+`my-idea` is a placeholder. Use your own slug, in lowercase letters
+with hyphens and no spaces.
 
 ## What happens
 
-### 1. Scaffold the project
+1. **Make the project.** Type `/new-project my-idea`. Claude creates
+   the folder `projects/my-idea/` and the files a project starts
+   with. It writes files only and never touches git. It may ask in
+   which language the project's documents are to be written. English
+   is the default unless you name another.
+   You should now see Claude asking you to paste or dictate the
+   brief.
 
-Type `/new-project my-idea`. Claude creates the folder
-`projects/my-idea/` with the project's files. It asks for the kind or
-the language of the project only where your words leave them open. It
-also mentions once that you may add a picture, `logo.png`. The full
-job is [Start a project](../use/start-a-project.md).
+2. **Hand over the brief.** A brief is your idea put together in your
+   own words. Paste it whole. A brief can be as short as this
+   invented sample:
 
-You should now see the folder `projects/my-idea/`, and Claude asking
-you to paste or dictate the brief.
+   ```
+   Our team answers the same customer questions again and again.
+   I want one place where the answers are kept and kept current.
+   Anyone on the team should find an answer in under a minute.
+   It must work with the tools we already use.
+   I do not yet know who should own the answers.
+   ```
 
-### 2. Paste the brief
+   Claude stores the text as it came and asks whether it is
+   finished. Say that it is, and Claude approves the brief at once.
+   It then proposes `/forge intent` as the next step. It also says
+   once that the project is not under git yet.
+   You should now see `projects/my-idea/00-brief.md`, approved, and
+   the proposal of `/forge intent`.
 
-The brief is your idea put together in your own words. Paste it as one
-message. This invented one will do for a trial:
+   "Not under git" is a fact about the project at this point, not an
+   error. It stays true until step 4.
 
-```
-Our team answers the same questions from customers every week.
-I want one place where the answers are kept and found.
-It must be quick to update, or nobody will keep it current.
-It should not become a second manual.
-I do not know yet who should own it.
-```
+3. **Forge the intent.** Type `/forge intent`. The intent is the
+   statement of what is wanted and why, kept as items with stable
+   IDs. With no intent yet, Claude mines the brief into the first
+   one through an interview. It works one theme at a time and asks
+   one question per message. It acknowledges each answer before it
+   asks the next question. If you send one thought in several
+   messages, Claude asks nothing until your closing word.
 
-Claude stores the text word for word and asks whether it is finished.
-Say that it is, and Claude approves it.
+   Nothing is written while the interview runs. Everything agreed is
+   carried in the conversation, and Claude says that it is nowhere
+   yet. When the round looks finished, say `write`. Claude reflects
+   the whole round back to you, and on your yes it writes everything
+   as one round. It ends by naming what changed and what stays open.
+   You should now see `projects/my-idea/10-intent.md` with its
+   history companion `projects/my-idea/10-intent.history.md` beside
+   it.
 
-You should now see Claude name the brief as approved and propose
-`/forge intent`. It also reminds you that the project is not under git
-yet. That is a fact, not an error: step 5 changes it.
+4. **Put the project under git.** In your own terminal, at the engine
+   root, type:
 
-### 3. Answer the interview
+   ```
+   git -C projects/my-idea init -b main
+   ```
 
-Type `/forge intent`. The intent is the document that says what holds
-in your idea, item by item. Claude mines the brief into the first
-intent through an interview:
+   Claude writes nothing into git itself. Initialising the
+   repository is your one-off act. A remote is optional, and adding
+   one is your act as well.
+   You should now see that `projects/my-idea` is a git repository on
+   the branch `main`.
 
-- It asks one question per message.
-- It acknowledges your answer before it asks the next.
-- It takes one theme at a time.
-
-Until the write, what you have agreed is in the conversation only. The
-full job is [Forge the intent](../use/forge-the-intent.md).
-
-You should now see one question at the end of each message.
-
-### 4. Write the round
-
-When the round looks finished, Claude adds `write` to the line of
-answers it offers you. Type `write`. Claude reflects the whole round
-back to you, and on your yes it writes everything once. What is still
-unsettled is kept in a thread (a file for one open matter).
-
-You should now see the file `projects/my-idea/10-intent.md`, and Claude
-naming what changed and what stays open.
-
-### 5. Make the project a git repository
-
-Open your own terminal at the engine root and type:
-
-```
-git -C projects/my-idea init -b main
-```
-
-You do this yourself, once per project. Claude writes nothing into git
-itself. A remote (a copy of the repository on a server) is optional and
-also yours to add.
-
-You should now see git say that it has created an empty repository.
-
-### 6. Save
-
-Back in Claude, type `/save my-idea`. The save goes through these
-steps:
-
-1. Claude runs the light check, a reviewer of the conventions.
-2. Claude goes through what the check found with you. The save does
-   not wait on a finding you have not asked to fix.
-3. Claude proposes a message for the commit, which you confirm or
-   adjust.
-4. The save commits and pushes.
-
-The full job is [Save your work](../use/save-your-work.md).
-
-You should now see the summary of the files that were committed. After
-a push, Claude also says how what ran on the remote ended.
+5. **Save.** Back in Claude, type `/save`. Claude first runs the light
+   check (a check of the forge's conventions) and settles its report
+   with you. A save never waits on a finding you have not asked to
+   fix. Claude then drafts a commit message from the records of the
+   round and proposes it to you. On your word it commits and pushes.
+   After a push it says how the runs on the remote ended.
+   You should now see the summary of the commit's files that the
+   save prints.
 
 ## What you have afterwards
 
-- `projects/my-idea/00-brief.md`: your brief, approved.
-- `projects/my-idea/10-intent.md`: the first intent.
-- `projects/my-idea/threads/`: the matters left open, one file each.
-- A git repository of its own in `projects/my-idea/`, which the engine
-  does not track.
-
-The folder `projects/forge`, if you ever hear of it, is the project of
-the forge itself. A user never needs to open it.
-
-### The other door: a project you already have
-
-To start from a project that already lives in a repository, type
-`/import-project <git-url>`, then `/forge <project-slug>`. The first
-clones it into `projects/`, and the second selects it. The slug is the
-name of the repository. The engine does not track the project and
-cannot guess it, so you name it. The full job is
-[Bring in an existing project](../use/bring-in-an-existing-project.md).
+You have a project in `projects/my-idea/` with an approved brief and
+a first intent, committed to the project's own git repository. From
+here you go on with the intent in
+[Forge the intent](../use/forge-the-intent.md). The whole job of
+starting a project is [Start a project](../use/start-a-project.md).
+What a save does and asks is [Save your work](../use/save-your-work.md).
 
 ## If something goes wrong
 
-- **`/new-project` stops.** The folder `projects/my-idea/` already
-  exists, and it is never overwritten. Choose another slug.
-- **The save commits nothing because there is no repository.** Claude
-  says so. Do step 5, then type `/save my-idea` again.
-- **The save commits nothing because git has no identity.** Git has no
-  name and e-mail to sign commits with on this host. The login you
-  clone with is a different thing. The usual causes and the ways out
-  are in the identity step of `/setup`.
-- **The save stops on a conflict.** Claude lays both sides out for you
-  to decide, then saves again.
-- **`/import-project` stops.** A directory with the repository's name
-  already exists in `projects/`.
+- **The folder already exists.** `/new-project` stops and reports it.
+  It never overwrites. Choose another slug.
+- **The save commits nothing.** The save names its cause. There are
+  two:
+  - no repository: the project is not under git yet, so do step 4;
+  - no git identity for the host: git has no name and e-mail to sign
+    commits on this machine, so follow the identity step of
+    [Set up the forge](setup.md).
+- **The save names a project "not under git".** A project without a
+  repository that has changes is named in the report and otherwise
+  left alone. This is a property of the project, not a defect. Do
+  step 4 and save again.
+- **The ledger script fails during the light check.** The ledger is
+  the forge's record of state, made from the documents when it is
+  read. When its script fails, the check reads the ledger as it
+  lies. The save goes on, and Claude says so.
 
 ## See also
 
@@ -189,5 +166,5 @@ cannot guess it, so you name it. The full job is
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter
-names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the
+front-matter names; never edited by hand.

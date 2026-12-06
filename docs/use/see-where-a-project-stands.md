@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: mirrored
-inputs-hash: d09448957ee73502
+inputs-hash: 0657b6a46cfd77a5
 inputs:
   - .claude/skills/forge/SKILL.md
   - .claude/skills/ledger/SKILL.md
@@ -13,124 +13,193 @@ inputs:
 
 # See where a project stands
 
-This page is for the principal (whoever's thinking is being forged) who wants to know the state of a project. It says what the bare `/forge` map and `/ledger` report, and what you do with them. Both are read-only: they write nothing into the project except the ledger, which is made fresh each time.
+This page is for the principal (the person whose thinking is being
+forged) who wants to know where a project stands. It shows what the
+bare `/forge` map reports, what `/ledger` reports, and how to read
+both. Both commands only read: the one thing they write is the
+ledger, a state file that is made again at every reading.
 
 ## When to use it
 
-- You open a project and want to know what exists, what is stale and what waits on you.
-- You want to know, before you write anything, whether the project is behind its origin.
-- You want the state of every project at once (`/ledger` without a slug).
+- You open a project and want to know what exists, what is stale and
+  what waits on you.
+- You come back after a break and want a recommended next step.
+- You want the same report for every project at once (`/ledger`).
+- You want to know whether the project is level with its origin
+  (the remote repository it was cloned from) before you write
+  anything into it.
 
 ## The command
 
 ```
-/forge my-project
+/forge <slug>
 ```
 
-The slug is a placeholder. Without a slug, Claude infers the project from the context and asks if that is ambiguous. For a ledger-only reading of one project or of all of them:
+With no slug, Claude takes the project from the context and asks
+where that is ambiguous. For a report from the ledger alone, for one
+project or for all:
 
 ```
-/ledger my-project
+/ledger <slug>
 ```
 
 ## What happens
 
-1. Claude makes the project's [ledger](../about/the-ledger.md) with its script and reads it. The ledger is the single record of state, made at read time; nobody writes it.
-   You should now see the report begin from a fresh ledger.
+1. Claude makes the project's ledger with its script, then reads it
+   and the list of states that can be worked.
 
-2. It reports the project's kind and language from the project file, and whether the project is under git. The git fact comes from the status script: a repository of its own, or "not under git". It is stated as a fact, never as a defect.
-   You should now see the kind, the language and the git line.
+   You should now see the report begin with the project's kind and
+   language, taken from the project file, and a line saying whether
+   the project is under git. "Not under git" is stated as a fact, not
+   as a defect, as the status script reports it.
 
-3. If the project is a library, the report stops after its material (sources and research) and the git line. A library has no chain, so there are no target states and no next step beyond `/ingest`.
-   You should now see a short report that ends at the git line.
+2. A library is material, not a project waiting for a brief. For a
+   library the report gives its sources and research, stops after the
+   git line, and offers `/ingest` as the only next step.
 
-4. For any other project, Claude lists:
-   - the artefacts that exist, with version and status
-   - the briefs, with their mining state; a draft brief, or one marked `pending` or `partial`, is named as work waiting
-   - which target states can be worked from here, and for the others what is missing
-   - which renders are stale, and which published files are stale
-   - the libraries the project needs, and whether each is cloned alongside
+   You should now see no chain, no target states and no next step
+   beyond that.
 
-   A layer the project does not have is not reported as missing. How staleness is defined is the business of the render and publish commands; the map only reports it.
-   You should now see the artefacts and the states you can work.
+3. For any other project Claude reports the chain.
 
-5. It says what waits on you:
-   - of the open threads, those something waits on and the high ones, named in words with the ID in brackets after as an address
-   - the other open threads as a count by priority; the full list is the one `/thread` gives (see [Set a matter aside as a thread](set-a-matter-aside.md))
-   - of whatever else waits, the few live matters in words and the rest as a count
+   - The artefacts that exist, each with its version and status.
+   - The briefs, each with its mining state. A draft brief, or one
+     that is `pending` or `partial`, is named as work waiting.
+   - A layer the project does not have is not reported as missing.
+   - Which target states can be worked from here, and for those that
+     cannot, what is missing.
+   - Which renders are stale, and which published files are.
+   - Which libraries the project needs, and whether each is cloned
+     alongside.
 
-   You should now see the matters as sentences, not as a table of IDs.
+   You should now see each of these as a short group of lines.
 
-6. Claude recommends the natural next step in words. It is a recommendation, never a gate. Where more than one matter waits on you, it offers a walkthrough (see [Walk through a list](walk-through-a-list.md)).
-   You should now see one recommended step and, if several matters wait, the offer.
+4. Claude reports what waits on the principal.
 
-7. The last word is the state of the engine and of the project against the origin, from the status script run with its remote option. It is one of:
+   - Of the open threads, those something waits on and the high ones
+     are named in words, with the thread's ID following in brackets
+     as an address. The rest are a count by priority. The full list
+     is `/thread`'s (see [Set a matter aside as a thread](set-a-matter-aside.md)).
+   - Of whatever else waits, the few live matters are named in words
+     and the rest are a count.
+
+   You should now see sentences, not a table of IDs.
+
+5. Claude recommends a next step in words. The recommendation is
+   never a gate. Where more than one matter waits, it also offers a
+   walkthrough, which works the matters one item per message (see
+   [Walk through a list](walk-through-a-list.md)).
+
+   You should now see one recommendation and, if several matters
+   wait, the offer.
+
+6. The last word of the map is the state of the engine and of the
+   project against the origin, from one run of the status script
+   with its remote option. The state is one of:
+
    - up to date
    - behind
    - ahead
    - diverged
-   - no upstream
+   - no upstream (the origin was reached and has no such branch)
    - unreachable, with git's own reason
    - no origin
 
-   Each state comes with its one offer; when a repository is behind, that is the one described in [Pull from the remote](pull-from-the-remote.md).
-   You should now see the state against the origin.
+   Each state comes with its one offer. Where a repository is
+   behind, the offer is described in
+   [Pull from the remote](pull-from-the-remote.md).
 
-8. From the same run, the report relays what waits on GitHub outside git: the open pull requests, the open issues and the discussions nobody of the repository has answered, one line each. It also relays how what GitHub ran on the origin's head ended. If the script cannot read these, it prints one line saying so and why (no `gh`, an origin that is not GitHub, no login, no network). Why the map says this is explained in [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md).
-   You should now see a `github:` line and, where something ran, a `ci:` line.
+   You should now see one state line per repository.
 
-The offer is to look at it before anything is written into the project. An issue or a discussion is taken up through `/github <number>` (see [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md)). A failing run is taken up in a round that fixes it. The map itself runs none of this.
+7. From the same run, Claude relays what waits on GitHub outside git
+   and how what GitHub ran on the origin's head ended.
 
-For the forge's own project the status script shows two repositories, the engine and the project beside it, because `forge` names the whole in git commands (see [Projects and the engine](../about/projects-and-the-engine.md)).
+   - The open pull requests, the open issues and the discussions
+     nobody of the repository has answered, one line each.
+   - A line saying how the runs ended: passing, failing or running.
+   - Where the script could not read them, one line saying why: no
+     `gh` (GitHub's command-line tool), an origin that is not GitHub,
+     no login or no network.
+
+   The offer is to look at it before anything is written into the
+   project. An issue or a discussion is taken up through
+   `/github <number>` (see
+   [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md)).
+   A failing run is taken up through a round that fixes it. The map
+   itself runs none of this. Why the map says it is explained in
+   [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md).
+
+   You should now see the GitHub lines under the state line, or the
+   one line that says why they are missing.
+
+For the forge's own project the status script shows two repositories,
+the engine and the project beside it, because `forge` names the whole
+in the commands of git (see
+[Projects and the engine](../about/projects-and-the-engine.md)).
 
 ## What `/ledger` adds
 
-`/ledger [slug]` makes the ledger and gives the same report from it, for one project or for all. It reads aloud two things:
+`/ledger <slug>` makes the ledger and gives the same report from it.
+Without a slug it does so for every project. It is the door for a
+reading of the ledger alone.
 
-- the lines the ledger script could not parse (the `unparsed:` lines of its header)
-- the ledger's Reports section, which the script writes only when it finds something: an ID defined twice, a closed thread touched by a later commit, or a thread cited with neither a thread file nor a closed record
+Claude reads aloud two things from the ledger:
 
-It does not fix them. Fixing them is the job of the light check (`/check light`). The tables and state words of the ledger are in [Ledger](../reference/ledger.md).
+- the lines the ledger script could not parse, which stand in the
+  ledger's header as `unparsed:` lines
+- the Reports section, which stands only when there is something to
+  report, such as an ID defined twice
+
+Fixing them belongs to the light check (`/check light`), not to
+`/ledger`. What the ledger is made from is in
+[The ledger, made from the records](../about/the-ledger.md), and its
+tables and state words are in [Ledger](../reference/ledger.md).
 
 ## What you have afterwards
 
-A fresh ledger, a report of where the project stands, a recommended next step and the state of the repository against its origin. Nothing else is changed.
+You have a report and a refreshed ledger. Nothing else is written. No
+repository is pulled, merged or changed.
 
 ## If something goes wrong
 
-- The report says the project is of the shape before the migration, and nothing more. It has no project file, and the one remedy is the migration (see [Migrate a project](migrate-a-project.md)).
-- The origin is "unreachable": the status script says it with git's own reason and goes on. No state is claimed for an origin it has not just seen.
-- The `github:` line says it could not read GitHub: the cause is one of no `gh`, an origin that is not GitHub, no login or no network. The rest of the report stands.
-- The status script stops with "Project '<slug>' not found": the slug names no directory under `projects/`.
+- A project of the shape before the migration is said so, and
+  nothing more is reported. The one remedy is `/migrate` (see
+  [Migrate a project](migrate-a-project.md)).
+- A remote that could not be reached is reported as "unreachable"
+  with git's reason, and the report goes on to the next repository.
+  A state is said only of an origin the script has just seen.
+- When GitHub cannot be read, the report says so in one line and goes
+  on.
+- A merge or a rebase left standing in a repository is shown as a
+  line saying how many files are in conflict.
 
 ## A worked example
 
-You type `/forge my-project`. The map reads, in shortened form:
+A map for a project called `<slug>`, kind thought, language en,
+under git:
 
 ```
-my-project: kind thought, language en, own git repository.
+Project <slug>: thought, en, its own git repository.
 
-Artefacts: brief 1.0 approved (mined), intent 0.4 draft.
-Can be worked from here: assignment. Not yet: nothing missing.
-Stale: the readme render. No stale published file.
-Libraries: one needed, cloned alongside.
+Chain: the brief at 1.0 (approved, mined), the intent at 0.4 (draft).
+Can be worked from here: the assignment. Cannot yet: none.
+Stale: one render. No published file is stale.
+Libraries needed: one, cloned alongside.
 
-Waiting on you:
-- A thread about the choice of the pilot team, which the intent
-  waits on, and a high thread about the budget owner ([the ID of
-  each stands here as an address]).
-- Three more open threads: two normal, one low.
-- Two live matters besides: an unanswered review finding and a
-  draft brief.
+Waiting on you: two threads. The question of how the pilot is
+scoped is high and something waits on it [thread ID]. The thread on
+reviewer wording is also high [thread ID]. Three more are open: two
+normal, one low; the full list is /thread. Of the rest, one finding
+is open on the intent, and one render is stale.
 
-Next step: settle the pilot team first, since the intent waits on
-it. Several matters wait, so a walkthrough is on offer.
+Next step: settle the scoping question first. Several matters wait,
+so shall I walk you through them one at a time?
 
-Origin: behind 2. Offer: /pull.
-github: could not read (not logged in to gh).
+Remote: behind by 2 on the project; the engine is up to date.
+Offer: pull before writing anything.
+GitHub: one open issue, no unanswered discussion. The last run on
+the origin's head passed.
 ```
-
-You answer the offer. Claude pulls first, and then takes the matters one at a time.
 
 ## See also
 
@@ -145,4 +214,4 @@ You answer the offer. Claude pulls first, and then takes the matters one at a ti
 - [Ledger](../reference/ledger.md): the ledger's tables and state words.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.

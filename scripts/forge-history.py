@@ -8,11 +8,13 @@ SYNOPSIS
     python scripts/forge-history.py <ID> <slug | path> [--full]
 
 WHAT IT DOES
-    Read-only, changes nothing, no model involved. For an item named
-    by its ID (`PREFIX.NNNN`, four digits and a fifth beyond 9999,
-    CLAUDE.md, ID scheme; a short form such as `pos580` is read as
-    `POS.0580`, `pos10000` as `POS.10000`) in the project `projects/<slug>`
-    (`forge` is the engine's own project) it prints:
+    Writes: nothing.
+
+    No model involved. For an item named by its ID (`PREFIX.NNNN`, four
+    digits and a fifth beyond 9999, CLAUDE.md, ID scheme; a short form
+    such as `pos580` is read as `POS.0580`, `pos10000` as `POS.10000`)
+    in the project `projects/<slug>` (`forge` is the engine's own
+    project) it prints:
       1. Today: the file that holds the item and its wording, from the
          line that opens the item to the next item or heading (the
          same reader of a part as the documentation scripts use,
@@ -161,10 +163,13 @@ def block(text, indent, first=None):
 
 def main(argv):
     ft.utf8_console()
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
     full = "--full" in argv
     argv = [a for a in argv if a != "--full"]
     if len(argv) != 2:
-        print(__doc__.strip().splitlines()[0])
+        print(" ".join(__doc__.strip().split("\n\n")[0].split()))
         print("usage: python scripts/forge-history.py <ID> <slug | path> [--full]")
         return 2
     id_ = normalise(argv[0])

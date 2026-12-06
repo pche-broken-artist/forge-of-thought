@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
-doc2md.py - convert documents (Word / PowerPoint / PDF / Excel) to
-Markdown using markitdown.
+doc2md.py - convert documents (Word, PowerPoint, PDF, Excel and more)
+or a web page by its address to Markdown, through markitdown.
 
 SYNOPSIS
     python scripts/doc2md.py <input> [<input> ...] [-o <dir>] [--suffix <text>]
-        [--recurse] [--force] [--as-list] [--markitdown-path <exe>]
-        [--dry-run] [--list-tools]
+        [--name <name>] [--recurse] [--force] [--as-list]
+        [--markitdown-path <exe>] [--dry-run] [--list-tools]
 
 WHAT IT DOES
+    Writes: <name>.md beside each document, or in the directory of -o;
+    a web page it downloads, into the engine's tmp/. Nothing with
+    --dry-run or --list-tools.
+
     Accepts three input notations, which can be mixed and repeated:
       1) a single file name   doc2md.py report.docx
       2) glob / star notation doc2md.py "*.pdf" "docs/**/*.pptx"
@@ -17,6 +21,12 @@ WHAT IT DOES
           comment; relative paths are resolved against the list
           file's own directory)
       +) a directory          doc2md.py docs --recurse
+      +) a web address        doc2md.py https://example.org/article/ --name article
+         (http or https; that one page is downloaded into the
+          engine's tmp/ and converted like a file; no link on it is
+          followed; --name gives the downloaded file, and so the
+          .md, its name, for a single address only; without it the
+          name is the last part of the address)
 
     Each document becomes <name>.md next to it, or in the directory
     -o names; an existing .md is skipped unless --force; --suffix
@@ -43,13 +53,17 @@ EXAMPLES
     python scripts/doc2md.py "*.pdf" "*.docx" -o md
     python scripts/doc2md.py files.txt -o md --force
     python scripts/doc2md.py docs --recurse --dry-run
+    python scripts/doc2md.py https://example.org/article/ --name article -o sources
 """
 
-import argparse
 import glob
+import re
 import shutil
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -63,6 +77,49 @@ UNSUPPORTED_EXT = {".doc", ".ppt", ".odt", ".odp", ".ods", ".rtf", ".pages", ".k
 
 def warn(text):
     print(f"WARNING: {text}", file=sys.stderr)
+
+
+TMP_DIR = Path(__file__).resolve().parent.parent / "tmp"
+USER_AGENT = "Mozilla/5.0 (compatible; doc2md)"
+
+
+def is_url(token):
+    return token.strip().strip("\"'").lower().startswith(("http://", "https://"))
+
+
+def url_stem(url):
+    """A file name for a downloaded page: the last part of the address."""
+    parts = urllib.parse.urlsplit(url)
+    last = [p for p in parts.path.split("/") if p]
+    raw = Path(urllib.parse.unquote(last[-1])).stem if last else parts.netloc
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", raw).strip("-.")
+    return (stem or "page")[:80]
+
+
+def fetch_url(url, name, tmp_dir):
+    """Download one address into tmp_dir; the path of the file, or None.
+
+    The extension is the address's own where markitdown reads it, .pdf
+    for a PDF by its content type, .html for anything else. Nothing but
+    the address is sent, and no link of the page is followed.
+    """
+    url = url.strip().strip("\"'")
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = resp.read()
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"FAIL  {url} -> could not be downloaded: {e}")
+        return None
+    ext = Path(urllib.parse.urlsplit(url).path).suffix.lower()
+    if ext not in DOC_EXT:
+        ext = ".pdf" if "application/pdf" in ctype else ".html"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    target = tmp_dir / f"{name or url_stem(url)}{ext}"
+    target.write_bytes(data)
+    print(f"GOT   {url} -> {target} ({round(len(data) / 1024, 1)} kB)")
+    return target
 
 
 def resolve_inputs(token, base, recurse, as_list, depth=0):
@@ -109,8 +166,9 @@ def resolve_inputs(token, base, recurse, as_list, depth=0):
 
 def main(argv):
     ft.utf8_console()
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1].strip())
-    ap.add_argument("inputs", nargs="*", help="files, globs, list files or directories")
+    ap = ft.parser(__doc__)
+    ap.add_argument("inputs", nargs="*", help="files, globs, list files, directories or web addresses")
+    ap.add_argument("--name", help="the name of the file a single web address is downloaded as")
     ap.add_argument("-o", "--out-dir", help="where to write the .md files (default: next to each source)")
     ap.add_argument("--suffix", default="", help="text inserted before the .md extension")
     ap.add_argument("--markitdown-path", help="explicit path to the markitdown executable")
@@ -142,12 +200,29 @@ def main(argv):
         return 1
 
     base = Path.cwd()
+    urls = [t for t in a.inputs if is_url(t)]
+    if a.name and len(urls) != 1:
+        print("ERROR: --name names the download of exactly one web address.", file=sys.stderr)
+        return 1
     files = []
+    fetch_failed = 0
     for t in a.inputs:
-        files += resolve_inputs(t, base, a.recurse, a.as_list)
+        if not is_url(t):
+            files += resolve_inputs(t, base, a.recurse, a.as_list)
+        elif a.dry_run:
+            print(f"Dry run: would download {t} into '{TMP_DIR}' and convert it.")
+        else:
+            got = fetch_url(t, a.name, TMP_DIR)
+            if got:
+                files.append(got)
+            else:
+                fetch_failed += 1
     files = sorted({f.resolve() for f in files})
     if not files:
-        warn("No supported documents found.")
+        if fetch_failed:
+            return 1
+        if not (urls and a.dry_run):
+            warn("No supported documents found.")
         return 0
 
     out_dir = Path(a.out_dir).resolve() if a.out_dir else None
@@ -158,7 +233,8 @@ def main(argv):
             out_dir.mkdir(parents=True)
 
     written = set()
-    ok = skipped = failed = 0
+    ok = skipped = 0
+    failed = fetch_failed
     for i, f in enumerate(files, 1):
         d = out_dir or f.parent
         target = d / f"{f.stem}{a.suffix}.md"

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-04
+version: 7.30
 made: mirrored
-inputs-hash: 188137cd028558d7
+inputs-hash: c98c2e0e72532b02
 inputs:
   - .claude/skills/end/SKILL.md
   - scripts/forge-status.py
@@ -11,20 +11,19 @@ inputs:
 # End a session
 
 `/end` is the command that tells you, before you close the command
-line, whether anything would be lost. It is for the principal (the
-person whose thinking is being forged) at the end of a working
-conversation with Claude. It writes nothing and runs nothing but the
-forge's own scripts. Every remedy it finds is an offer, never an
-action.
+line, what a shutdown would lose. This page is for you as the
+principal (the person whose thinking is being forged) when you are
+about to stop working and want to know that nothing is left only in
+the conversation.
 
 ## When to use it
 
-Use it when you are about to stop working and want to be sure that
-closing the command line loses nothing. State of the forge lives in
-files, not in the conversation (see
-[Documents and records](../about/documents-and-records.md)), so what
-exists only in the conversation is exactly what a shutdown would
-lose.
+Use it at the end of a working session, before you close the command
+line. A conversation is not stored by the forge: what matters lives in
+files (see [Documents and records](../about/documents-and-records.md)),
+so a round that was agreed but never written is gone when the session
+ends. For any term of the forge you meet here, the
+[Glossary](../reference/glossary.md) has one line.
 
 ## The command
 
@@ -32,65 +31,68 @@ lose.
 /end
 ```
 
+The command writes nothing. It runs nothing but its own scripts, and
+every remedy it finds is an offer that waits for your word.
+
 ## What happens
 
-1. Claude says what lives only in this conversation: a round of work
-   not yet written, verdicts of a walkthrough that are carried but not
-   written, and anything it promised and has not done. It offers the
-   write.
+1. Claude says what lives only in this conversation. That covers a
+   round of work that is not yet written, verdicts that are carried
+   and not yet written, and anything Claude promised and has not done.
+   If there is such a round, it offers the write.
 
-   You should now see a plain statement of what is held only in the
-   conversation, or a statement that there is nothing, and the offer
-   to write where there is something.
+   You should now see a list of what is only in the conversation, or a
+   statement that there is nothing.
 
-2. Claude runs the status script without the remote, so it touches no
-   network. The script reports each repository of the forge (the
-   engine and every project) as clean or with its unsaved changes.
-   Claude names every repository that has unsaved changes and offers
-   `/save`, which is described in [Save your work](save-your-work.md).
+2. Claude runs the status script without the remote, so no network is
+   touched. It names every repository with unsaved changes and offers
+   `/save` for them (see [Save your work](save-your-work.md)).
 
-   You should now see each repository with unsaved changes named, and
-   the offer of `/save` for them, or the word that all are clean.
+   You should now see, for each repository, either the changed files
+   or the line "clean - nothing to save".
 
-3. Claude makes the project's ledger (the file that holds the state of
-   the project, made fresh whenever it is read) and names the stale
-   renders from its table of renders. It states them as a fact and
-   makes no offer, because the renders belong to the release.
+3. Claude remakes the project's ledger (the file that holds the state
+   of the project, made from its documents each time it is read). From
+   its table of renders it names every render that is stale, as a fact.
+   It makes no offer here, because renders belong to the release.
 
-   You should now see the stale renders listed as they stand, or none.
+   You should now see the stale renders named, or none.
 
 4. Claude closes with one sentence. Either nothing lives only in this
    conversation and shutting the command line loses nothing, or the
-   sentence is the list of what it would lose.
+   list of what it would lose.
 
-   You should now see that one closing sentence as the last line.
+   You should now see that one closing sentence.
 
 ## What you have afterwards
 
-You know whether the command line can be closed. Nothing has changed
-on disk: the command only reports and offers. If you accept an offer,
-the write or the save runs as its own command, on your word.
+You have a clear answer to one question: is it safe to close the
+command line. Nothing has been changed by the command. If the answer is
+a list, the offers of the first two steps are what you decide on: the
+write of an open round and `/save` of unsaved changes.
+
+## If something goes wrong
+
+- A repository may show a change in progress, with files in conflict.
+  The status script then says so and points to the step of a conflict
+  before a save. Settle that step first.
+- A repository may show "not under git". Nothing is reported as
+  unsaved for it, and `/end` can say nothing of it.
+- If the status script says the registration is missing, it names what
+  is missing and tells you to run `/setup`.
 
 ## A worked example
 
-A conversation in which everything was written and saved ends like
-this.
-
-```
-/end
-```
-
-Claude reports that no round is open and nothing is promised. The
-status script shows the engine and the project `example-project` as
-clean. The ledger names no stale render. Claude closes:
+The closing when everything is safe:
 
 > Nothing lives only in this conversation; shutting the command line
 > loses nothing.
 
-In a conversation where a round was agreed but not written, the
-closing sentence is instead the list, for example the round of
-`example-project` not yet written and the unsaved changes of that
-repository, each with its offer.
+The closing when something would be lost:
+
+> Shutting the command line now would lose: the round on
+> `<slug>` that is agreed but not written, and the unsaved changes in
+> the project `<slug>`.
 
 ## See also
 
@@ -98,4 +100,4 @@ repository, each with its offer.
 - [Documents and records](../about/documents-and-records.md): why state lives in files and never in the conversation.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
