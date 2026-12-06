@@ -1,13 +1,13 @@
 ---
 project: forge
 render: release-notes
-generated: 2026-12-04
+generated: 2026-12-06
 recipe: recipes/release-notes.md v0.15
 inputs:
   - projects/forge/10-intent.history.md
   - projects/forge/10-intent.history.archive.md
   - projects/forge/40-solution-design.history.md
-  - projects/forge/10-intent.md v7.30
+  - projects/forge/10-intent.md v7.33
   - projects/forge/decisions.md
   - RELEASE-NOTES.md
 ---
@@ -18,6 +18,78 @@ One section per release of the engine, newest first, for the user who
 takes upgrades through `forge-pull`; Action required comes first in
 every section; the fine-grained log with the reasons lives in
 `projects/forge/10-intent.history.md`.
+
+## 7.33 - 2026-12-05
+
+### Added
+- CLAUDE.md keeps what must hold in every message, and a block needed
+  only at a moment no owner is read at goes to a file in
+  `.claude/reference/` read on demand, which one sentence of CLAUDE.md
+  names together with that moment; the table of the document kinds and
+  what holds only while the forge is developed moved there, and the
+  size of the always-loaded text is said in characters (POS.2110,
+  POS.1080, POS.1170, POS.2100, POS.0950, SOL.1060, SOL.0010, SOL.0040,
+  SOL.0100, SOL.0170, SOL.0640, SOL.0680, SOL.0800, SOL.0930,
+  SOL.1050). For you: look a document kind up in
+  `.claude/reference/document-kinds.md` and, when you develop the
+  engine, its rules in `.claude/reference/development.md`; the
+  documentation and the manual read them where they now stand.
+- The parts of CLAUDE.md, the AI engine, the framework and
+  development, are marked where the part changes by a hidden comment
+  that is not loaded (POS.2120, SOL.1070). For you: nothing to do; the
+  marks are a sorting, no rule of conduct, and cost no context.
+- Honest opinion is a working method of its own: `??` alone at the end
+  of your message, or as your whole message, asks for Claude's honest
+  opinion of what you have just written, three points at most, marked
+  as his own, nothing written or filed (POS.2130, POS.0860). For you:
+  the sign works as before and is now listed among the working
+  methods.
+
+### Changed
+- `forge-status --remote` says of a repository on a branch how it
+  stands to the main of its origin, ahead and behind, in a line of its
+  own (SOL.0510). For you: before a merge into main the forge tells you
+  how far your branch has moved, and git need not be read by hand.
+
+### Fixed
+- A header carries nothing that changes with an operation, so that the
+  version, which changes with a round, no longer contradicts the rule,
+  and the header of `scripts/forge-migrate.py` says the same, its
+  behaviour unchanged (POS.1570, FND.5480). For you: nothing to do; the
+  version and the status stay in the header.
+- The description of the `/research` skill says quick or deep, one
+  note or a bundle of notes with a synthesis, and a second model family
+  where `--engine` names one, as its body and the table of commands do
+  (FND.5490). For you: the list of skills describes `/research` truly.
+- In two parts of the solution design a sentence that stood after
+  Where moved up into the description, wording unchanged (SOL.0670,
+  SOL.0800, FND.5500). For you: nothing to do.
+
+## 7.32 - 2026-12-05
+
+### Action required
+- the README recipe takes a section on the manual and its switch in the
+  same round, the README re-rendered from it; /document regenerates
+  docs/use/look-up-a-command.md at the next run
+
+### Changed
+- `/man --deep <question>` adds a second part to the answer, how the
+  thing works in general, read from the article Behind the Forge
+  (`docs/articles/behind-the-forge.md`) alone, each figure with the
+  reservation and the reference the article gives it; without the
+  switch the answer is the forge's way alone and closes by naming the
+  switch, and the article is no longer found through the documentation's
+  index, which still lists it (POS.1190, POS.1540, SOL.0140, SOL.1040).
+  For you: ask with `--deep` when you want the general explanation
+  behind a mechanism; a question on how to do a thing stays short.
+
+## 7.31 - 2026-12-05
+
+### Fixed
+- The reason of the position on the project file no longer says that a
+  library's repository is at its creation the project file alone, since
+  `/new-project` gives a library seven files (POS.1590). For you:
+  nothing to do.
 
 ## 7.30 - 2026-12-04
 

@@ -4,13 +4,13 @@ finding an external tool on PATH, resolving paths, running a tool, the
 headless Claude Code run; and the console set to UTF-8, which every
 script that prints the text of documents or paths calls first, because a
 Windows console defaults to a code page that cannot print the documents'
-characters (CLAUDE.md, Persistence, Portability); and the parser of a
+characters (.claude/reference/development.md, Portability); and the parser of a
 command, whose --help prints the script's header (SOL.0620 of the forge
 solution design). Not a command.
 
 WHAT THE CONVERSIONS NEED (the one owner of this text)
     Every tool is resolved from PATH and never installed by a script
-    (CLAUDE.md, Persistence, Portability); the model of the claude
+    (.claude/reference/development.md, Portability); the model of the claude
     engine is told to install and download nothing as well.
 
     pandoc, the engine of /render: install it yourself, one-off, from

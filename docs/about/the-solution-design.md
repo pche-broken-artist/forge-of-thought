@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 707eb4b868dadb06
+inputs-hash: 00f560716936ec70
 inputs:
   - .claude/skills/forge/states/solution-design.md
   - templates/solution-design.md
@@ -13,28 +13,23 @@ inputs:
 
 # The solution design
 
-The solution design is the document of a project that says how the
-things wanted are realised, as the solution stands today. This page is
-for anyone who writes one, reads one or judges how the chain of
-documents is divided. It says what a design holds, what it leaves to the
-layers above it, and why.
+The solution design is the artefact of the chain that says how the
+things wanted are realised, part by part, with the choices they rest
+on. This page explains what it holds, who reads it, what it is made
+from and why it restates nothing of the layer above it. It is for
+anyone who uses the forge, extends it or weighs whether it fits.
 
 ## What it is
 
-The solution design is an artefact (a versioned document of the chain),
-the file `40-solution-design.md`. It describes the solution as it is
-now and is kept current. Its body is the present state, and its
-[history](../reference/glossary.md) stands in a file beside it.
+The solution design is the file `40-solution-design.md` of a
+project. It says how the things wanted are realised, as the solution
+stands today. It is kept current in the same way as
+[The intent](the-intent.md): its body is the present state, and its
+history stands in a companion file beside it.
 
-It answers a "what" with a "how". The
-[intent](the-intent.md) says what the principal (the person whose
-thinking is forged) wants and why, and the design says how that is
-realised. The design specifies, and nothing is built in it.
-
-A project takes the layers it needs, and no layer below the intent is a
-condition of another. Many projects end at the intent, because what is
-wanted there needs no solution written down. A design that a project
-does not have is not missing. A design is worth writing in any of three
+A project does not need one. Below the intent a project takes the
+layers it needs, and many end at the intent, where what is wanted
+needs no solution written down. A design is worth writing in these
 cases:
 
 - the way is not obvious;
@@ -42,185 +37,193 @@ cases:
 - two hands would solve the same matter differently if it were not
   written down.
 
-Whether one is worth writing, the principal says.
+Whether one is written is for the principal to say. The principal is
+the person whose thinking is being forged, and the final authority on
+all content. A layer a project does not have is not missing: `/forge`
+and the checks say nothing of it.
+
+Nothing is built in the solution design. It specifies.
 
 ## Who writes and reads it
 
-How the design is composed is the principal's choice: found together in
-conversation, or handed over to Claude for a proposal. Either way Claude
-proposes the parts and the choices, and the principal judges them.
-[Design the solution](../use/design-the-solution.md) says how it is
-iterated.
+The principal and Claude write it together. Claude proposes the parts
+and the choices, and the principal judges them. How the design is
+composed is the principal's choice: found together by questions, or
+handed over to Claude with a few sentences of what he wants. A choice
+Claude made and the principal has not yet judged says so in plain
+words at the item, until he has judged it.
 
-It is read by whoever realises the solution, a person or an agent. That
-reader has the document without the principal in the room. The reason
-for this audience is not recorded.
+It is read by whoever realises the solution, a person or an agent,
+without the principal in the room. The reason the design is written
+for that reader is not recorded.
 
 ## Made from
 
-A design is derived from the lowest layer the project has above it. That
-layer is one of these:
+The design is derived from the lowest layer the project has above it.
+That layer is one of these:
 
 - the intent alone;
-- the assignment (the layer that hands the in-scope substance of the
-  intent to its recipients);
-- the BRD (the business requirements document);
-- [the user stories](the-user-stories.md), which the design cites and
-  which never cite the design.
+- the assignment;
+- the BRD;
+- [The user stories](the-user-stories.md).
 
-Whatever stands above that layer is an input too. Further inputs are:
+Whatever stands above that layer is an input too. A design cites the
+stories; the stories never cite the design.
 
-- the decisions;
-- the ledger (the file of the project's state, made by a script when it
-  is read);
-- the project's threads (matters set aside to be taken up later), read
-  with the intent;
-- what realises the thing, as it stands, where the thing already exists;
-- research and sources, as the principal directs.
+Beside the chain, the design reads the project's decisions and its
+ledger (the file that holds the state of the project, made from the
+documents each time it is read). The intent is read with the
+project's threads, that is the matters set aside to be taken up
+later. Where the thing already exists, what realises it is read as it
+stands. Research and sources are read as the principal directs.
 
 ## What it holds
 
 The design holds what is designed, whole enough that the thing can be
-built from it without a look at what realises it:
+built from it without a look at what realises it. For each part it
+says:
 
-- what each part does;
-- why it is so;
-- what it was chosen against;
+- what the part does;
+- why;
+- against what it was chosen;
 - at what price;
 - how the parts fit together.
 
-The document opens with short prose under "How the parts work together":
-the few ideas the solution rests on, the main courses of events, and
-what is deliberately not designed. After it come the items. They stand
-under "Parts", and under "Across the parts" where a matter holds across
-several. What is unsettled stands under "Open".
+It restates nothing of the layer above. It cites the items of that
+layer by their IDs and names what realises each part by its path.
+
+The file has a short prose head and then items:
+
+- **How the parts work together**: short prose on the few ideas the
+  solution rests on, the main courses of events, and what is
+  deliberately not designed.
+- **Parts**: one item per part, grouped under plain headings when
+  clusters emerge.
+- **Across the parts**: items for what holds across several parts, in
+  the same shape.
+- **Open**: the questions still open.
 
 ### The shape of an item
 
-An item has the prefix SOL. It is a part of the solution, or a matter
-that holds across parts. It says what the part is and what it answers
-for, and then, in this order:
+An item with the prefix SOL is a part of the solution, or a matter
+that holds across parts. It first says what the part is and what it
+answers for. Then it carries three fields, in this order:
 
-- **Realises:** the IDs of the items in the layer above, never their
-  wording.
-- **Choice:** what was chosen, against what, and what it costs.
-- **Where:** the path of what realises the part.
+- `Realises:` the IDs of the items of the layer above that it
+  realises, never their wording.
+- `Choice:` what was chosen, against what, and what it costs. Where
+  there was no real alternative, the item says so and invents none.
+- `Where:` the path of the file that realises the part.
 
-Where there was no real alternative, the choice says so and none is
-invented. Where a reason is not known, Claude says that it is unknown. A
-choice that Claude made and the principal has not yet judged says so in
-plain words at the item.
+The item carries the detail of its part, whatever file realises it. A
+file that realises a part may repeat that detail, but it is never the
+detail's only place.
 
-The item carries the detail of its part, whatever file realises it, and
-names that file. The file may repeat what is designed. It is never the
-only place where that stands.
-
-Here is one generic item, as the template shapes it, from an invented
-project `my-idea` about lending out shared equipment:
-
-```
-- **SOL.0010 Booking calendar.** One calendar per piece of equipment.
-  It answers for no two bookings overlapping: a booking is accepted
-  only when every hour it asks for is free, and a refused one names
-  the booking in its way. Realises: POS.NNNN, POS.NNNN. Choice: a
-  calendar per piece, against one shared calendar; the cost is that a
-  booking of several pieces is made once for each. Where:
-  `booking/calendar.md`.
-```
-
-The two positions it realises (the items of an intent, with the prefix
-POS) are cited by ID alone. Someone with only this item knows the rule
-of acceptance, the way not taken and its price.
-
-### An open question
-
-What is open in a design is a TBC, a point still to be settled. It
-carries:
-
-- its owner;
-- its mark, `blocker: yes` where it blocks realisation and `blocker: no`
-  where it does not;
-- what would close it.
-
-How an open question is written, and what the mark is for, is said in
+An open question is an item with the prefix TBC. It carries its
+owner, its mark `blocker: yes` or `blocker: no` (whether it blocks
+realisation) and what would close it. How an open question is written
+and what its mark of blocking is for is explained in
 [Open questions](open-questions.md).
+
+### A worked example
+
+A generic item, taken from no project:
+
+```
+### Intake
+- **SOL.0010 Upload form.** A web form through which a customer
+  sends a scanned invoice; it answers for getting the document into
+  the system in one step.
+  Realises: POS.0120, POS.0130. Choice: a web form, chosen against
+  intake by e-mail, which would need a mailbox to be watched; it
+  costs one more page to maintain. Where: `app/intake/form.py`.
+
+## Open
+- **TBC.0010** (owner: <who>; blocker: no) Which file formats beyond
+  PDF the form accepts. Closed by: a list agreed with the recipients.
+```
+
+The item names the two positions it realises and does not repeat
+them. It names the alternative it was chosen against and the price.
+It names the file by path.
 
 ## Complete when
 
-A design is complete for now when two things hold:
+The design is complete for now when both of these hold:
 
-- Every item of the layer above that is in scope is realised by a part,
-  knowingly left unanswered, or open as a TBC.
-- No TBC that blocks realisation is open.
+- every item of the layer above that is in scope is realised by a
+  part, knowingly left unanswered, or open as a TBC;
+- no TBC that blocks realisation is open.
 
-The design is never finished. Reaching this point, Claude offers the
-approval, as a recommendation and never as a gate.
+It is never finished. When completion is reached, Claude offers the
+approval as a recommendation, never as a gate.
 
 ## How it is found
 
-The design is found by walking the areas it has to consider, in whatever
-order. An area may stay empty when it was considered and found not to
-apply. The areas are:
+The design is worked through `/forge solution-design`. A pass starts
+from one of these:
 
-- what is to be realised, and what of it is knowingly left unanswered;
-- what already exists, what stands around it, and what the principal has
-  fixed in advance;
-- the approach as a whole;
-- the parts, by whom they are done where they are not software, and
-  where each is realised;
-- how the parts work together, and what holds across them;
-- the real choices, with doing nothing or the least that would do among
-  the alternatives;
-- what is open or unproven;
-- how it will be known to hold, that is, by what the thing is compared
-  with the design;
-- the way there, where the solution replaces something that runs;
-- what is deliberately not designed.
+- there is no design yet, and the principal says whether one is
+  worth writing;
+- a layer above has moved, and the pass runs on what changed;
+- the thing has changed below, and the design is brought current;
+- a wording fix, made directly.
 
-Claude names the few real choices and does not dress every part as one.
-How sure it is of a claim, it says in words.
+With every pass Claude makes a coverage map: the in-scope items of
+the layer above with no part, and the parts that realise no item.
+This map is a tool of the pass, not part of the design.
 
-With every pass Claude also makes a coverage map. It shows the in-scope
-items of the layer above that have no part, and the parts that realise
-no item. This map is a tool of the pass and does not enter the design.
+Before the design is returned, Claude walks the areas the design
+must have considered. Among them are what already exists and stands
+around the solution, the few ideas the approach rests on, the real
+choices, what is open or unproven, how it will be known that the
+thing holds to the design, and the way there where the solution
+replaces something that runs. An area may stay empty when it was
+considered and found not to apply.
 
-The designing may show that something cannot be realised, or only at a
-price not worth paying. Claude then raises it as a thread. What is
-wanted is decided in the intent first.
+Claude names the few real choices and does not dress every part as
+one. Where a reason is not known, it says so. What the designing
+shows cannot be realised, or only at a price not worth paying, Claude
+raises as a thread. What is wanted is then decided in the intent
+first.
+
+`/research <topic>` is proposed where a choice needs outside
+grounding. `/challenge <persona> solution-design` is the independent
+test of the choices, offered once the design stands. Both run only on
+the principal's word. How to iterate the design is
+[Design the solution](../use/design-the-solution.md).
 
 ## Why
 
-An intent does not solve, and a design does. The reason is twofold:
+**Why an intent does not solve and a design does.** An intent says
+what the principal wants and why. How the things he wants are
+realised belongs to the solution design. The test of a sentence is
+this: would it still hold if the thing were realised in a wholly
+different way? If it would, it is intent. If not, it is solution.
 
-- An intent that carries the solution cannot be read as what is wanted.
-- Over such an intent nobody can be asked for a proposal of the whole
+- A principle the principal sets for the solution is intent. The
+  mechanism that honours it is solution.
+- What the principal wants the user to be able to do is intent. How
+  it is done, what it is built of, its steps and their order, is
   solution.
 
-One question about a sentence tells the two apart: would it still hold
-if the thing were realised in a wholly different way? If it would, it
-belongs to the intent. If it would not, it belongs to the solution. For
-the invented project above:
+The division is by kind of content, never by who said it. An idea of
+the principal's about how to build something is solution too. The
+reason is that an intent which carries the solution cannot be read as
+what is wanted. Nobody can then be asked for a proposal of the whole
+solution over it.
 
-| Sentence | Would it hold in a wholly different realisation? | Belongs to |
-|---|---|---|
-| No piece of equipment is promised to two people for the same hour. | yes | the intent |
-| Each piece has its own calendar, and a booking is accepted only when every hour is free. | no | the design |
+**Why the design is whole enough to build from.** The thing must be
+buildable from the artefacts of the chain without a look at the
+finished product. The reason given is that the product is what is
+built, never a source of its own design. How deep the chain must go
+for that belongs to the project: the solution design gives the
+architecture, and a technical specification gives the detail where
+the one who builds needs it.
 
-The division is by kind of content, never by who said it. An idea of the
-principal's about how to build something is solution too. A principle
-the principal sets for the solution, which the realisation must respect
-whatever its shape, is intent. The mechanism that honours it is
-solution.
-
-The design has to be whole because the thing must be buildable from the
-artefacts of the chain without a look at the finished product. The
-product is what is built, and it is never a source of its own design.
-How deep the chain must go for that is the project's to settle. The
-design gives the architecture, and a technical specification gives the
-detail where the one who builds needs it.
-
-The design cites the layer above by ID and restates none of its wording.
-The reason for this rule is not recorded.
+**Why it restates nothing above it.** The design cites the layer
+above by ID and never restates its wording. The reason is not
+recorded.
 
 ## See also
 
@@ -228,9 +231,10 @@ The reason for this rule is not recorded.
 - [The intent](the-intent.md): the layer whose "what" this answers.
 - [The user stories](the-user-stories.md): the stories, which a design
   cites and never the reverse.
-- [Open questions](open-questions.md): how an open question is written
-  and what its mark of blocking is for.
+- [Open questions](open-questions.md): how an open question is
+  written and what its mark of blocking is for.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

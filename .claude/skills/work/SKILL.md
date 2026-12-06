@@ -3,8 +3,8 @@ description: Work a work product — bare = the roster of the project's work pro
 argument-hint: "[name] [project-slug]"
 ---
 
-Role: the one door to a work product (CLAUDE.md, Document kinds;
-POS.1520, SOL.0640). A work product is two files in `work/`: the
+Role: the one door to a work product
+(`.claude/reference/document-kinds.md`; POS.1520, SOL.0640). A work product is two files in `work/`: the
 specification `work/<name>.spec.md`, the way and the why, and the file
 `work/<name>.<ext>`, the content, named by the work alone. Shared
 mechanism is cited and never repeated here: one write per round

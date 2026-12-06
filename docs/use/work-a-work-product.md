@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: 753580ae2f7c1cd3
+inputs-hash: 1bcdc1a37f3c3062
 inputs:
   - .claude/skills/work/SKILL.md
   - templates/work.md
@@ -11,21 +11,22 @@ inputs:
 
 # Work a work product
 
-This page shows how you make an output of a project that takes work of
-its own, such as a model, an analysis or a worked task, with `/work`.
-It is for the principal, the person whose thinking is being forged. A
-work product is two files in the project's `work/` folder: a
-specification that holds the way and the why, and the file that holds
-the content. What a work product is, and why it is neither an artefact
-nor a render, is told in [The work product](../about/the-work-product.md).
+This page shows how you make an output of a project that needs work
+of its own, such as a model, an analysis or a worked task, with
+`/work`. It is for the principal (whoever's thinking is being
+forged), who works the output together with Claude. A work product is
+two files in the project's `work/` folder: a specification that holds
+the way and the why, and the file that holds the content. What a work
+product is, and why it is neither an artefact nor a render, is
+explained in [The work product](../about/the-work-product.md).
 
 ## When to use it
 
-- You want to see which work products a project has and in what state.
-- You want to start a new work product or iterate the specification of
-  one.
-- You want the file made, or remade, from its specification.
-- You have worked a file by hand and want it left alone.
+- You want an output that is neither a document of the chain nor a
+  render, and that takes work of its own to make.
+- You want to see which work products a project has and whether each
+  file still matches its specification.
+- You have worked a file by hand and want the forge to leave it alone.
 
 ## The command
 
@@ -33,135 +34,154 @@ nor a render, is told in [The work product](../about/the-work-product.md).
 /work [name] [slug]
 ```
 
-Both arguments are optional. Without a slug Claude infers the project
-from the conversation and asks when that is ambiguous. A typed example
-with a placeholder:
-
-```
-/work market-model my-project
-```
-
-Bare `/work` lists the work products of the project. With a name it
-works the specification of that work product and makes its file.
+Both arguments are optional. Without `name` the command lists the
+work products. With `name` it works that product. The slug names the
+project; where the conversation does not make it clear, Claude asks.
 
 ## What happens
 
-Bare `/work`:
+### Bare: the roster
 
-1. Claude remakes the ledger with its script and reads the Work table
-   (see [Ledger](../reference/ledger.md)). It lists each work product
-   with its file, its specification and the specification's version,
-   its inputs, when it was made and its state: `current`, `stale` or
-   `by hand`. You should now see one row per work product, and only a
-   next step if the conversation suggests one.
+1. Claude remakes the project's ledger (the single record of state,
+   built from the documents) with `python scripts/forge-ledger.py
+   <slug>`.
+2. It reads the ledger's Work table and lists each work product.
 
-`/work <name>`:
+You should now see, for each work product, its file, its
+specification with the version, its inputs, when it was made and its
+state. The state is one of three words:
 
-1. Claude looks for `work/<name>.spec.md`. If it does not exist, its
-   birth is a step of its own and runs on your word. The specification
-   is made from its template as version 0.1, and its history companion
-   `work/<name>.spec.history.md` beside it. You should now see both
-   files, and a Work row with Made `—` and the state `stale` until a
-   record in the history says otherwise.
-2. Claude reads the inputs the specification names, by ID and by path,
-   as they stand. Where the intent is among them it reads the project's
-   threads too. You should now see Claude name what it has read.
-3. You work the specification with Claude in the way you choose: you
-   hand the work over with a few sentences of what you want, or you find
-   it together by interview. The specification cites its inputs and
-   never copies them. Assumptions are kept as ASM items and open matters
-   as TBC items, each open matter with an owner. The section `## Making`
-   says how the file is made. You should now see a proposal, or the
-   questions of the interview, one at a time.
-4. Claude reflects the round back and writes once, on your word. The
-   specification is rewritten for coherence, unused placeholders and the
-   template's comments are removed, and records are appended to its
-   history. Where a making stood before, one of them is the state
-   record `stale`. Approval of the specification (version 1.0 and on)
-   is your word. You should now see Claude name what was written and
-   where.
-5. On your word, in the same round or a later one, Claude makes the
-   file `work/<name>.<ext>` as `## Making` says. The file carries of
-   the specification only what `## Making` says it carries. The making
-   is then recorded in the specification's history. You should now see
-   the file, and its Work row reading `current`.
-6. Claude remakes the ledger and ends by naming what was written, where,
-   and what the Work row says.
+- `current`: the file was made from the specification as it stands.
+- `stale`: the file has not been made yet, or the specification has
+  changed since.
+- `by hand`: you have worked the file by hand and it is not to be
+  remade.
 
-### A file you have worked by hand
+The table and its words are described in
+[Ledger](../reference/ledger.md). Claude recommends a next step only
+where the conversation suggests one.
 
-You may work the file by hand and not want it remade. Say so, and its
-state is `by hand`, recorded in the specification's history. Claude
-never remakes such a file on its own judgement: it names the file and
-offers, and you decide.
+### With a name: the specification
 
-A file by hand carries the states of the work and its wording. When you
-change in it the way or the why, that is its task, its inputs, its
-method or what it assumes, the change is carried into the
-specification in the same round and written with it. The record in the
-history names the change of the file.
+1. If `work/<name>.spec.md` does not exist, Claude asks first. On your
+   word it creates the specification from its template as version
+   0.1, together with its history companion
+   `work/<name>.spec.history.md`.
 
-### A file that is also a public article
+   You should now see the new specification in the Work table, with
+   Made `—` and the state `stale`.
 
-Where `## Making` has a line `output: docs/articles/<name>.<ext>`, the
-file is also meant to lie among the engine's articles. After the making:
+2. Claude reads the inputs the specification names, as they stand. The
+   intent and the project's threads are among them where the
+   specification names them.
 
-1. Claude copies the file as it lies into the engine's public folder
-   of articles.
-2. It scans the copy for instance facts with
+3. You work the specification with Claude, in the way you choose:
+   handed over with a few sentences of what you want, or found
+   together by an interview. The specification cites its inputs and
+   never copies them. Its sections are:
+
+   - Task: what is asked, for whom, and what the file is to show.
+   - Inputs: items by ID and files by path.
+   - Method: how the work is done.
+   - Assumptions: items numbered ASM.
+   - Open: matters numbered TBC, each with an owner and what would
+     close it.
+   - Making: how the file is made from the specification.
+
+4. Claude reflects the round back. On your word it writes once for the
+   round: the specification is rewritten for coherence and the records
+   are appended to the history companion.
+
+   You should now see the specification at its new version, with its
+   record in the companion. Approval of the specification (1.0 and
+   on) is your word alone.
+
+### With a name: the file
+
+1. On your word, in the same round or a later one, Claude makes
+   `work/<name>.<ext>` as the `## Making` section says. The file
+   carries of the specification only what `## Making` says it
+   carries.
+2. Claude records the making in the specification's history.
+
+   You should now see the Work row read `current`, with the time of
+   the making.
+
+3. Claude remakes the ledger and names what was written and where.
+
+### A file you worked by hand
+
+You can tell Claude that a file is `by hand`, and it is recorded so.
+Claude never remakes such a file on its own. It names the file and
+offers. If you change the way or the why in the file, such as its
+task, its inputs, its method or what it assumes, the change is carried
+into the specification in the same round, and the record in the
+specification's history names the change of the file.
+
+### A file that is also an article
+
+Where `## Making` names a line `output: docs/articles/<name>.<ext>`,
+the file is also published in the engine's public folder of articles:
+
+1. Claude copies the file there as it lies.
+2. It scans the copy for instance facts (facts of one installation
+   that must not become public) with
    `python scripts/docs-check.py --file <copy>`. A hit is said aloud
    and you judge it.
 3. It renews the documentation's index so that it lists the article.
 4. You read the file before the engine is saved.
 
-You read the file first because the copy is public. Why a project's
-file is made public there is told in
-[The public folders of the engine](../about/the-public-folders.md).
+The reason is that the folder is public, so the file becomes public
+with the save. See [The public folders of the
+engine](../about/the-public-folders.md) for the folder and why a
+project's file is made public there.
 
 ## What you have afterwards
 
-- `work/<name>.spec.md` and its history companion, the way, the why and
-  the record of every making.
-- `work/<name>.<ext>`, the content, named by the work alone.
-- A Work row in the ledger that reads `current`, `stale` or `by hand`.
-- For an article, the copy in the engine's folder of articles and the
-  renewed index.
+- `work/<name>.spec.md`, the way and the why, with its history
+  companion.
+- `work/<name>.<ext>`, the content.
+- A Work row of the ledger that says `current` when the file was made
+  from the specification, or `by hand` when you said so.
+- Where `## Making` has an `output:` line, a copy in the engine's
+  folder of articles.
 
-A conclusion of the work that is to hold goes into the intent first,
-never only into the specification or the file. How that is done is told
-in [Forge the intent](forge-the-intent.md).
+A conclusion that is to hold does not stay in a work product. It goes
+into the intent first, as described in [Forge the
+intent](forge-the-intent.md).
 
 ## If something goes wrong
 
-- The Work row reads `stale`: no record says the file is made from the
-  current specification, or the specification has changed since. Work
-  the specification, then have the file made.
-- The row shows Made `—`: the file has not been made yet.
+- The slug is ambiguous: Claude asks which project you mean.
+- No record of a making exists: the row reads `stale` and Made `—`
+  until the making is recorded.
 - The scan of an article copy reports a hit: Claude says it aloud and
-  you judge it before anything is saved.
-- A file you changed by hand differs from what the specification says:
-  carry the change of the way or the why into the specification in the
-  same round.
+  you decide what to do with it.
 
 ## A worked example
 
-You want an analysis kept as a work product in a project `my-project`.
+You run, in a project with the placeholder slug `my-project`:
 
-1. You type `/work market-model my-project`. No specification exists, so
-   Claude proposes to create `work/market-model.spec.md` and its history
-   companion, and you give your word. You should now see both files,
-   and a Work row with Made `—` and the state `stale`.
-2. You hand the work over with a few sentences. Claude reads the inputs,
-   returns a proposal with what it assumed and what it chose, and you
-   judge it. You should now see ASM items for the assumptions and a TBC
-   item for what is open.
-3. Claude reflects the round back. You say `write`, and the specification
-   and its records are written.
-4. You tell Claude to make the file. `## Making` names a spreadsheet, and
-   Claude makes `work/market-model.xlsx` and records the making in the
-   history. You should now see the Work row read `current`.
-5. Later you change the file by hand and want it kept. You say so, and
-   the row reads `by hand`.
+```
+/work cost-model my-project
+```
+
+1. There is no `work/cost-model.spec.md`, so Claude asks whether to
+   create it. You agree, and it appears as version 0.1 with its
+   history companion.
+2. You hand over three sentences about the model you want. Claude
+   reads the inputs, drafts the specification and returns it with its
+   assumptions as ASM items and its open matters as TBC items.
+3. You answer in one round. Claude reflects back what it understood
+   and, on your word, writes the specification once.
+4. You say to make the file. Claude makes `work/cost-model.xlsx` as
+   `## Making` says and records the making.
+5. Claude remakes the ledger. The Work row for `cost-model` reads
+   `current`.
+
+A bare `/work my-project` now lists `cost-model` with its file, its
+specification version, its inputs, the time it was made and the state
+`current`.
 
 ## See also
 
@@ -171,4 +191,4 @@ You want an analysis kept as a work product in a project `my-project`.
 - [Ledger](../reference/ledger.md): the Work table and its state words.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

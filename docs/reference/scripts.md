@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: a8624e8addc3db3b
+inputs-hash: 7194605be0ca842a
 inputs:
   - .claude/reference/scripts.md
   - scripts/forge-scripts.py
@@ -37,24 +37,32 @@ inputs:
   - scripts/docs-index.py
   - scripts/docs-check.py
   - scripts/docs_map.py
-  - CLAUDE.md#Portability
+  - .claude/reference/development.md#Portability
   - projects/forge/10-intent.md#POS.0830
 ---
 
 # Scripts
 
-The scripts are the programs in `scripts/` that do the mechanical work
-of the forge: git writes, conversions, the ledger, the checks and the
-documentation run. This page lists every script with its synopsis, its
-options and forms, and what it needs installed, for the person who runs
-one and for the person who writes one.
+This page lists every script of the forge with its synopsis, its
+options, its forms and what it needs installed. It is for the user who
+looks for the script behind a job and for the extender who reads or
+adds one. Each entry restates the header (the module docstring) of its
+script and nothing below it.
 
-A script is run as `python scripts/<name>.py`. The index of the
-scripts (`.claude/reference/scripts.md`) is made from their headers by
-`python scripts/forge-scripts.py --write` and never edited by hand.
-`python scripts/forge-scripts.py <name>` prints one script's whole
-header without running it. Where an entry below names a command that
-runs a script, the script's own header names it.
+A script is run as `python scripts/<name>.py`. The index of the scripts
+(`.claude/reference/scripts.md`) is made from the headers by
+`python scripts/forge-scripts.py --write` and is never edited by hand.
+`python scripts/forge-scripts.py <name>` prints the whole header of one
+script without running it.
+
+Every script that takes a project takes it by its slug or by the path of
+its directory. In the git scripts the word `forge` names the whole: the
+engine and the forge's own project where it is cloned beside it.
+
+The principal is the person whose thinking is being forged. A hook is a
+program that Claude Code runs at a fixed moment of a conversation. The
+ledger is the file that records the state of a project and is made at
+read time. The [glossary](glossary.md) has the other terms.
 
 ## Overview
 
@@ -88,385 +96,280 @@ runs a script, the script's own header names it.
 | `md2pptx.py` | generate a PowerPoint deck from a Markdown deck definition: the designed deck through headless Claude Code, or a plain deck through pandoc |
 | `md2video.py` | make the format file of a screenplay render: a video, or the timed events its player plays in the browser |
 
-The modules the scripts share are imported and never run:
+Modules the commands share, imported and never run: `docs_map.py`,
+`forge_check.py`, `forge_docs.py`, `forge_repos.py`, `forge_tools.py`.
 
-- `docs_map.py`: the one reader of the documentation map, shared by the
-  three `docs-` scripts.
-- `forge_check.py`: a finding and its report in the shape of the check
-  contract, shared by the mechanical checks.
-- `forge_docs.py`: the readers of the documents of a project (the
-  front-matter, the records of a history, the tables of a ledger, the
-  entries of a resource index and the threads).
-- `forge_repos.py`: what the git scripts share (the engine root, the
-  list of repositories to visit, running git, the state against an
-  origin, what waits on GitHub and how its runs ended).
-- `forge_tools.py`: what the conversion scripts share (finding a tool on
-  PATH, running it, the console set to UTF-8 and the parser whose
-  `--help` prints a script's header).
+## The git scripts
 
-## What holds for several scripts
+### forge-save.py
 
-- Every script that takes a project takes it by its slug or by the path
-  of its directory.
-- In the git scripts the word `forge` names the whole: the engine and
-  the forge's own project, where it is cloned beside it.
-- Every script carries its help in its header, and `--help` prints it.
-- Where an entry says "Writes", the line is the first of the header's
-  section "WHAT IT DOES".
+Saves the engine and every project that is a repository of its own:
+commit, then push.
 
-## The scripts
-
-### `doc2md.py`
-
-**What it does.** Converts documents or a web page to Markdown through
-markitdown. Each document becomes `<name>.md` beside it, or in the
-directory `-o` names. An existing `.md` is skipped unless `--force` is
-given. A name collision within one run gets `_1`, `_2` and so on.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/doc2md.py <input> [<input> ...] [-o <dir>] [--suffix <text>]
-    [--name <name>] [--recurse] [--force] [--as-list]
-    [--markitdown-path <exe>] [--dry-run] [--list-tools]
+python scripts/forge-save.py [slug | path] [-m MESSAGE | -F FILE] [--tag NAME]
 ```
 
-**Forms.** The inputs can be mixed and repeated:
+Forms and options:
 
-- a single file name
-- a glob such as `"*.pdf"`
-- a list file: plain text, one path or glob per line, `#` or `;`
-  starts a comment, relative paths resolved against the list file's
-  own directory
-- a directory, with `--recurse`
-- a web address, `http` or `https`: that one page is downloaded into
-  the engine's `tmp/` and converted like a file; no link on it is
-  followed; `--name` gives the downloaded file, and so the `.md`, its
-  name, for a single address only; without it the name is the last
-  part of the address
+- No argument: visits the engine and every project that is a repository
+  of its own, and gives each one with changes its own commit.
+- A slug or a path: saves that one repository. `forge` saves the engine
+  and the forge's own project, each its own commit, one message for
+  both.
+- `-m MESSAGE` or `-F FILE`: the message, a subject and after a blank
+  line a body. `-F` reads it whole from a file. Both at once are
+  refused. With neither, the script makes a message of the same shape,
+  `save N file(s)` with the files in the body, one to a line. After the
+  commit it prints the subject alone.
+- `--tag NAME`: tags the commit and pushes the tag with it. It needs one
+  repository, so a slug is required. When there is nothing to commit,
+  the current HEAD is tagged. With `forge` the same tag goes on both
+  repositories. An existing tag is refused.
 
-**Options.**
+Rebase, conflict and refusal:
 
-- `--suffix <text>` inserts the text before the `.md` extension.
-- `--dry-run` lists what would be converted and writes nothing.
-- `--list-tools` checks that markitdown is reachable and exits.
+- Only where the remote's branch has moved on as well, so that the
+  histories diverged, the remote changes are integrated first, by
+  rebase.
+- A branch that is merely ahead is pushed as it stands, so that a merge
+  made by hand keeps its merge commit and nothing of the other side is
+  replayed. A clean repository that is ahead of its upstream is pushed
+  the same way. A branch with no upstream yet reaches the remote with
+  its first commit.
+- A rebase that conflicts is left standing, with the commit made and
+  nothing lost. The script prints the files in conflict and the step
+  that follows. Running the script again then pushes the clean
+  repository that is ahead. See [Settle a conflict](../use/settle-a-conflict.md).
+- A repository with a rebase or a merge already in progress is refused
+  before anything is staged, so that conflict markers are never
+  committed.
+- A project directory without a repository is skipped with a note when
+  the script runs bare and refused when a slug names it. A directory the
+  engine tracks is the engine's and is passed over.
+- Without an origin the commit is kept locally and reported.
 
-**Formats.** Converted: `.pdf`, `.docx`, `.docm`, `.pptx`, `.pptm`,
-`.xlsx`, `.xlsm`, `.xls`, `.epub`, `.html`, `.htm`, `.csv`, `.json`,
-`.xml` and `.msg`. The legacy binary `.doc`, `.ppt`, `.rtf`, `.odt`,
-`.odp` and `.ods` are reported as unsupported: resave them as `.docx`,
-`.pptx` or `.xlsx` first.
+Writes: git of the engine and of the projects, with every change
+committed, a tag where asked, the commits rebased onto the origin and
+pushed. The script never sets an identity or a remote and never
+initialises a repository. It never uses `git add -f` and never
+`git clean`.
 
-**Writes.** `<name>.md` beside each document, or in the directory of
-`-o`; a web page it downloads, into the engine's `tmp/`. Nothing with
-`--dry-run` or `--list-tools`.
+Needs: Python 3.8 or newer; git on PATH; `forge_repos.py` beside it.
 
-**Needs.** Python 3.8 or newer and markitdown, resolved from PATH or
-named by `--markitdown-path`. The script never installs anything; the
-install line is `pip install "markitdown[docx,pptx,pdf,xlsx,xls]"`.
-See [Install what the forge needs](../start/install.md) and
-[Register a source](../use/register-a-source.md).
+### forge-pull.py
 
-### `docs-check.py`
+Pulls the latest Forge from its remotes: the engine, which is the
+upgrade channel, and every project that has an origin.
 
-**What it does.** Checks the generated documentation against its map
-and the rules of a page, or scans one file for instance facts.
-
-**Synopsis.**
-
-```
-python scripts/docs-check.py <map> <docs-dir> [--fact PATTERN ...]
-python scripts/docs-check.py --file <path> [--fact PATTERN ...]
-```
-
-**Forms.**
-
-- With a map and a directory it prints every failure with its file and
-  line:
-  - every entry of the map not in state `remove` has its page, and no
-    page lies in the directory that the map does not name (the index
-    `README.md` excepted)
-  - every relative link to a `.md` file resolves
-  - no long dash in the prose of a page (a code span and a fenced
-    block are exempt)
-  - every page opens with a front-matter
-  - no instance fact: the values of `CLAUDE.local.md` at the engine
-    root (every word of four letters or more in a value, looked for
-    outside URLs), any e-mail address but a placeholder at
-    `example.*`, any absolute path of a machine, and every `--fact`
-    pattern given
-- With `--file <path>` one file is scanned for instance facts only:
-  the values of `CLAUDE.local.md`, an absolute path of a machine and
-  the `--fact` patterns. No map, no links, no dash and no e-mail rule.
-  This is the one-file scan that `/render` runs on a render it has just
-  written, and a render may carry an address its recipe fixes.
-
-**Exit codes.** 0 when everything holds, 1 when anything fails.
-
-**Writes.** Nothing. The check mends nothing: a page that fails is
-regenerated by the documentation command.
-
-**Needs.** Python 3.8 or newer; `docs_map.py` beside it. See
-[Generate the documentation](../use/generate-the-documentation.md) and
-[Render an output](../use/render-an-output.md).
-
-### `docs-index.py`
-
-**What it does.** Derives the documentation index from the
-documentation map: it writes `README.md` of the documentation
-directory, one line per page. The pages are grouped by section in the
-order start, use, about, extend, reference; each line is the page's
-title linked to its relative path, with the entry's `line` (the first
-sentence of its `says` where an entry has no `line`). Before the
-sections stand the reader paths of the map's `## Paths` section. After
-the sections stands a section Articles where `articles/` of the
-documentation directory holds any: each file's title linked, with its
-first paragraph as its line. The same map and the same articles give
-the same index; no model is involved. The index is never edited by
-hand.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/docs-index.py <map> <docs-dir> [--date YYYY-MM-DD]
+python scripts/forge-pull.py [slug | path]
 ```
 
-**Writes.** `README.md` of the documentation directory.
+Forms and options:
 
-**Needs.** Python 3.8 or newer; `docs_map.py` beside it. It is run by
-the documentation command: see
-[Generate the documentation](../use/generate-the-documentation.md).
+- No argument: pulls the engine, then every project with an origin.
+- A slug or a path: pulls that one repository. `forge` means the engine
+  and the forge's own project beside it.
 
-### `docs-state.py`
+Behaviour:
 
-**What it does.** Computes the state of every page of the
-documentation from the content of its inputs and prepares the writers'
-tasks. For every entry of the map it hashes the entry's text (its
-`state` line excepted) together with the content of every input the
-entry names: a whole file, or the part of a file named after `#` (a
-section by its heading, an item by its ID), hashed as that part. The
-generator is hashed with the inputs, that is the writer's definition
-and the contract, each with its whitespace normalised. The page at the
-entry's path carries the hash it was made from as `inputs-hash` in its
-front-matter; the two are compared and the entry's `state` is set in
-the map:
+- A repository with unsaved changes is not touched. It is skipped when
+  the script runs bare and refused when a slug names it.
+- A project without a repository or without an origin is reported and
+  skipped.
+- A repository whose history has diverged from its origin is refused and
+  nothing is pulled. The script never merges on its own.
+- It looks before it pulls. An origin that could not be reached is said
+  as "unreachable" with git's own reason. The others are pulled, and
+  the run ends with an error that names every repository it could not
+  reach. A branch the origin does not have ("no upstream") has nothing
+  to pull and is no error.
+- After a pull it prints where the repository moved from and to
+  (`before: <hash> <subject>`, `after: <hash> <subject>`) and the
+  subjects of the commits between. The releases crossed can be read off
+  them and their Action required lines looked up in `RELEASE-NOTES.md`.
 
-- `new`: no page at the path
-- `regenerate`: a page exists and its hash differs
-- `keep`: a page exists with the same hash
+Writes: git and the working tree of every repository it pulls,
+fast-forward only.
 
-A page under the documentation directory that no entry names, and the
-page of an entry the planner marked `remove`, are listed as `remove`
-(the index `README.md` excepted). For every `new` or `regenerate`
-entry one task file is written: the engine root, the page's path, the
-date, the version the page is made for, the hash the page is to carry,
-the entry verbatim and the links of the pages it links to. An input
-that the map names and the disk does not have is reported and hashed
-as missing.
+Needs: Python 3.8 or newer; git on PATH; `forge_repos.py` beside it.
 
-**Synopsis.**
+### forge-status.py
 
-```
-python scripts/docs-state.py <map> <docs-dir> --tasks <tmp-dir> [--date YYYY-MM-DD]
-python scripts/docs-state.py <map> --previous <path>
-```
+Reports the git state of the engine and every project.
 
-**Forms.** With `--previous <path>` it writes the map as git last
-committed it to `<path>` and prints the path, or prints `none` where
-the map was never committed or the project is outside git.
-
-**Writes.** The `- state:` lines of the map and the task files in
-`<tmp-dir>`, every `*.md` there removed first; with `--previous` only
-the file at `<path>`.
-
-**Needs.** Python 3.8 or newer; `docs_map.py` beside it. It serves the
-run of the documentation command: see
-[Generate the documentation](../use/generate-the-documentation.md).
-
-### `forge-branch.py`
-
-**What it does.** Switches one repository to a branch, creating it
-from the current state where it does not exist, or reports the branch
-it is on. `main` switches back. Without a branch name it reports the
-current branch and lists the branches the repository has.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/forge-branch.py <slug | path> [branch]
+python scripts/forge-status.py [slug | path] [--remote]
 ```
 
-**Forms.** The repository is named by its slug or path; `forge`
-switches both repositories together, the engine and the forge's own
-project. There is no bare form. Unsaved changes stop the switch: save
-first with `forge-save.py`. Merging, deleting and pushing branches stay
-with git: a new branch reaches the remote by the first save made on it.
+Forms and options:
 
-**Writes.** Git of one repository where a branch is named: the branch
-made where missing and checked out. Nothing where it only reports.
+- No argument: the engine and every project.
+- A slug or a path: that one repository. `forge` means the engine and
+  the forge's own project beside it.
+- `--remote`: also fetches each origin and reports the branch against
+  it, what waits on GitHub and how its runs ended. Without it the script
+  touches no network.
 
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` beside
-it.
+Lines it prints:
 
-### `forge-check.py`
+- `global git config`: the global configuration file git actually reads.
+- `registration`: the registration of the merge driver ours in that
+  file, `ok` or the keys that are missing. An unregistered clone
+  silently falls back to a conflict on the derived files.
+- Per repository: the unsaved changes (or "clean"), a rebase or merge in
+  progress with the count of files in conflict, `branch`, `last commit`
+  and `origin` (or "no origin" or "not under git").
+- `identity`: shown where a user.name or user.email is set in the
+  repository itself, which wins over the per-host identity and which
+  the forge never sets.
+- With `--remote`, `remote`: the branch against its origin.
+- With `--remote`, on a branch other than main, `to main`: the commits
+  the branch has that the origin's main lacks and those main has that
+  the branch lacks, or "could not be read" with git's own reason. On
+  main the line is left out.
+- With `--remote`, `github`: the open pull requests, the open issues
+  and the discussions nobody of the repository has answered, one line
+  each. Whatever keeps it from reading (no gh, an origin that is not
+  GitHub, no login, no network) is one line saying so.
+- With `--remote`, `ci`: where GitHub ran anything on the commit the
+  origin's branch stands at, how it ended: passing, failing or running.
+  A failed job is given with its workflow, the step it stopped at and
+  what says why. An open pull request's line ends with the state of its
+  own.
 
-**What it does.** Runs the mechanical clauses of a check as a program
-instead of a model. It runs the clauses of one check's lens that are a
-comparison of files and prints a report in the shape of the check
-contract: the verdict line, the findings ranked by severity, each with
-where it stands (file and line, relative to the project), the rule with
-its owner and one fix, marked "immediate fix:" where it is pure
-bookkeeping. No ID is given; the command that files the report numbers
-it. A section "Left to reading" closes the report and names the clauses
-of the lens that the script does not verify.
+States of `remote`:
 
-**Synopsis.**
+- `up to date`
+- `behind N`
+- `ahead N`
+- `diverged (ahead N, behind M)`
+- `no upstream`: the origin was reached and has no such branch.
+- `unreachable`: the origin could not be reached, with git's own reason.
 
-```
-python scripts/forge-check.py light <slug | path> [--out PATH]
-```
+A state is said only of an origin the script has just seen. The script
+goes on to the next repository and ends green, because a state reported
+is no failure of the report.
 
-**Forms.** `light <slug>` runs the bookkeeping clauses of the light
-check on one project. With `--out PATH` the report is written to that
-file instead of printed, its directory made where missing.
+Writes: nothing; with `--remote` git's record of each origin, by a
+fetch, the working tree untouched.
 
-**Exit codes.** 0 always; the report is the result.
+Needs: Python 3.8 or newer; git on PATH; `forge_repos.py` beside it.
+gh on PATH and logged in for the `github` line; without it the line
+says so.
 
-**Writes.** Nothing; with `--out` the report, to that file.
+### forge-ci.py
 
-**Needs.** Python 3.8 or newer; git on PATH (the ledger asks it about a
-closed thread); `forge_check.py`, `forge_docs.py`, `forge_repos.py`,
-`forge_tools.py` and `forge-ledger.py` beside it; the templates.
+Says how what GitHub ran on the head of a repository's origin ended,
+and waits for it where asked.
 
-### `forge-ci.py`
-
-**What it does.** Says how what GitHub ran on the head of a
-repository's origin ended. It fetches nothing: it takes the commit the
-origin's branch stands at as git last saw it and reads through gh how
-what GitHub ran on it ended: passing, failing, running or none. A
-failed job is named with its workflow and the step it stopped at, and
-below it stands what says why. Everything GitHub ran on the commit is
-read, a deployment as much as a test.
-
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/forge-ci.py [slug | path] [--wait] [--limit <minutes>]
 ```
 
-**Forms and options.**
+Forms and options:
 
-- Bare, it reads the engine and every project that is a repository.
-- With a slug or a path it reads that one.
-- `--wait` asks again every quarter of a minute until no job is
+- No argument: the engine and every project that is a repository.
+- A slug or a path: that one repository. `forge` means the engine and
+  the forge's own project beside it.
+- `--wait`: asks again every quarter of a minute until no job is
   running, then says how they ended. A repository that carries
-  workflows and shows no job yet is waited for as well, for two
-  minutes.
-- `--limit <minutes>` ends the waiting after that many minutes, 20
-  where not given, with the word that jobs still run.
+  workflows and shows no job yet is waited for as well, for the two
+  minutes GitHub may take to start one.
+- `--limit <minutes>`: the longest wait, 20 where not given. After it
+  the script says that jobs still run and ends.
 
-**Exit codes.** It ends green whatever the jobs did, because a state
-said is no failure of the report. Whatever keeps it from reading (no
-gh, no login, no network, an origin that is not on GitHub) is one line
-saying so. A repository without an origin, without an upstream or with
-nothing run on its head is said in a line and passed.
+It fetches nothing. It takes the commit the origin's branch stands at
+as git last saw it and reads through gh how what GitHub ran on it
+ended: passing, failing, running or none. A failed job is named with its
+workflow and the step it stopped at. Below it stands what says why: what
+GitHub noted at the job, or the part of the job's log that says it. A
+deployment is read as much as a test. The script ends green whatever the
+jobs did. Whatever keeps it from reading is one line saying so, and a
+repository without an origin, without an upstream or with nothing run
+on its head is said in a line and passed.
 
-**Command.** The header names the reading after a push, in `/save` and
-`/release`.
+It is not `forge-check.py`, which runs the mechanical clauses of the
+forge's own checks on a project.
 
-**Writes.** Nothing.
+Writes: nothing.
 
-**Needs.** Python 3.8 or newer; git on PATH; gh on PATH and logged in;
+Needs: Python 3.8 or newer; git on PATH; gh on PATH and logged in.
 `forge_repos.py` and `forge_tools.py` beside it.
 
-### `forge-cite.py`
+Serves: the reading after a push, in `/save` and `/release`.
 
-**What it does.** Checks that every web address a research note cites
-opens, or measures how far the notes of two engines are independent.
+### forge-branch.py
 
-**Synopsis.**
+Switches one repository to a branch, creating it if needed, or reports
+which branch it is on.
+
+Synopsis:
 
 ```
-python scripts/forge-cite.py <note.md | bundle-dir> [--timeout 20]
-    [--out <report.md>]
-python scripts/forge-cite.py --independence <bundle-dir>
+python scripts/forge-branch.py <slug | path> [branch]
 ```
 
-**Forms.**
+Forms and options:
 
-- With a note or a bundle directory it collects every `http` and
-  `https` address with the entry it stands in, opens each once (GET,
-  redirects followed, the time limit per address) and classifies it:
-  - `ok`: 2xx
-  - `dead`: 404 or 410, the page is gone or never existed
-  - `unverifiable`: 401, 403, 429, a timeout or a network error
-  - `mismatch`: an arXiv abstract page whose title shares too few words
-    with the note's entry
-  It prints one line per address and a count.
-- With `--independence <bundle-dir>`, for every card of a bundle that
-  has a note from more than one engine, it prints the addresses the
-  notes share and the sentences they have in common, as counts, and a
-  verdict. The sentences counted are the longer ones, over sixty
-  characters. No network is touched.
+- With a branch name: switches the repository to that branch, creating
+  it from the current state when it does not exist yet. `main` switches
+  back.
+- Without a name: reports the current branch and lists the branches the
+  repository has.
+- The repository is always named. `forge` means the engine and the
+  forge's own project beside it, both switched together. There is no
+  bare form.
 
-**Options.**
+Unsaved changes stop the switch: save first, then switch. Merging,
+deleting and pushing branches stay with git. A new branch reaches the
+remote by the first save made on it, a merge into main is done by hand
+or by merge request, and a release is made from main only.
 
-- `--timeout` is the time limit per address.
-- `--out <report.md>` writes the same report as Markdown to that file.
+Writes: git of one repository where a branch is named, with the branch
+made where missing and checked out. Nothing where it only reports.
 
-**Exit codes.** 0 when nothing is dead or mismatched, 1 otherwise, 2 on
-a usage error.
+Needs: Python 3.8 or newer; git on PATH; `forge_repos.py` beside it.
 
-**What it does not do.** It does not judge content, does not open
-paywalls and does not check a quote against its page. Nothing is
-written into the note.
+### forge-clone.py
 
-**Writes.** Nothing; with `--out` the report, to that file.
+Brings an existing project into the forge by cloning its repository into
+`projects/`.
 
-**Needs.** Python 3.8 or newer; the network, except for
-`--independence`; `forge_tools.py` beside it. See
-[Research a topic](../use/research-a-topic.md).
-
-### `forge-clone.py`
-
-**What it does.** Clones an existing project's repository into
-`projects/<repository name>`. The directory name falls out of the
-address, and an existing directory is never overwritten. The script
-sets no commit identity and carries no identity and no address.
-
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/forge-clone.py <url>
 ```
 
-**Forms.** Afterwards it reports facts:
+The repository is cloned into `projects/<repository name>`. The
+directory name falls out of the address, and an existing directory is
+never overwritten. The script sets no commit identity and carries no
+identity and no address. Afterwards it reports facts: the last commit,
+the origin, the commit identity git resolves for the fresh clone, and
+the project file with its kind and language, or what a project without
+the file is. A project with neither a project file nor a ledger was not
+scaffolded by the forge. That is a fact, not a defect.
 
-- the origin and the last commit
-- the commit identity git resolves for the fresh clone; where git
-  resolves none, it prints a hint: run `/setup`, or
-  `python scripts/forge-config.py --identity <host> <name> <email>`,
-  or set a local identity; saving commits nothing until then
-- the project file: its kind and language, or what a project without
-  the file is. A project with neither file nor ledger was not
-  scaffolded by the forge, which is a fact and no defect.
+Writes: a new directory under `projects/`, the clone of the repository.
 
-**Writes.** A new directory under `projects/`, the clone of the
-repository.
+Needs: Python 3.8 or newer; git on PATH; `forge_repos.py` beside it.
 
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` beside
-it.
+### forge-config.py
 
-### `forge-config.py`
+Shows or sets the global git configuration the forge needs, through git
+alone.
 
-**What it does.** Shows or sets the global git configuration the forge
-needs, always through `git config --global`, so that it lands in the
-file git itself reads. A key that already carries the value asked is
-reported and left. A key that carries another value is reported and
-left as well, never overwritten, unless `--replace` is given for an
-identity. Values are compared as git stores them.
-
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/forge-config.py
@@ -475,154 +378,82 @@ python scripts/forge-config.py --guard [--unset-identity]
 python scripts/forge-config.py --identity <host> <name> <email> [--replace]
 ```
 
-**Forms.**
+Forms and options:
 
-- Bare: shows what is there (the file git reads, the registration of
-  the merge driver ours, the guard, a global identity and the per-host
-  identity stanzas) and changes nothing.
-- `--register`: writes the merge driver ours and the settings it
-  needs, once per place: `merge.ours.driver true`,
-  `merge.renormalize true`, `rebase.backend merge` and
-  `rerere.enabled true`. `--zdiff3` adds `merge.conflictStyle zdiff3`.
-- `--guard`: writes `user.useConfigOnly true`. It bites only once no
-  global `user.name` or `user.email` is left; `--unset-identity`
-  removes them.
-- `--identity <host> <name> <email>`: writes the two stanzas of one
-  host (`includeIf` on the `https` and on the `git@` form of the
-  remote address), each with `path = .gitconfig-<host>`, a path
-  relative to the global file; then the identity file beside it with
-  `[user]` name and email, where it is missing. A stanza that carries
-  another path and an identity file that carries another name or
-  e-mail are reported and left; `--replace` rewrites them.
+- Bare: shows what is there and changes nothing. It shows the file git
+  reads, the registration of the merge driver ours, the guard, a global
+  identity and the per-host identity stanzas.
+- `--register`: sets the merge driver ours and the settings it needs,
+  once per place: `merge.ours.driver true`, `merge.renormalize true`,
+  `rebase.backend merge` and `rerere.enabled true`. `--zdiff3` adds
+  `merge.conflictStyle zdiff3`.
+- `--guard`: sets `user.useConfigOnly true`. It bites only once no
+  global user.name or user.email is left. `--unset-identity` removes
+  them.
+- `--identity <host> <name> <email>`: writes the two stanzas of one host
+  (an `includeIf` on `https://<host>/**` and one on `git@<host>:*/**`),
+  each with a path `.gitconfig-<host>` relative to the global file. Then
+  it writes that identity file, with name and email, where it is
+  missing.
+- `--replace`: rewrites a stanza that carries another path, an absolute
+  one among them, and an identity file that carries another name or
+  email.
 
-**Writes.** The global git configuration and, with `--identity`, the
+Every read and write goes through `git config --global`, so it lands in
+the file git itself reads, wherever that lies. The forge names no path
+to it. A key that already carries the value asked is reported and left.
+A key that carries another value is reported and left as well, never
+overwritten, unless `--replace` is given for an identity. Where the
+configuration differs from place to place, it is made once in each
+place.
+
+Writes: the user's global git configuration and, with `--identity`, the
 identity file beside it. Nothing when run bare.
 
-**Needs.** Python 3.8 or newer; git 2.36 or newer on PATH;
-`forge_repos.py` and `forge_tools.py` beside it. The header names
-`/setup` as where the reason for the guard is kept.
+Needs: Python 3.8 or newer; git 2.36 or newer on PATH (hasconfig in
+includeIf). `forge_repos.py` and `forge_tools.py` beside it.
 
-### `forge-engine.py`
+### forge-github.py
 
-**What it does.** Runs one packet on a model of another family and
-brings its answer back as a note. The login is the user's, made once
-outside the forge in the engine's own tool; the forge carries no key,
-account or configuration.
+Reads one issue or discussion of a repository on GitHub with its
+comments, or posts one reply to it. It does nothing else on GitHub.
 
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/forge-engine.py <engine> --packet <dir> --out <file>
-    [--model <word>] [--effort low|medium|high|xhigh|max]
-    [--timeout <seconds>] [--schema <file.json>] [--allow-all]
-    [--sandbox] [--no-profile] [--prompt <text>]
+python scripts/forge-github.py read <number> [--project <slug | path>] [-o <file>]
+python scripts/forge-github.py reply <number> -F <file> [--project <slug | path>] [--dry-run]
 ```
 
-**The engine table.** `ENGINES` holds one row per engine: here the row
-`antigravity`, whose tool is `agy`. A new engine is a row and its pair
-in `COMMANDS`. The header names codex, claude and copilot as rows to
-add when wanted.
+Forms and options:
 
-**What happens.**
+- `read <number>`: finds what carries the number, a discussion or an
+  issue, and prints it as Markdown. The heading carries the kind, the
+  number and the title. Then come the source, the author, the opening
+  day, for a discussion its category, and the state at download with the
+  count of the comments. Then comes the text as its author wrote it,
+  with only the line breaks brought to one form. Every comment follows
+  under `## Comment by <login>, <day> <time> UTC`, and a reply to a
+  comment under `### Reply by ...` after it.
+- `read -o <file>`: writes that to a new file. It refuses a file that
+  exists.
+- `reply <number> -F <file>`: posts the text of the file, as it stands,
+  as one comment on that issue or discussion, under the login gh
+  carries, and prints the address of the comment.
+- `--dry-run`: prints where the text would go, under which login, and
+  the text, and posts nothing.
+- `--project`: the repository is the one the origin of the engine names,
+  or with this option the origin of that project.
 
-1. It finds the engine's tool on PATH and checks its version against
-   the floor (antigravity: 1.1.1); below it the script refuses.
-2. It reads the packet folder, which must hold `packet.md`, the whole
-   context of the run. The engine runs with that folder as its
-   workspace, under the project's `tmp/`, never the engine root.
-3. It gives the engine a profile of its own for the run, in
-   `<run>/.home/`: a copy of the user's settings with permissions
-   added. Reading web addresses is allowed. Shell commands, file
-   writes and file reads are denied for every entry of the engine root
-   but `tmp/`, and for the folder `hold/` of the run. The engine is
-   started with `HOME` and `USERPROFILE` pointing at that profile. The
-   user's global settings are not touched.
-4. It records a fingerprint of every file in the packet folder (the
-   envelopes and logs of earlier runs left out), runs the engine once,
-   non-interactively, and compares the folder afterwards. A run that
-   changed or added anything in it is refused and nothing is filed.
-5. It reads the envelope: `status` must say success and `response`
-   must be non-empty. The envelope is saved beside the packet as
-   `envelope.json`; the run folder is kept.
-6. It writes the answer to `--out` as a note, with `engine`, `model`,
-   `usage`, `run` and `status: immutable` put into its front-matter.
-   The caller files and indexes the note.
+The script carries no address and takes none, so it reaches no
+repository but one cloned here. It edits nothing, closes nothing and
+deletes nothing. A reply cannot be taken back in silence, so Claude
+posts one on the principal's word. Every comment is read, page by page.
+Where a comment carries more replies than one request returns, the
+script refuses and writes nothing.
 
-**Flags.**
-
-- `--model <word>` names the model; the word is recorded in the note,
-  else "engine default".
-- `--effort low|medium|high|xhigh|max` sets the effort.
-- `--timeout <seconds>` limits the run, 1800 by default; it is passed
-  to the engine where it has a flag and enforced here a minute later.
-- `--schema <file.json>` is a JSON schema the engine must shape its
-  final answer by; off by default.
-- `--allow-all` passes the engine's flag that approves every tool call;
-  it is needed where the engine's web tools would otherwise wait for a
-  permission nobody can give in a headless run.
-- `--sandbox` passes the engine's sandbox flag where it has one.
-- `--no-profile` runs the engine under the user's own settings, with no
-  per-run profile: a trial, never a research.
-- `--prompt <text>` is the one sentence the engine is started with;
-  by default it reads `packet.md` in the workspace and does what it
-  says.
-
-**Exit codes.** 0 when the note is written. 1 for a refusal with the
-reason on stderr: the tool missing, the version below the floor, a
-packet without `packet.md`, the folder changed by the run, the envelope
-unreadable or the answer empty. The engine's own non-zero exit is
-reported with its stderr.
-
-**Writes.** The note at `--out`; the envelope of the run into the
-packet folder; the engine's profile, `.home/`, into the folder above
-it.
-
-**Needs.** Python 3.8 or newer; the engine's own tool on PATH at or
-above the floor (antigravity: `agy`), with the login made once in it;
-`forge_tools.py` beside it. See
-[Research a topic](../use/research-a-topic.md) and
-[Add an engine](../extend/add-an-engine.md).
-
-### `forge-github.py`
-
-**What it does.** Reads one issue or discussion of a repository on
-GitHub with its comments, or posts one reply to it; nothing else on
-GitHub. The repository is the one the origin of the engine names, or
-with `--project` the origin of that project. The script carries no
-address and takes none, so it reaches no repository but one cloned
-here. GitHub is asked through gh.
-
-**Synopsis.**
-
-```
-python scripts/forge-github.py read <number> [--project <slug | path>]
-    [-o <file>]
-python scripts/forge-github.py reply <number> -F <file>
-    [--project <slug | path>] [--dry-run]
-```
-
-**Forms.**
-
-- `read` finds what carries the number, a discussion or an issue, and
-  prints it as Markdown in the shape of a source file: a heading with
-  the kind, the number and the title; the source, the author, the day
-  opened and, for a discussion, its category; the state at download
-  with the count of comments and the day; the text as its author wrote
-  it; every comment under `## Comment by <login>, <day> <time> UTC`,
-  a reply under `### Reply by ...` after it. With `-o` it writes that
-  to a new file and refuses one that exists. Every comment is read,
-  page by page; where a comment carries more replies than one request
-  returns, the script refuses and writes nothing.
-- `reply` posts the text of the file `-F` names, as it stands, as one
-  comment on that issue or discussion, under the login gh carries, and
-  prints the address of the comment. A reply cannot be taken back in
-  silence, so Claude posts one only on the principal's word (the
-  principal is whoever's thinking is being forged). `--dry-run` prints
-  where the text would go, under which login, and the text, and posts
-  nothing.
-
-**What it refuses.** It exits 1 with the reason and writes or posts
-nothing for:
+It refuses with exit 1, the reason printed and nothing written or
+posted:
 
 - a project that does not exist
 - an origin that is not on GitHub
@@ -632,217 +463,59 @@ nothing for:
 - a file of `-o` that exists or whose directory does not
 - a file of `-F` that does not exist, is not UTF-8 or is empty
 
-It edits nothing, closes nothing and deletes nothing.
-
-**Writes.** With `read -o` one new file; with `reply` one comment on
+Writes: with `read -o` one new file; with `reply` one comment on
 GitHub. Nothing with `read` alone or with `--dry-run`.
 
-**Needs.** Python 3.8 or newer; git on PATH; gh on PATH and logged in;
-`forge_repos.py` and `forge_tools.py` beside it. See
-[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md).
+Needs: Python 3.8 or newer; git on PATH; gh on PATH and logged in.
+`forge_repos.py` and `forge_tools.py` beside it.
 
-### `forge-history.py`
+See [Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md).
 
-**What it does.** Gathers the history of one item of a project, by its
-ID, from the history logs, their archives and the places that cite it,
-and prints it as one timeline. No model is involved. A short form such
-as `pos580` is read as `POS.0580`. `forge` as the project is the
-engine's own project. It prints three parts:
+## The scripts that read and write a project
 
-1. Today: the file that holds the item and its wording.
-2. Timeline: one line per event, oldest first, each with its version,
-   its date where the log has one and what happened: `born`,
-   `changed`, `closed`, `removed` or `approved` from the records of
-   the project's history logs; `mentioned by <ID>` from the records of
-   other items that name it; `archive` from the rows of the history
-   archives that mention it. A record's reason follows its line; its
-   Action and its Was follow as marked lines, Was shortened to its
-   first sentences unless `--full` is given.
-3. Cited today: every other place in the project that names the ID, as
-   file and line and the line, shortened.
+### forge-history.py
 
-An ID with no item and no record is said so. The pages of `docs/`, the
-map, the renders, the resources and `tmp/` are never searched.
+Prints the history of one item of a project, by its ID, as one timeline.
 
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/forge-history.py <ID> <slug | path> [--full]
 ```
 
-**Options.** `--full` prints every Was in full.
+The ID is `PREFIX.NNNN`. A short form such as `pos580` is read as
+`POS.0580`. No model is involved. The output has three parts:
 
-**Command.** The history command prints it for one item: see
-[Read the history of an item](../use/read-the-history-of-an-item.md).
+- Today: the file that holds the item and its wording.
+- Timeline: one line per event, oldest first, each with its version,
+  its date where the log has one, and what happened (`born`, `changed`,
+  `closed`, `removed`, `approved`) from the records of every history
+  log of the project whose subject names the ID. `mentioned by <ID>`
+  comes from the records of other items that name it. `archive` comes
+  from the rows of the history archives that mention it. A record's
+  reason follows its line, and its Action and Was follow as marked
+  lines.
+- Cited today: every other place in the project that names the ID, as
+  file and line.
 
-**Writes.** Nothing.
+`--full` prints every Was in full; without it a Was is shortened to its
+first sentences. Long texts are wrapped at 78 columns. An ID with no
+item and no record is said so. The pages of `docs/`, the documentation
+map, the renders, the resources and `tmp/` are never searched.
 
-**Needs.** Python 3.8 or newer; `forge_repos.py` and `docs_map.py`
-beside it.
+Writes: nothing.
 
-### `forge-ledger.py`
-
-**What it does.** Makes the ledger of a project at read time from its
-documents. The ledger is the file `ledger.md` that states the state of
-a project; it is built, never written by hand, and kept out of git. The
-script reads the kinds of document that carry state (the project file,
-the artefacts' headers, the history logs, the decisions, the index of
-the sources, the research notes, the reviews and the challenges, the
-provenance of the renders and of the documentation index, the
-published companions, the work specifications, the threads and the
-ledger archive) and builds the ledger in the shape of the ledger
-template. An unparsable file is a line `unparsed: <file>:<line>` in the
-header, never a crash.
-
-**Synopsis.**
-
-```
-python scripts/forge-ledger.py <slug | path> [--out PATH]
-```
-
-**Forms.** Without `--out` it writes `ledger.md` of the project, on a
-project of the current shape whose ledger is out of git's index. With
-`--out PATH` it writes that file in its place; this is the dry run of a
-real project, going to `tmp/`. On a project of the shape before the
-migration, and where the ledger is tracked by git, the script prints to
-standard output or to `--out` and never writes `ledger.md`. The slug
-`forge` is the engine's own project. The exit code is 0.
-
-**Writes.** `ledger.md` of the project, or the file of `--out` in its
-place; nothing where `ledger.md` is hand-kept or tracked by git.
-
-**Needs.** Python 3.8 or newer; git on PATH; `forge_docs.py`,
-`forge_repos.py` and `forge_tools.py` beside it; the ledger template.
-
-### `forge-migrate.py`
-
-**What it does.** Brings one project to the shape today's engine
-reads. It is a dry run unless `--apply` is given, and `--undo` takes
-the last apply back. The shape is a set of marks, one per step, never
-an engine version in the project:
-
-- the project file exists
-- no header of an artefact, a specification, a recipe, an index or the
-  map carries a field that changes with a round
-- `threads/` exists, or the project has no threads file
-- `.gitattributes` exists
-- `ledger.md` is out of git's index
-
-The dry run prints the marks and, for every step still missing, what it
-would change. `--apply` runs the missing steps, each verifying its own
-mark afterwards. A library takes the steps that do not concern threads.
-
-**Synopsis.**
-
-```
-python scripts/forge-migrate.py <slug | path>            # dry run
-python scripts/forge-migrate.py <slug | path> --apply    # perform
-python scripts/forge-migrate.py <slug | path> --undo     # take back
-python scripts/forge-migrate.py <slug | path> --comments [--apply]
-python scripts/forge-migrate.py <slug | path> --blocker [--apply]
-```
-
-**Forms.**
-
-- Bare: the dry run.
-- `--apply`: performs the missing steps. It commits nothing; saving
-  follows.
-- `--undo`: takes back the last `--apply` from the script's own
-  manifest in the engine's `tmp/`: changed and deleted tracked files
-  are restored from the index, created files removed, the ledger put
-  back into the index and the `.gitignore` line taken out.
-- `--comments`: a step of its own, run on the owner's word and never a
-  condition of a write. In every file made from a template that is not
-  immutable, the skeleton's comment is replaced by the one line that
-  names the skeleton; a file without the comment gets the line where
-  the skeleton has it. A recipe whose genre the file does not tell is
-  printed and left. Closed threads, archives, research and sources are
-  not read. Dry without `--apply`.
-- `--blocker`: a step of its own of the same kind. In the documents of
-  the chain and the Markdown files of the work folder, a TBC that says
-  whether it blocks in the wording before is brought to the one mark in
-  its brackets, `blocker: X`. An item that cannot be brought over
-  safely is printed and left for the hand. Histories, sources,
-  research, reviews and threads are not read. Dry without `--apply`.
-
-**What it refuses.** The author of every record it writes is the
-handle of the instance file; without it the script refuses. Where the
-project is a repository of its own, `--apply` refuses:
-
-- a working tree with unsaved changes to tracked files
-- a branch behind or diverged from its origin
-- an origin that could not be reached
-- any branch but `main`
-
-**A project outside git.** It gets none of these refusals, because the
-forge runs no git on it. The way back is the backup its user takes
-before `--apply`, `--undo` refuses there, and a run that stops midway
-is finished by running it again, the marks being the memory.
-
-**Writes.** Nothing in a dry run. With `--apply` the files of the
-project its steps change, git's index for `ledger.md` and the manifest
-in the engine's `tmp/`; with `--undo` it restores them from git.
-
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` and
-`forge_tools.py` beside it; the templates for the project file, the
-thread and the git attributes. See
-[Migrate a project](../use/migrate-a-project.md).
-
-### `forge-pull.py`
-
-**What it does.** Pulls the latest Forge from its remotes, the engine
-(its upgrade channel) and every project that has an origin,
-fast-forward only. Without arguments it pulls the engine, then every
-project that is a repository with an origin. With a slug or a path it
-pulls that one repository; `forge` means the engine and the forge's own
-project beside it.
-
-**Synopsis.**
-
-```
-python scripts/forge-pull.py [slug | path]
-```
-
-**What it refuses.**
-
-- A repository with unsaved changes is not touched: it is reported and
-  skipped (bare) or refused (slug).
-- A project without a repository or without an origin is reported and
-  skipped.
-- A repository whose history has diverged from its origin is refused
-  and nothing is pulled. The command `/pull` offers what to do then.
-  The script never merges on its own.
-
-**The look before the pull.** It looks first, by the state of the
-repository against its origin, and names a failure by what it was. An
-origin that could not be reached is said as "unreachable", with git's
-own reason, and left: the others are pulled as if it were not there,
-and the run ends with an error naming every repository it could not
-reach. A branch the origin does not have ("no upstream") has nothing to
-pull and is no error. "Diverged" is said only of histories that
-diverged.
-
-**After a pull** it prints where the repository moved from and to
-(before and after, a hash and a subject) and the subjects of the
-commits between, so that the releases crossed can be read off and
-their Action required lines looked up in `RELEASE-NOTES.md`.
-
-**Writes.** Git and the working tree of every repository it pulls,
-fast-forward only.
-
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` beside
+Needs: Python 3.8 or newer. `forge_repos.py` and `docs_map.py` beside
 it.
 
-### `forge-record.py`
+See [Read the history of an item](../use/read-the-history-of-an-item.md).
 
-**What it does.** Appends one record to a history companion, or one
-decision to a project's `decisions.md`, at the end of the file and
-nowhere else. No model, no git. The histories and the decisions are
-append-only; this script is the way such a write is made, so that the
-end of the file is found by a program. See
-[Versioning and history](../about/versioning-and-history.md).
+### forge-record.py
 
-**Synopsis.**
+Appends one record to a history companion, or one decision to a
+project's `decisions.md`, at the end of the file and nowhere else.
+
+Synopsis:
 
 ```
 python scripts/forge-record.py history <project> <document>
@@ -853,391 +526,447 @@ python scripts/forge-record.py decision <project>
     [--verdict "<ID> rejected"]... [--instance <path>] [--dry-run]
 ```
 
-**Forms.**
+Forms and options:
 
-- `history` takes the versioned document by its path inside the
-  project and writes to its companion beside it,
-  `<file>.history.md`, which must exist. The record is one line:
+- `history`: takes the versioned document by its path inside the project
+  and writes to its companion beside it, `<file>.history.md`, which must
+  exist. The record is one line:
   `- <date> | <version> | <author> | <subject> | <kind> | <reason> | Action: <action> | Was: <was>`.
-  The date is today; the version is the one the document's header
-  carries now; the author is the handle of the instance file.
-  `--action` is what the reader must do after the change.
-- `decision` writes the next decision of the project's sequence, ten
-  above the highest, in the shape of the decisions template, with the
-  decision and the reason wrapped at 72 columns.
+  The date is today. The version is the one the document's header
+  carries now. The author is the handle of the instance file.
+- `--kind`: one of `created`, `changed`, `closed`, `removed`,
+  `approved`.
+- `--action`: what the user must do after the change.
+- `--was`: the old wording. Paragraphs of it are divided by `<br>`.
+- `decision`: writes the next decision of the project's sequence, ten
+  above the highest, with the Decision and the Reason wrapped at 72
+  columns. `--verdict` may be given more than once.
+- `--instance`: names the instance file to read the author from. By
+  default it is the `**Author:**` line of `CLAUDE.local.md` at the
+  engine root. Where it gives none, the script refuses and names
+  `/setup`. The handle is never guessed.
+- `--dry-run`: prints what would be written and writes nothing.
 
-**Options.**
-
-- `--instance <path>` names the instance file the author is read from,
-  in place of `CLAUDE.local.md` at the engine root.
-- `--dry-run` prints what would be written and writes nothing.
-
-**What it refuses.** It exits 1 with the reason printed and the file
-untouched for:
+It refuses with exit 1, the reason printed and the file untouched:
 
 - a project, a document or a companion that does not exist
-- a kind outside `created`, `changed`, `closed`, `removed`, `approved`
-- a record other than `created` without a reason, and a `created`
-  record with one
+- a kind outside the five
+- a record other than `created` without a reason, and a `created` record
+  with one
 - a line break in any field
 - ` | `, `Action: ` or `Was: ` inside the subject, the kind, the reason
-  or the action (`Was` comes last and may carry them); paragraphs of
-  `Was` are divided by `<br>`
-- an instance file that gives no author: the script names `/setup` and
-  never guesses the handle
+  or the action (`Was` comes last and may carry them)
 
-The line endings of the file are kept, and a file that does not end in
-a line break gets one first. After the write it reads the last record
-back and refuses if it is not the one it wrote.
+The line endings of the file are kept, and a file that does not end in a
+line break gets one first. After the write the script reads the last
+record back and refuses if it is not the one it wrote. It uses no model
+and no git. The end of the file is found by a program and never by an
+editor that can place a line anywhere. See
+[Versioning and history](../about/versioning-and-history.md).
 
-**Writes.** One record at the end of a history companion, or one
-decision at the end of `decisions.md`. Nothing with `--dry-run`.
+Writes: one record at the end of a history companion, or one decision at
+the end of `decisions.md`. Nothing with `--dry-run`.
 
-**Needs.** Python 3.8 or newer; `forge_docs.py`, `forge_repos.py` and
+Needs: Python 3.8 or newer. `forge_docs.py`, `forge_repos.py` and
 `forge_tools.py` beside it; the instance file, for the author.
 
-### `forge-report.py`
+### forge-report.py
 
-**What it does.** Gives a reviewer's report its unique name, renaming
-the file in place. The command that files a report writes it under its
-date, kind and name, `YYYY-MM-DD-<kind>-<name>.md`, and then calls this
-script with the file's path. The script takes the local time to the
-minute and the first four hex characters of the SHA-256 of the file's
-bytes, renames the file to `YYYY-MM-DD-<kind>-<name>-HHMM-<hash>.md` and
-prints the new path. Nothing else is read or written. No model, no git.
+Gives a reviewer's report its unique name, renaming the file in place.
 
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/forge-report.py <path>
 ```
 
-**What it refuses.** Exit 1 with the reason printed for:
+The commands that file a report (`/critique`, `/challenge`, `/check`)
+write it under its date, kind and name,
+`YYYY-MM-DD-<kind>-<name>.md`, and then call this script with the file's
+path. The script takes the local time to the minute and the first four
+hex characters of the SHA-256 of the file's bytes, renames the file to
+`YYYY-MM-DD-<kind>-<name>-HHMM-<hash>.md` and prints the new path. The
+reason is that two branches must not make the same name. Names given
+before the rule stay as they are.
+
+It refuses with exit 1 and the reason printed:
 
 - a path that is not a file
 - a name that already carries the tail `-HHMM-<hash>`
 - a name that ends in a run number (`-2.md`)
 - a target name that exists
 
-It changes no name but the one it was given.
+It uses no model and no git, and changes no name but the one it was
+given.
 
-**Command.** The header names `/critique`, `/challenge` and `/check` as
-the commands that file a report and call it.
+Writes: the name of the one file given, renamed in place.
 
-**Writes.** The name of the one file given, renamed in place.
+Needs: Python 3.8 or newer. Nothing else.
 
-**Needs.** Python 3.8 or newer. Nothing else.
+### forge-ledger.py
 
-### `forge-save.py`
+Makes the ledger of a project at read time from its documents.
 
-**What it does.** Saves the Forge to git: commit and push, the engine
-and every project that is a repository of its own. Without arguments it
-visits the engine and every such project and gives each one with
-changes its own commit. With a slug or a path it saves that one
-repository only. With `forge` it saves the engine and the forge's own
-project where it is cloned beside it, each its own commit, with one
-message for both. A project directory without a repository is skipped
-with a note (bare) or refused (slug); a directory the engine tracks is
-the engine's and passed over.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/forge-save.py [slug | path] [-m MESSAGE | -F FILE] [--tag NAME]
+python scripts/forge-ledger.py <slug | path> [--out PATH]
 ```
 
-**The message.** It is a subject and, after a blank line, a body.
+It reads twelve kinds of document and builds `ledger.md` in the shape of
+`templates/ledger.md`, the template's own comments kept:
 
-- `-m` gives it on the command line.
-- `-F` reads it whole from a file, which is the way a message with a
-  body reaches the script in one short command.
-- Both at once are refused.
-- Given neither, the script makes one: `save N file(s)`, with the files
-  in the body, one to a line.
+- the project file
+- the artefacts' headers
+- the histories
+- the decisions
+- the index of the sources
+- the research notes, and a bundle by its head `00-plan.md`
+- the reviews and the challenges
+- the provenance of the renders and of the documentation index
+- the published companions, as current or stale against the render
+- the work specifications
+- the threads
+- `ledger.archive.md`, read for every item without a record of the new
+  shape, a newer record overriding it
 
-After the commit it prints the subject alone.
+Dependencies are the citations of another project's documents. An
+unparsable file is a line `unparsed: <file>:<line>` in the header, never
+a crash. The exit code is 0.
 
-**The push.** Per repository: stage everything, commit, then push where
-an origin is configured.
+Where it writes: `ledger.md` only on a project of the current shape
+whose ledger is out of git's index. On a project of the shape before the
+migration, and where the ledger is tracked, `ledger.md` is the hand-kept
+ledger and is never written. The script then prints to stdout, or to
+`--out PATH`. The slug `forge` is the engine's own project.
 
-- The remote changes are integrated first, by rebase, only where the
-  remote's branch has moved on as well, that is where the histories
-  diverged.
-- A branch that is merely ahead is pushed as it stands, so that a merge
-  made by hand keeps its merge commit and nothing of the other side is
-  replayed.
-- A clean repository that is ahead of its upstream is pushed the same
-  way.
-- A branch with no upstream yet reaches the remote with its first
-  commit.
-- Without an origin the commit is kept locally and reported.
+Writes: `ledger.md` of the project, or the file of `--out` in its
+place; nothing where `ledger.md` is hand-kept or tracked by git.
 
-**A conflict.** A rebase that conflicts is left standing, with the
-commit made and nothing lost. The script prints the files in conflict
-and the step that follows; then this script again pushes the clean
-repository that is ahead. See
-[Settle a conflict](../use/settle-a-conflict.md). A repository with a
-rebase or a merge already in progress is refused before anything is
-staged, so that conflict markers are never committed.
+Needs: Python 3.8 or newer; git on PATH. `forge_docs.py`,
+`forge_repos.py` and `forge_tools.py` beside it; `templates/ledger.md`.
 
-**Tags.** `--tag <name>` needs one repository, so a slug is required.
-The commit is tagged and the tag pushed with it; when there is nothing
-to commit, the current HEAD is tagged. With `forge` the tag goes on
-both repositories under one name, so that one release is one tag in
-both. An existing tag is refused.
+### forge-migrate.py
 
-The script never sets an identity or a remote and never initialises a
-repository. It never uses `git add -f` and never `git clean`.
+Brings one project to the shape today's engine reads. It is a dry run
+unless `--apply` is given and is taken back by `--undo`.
 
-**Writes.** Git of the engine and of the projects: every change
-committed, a tag where asked, the commits rebased onto the origin and
-pushed.
-
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` beside
-it.
-
-### `forge-scripts.py`
-
-**What it does.** Lists the forge's scripts, each with what it is for,
-writes the list as their index page, prints the header of one and says
-which headers are out of shape. It reads the scripts' text and runs
-none of them and imports none. No model, no git, no network.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/forge-scripts.py
-python scripts/forge-scripts.py <name>
-python scripts/forge-scripts.py --write [<file>]
+python scripts/forge-migrate.py <slug | path>            # dry run
+python scripts/forge-migrate.py <slug | path> --apply    # perform
+python scripts/forge-migrate.py <slug | path> --undo     # take back
+python scripts/forge-migrate.py <slug | path> --comments [--apply]
+python scripts/forge-migrate.py <slug | path> --blocker [--apply]
 ```
 
-**Forms.**
+Forms:
 
-- Bare: reads every `*.py` beside itself and prints the commands, one
-  entry each with the name and the first sentence of its header; then
-  the shared modules, by name alone. A file is a command when it has a
-  main guard. The listing is whole at every run and takes no word to
-  search by.
-- With a name (`forge-save` or `forge-save.py`): prints that script's
-  whole header without running it. A hook, which takes no `--help`, is
-  read the same way.
-- With `--write`: writes the index, one row per command with its name
-  and the first sentence of its header, and the modules by name, to
-  `.claude/reference/scripts.md` or the file named, its directory made
-  where missing. Where a header cannot be read nothing is written.
+- Dry run (the default): prints the marks and, for every step still
+  missing, what it would change.
+- `--apply`: runs the missing steps, each verifying its own mark
+  afterwards. The order of one run is A, B0, B, C1, D. A library takes
+  A, B0, B and D.
+- `--undo`: takes back the last `--apply` from the script's own
+  manifest in the engine's `tmp/`. Changed and deleted tracked files are
+  restored from the index, created files are removed, the ledger is put
+  back into the index and the `.gitignore` line is taken out.
+- `--comments`: a step of its own, no mark and never a condition of a
+  write, run on the owner's word. In every file made from a template
+  that is not immutable, the skeleton's comment is replaced by the line
+  that names the skeleton, `<!-- Shape: templates/<name>.md -->`. A file
+  without the comment gets the line where the skeleton has it. A recipe
+  whose genre the file does not tell is printed and left. It is dry
+  without `--apply`.
+- `--blocker`: a step of the same kind, run on the owner's word. In the
+  documents of the chain and the Markdown files of `work/`, a TBC that
+  says whether it blocks in the wording before is brought to the one
+  mark in its brackets: `blocks estimation: X` becomes `blocker: X`, and
+  `Blocks realisation: X.` at the end of an item moves into the brackets
+  as `; blocker: X`. An item that cannot be changed safely is printed
+  and left for the hand. It is dry without `--apply`.
 
-**The shape of a header.** Below the listing the script names every
-command whose header is out of shape, with what is wrong. A header
-opens `<name>.py - <what it is for>` and carries SYNOPSIS, WHAT IT
-DOES, WHAT IT NEEDS and EXAMPLES under those names and in that order,
-EXAMPLES last and any further section between them. WHAT IT DOES opens
-with the line `Writes:`, what the script writes or `nothing`. Every
-option the script gives its parser by `add_argument` stands in the
-SYNOPSIS. The parser is made by `forge_tools.parser`, so that `--help`
-prints the header. Whether a first sentence names every job of its
-script, and whether a `Writes:` line is true, no program can say.
+The shape of a project is a set of marks, one per step, never an engine
+version in the project:
 
-**Exit codes.** 0; 1 where a file has no header or cannot be read as
-Python, where a header is out of shape and where no script carries the
-name given; 2 on a usage error.
+- B0: the project file exists.
+- A: no header of an artefact, a specification, a recipe, an index or
+  the map carries a field that changes with an operation.
+- C1: `threads/` exists, or the project has no threads file.
+- D: `.gitattributes` exists.
+- B: `ledger.md` is out of git's index.
 
-**Writes.** Nothing; with `--write` the index of the scripts.
+The steps:
 
-**Needs.** Python 3.8 or newer; `forge_docs.py` and `forge_tools.py`
-beside it. See [Add a script](../extend/add-a-script.md).
+- A: the fields `date` and `last_change` leave the headers of the
+  artefacts and the work specifications, `updated` and `last_change` the
+  recipes', `updated` the indexes', and `generated` and `previous` the
+  map's.
+- B0: `project.md` is made from the template. `project` is the slug,
+  `kind` and `language` come from the hand-kept ledger's header
+  (`thought` and `en` when absent), and `fixture: true` is set for a slug
+  that starts with `fixture`.
+- B: what only the ledger knew becomes records, a source's date, origin
+  and form become fields of its entry in the index of the sources, and a
+  published file's provenance becomes a companion. Then the hand-kept
+  ledger is copied as it stands to `ledger.archive.md`, `ledger.md` is
+  taken out of the index and put into the project's `.gitignore`. A
+  Waiting line without an ID is printed for the principal.
+- C1: `threads.md` is cut into one file per thread from the template,
+  with `status: open`. The origin is guessed and printed for the
+  principal's judgement.
+- D: `.gitattributes` is made from the template. The engine carries a
+  list of its own, which the step only verifies.
 
-### `forge-status.py`
+`--apply` refuses, where the project is a repository of its own, a
+working tree with unsaved changes to tracked files, a branch behind or
+diverged from its origin, an origin that could not be reached and any
+branch but main. A project outside git gets none of these refusals, and
+`--undo` refuses there. A run that stops midway is finished by running
+it again, the marks being the memory. The script commits nothing, so
+`/save` follows. The author of every record it writes is the handle of
+the instance file, and without it the script refuses.
 
-**What it does.** Reports the git state of the engine and every
-project. First it reports the global configuration file git actually
-reads and the registration of the merge driver ours in it: "ok", or the
-keys that are missing. Then, for the engine and each project, or for
-the one repository a slug or path names (`forge` means the engine and
-the forge's own project beside it), it reports:
+Writes: nothing in a dry run. With `--apply` the files of the project
+its steps change, git's index for `ledger.md` and the manifest in the
+engine's `tmp/`. With `--undo` it restores them from git.
 
-- unsaved changes, or "clean"
-- the branch it is on and the last commit
-- the origin, or "no origin" or "not under git"
-- a rebase or merge in progress, with the count of files in conflict
-- a `user.name` or `user.email` set in the repository itself, reported
-  as a fact: it wins over the per-host identity, and the forge never
-  sets it
+Needs: Python 3.8 or newer; git on PATH. `forge_repos.py` and
+`forge_tools.py` beside it; the templates `project.md`, `thread.md` and
+`gitattributes`.
 
-**Synopsis.**
+See [Migrate a project](../use/migrate-a-project.md).
 
-```
-python scripts/forge-status.py [slug | path] [--remote]
-```
+### forge-check.py
 
-**Options.** With `--remote` it also fetches each repository's origin
-and reports:
+Runs the mechanical clauses of a check as a program instead of a model.
 
-- the branch against it: "up to date", "behind N", "ahead N" or
-  "diverged (ahead N, behind M)"; "no upstream" where the origin was
-  reached and has no such branch; "unreachable", with git's own reason,
-  where the origin could not be reached. The script goes on to the next
-  repository and ends green.
-- the `github:` lines, under the `remote:` line, of what waits on
-  GitHub outside git, read through gh: the open pull requests, the open
-  issues and the discussions nobody of the repository has answered,
-  one line each. Whatever keeps it from reading (no gh, an origin that
-  is not GitHub, no login, no network) is one line saying so.
-- the `ci:` lines, where GitHub ran anything on the commit the origin's
-  branch stands at, saying how it ended (passing, failing or running),
-  a failed job with its workflow, the step it stopped at and what says
-  why. An open pull request's line ends with the state of its own.
-
-Without the flag the script touches no network. The fetch changes
-nothing in the working tree. The waiting for a run that has just begun
-belongs to `forge-ci.py`.
-
-**Writes.** Nothing; with `--remote` git's record of each origin, by a
-fetch, the working tree untouched.
-
-**Needs.** Python 3.8 or newer; git on PATH; `forge_repos.py` beside
-it; gh on PATH and logged in for the `github:` line, and without it the
-line says so.
-
-### `forge-statusline.py`
-
-**What it does.** Prints the forge's status line for Claude Code, or
-switches it on or off in a user's own settings. Claude Code runs it at
-every refresh with the session's JSON on standard input and shows what
-it prints, two lines:
-
-1. Where the session is: the project last named in `/forge` or
-   `/thread` and the session's name; the thread taken up with
-   `/thread <ID>` while it is open, else the count of the project's
-   open threads with the high and the blocking among them; the model
-   and its effort, the context, the prompt cache and the rate limits.
-2. What is unsaved: the engine with its last tag and the commits since,
-   the forge's own project where it is cloned, and the other projects
-   that have changes, commits not pushed or commits not pulled.
-
-It reads only: no network, no write but its cache files in the system
-temp directory. A change of the transcript's shape, which is Claude
-Code's own, leaves the project out and never the line.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/forge-statusline.py
-python scripts/forge-statusline.py --on [--replace] [--settings <file>]
-python scripts/forge-statusline.py --off [--settings <file>]
+python scripts/forge-check.py light <slug | path> [--out PATH]
 ```
 
-**Forms and options.**
+The form `light <slug>` runs the clauses of the Lens of
+`.claude/agents/check-light.md` that are a comparison of files. It
+prints a report in the shape of the check contract: the verdict line,
+the findings ranked by severity, each with its place (file and line,
+relative to the project), the rule with its owner and one fix, marked
+"immediate fix:" where it is pure bookkeeping. No ID is given, because
+the `/check` procedure numbers and files a report. A section "Left to
+reading" closes the report and names the clauses the script does not
+verify.
 
-- Bare: the status line itself.
-- `--on`: switches it on in the user's own settings, the engine's
-  `.claude/settings.local.json` unless `--settings` names another file.
-- `--replace`: a status line of the user's own is never replaced
-  without it.
-- `--off`: removes the forge's status line only.
-- `--settings <file>`: the settings file to change.
+With `--out PATH` the report is written to that file, its directory made
+where missing. The script reads only. The exit code is always 0; the
+report is the result.
 
-The header names `/setup` as the command that offers it, and never in
-the shared settings.
+Writes: nothing; with `--out` the report, to that file.
 
-**Writes.** Its cache files in the system temp directory; with `--on`
-or `--off` the status line in the user's settings file.
+Needs: Python 3.8 or newer; git on PATH (the ledger asks it about a
+closed thread). `forge_check.py`, `forge_docs.py`, `forge_repos.py`,
+`forge_tools.py` and `forge-ledger.py` beside it; `templates/`.
 
-**Needs.** Python 3.8 or newer; git on PATH; `forge_docs.py`,
-`forge_repos.py` and `forge_tools.py` beside it. See
-[Switch on the status line](../use/switch-on-the-status-line.md).
+## The research scripts
 
-### `hook-git.py`
+### forge-engine.py
 
-**What it does.** A hook (a script that Claude Code runs on its own at
-a fixed moment) on the Bash tool, run before every Bash command Claude
-sends: the wall between reading git and writing it. It reads the
-command from the hook's JSON on standard input, splits it at the
-shell's separators and judges every part that calls git:
+Runs one packet on a model of another family and brings its answer back
+as a note. It is the command-line adapter of the forge: one script and
+one table of engines. The login is the user's, made once outside the
+forge in the engine's own tool, and the forge carries no key, account or
+configuration.
 
-- a reading verb with reading flags: allow
-- the commands that finish a conflict and its step, named one by one:
-  ask, so that Claude Code puts the command to the principal and runs
-  it on a yes. They are `add` without `--force` and without the
-  interactive flags, `rebase --continue` and `rebase --abort`,
-  `merge --continue` and `merge --abort`, `merge <branch>` with one
-  name and no flag, and `checkout --ours` or `--theirs` on a file.
-- everything else: deny, with the script of the forge to use instead
-  where one exists. Denied are the writing verbs, a verb the script
-  does not know, a reading verb with a writing flag, a global option
-  that changes how git runs, git inside another command and a part the
-  script cannot read.
-
-A part that is not git is left to Claude Code. The hook answers deny
-where any part is a git it refuses, ask where none is refused and one
-is an asking git, allow where every part is a reading git, and nothing
-otherwise. The reason of a deny names the rule and the door: the
-scripts in `scripts/` are the door to a write of git, the ask the one
-exception for the step of a conflict. The hook is for Claude's tools
-alone; the principal's own git from the shell is his.
-
-**Synopsis.**
+Synopsis:
 
 ```
-python scripts/hook-git.py            # as a hook: the tool's JSON on stdin
-python scripts/hook-git.py --judge    # one command on stdin, the verdict printed
+python scripts/forge-engine.py <engine> --packet <dir> --out <file>
+    [--model <word>] [--effort low|medium|high|xhigh|max]
+    [--timeout <seconds>] [--schema <file.json>] [--allow-all]
+    [--sandbox] [--no-profile] [--prompt <text>]
 ```
 
-**Forms.** `--judge` reads one command on standard input and prints the
-verdict. Its cases, every command with the verdict expected of it, are
-a test of the suite.
+Options:
 
-**Writes.** Nothing.
+- `--packet <dir>`: the packet folder. It must hold `packet.md`, the
+  whole context of the run.
+- `--out <file>`: where the note is written.
+- `--model`: the model word. It is recorded as the envelope or this word
+  says, else "engine default".
+- `--effort`: low, medium, high, xhigh or max.
+- `--timeout`: seconds for the run, 1800 by default. It is passed to the
+  engine where it has a flag and enforced a minute later here.
+- `--schema`: a JSON schema file the engine must shape its final answer
+  by. Off by default.
+- `--allow-all`: passes the engine's "approve every tool call" flag. It
+  is needed when the engine's web tools would otherwise wait for a
+  permission nobody can give in a headless run.
+- `--sandbox`: passes the engine's sandbox flag where it has one.
+- `--no-profile`: runs the engine under the user's own settings, with no
+  per-run profile. It is a trial, never a research.
+- `--prompt`: the one sentence the engine is started with. By default it
+  says to read `packet.md` in the workspace and do exactly what it says.
 
-**Needs.** Python 3.8 or newer on PATH as `python`. Nothing else.
+Steps of a run:
 
-### `hook-walkthrough.py`
+1. It finds the engine's command-line tool on PATH and checks its
+   version against the floor where one is known. It refuses below it.
+2. It reads the packet folder and gives the engine that folder as its
+   workspace. The engine runs in it, under the project's `tmp/`, never
+   in the forge root. The script gives the engine a profile of its own
+   for the run, kept in the run folder as its record: a copy of the
+   user's settings with permissions added that allow reading web
+   addresses and deny commands, writing files and reading every entry of
+   the engine root but `tmp/`. The user's global settings are not
+   touched.
+3. It records a fingerprint of every file in the packet folder, runs the
+   engine once, non-interactively, and compares the folder afterwards. A
+   run that changed or added anything in it is refused and nothing is
+   filed.
+4. It reads the envelope. Its status must say success and its response
+   must be non-empty. The envelope is saved beside the packet as
+   `envelope.json`, and the run folder is kept.
+5. It writes the answer to `--out` as a note, with `engine`, `model`,
+   `usage`, `run` and `status: immutable` in its front-matter. The
+   caller files and indexes it and remakes the ledger.
 
-**What it does.** A hook that Claude Code runs on every prompt of the
-principal; what it prints is added to the context of that turn. It
-prints two lines on the walkthrough (the rule that every proposition
-is closed by the verdict line, and the pointer to the skill that holds
-the full shape) and then lines of conduct. Among them is the line that
-points at the index of the scripts, `.claude/reference/scripts.md`, to
-be read once in a conversation before anything else is done, and names
-`python scripts/forge-scripts.py <name>` for the whole header of one.
-The other lines say to run the forge's skill where one covers what is
-asked, to explain and ask before running a command of one's own, to
-change nothing that was not agreed, and that every question that asks
-the principal to decide is a proposition closed by the verdict line.
+The table of engines, one row each. A new engine is a row and its pair
+in the script's table of commands. See [Add an engine](../extend/add-an-engine.md).
 
-It reads nothing, writes nothing and takes no arguments. It is
-independent of the working directory.
+| Engine | Tool | Version floor | Envelope |
+|---|---|---|---|
+| `antigravity` | `agy` | 1.1.1 | status, response, usage, duration_seconds, num_turns; the model is not in the envelope, so the `--model` word is recorded |
 
-**Synopsis.**
+Further rows (codex, claude, copilot) are to be added when wanted.
+
+Exit codes:
+
+- 0: the note is written.
+- 1: a refusal with the reason on stderr (tool missing, version below
+  the floor, packet without `packet.md`, the folder changed by the run,
+  the envelope unreadable or the answer empty). The engine's own
+  non-zero exit is reported with its stderr.
+
+Writes: the note at `--out`; the envelope of the run into the packet
+folder; the engine's profile, `.home/`, into the folder above it.
+
+Needs: Python 3.8 or newer. The engine's own command-line tool on PATH,
+at or above the floor, with the user's login made once in that tool
+(antigravity: `agy`). `forge_tools.py` beside it.
+
+See [Research a topic](../use/research-a-topic.md).
+
+### forge-cite.py
+
+Checks that every web address a research note cites opens, before the
+note is filed, or measures how far the notes of two engines in a
+research bundle are independent.
+
+Synopsis:
 
 ```
-python scripts/hook-walkthrough.py    # no arguments; run by Claude Code at every prompt
+python scripts/forge-cite.py <note.md | bundle-dir> [--timeout 20] [--out <report.md>]
+python scripts/forge-cite.py --independence <bundle-dir>
 ```
 
-**Writes.** Nothing.
+Forms:
 
-**Needs.** Python 3.8 or newer on PATH as `python`. Nothing else.
+- A note or a bundle directory: collects every http(s) address with the
+  entry it stands in, opens each once (GET, redirects followed, the time
+  limit per address) and classifies it. It prints one line per address
+  and a count. With `--out` it writes the same as a Markdown report.
+- `--independence <bundle-dir>`: for every card of a research bundle that
+  has a note from more than one engine, prints the addresses the notes
+  share and the sentences they have in common, as counts, and a verdict.
+  A second engine's note that shares most of its sources or a third of
+  its sentences with the first engine's was written from it, not from
+  the web. The sentences counted are the longer ones, over sixty
+  characters. No network is touched.
 
-### `md2docx.py`
+States of an address:
 
-**What it does.** Converts a Markdown render into a Word document. The
-Markdown render stays the source of truth. Two engines, chosen by
-`--engine`:
+| State | Meaning |
+|---|---|
+| `ok` | 2xx |
+| `dead` | 404 or 410: the page is gone or never existed |
+| `unverifiable` | 401, 403, 429, a timeout or a network error: the page refused or did not answer; not wrong, and said so |
+| `mismatch` | an arXiv abstract page whose title shares too few words with the note's entry: the ID points to another paper |
 
-- `pandoc` (the default): the conversion is deterministic and nothing
-  is interpreted by a model. It is the engine of `/render`.
-- `claude`: a model does the conversion, run through headless Claude
-  Code (`claude -p`) with the official docx skill, the recipe's Format
-  section giving it its instructions. It is expensive and never the
-  same twice. It is the engine of `/publish`.
+Exit code 0 when nothing is dead or mismatched, 1 otherwise, 2 on a
+usage error. The script does not judge content, does not open paywalls
+and does not check a quote against its page. A 403 is never counted as a
+failure. Nothing is written into the note.
 
-The rest describes the pandoc engine. A YAML front-matter block at the
-top of the render is read as metadata and does not appear in the
-document. Mermaid diagrams are not rendered: they land in the document
-as blocks of code. The output lands next to the input with the same
-basename unless `-o` names a path.
+Writes: nothing; with `--out` the report, to that file.
 
-**Synopsis.**
+Needs: Python 3.8 or newer; the network, but for `--independence`, which
+touches none. `forge_tools.py` beside it.
+
+See [Research a topic](../use/research-a-topic.md).
+
+## The conversion scripts
+
+### doc2md.py
+
+Converts documents or a web page by its address to Markdown, through
+markitdown.
+
+Synopsis:
+
+```
+python scripts/doc2md.py <input> [<input> ...] [-o <dir>] [--suffix <text>]
+    [--name <name>] [--recurse] [--force] [--as-list]
+    [--markitdown-path <exe>] [--dry-run] [--list-tools]
+```
+
+Forms of input, which can be mixed and repeated:
+
+- a single file name
+- glob notation, for example `"*.pdf"`
+- a list file: plain text, one path or glob per line, `#` or `;` starting
+  a comment, relative paths resolved against the list file's own
+  directory
+- a directory, with `--recurse`
+- a web address (http or https): that one page is downloaded into the
+  engine's `tmp/` and converted like a file. No link on it is followed.
+
+Options:
+
+- `-o <dir>`: the directory the `.md` files go to; by default each lands
+  beside its document.
+- `--suffix <text>`: inserts text before the `.md` extension.
+- `--name <name>`: names the downloaded file, and so the `.md`, for a
+  single address only. Without it the name is the last part of the
+  address.
+- `--force`: overwrites an existing `.md`, which is otherwise skipped.
+- `--markitdown-path <exe>`: names the markitdown executable instead of
+  resolving it from PATH.
+- `--dry-run`: lists what would be converted and writes nothing.
+- `--list-tools`: checks that markitdown is reachable and exits.
+
+A name collision within one run gets `_1`, `_2` and so on. The handled
+extensions are `.pdf`, `.docx`, `.docm`, `.pptx`, `.pptm`, `.xlsx`,
+`.xlsm`, `.xls`, `.epub`, `.html`, `.htm`, `.csv`, `.json`, `.xml` and
+`.msg`. The legacy `.doc`, `.ppt`, `.rtf`, `.odt`, `.odp` and `.ods` are
+reported as unsupported: they are to be resaved as `.docx`, `.pptx` or
+`.xlsx` first.
+
+Writes: `<name>.md` beside each document, or in the directory of `-o`; a
+web page it downloads, into the engine's `tmp/`. Nothing with
+`--dry-run` or `--list-tools`.
+
+Needs: Python 3.8 or newer. The conversion is done exclusively by
+markitdown, resolved from PATH or named by `--markitdown-path`. The
+script never installs anything. See
+[Install what the forge needs](../start/install.md) and
+[Register a source](../use/register-a-source.md).
+
+### md2docx.py
+
+Converts a Markdown render into a Word document.
+
+Synopsis:
 
 ```
 python scripts/md2docx.py <render.md> [--engine pandoc|claude]
@@ -1245,44 +974,42 @@ python scripts/md2docx.py <render.md> [--engine pandoc|claude]
     [--recipe <recipe.md>] [-o <file.docx>] [--model <model>]
 ```
 
-**Options.**
+Engines, chosen by `--engine`:
 
-- `--reference <path>` is a `.docx`, or a Word template `.dotx` or
-  `.dotm`, whose styles are taken and whose content is ignored. The
-  claude engine takes it as the template it starts from.
-- `--page-size A4|Letter` is A4 when absent. Without `--reference` the
-  script hands pandoc its own built-in reference with the page size
-  written in. With `--reference` the page setup is the reference
-  document's own and `--page-size` is not applied.
-- `--recipe <recipe.md>` is the recipe the render was made from; the
-  claude engine reads its Format section.
-- `--model <model>` names the model of the claude engine.
-- `-o <file.docx>` names the output path.
-
-**Writes.** The `.docx` beside the render, or at the path of `-o`.
-
-**Needs.** Python 3.8 or newer; `forge_tools.py` beside it, whose header
-says what pandoc and the claude engine need and how each is installed.
-The script installs nothing. See
-[Render an output](../use/render-an-output.md).
-
-### `md2pptx.py`
-
-**What it does.** Generates a PowerPoint deck from a Markdown deck
-definition. Two engines, chosen by `--engine`:
-
-- `claude` (the default): a model does the conversion, run through
-  headless Claude Code (`claude -p`) with the official pptx skill. The
-  recipe may carry instructions for the model. It is expensive and
+- `pandoc` (the default): a deterministic conversion, nothing
+  interpreted by a model. It is the engine of `/render`.
+- `claude`: the conversion is done by a model, through headless Claude
+  Code with Anthropic's official docx skill. The recipe's Format section
+  gives the model its instructions (`--recipe`). It is expensive and
   never the same twice. It is the engine of `/publish`.
-- `pandoc`: the conversion is deterministic, one slide per second-level
-  heading, nothing interpreted by a model. It is a deck for reading,
-  not for showing. It is the engine of `/render`.
 
-The output lands next to the input with the same basename unless `-o`
-names a path.
+Options:
 
-**Synopsis.**
+- `--reference <path>`: a `.docx`, or a Word template `.dotx` or
+  `.dotm`. pandoc takes its styles and ignores its content. Without it,
+  pandoc's built-in styles apply. The claude engine takes it as the
+  template it starts from.
+- `--page-size A4|Letter`: A4 when absent. With `--reference` the page
+  setup is the reference document's own and this option is not applied.
+- `-o <file.docx>`: the output path. By default the output lands next to
+  the input with the same basename.
+
+The YAML front-matter at the top of the render is read by pandoc as
+metadata and does not appear in the document. Mermaid diagrams are not
+rendered: they land in the document as blocks of code. The Markdown
+render stays the source of truth.
+
+Writes: the `.docx` beside the render, or at the path of `-o`.
+
+Needs: Python 3.8 or newer; `forge_tools.py` beside it, whose header
+says what pandoc and the claude engine need. The script installs
+nothing. See [Render an output](../use/render-an-output.md).
+
+### md2pptx.py
+
+Generates a PowerPoint deck from a Markdown deck definition.
+
+Synopsis:
 
 ```
 python scripts/md2pptx.py <definition.md> [--engine pandoc|claude]
@@ -1290,137 +1017,467 @@ python scripts/md2pptx.py <definition.md> [--engine pandoc|claude]
     [--model <model>]
 ```
 
-**Options.**
+Engines, chosen by `--engine`:
 
-- `--template <path>` is a `.potx` or `.pptx` file, typically kept in a
-  library project. Without it the claude engine designs the visual
-  style itself and the pandoc engine uses pandoc's built-in one.
-- `--recipe <recipe.md>` is the recipe the definition was rendered
-  from; the claude engine reads its Format section.
-- `--model <model>` names the model of the claude engine; the default
-  is `opus`.
-- `-o <file.pptx>` names the output path.
+- `claude` (the default): the conversion is done by a model, through
+  headless Claude Code with Anthropic's official pptx skill. The recipe
+  may carry instructions for the model. It is expensive and never the
+  same twice. It is the engine of `/publish`.
+- `pandoc`: a deterministic conversion, one slide per second-level
+  heading, nothing interpreted by a model. It is a deck for reading, not
+  for showing. It is the engine of `/render`.
 
-**Writes.** The `.pptx` beside the definition, or at the path of `-o`.
+Options:
 
-**Needs.** Python 3.8 or newer; `forge_tools.py` beside it, whose header
+- `--template <path>`: a `.potx` or `.pptx`, typically a file in a
+  library project. Without it, the claude engine designs the visual style
+  itself and pandoc uses its built-in one.
+- `--recipe <recipe.md>`: the recipe the definition was rendered from;
+  the claude engine reads its Format section.
+- `--model <model>`: the model of the headless Claude Code run, `opus`
+  by default; the claude engine only.
+- `-o <file.pptx>`: the output path. By default the output lands next to
+  the input with the same basename.
+
+Writes: the `.pptx` beside the definition, or at the path of `-o`.
+
+Needs: Python 3.8 or newer; `forge_tools.py` beside it, whose header
 says what pandoc and the claude engine need and how each is installed.
 The script installs nothing. See
 [Render an output](../use/render-an-output.md).
 
-### `md2video.py`
+### md2video.py
 
-**What it does.** Makes the format file of a screenplay render. It
-reads a render of the genre `screenplay`: the front-matter for the
-language, a title card, a card of what the viewer will see, scenes with
-the real time of day, each with a caption of two parts (Now, Why) and a
-fenced block of what the terminal shows, and an end card. It computes
-the timeline from the pace and writes one of two formats, chosen by
-`--format`:
+Makes the format file of a screenplay render: a video, or the timed
+events its player plays in the browser.
 
-- `video`: every frame painted with Pillow as a simulated terminal
-  (1280x890) and piped into ffmpeg (H.264, 30 fps). The same file comes
-  from the same render every time.
-- `html-player`: the timeline as JSON of events for the player page of
-  the engine, `docs/videos/index.html`, wrapped as a script
-  (`forgeVideo({...})` in `<name>.html-player.js`) so that the page can
-  load it from a file on disk as well as from GitHub Pages.
-
-Where the output lands under the engine's `docs/videos/`, the player
-page `index.html` is written anew from its template with the folder's
-files listed and loaded.
-
-**Synopsis.**
+Synopsis:
 
 ```
 python scripts/md2video.py <render.md> --format video|html-player
-    [--pace 4,8,16] [--date "28. 9. 2026"] [--section <name>]
+    [--pace 4,8,16] [--date "<date>"] [--section <name>]
     [--name <name>] [-o <file>] [--frame <seconds> <file.png>]
 ```
 
-**Options.**
+It reads a screenplay render of the genre `screenplay`: a title card, a
+card of what the viewer will see, scenes with the time of day, each with
+a caption of two parts (Now, Why) and a fenced block of what the
+terminal shows, and an end card. It computes the timeline from the pace
+and writes one of two formats, chosen by `--format`:
 
-- `--pace` is three reading rates in words a second: the principal's
+- `video`: every frame painted with Pillow as a simulated terminal
+  (1280x890, a monospace font for the terminal, a sans font for the
+  caption band) and piped into ffmpeg (H.264, 30 fps). The same file
+  comes from the same render every time.
+- `html-player`: the timeline as JSON of events for the player page of
+  the engine, wrapped as a script (`<name>.html-player.js`) so that the
+  page can load it from a file on disk as well as from GitHub Pages.
+  Where the output lands under the engine's `docs/videos/`, the player
+  page is written anew with the folder's files listed and loaded.
+
+Options:
+
+- `--pace`: three reading rates in words a second: the principal's
   lines, Claude's answers, and the lines that only report a file. The
-  default is `4,8,16`.
-- `--date` is the date shown in the tab bar.
-- `--section <name>` names the section of the course the video belongs
-  to; `--name <name>` is the name the list shows, in the render's
-  language, in place of the title card's title. Both go into the
-  html-player file's data. The page groups the videos by section,
-  sections and videos alike in the order of the file names. A file
-  without them is listed under its title, after the sections.
-- `-o <file>` names the output path; without it the output lands next
-  to the input with the render's basename, `<name>.mp4` or
-  `<name>.html-player.js`.
-- `--frame <seconds> <file.png>` paints one frame of the video at the
-  given second to a PNG and stops: a check of the look without the
-  whole render.
+  default is 4,8,16.
+- `--date`: the date shown in the tab bar.
+- `--section`: the section of the course the video belongs to.
+- `--name`: the name the list shows in the render's language, in place
+  of the title card's title.
+- `-o <file>`: the output path. By default the output lands next to the
+  input with the render's basename.
+- `--frame <seconds> <file.png>`: paints one frame of the video at the
+  given second to a PNG and stops, as a check of the look.
 
-The pace, the date and the look come from the recipe's Format section,
-as arguments; the render carries none of it.
+The pace, the date and the look come from the recipe's Format section as
+arguments. The render carries none of it.
 
-**Writes.** `<name>.mp4` or `<name>.html-player.js` beside the render,
-or at the path of `-o`; under `docs/videos/` also the player page
+Writes: `<name>.mp4` or `<name>.html-player.js` beside the render, or at
+the path of `-o`; under `docs/videos/` also the player page
 `index.html`; with `--frame` one PNG.
 
-**Needs.** Python 3.8 or newer; `forge_tools.py` beside it. For
-`video`: Pillow and ffmpeg on PATH. Fonts are taken from the system
-where they exist, and Pillow's built-in font otherwise. The script
-installs nothing. See
+Needs: Python 3.8 or newer; `forge_tools.py` beside it. For video:
+Pillow and ffmpeg on PATH. Fonts are taken from the system where they
+exist, and Pillow's built-in font is used otherwise. The script installs
+nothing. See
 [Make a teaching video from a recipe](../use/make-a-video-from-a-recipe.md).
+
+## The scripts for the status line, the index and the hooks
+
+### forge-statusline.py
+
+Prints the forge's status line for Claude Code, or switches it on or off
+in a user's own settings.
+
+Synopsis:
+
+```
+python scripts/forge-statusline.py            # the status line itself: Claude Code's JSON on stdin
+python scripts/forge-statusline.py --on [--replace] [--settings <file>]
+python scripts/forge-statusline.py --off [--settings <file>]
+```
+
+Forms and options:
+
+- Without arguments it is the status line itself. Claude Code runs it at
+  every refresh with the session's JSON on stdin and shows what it
+  prints, two lines. The first says where the session is: the project
+  last named in `/forge` or `/thread` and the session's name, the thread
+  taken up while it is open (else the count of the project's open
+  threads), the model and its effort, the context, the prompt cache and
+  the rate limits. The second says what is unsaved: the engine with its
+  last tag and the commits since, the forge's own project where it is
+  cloned, and the other projects that have changes, commits not pushed
+  or commits not pulled.
+- `--on`: switches it on in the user's own settings, the engine's
+  `.claude/settings.local.json` unless `--settings` names another file.
+- `--replace`: a status line of the user's own is never replaced
+  without it.
+- `--off`: removes the forge's status line only.
+
+The project and the thread are read from the commands the principal
+typed, as the session's transcript holds them. That shape is Claude
+Code's own and not documented, so a change of it leaves the project
+out, never the line. The script reads only: no network, and no write but
+its cache files. Git and the threads are read at most once in a short
+interval. The status line is an optional piece, offered by `/setup` and
+never in the shared settings.
+
+Writes: its cache files in the system temp directory; with `--on` or
+`--off` the status line in the user's settings file.
+
+Needs: Python 3.8 or newer; git on PATH. `forge_docs.py`,
+`forge_repos.py` and `forge_tools.py` beside it. See
+[Switch on the status line](../use/switch-on-the-status-line.md).
+
+### forge-scripts.py
+
+Lists the forge's scripts, writes the list as their index page, prints
+the header of one, and says which headers are out of shape.
+
+Synopsis:
+
+```
+python scripts/forge-scripts.py
+python scripts/forge-scripts.py <name>
+python scripts/forge-scripts.py --write [<file>]
+```
+
+Forms:
+
+- No argument: reads every `*.py` beside itself and prints the commands,
+  one entry each, with the name and the first sentence of its header.
+  Then it prints the modules the commands share, by name alone. A file
+  is a command when it has a main guard.
+- `<name>` (`forge-save` or `forge-save.py`): prints that script's whole
+  header without running it. A hook, which takes no `--help`, is read the
+  same way.
+- `--write [<file>]`: writes the index, one row per command and the
+  modules by name, to `.claude/reference/scripts.md` or the file named,
+  its directory made where missing. Where a header cannot be read,
+  nothing is written. The index is written again in the round that adds a
+  script or changes a first sentence, and a test of the engine fails
+  where the index and the headers differ.
+
+Below the listing it names every command whose header is out of shape,
+with what is wrong. The shape:
+
+- The header opens `<name>.py - <what it is for>`.
+- It carries SYNOPSIS, WHAT IT DOES, WHAT IT NEEDS and EXAMPLES under
+  those names and in that order, EXAMPLES last and any further section
+  between them.
+- WHAT IT DOES opens with the line `Writes:`, what the script writes or
+  `nothing`.
+- Every option the script gives its parser by `add_argument` stands in
+  the SYNOPSIS.
+- The parser is made by `forge_tools.parser`, so that `--help` prints the
+  header.
+
+The options are read from the code as it is written, and one taken
+another way is not seen. Whether a first sentence names every job of its
+script, and whether a `Writes:` line is true, no program can say. Exit
+code 0; 1 where a file has no header or cannot be read as Python, where
+a header is out of shape and where no script carries the name given; 2 on
+a usage error. See [Add a script](../extend/add-a-script.md).
+
+Writes: nothing; with `--write` the index of the scripts,
+`.claude/reference/scripts.md` or the file named.
+
+Needs: Python 3.8 or newer. `forge_docs.py` and `forge_tools.py` beside
+it. No model, no git, no network. It runs none of the scripts and
+imports none: it reads their text.
+
+### hook-walkthrough.py
+
+The UserPromptSubmit hook of the engine. It repeats the one-item
+walkthrough rule at every prompt.
+
+Synopsis:
+
+```
+python scripts/hook-walkthrough.py    # no arguments; run by Claude Code at every prompt
+```
+
+What it answers: Claude Code runs it on every user prompt and adds its
+standard output to the context of that turn. It prints two lines on the
+walkthrough: the rule that must hold in a long conversation, the verdict
+line that closes every proposition included, and the pointer to the skill
+that holds the full shape. Then it prints lines of conduct:
+
+- use the forge's scripts, found through their index, read once in a
+  conversation before anything else is done
+- run the forge's skill at once wherever one covers what is asked
+- explain and ask before running a command of one's own
+- change nothing that was not agreed and approved
+- close every question that asks the principal to decide as a
+  proposition by the verdict line, a yes with a question in it being `q`
+
+It reads nothing, writes nothing, takes no arguments and is independent
+of the working directory. `.claude/settings.json` invokes it in exec form
+and hands it its own path through the `${CLAUDE_PROJECT_DIR}`
+placeholder.
+
+Writes: nothing.
+
+Needs: Python 3.8 or newer on PATH as `python`. Nothing else.
+
+### hook-git.py
+
+The PreToolUse hook of the engine on the Bash tool: the wall between
+reading git and writing it.
+
+Synopsis:
+
+```
+python scripts/hook-git.py            # as a hook: the tool's JSON on stdin
+python scripts/hook-git.py --judge    # one command on stdin, the verdict printed
+```
+
+What it answers: Claude Code runs it before every Bash command Claude
+sends. It reads the command from the hook's JSON on stdin, splits it at
+the shell's separators and judges every part that calls git:
+
+- A reading verb (status, log, diff, show, fetch and the like) with
+  reading flags: allow.
+- The commands that finish a conflict and its step: ask, so that Claude
+  Code puts the command to the principal and runs it on his yes. They
+  are `add` without `--force` and without the interactive flags,
+  `rebase --continue` and `rebase --abort`, `merge --continue` and
+  `merge --abort`, `merge <branch>` with one name and no flag, and
+  `checkout --ours` or `--theirs` on a file. An ask holds in the
+  automatic permission mode, and a deny holds in every mode.
+- Everything else: deny, with the script of the forge to use instead
+  where one exists. Denied are the writing verbs, a verb the script does
+  not know (an alias among them), a reading verb with a writing flag
+  (`branch -d`, `tag v1`, `config` with a value, `log --output`,
+  `fetch --prune`), a global option that changes how git runs (`-c`,
+  `--git-dir`, `--work-tree`, `--exec-path`), git inside another command
+  (`xargs`, `sh -c`, a substitution) and a part the script cannot read.
+
+A part that is not git is left to Claude Code. The hook answers deny
+where any part is a git it refuses, ask where none is refused and one is
+an asking git, allow where every part is a reading git, and nothing
+otherwise. The reason of a deny names the rule and the door: the scripts
+in `scripts/` are the door to a write of git, and the ask is the one
+exception for the step of a conflict. The PowerShell tool stays closed to
+git whole by a deny rule, so that there is one parser and one door.
+
+The hook reads no file and writes nothing. It is for Claude's tools
+alone: the principal's own git from the shell is his.
+
+Writes: nothing.
+
+Needs: Python 3.8 or newer on PATH as `python`. Nothing else.
+
+## The documentation scripts
+
+The three documentation scripts serve the run of
+[Generate the documentation](../use/generate-the-documentation.md): the
+state script prepares the writers' tasks, the index script derives the
+index from the map, and the check script verifies the pages. None of
+them uses a model.
+
+### docs-state.py
+
+Computes the state of every page of the documentation from the content
+of its inputs, and prepares the writers' tasks.
+
+Synopsis:
+
+```
+python scripts/docs-state.py <map> <docs-dir> --tasks <tmp-dir> [--date YYYY-MM-DD]
+python scripts/docs-state.py <map> --previous <path>   # the map as last committed, for the planner
+```
+
+Forms and options:
+
+- With `--tasks <tmp-dir>`: reads the documentation map and, for every
+  entry, hashes the entry's text (its `state` line excepted) together
+  with the content of every input the entry names. An input is a whole
+  file, or the part of a file named after `#`, hashed as that part. The
+  writer's definition and the documentation contract are hashed with the
+  inputs, with their whitespace normalised. The page at the entry's path
+  carries in its front-matter the hash it was made from, `inputs-hash`.
+  The two are compared and the entry's `state` is set in the map.
+- `--date YYYY-MM-DD`: the date written into the tasks.
+- `--previous <path>`: writes the map as git last committed it to
+  `<path>` and prints the path, or prints `none` where the map was never
+  committed or the project is outside git. It does this and stops.
+
+States of an entry:
+
+| State | Meaning |
+|---|---|
+| `new` | no page at the path |
+| `regenerate` | a page exists and its hash differs, because an input or the entry changed |
+| `keep` | a page exists with the same hash |
+| `remove` | a page under the documentation directory that no entry names, or the page of an entry the planner marked `remove` (the index `README.md` excepted); such an entry keeps its state and gets no task |
+
+For every `new` or `regenerate` entry one task file is written to
+`<tmp-dir>`: the engine root, the page's path, the date, the version the
+page is made for, the hash the page is to carry, the entry verbatim and
+the links of the pages it links to, ready to copy. The task is a
+writer's whole prompt. An input the map names and the disk does not have
+is reported and hashed as missing, and the page is regenerated. The
+state is computed, never judged. The script rewrites only the
+`- state:` line of each entry and leaves the rest of the map byte for
+byte.
+
+Writes: the `- state:` lines of the map and the task files in
+`<tmp-dir>`, every `*.md` there removed first; with `--previous` only
+the file at `<path>`.
+
+Needs: Python 3.8 or newer. `docs_map.py` beside it. Nothing else.
+
+### docs-index.py
+
+Derives the documentation index from the documentation map.
+
+Synopsis:
+
+```
+python scripts/docs-index.py <map> <docs-dir> [--date YYYY-MM-DD]
+```
+
+It writes `<docs-dir>/README.md`: one line per page, grouped by section
+in the order of the outline (start, use, about, extend, reference), each
+line the page's title linked to its relative path and the entry's `line`.
+Before the sections stand the reader paths of the map, each page a link.
+After them stands a section Articles where `<docs-dir>/articles/` holds
+any file, each file's title linked with its first paragraph as its line.
+The front-matter of the index names the map as its one input and carries
+the version of the owning project's intent. The opening paragraph is
+fixed text of this script. The output is deterministic, the same map and
+the same articles giving the same index, and no model is involved. The
+index is never edited by hand. It is run by `/document`.
+
+Writes: `README.md` of `<docs-dir>`, the index.
+
+Needs: Python 3.8 or newer. `docs_map.py` beside it. Nothing else.
+
+### docs-check.py
+
+Checks the generated documentation against its map and the rules of a
+page, or scans one file for instance facts.
+
+Synopsis:
+
+```
+python scripts/docs-check.py <map> <docs-dir> [--fact PATTERN ...]
+python scripts/docs-check.py --file <path> [--fact PATTERN ...]
+```
+
+Forms:
+
+- `<map> <docs-dir>`: verifies the pages and prints every failure with
+  its file and line:
+  - every entry of the map not in state `remove` has its page, and no
+    page lies in the directory that the map does not name (the index
+    `README.md` excepted)
+  - every relative link to a `.md` file resolves
+  - no long dash (em or en) in the prose of any page; a code span and a
+    fenced block are exempt
+  - every page opens with a front-matter
+  - no instance fact: the values of `CLAUDE.local.md` at the engine root
+    (every word of four letters or more in a value, looked for outside
+    web addresses), any e-mail address but a placeholder at `example.*`,
+    any absolute path of a machine (a drive letter, a user's home
+    directory), and every `--fact` pattern given
+- `--file <path>`: scans one file for instance facts only: the values of
+  `CLAUDE.local.md`, an absolute path of a machine and the `--fact`
+  patterns. No map, no links, no dash and no e-mail rule. It is the scan
+  `/render` runs on a render it has just written, and a render may carry
+  an address its recipe fixes.
+- `--fact PATTERN`: an extra pattern to look for, repeatable.
+
+Exit code 0 when everything holds, 1 when anything fails. The check
+mends nothing: a page that fails is regenerated by the documentation
+command, never edited by hand. The script carries no name, address or
+host of its own. A match is reported with its line, so that a false hit
+is seen and the rule, not the page, is adjusted.
+
+Writes: nothing.
+
+Needs: Python 3.8 or newer. `docs_map.py` beside it. Nothing else. See
+[Render an output](../use/render-an-output.md) for the render that runs
+the one-file scan.
+
+## The shared modules
+
+Imported by the commands and never run:
+
+- `docs_map.py`: the one reader of the documentation map, shared by the
+  three documentation scripts, with the reader of an input named by a
+  part (a section, an item by its ID or a block by its bold label).
+- `forge_check.py`: what the mechanical checks share, a finding and its
+  report in the shape of the check contract, the front-matter keys a
+  template owns, the line numbers of a file and the kinds of the
+  versioned documents.
+- `forge_docs.py`: what the scripts that read the documents of a project
+  share, the front-matter of a file, the records of a history companion,
+  the tables of a hand-kept ledger, the entries of a resource index and
+  the threads.
+- `forge_repos.py`: what the git scripts share, the engine root, the list
+  of repositories to visit, running git, the state of a repository
+  against its origin, what waits on GitHub and how what GitHub ran
+  ended, the global git configuration and coloured output.
+- `forge_tools.py`: what the conversion scripts share, finding an
+  external tool on PATH, resolving paths, running a tool, the headless
+  Claude Code run, the console set to UTF-8, and the parser of a command
+  whose `--help` prints the script's header.
 
 ## Portability
 
-The scripts are the only layer of the forge that is bound to a
-platform, and they are written to run unchanged on Linux and macOS:
-paths are composed with `pathlib`, and external tools (`git`,
-`markitdown`, `pandoc`, `claude`) are resolved from PATH. Python 3.8 or
-newer is the one prerequisite, run as `python scripts/<name>.py`; a
-system that has only `python3` gives it that name.
+The scripts are the only platform-bound layer, and they are written to
+run unchanged on Linux and macOS: Python 3.8 or newer, run as
+`python scripts/<name>.py`, with `python` on PATH as their one
+prerequisite (a system that has only `python3` gives it that name), with
+paths composed with `pathlib` and external tools (`git`, `markitdown`,
+`pandoc`, `claude`) resolved from PATH.
 
-The tests run in CI at every push on Linux and Windows: see
-[Run the tests](../use/run-the-tests.md). The git scripts, the ledger,
-the light check and the git hook's judgement are among what they run.
-The conversions are tested for their failure without the tool alone.
-The per-prompt hook, `hook-walkthrough.py`, is a writing rule and
-nothing more until a run says otherwise.
-
-Nothing has run on macOS: for it the whole set is the writing rule
-alone.
+The tests run in CI at every push on Linux and Windows. See
+[Run the tests](../use/run-the-tests.md). The conversions are tested for
+their failure without the tool alone, and the per-prompt hook is a
+writing rule still, not a claim, until a run says otherwise. Nothing has
+run on macOS: for it the whole set is the writing rule alone.
 
 ## See also
 
-- [Install what the forge needs](../start/install.md): installing what
-  the scripts need.
-- [Generate the documentation](../use/generate-the-documentation.md):
-  the run the documentation scripts serve.
-- [Render an output](../use/render-an-output.md): the render that runs
-  the conversions and the one-file scan.
-- [Make a teaching video from a recipe](../use/make-a-video-from-a-recipe.md):
-  the job `md2video.py` serves.
-- [Read the history of an item](../use/read-the-history-of-an-item.md):
-  the command behind the history script.
-- [Migrate a project](../use/migrate-a-project.md): the command behind
-  the migration script.
-- [Settle a conflict](../use/settle-a-conflict.md): the step the save
-  script leaves standing.
-- [Research a topic](../use/research-a-topic.md): the command behind
-  the engine and the citation scripts.
-- [Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md):
-  the command behind the GitHub script.
-- [Switch on the status line](../use/switch-on-the-status-line.md): the
-  status line and how it is switched on.
-- [Run the tests](../use/run-the-tests.md): the tests the scripts are
-  changed with.
-- [Versioning and history](../about/versioning-and-history.md): why a
-  record is appended by a script and never by an edit.
-- [Add a script](../extend/add-a-script.md): writing a script of one's
-  own, its header and its row in the index.
-- [Add an engine](../extend/add-an-engine.md): adding a row to the
-  engine table.
-- [Register a source](../use/register-a-source.md): the command behind
-  the conversion of a file or a web page.
+- [Install what the forge needs](../start/install.md): installing what the scripts need.
+- [Generate the documentation](../use/generate-the-documentation.md): the run the documentation scripts serve.
+- [Render an output](../use/render-an-output.md): the render that runs the conversions and the one-file scan.
+- [Make a teaching video from a recipe](../use/make-a-video-from-a-recipe.md): the job `md2video.py` serves.
+- [Read the history of an item](../use/read-the-history-of-an-item.md): the command behind the history script.
+- [Migrate a project](../use/migrate-a-project.md): the command behind the migration script.
+- [Settle a conflict](../use/settle-a-conflict.md): the step the save script leaves standing.
+- [Research a topic](../use/research-a-topic.md): the command behind the engine and the citation scripts.
+- [Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md): the command behind the GitHub script.
+- [Switch on the status line](../use/switch-on-the-status-line.md): the status line and how it is switched on.
+- [Run the tests](../use/run-the-tests.md): the tests the scripts are changed with.
+- [Versioning and history](../about/versioning-and-history.md): why a record is appended by a script and never by an edit.
+- [Add a script](../extend/add-a-script.md): writing a script of one's own, its header and its row in the index.
+- [Add an engine](../extend/add-an-engine.md): adding a row to the engine table.
+- [Register a source](../use/register-a-source.md): the command behind the conversion of a file or a web page.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

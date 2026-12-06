@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: eed53a130fc8aaf6
+inputs-hash: 023cbbeae341e0af
 inputs:
   - projects/forge/10-intent.md#POS.0940
   - projects/forge/10-intent.md#POS.0820
@@ -16,37 +16,31 @@ inputs:
 
 # Upgrades and migration
 
-An upgrade is how a project follows a new release of the engine, and
-a migration is the one command that rewrites a project when a release
-changes the shape of its files. This page explains both: what they
-are, how they run and why they are built so. It is for anyone who
-uses the forge, extends it or weighs it up. The principal (the person
-whose thinking is being forged, with the final word on every
-decision) is the one who starts both.
+An upgrade is how an installation of Forge of Thought takes in a new
+release of the engine, and a migration is how one project is brought
+to a new shape of files when a release changes that shape. This page
+explains both for whoever uses the forge, extends it or weighs it up:
+what each is, how it runs, and why a change of shape is handled by
+one command rather than by hand. The principal (the person whose
+thinking is being forged, with final authority over every document)
+decides every step on this page; Claude proposes and carries out.
 
 ## What it is
 
-An upgrade is a pull of the engine (`forge-pull`), a fast-forward of
-its `main`. Nothing else is installed or converted by the pull
-itself.
+An upgrade is a pull of the engine: a fast-forward of its `main`
+branch to the released line. Nothing more is needed to have the new
+engine.
 
-A project records no engine version. The checks measure it against
-the conventions the engine has today. The reason a project carries no
-engine version is not recorded. Why the engine knows nothing of its
-projects at all is said in
-[Projects and the engine](projects-and-the-engine.md).
-
-Every release has release notes, and their Action required lines say
-what to do after the pull. After a pull, `/pull` shows the Action
-required lines of every release crossed. It then offers `/check
-light` and `/check project` on each project, and those checks say
-what the changed conventions mean for that project. The steps after a
-pull are set out in [Upgrade the engine](../use/upgrade-the-engine.md).
+A project records no engine version. The checks measure a project
+against the conventions the engine holds today, and they say what the
+conventions changed. The release notes say what to do in their lines
+headed "Action required". After a pull, the steps the user takes are
+described in [Upgrade the engine](../use/upgrade-the-engine.md).
 
 Artefacts do not expire with the conventions. An artefact (a document
 of the chain, such as a brief or an intent) stays valid under the
 conventions it was written to. A finished or dormant project that no
-longer conforms is a fact to report, never a defect to chase.
+longer conforms is a fact to report. It is never a defect to chase.
 Bringing a project to newer conventions is the principal's decision,
 made project by project and never assumed.
 
@@ -54,200 +48,149 @@ made project by project and never assumed.
 
 ### An upgrade of a few lines
 
-Most releases change a convention in a few lines. The checks name
-what changed in a project. Claude then brings the project current on
-the principal's word.
+Most releases change conventions in small ways. The checks name what
+changed in a project, the release notes say what to do, and Claude
+brings the change in on the user's word.
 
 ### A release that changes the shape of files
 
-A release that changes the shape of files comes with a migration. The
-migration is one command, `/migrate <slug>`, run always on the
-principal's word. Inside it a script does every deterministic step.
-Claude, within the same command, does what needs judgement, such as
-judging where each thread came from from the script's print. How to
-run it is set out in [Migrate a project](../use/migrate-a-project.md).
+A release that changes the shape of files comes with a migration.
+The migration is one command, `/migrate`, described in
+[Migrate a project](../use/migrate-a-project.md). Inside it, a script
+does every deterministic step, and Claude handles what needs
+judgement, such as the origin the script guesses for each thread (a
+matter of a project set aside to be taken up later).
 
-The script (`scripts/forge-migrate.py`) recognises the shape of a
-project from the project itself, never from an engine version in it.
-The shape is a set of marks, one per step:
+The script recognises the shape of a project as a set of marks, one
+per step. It never reads an engine version in the project. The marks
+of the present shape are these:
 
 - the project file `project.md` exists;
-- no header of an artefact, a work specification, a recipe, an index
-  or the documentation map carries a field that changes with a round;
-- `threads/` exists, or the project has no threads file;
-- `.gitattributes` exists;
-- `ledger.md` is out of git's index.
+- no header carries a field that changes with an operation;
+- a `threads/` folder exists, or the project has no threads file;
+- a `.gitattributes` file exists;
+- `ledger.md` (the file that shows where a project stands, made at
+  read time) is out of git.
 
-A project without the project file is of the shape before the
-migration. For such a project the one remedy is `/migrate`.
-
-The script runs only the steps whose marks are missing. Each step
-verifies its own mark afterwards, and an unfinished project is
-reported. For a project of the old shape the ledger (the file of a
-project's state, made from its documents) moves out of git: the
-hand-kept ledger is copied as it stands into an immutable archive.
-What that means for the ledger is told in
-[The ledger, made from the records](the-ledger.md).
-
-The script has three forms that matter here:
-
-- the dry run, the default: it prints the marks and, for every step
-  still missing, what it would change, and writes nothing;
-- `--apply`: it runs the missing steps;
-- `--undo`: it takes back the last `--apply` from the script's own
-  record of what it changed and created.
-
-The migration commits nothing. `/save` follows it. Until that save a
-run can be undone, with nothing it did left behind and nothing it did
-not make removed. After the migration, `/check light` and `/check
-project` run on the project.
+Only the steps whose mark is missing run, and each step verifies its
+own mark afterwards. A plain run is a dry run: it prints the marks
+and, for every missing step, what it would change. With `--apply` it
+performs the missing steps. It commits nothing, so `/save` follows.
+Before the save, `--undo` takes the run back: what it changed is
+restored, what it created is removed, and nothing it did not make is
+touched. What the first migration made of the hand-kept ledger is
+told in [The ledger, made from the records](the-ledger.md).
 
 ### Once per project, on one clone
 
-A migration runs once per project, on one clone, on `main`. Everyone
-else pulls the migrated project before working on. The script
-refuses `--apply` where the project is a repository of its own and
-any of these holds:
+A migration runs once per project, on one clone, on `main`. The
+command refuses to apply when any of these holds for a project that
+is a repository of its own:
 
 - the working tree has unsaved changes to tracked files;
 - the branch is behind or diverged from its origin;
 - the origin could not be reached;
 - the branch is not `main`.
 
-The migration is one large change. A clone that cannot see its
-origin cannot know it is the one clone that should run it.
+Everyone else pulls the migrated project before working on. Whose
+machine the clone is on makes no difference: every user of the engine
+migrates his own projects. Why the engine leaves each project to
+itself is explained in
+[Projects and the engine](projects-and-the-engine.md).
 
-After a pull of the engine, Action required says what to do with
-every project the clone keeps. A project already migrated elsewhere
-is pulled by `/pull`. A project not yet migrated is run through
-`/migrate` on that one clone and saved. Whose machine the clone is
-on makes no difference: every user of the engine migrates his own
-projects.
+A project outside git is migrated the same way. Being outside git is a
+property of a project, not a defect. None of the refusals of git
+applies to it. Its way back is the backup the user is told to take
+before `--apply`, and `--undo` refuses there. A run that stops midway
+is finished by running it again, because the marks remember which
+steps are done.
 
-### A project outside git
+### Until a project is migrated
 
-A project outside git is migrated the same way. Being outside git is
-a property of a project, not a defect. None of the refusals above
-applies there, and Claude runs no git on it. The way back is the
-backup the principal is told to take before `--apply`, and `--undo`
-refuses there. A run that stops midway is finished by running it
-again, because the marks are its memory: the steps already done are
-not run twice.
-
-### Nothing writes into a project of the old shape
-
-Until a project is migrated, nothing writes into it. The state map,
-`/check project` and every command that would write into it say
-"shape before the migration, run `/migrate`" and do not write. A
-check reports the old shape as one finding with that fix, and raises
-nothing else of the new shape against the project. The project is
-still read.
-
-Whatever migrates a project runs on `main` only. It refuses a
-repository behind or diverged from its origin and offers `/pull`.
+Until a project is migrated, nothing writes into it. A project without
+its project file is of the shape before the migration. The documentation
+map, the checks and every writing command report that as a fact,
+"shape before the migration, run `/migrate`", and stop. A check raises
+it as one finding with that fix and raises nothing else of the new
+shape against the project. The project is still read.
 
 ### What needs no migration
 
-A file made from a template keeps of the template's comments only
-the one line that names it, `<!-- Shape: templates/<name>.md -->`.
-The comment itself stays in the template, where whoever makes or
-checks a file reads it. As a result, a change of a template's wording
-changes no file of any project. The templates and that line are
-listed in [Templates](../reference/templates.md).
+A file made from a template keeps of the template's comments only the
+one line that names it, `<!-- Shape: templates/<name>.md -->`. The
+comment that says how such a file is made and kept stays in the
+template. A change of a template's wording therefore changes no file of
+any project. The templates and that line are listed in
+[Templates](../reference/templates.md).
 
 A file made before this rule may keep the comment it was born with.
 Nothing reads that comment, no check reports it, and only the
-template's wording holds. Its owner may have the comment replaced by
-the line, through `/migrate` with its form for the comments; nobody is
-made to, and an immutable file keeps its comment.
+template's wording holds. The owner of a project may have such comments
+replaced by the line through a further form of `/migrate` (described in
+[Migrate a project](../use/migrate-a-project.md)), and nobody is made
+to. An immutable file keeps its comment.
 
-A document written before the one mark of blocking of an open
-question may be brought to that mark the same way, through `/migrate`
-with its form for the blocking mark. That mark is explained in
-[Open questions](open-questions.md).
-
-Neither of these forms is a mark of the shape, and neither is a
-condition of any write.
+A document written before the one mark of blocking of an open question
+may be brought to that mark the same way, through another further form
+of `/migrate`. The mark itself is explained in
+[Open questions](open-questions.md). Neither further form is a mark of
+the shape, and neither is a condition of a write.
 
 ## Why
 
-The ordinary path of an upgrade was made for changes of a few lines,
-which Claude brings in by hand on the principal's word. A release
-that changes the shape of files rewrites files of every project, in
-every clone of every colleague. Such a rewrite must come out the same
-everywhere, and a hand migration cannot promise that. So the
-deterministic steps are a script, and one command holds the script and
-Claude's judgement together.
+A change of shape rewrites files of every project, in the principal's
+clone and in every colleague's. It must come out the same everywhere,
+and a migration by hand cannot promise that. One script and one command
+can, so the deterministic steps belong to the script.
 
-The migration runs on one clone because it is one large change. A
-clone that cannot see its origin cannot know whether it is the one
-that should run it.
+A migration is one large change. It runs once, on one clone, and a
+clone that cannot see its origin cannot know that it is the one. For
+that reason the command refuses an unclean, behind or unreachable
+repository.
 
 Nothing writes into a project of the old shape because the engine
-cannot write two shapes. The migration itself stays the principal's
-decision for each project.
+cannot write two shapes. The migration still stays the principal's
+decision, project by project.
 
-The way back from a migration is always the engine and every project
-together. The engine refuses the old shape once a release has made
-the new one.
+A file made from a template names its template in one line so that
+whoever writes into it knows it has a shape and where that shape is
+written. The rule a template's comment owns then stands in one place.
 
-A template's comment stays in the template so that a rule the
-comment owns stands in one place.
-
-Why a project records no engine version is not recorded.
+Why a project records no engine version is not recorded. The shape is
+recognised by marks instead.
 
 ## A worked example
 
-A project `example-project` was made by an older engine. Its
-artefacts carry a date in their headers, its threads sit in one file,
-it has no project file and no `.gitattributes`, and its ledger is
-kept in git. The principal pulls the engine.
+A project with the placeholder slug `example-project` was made under
+an older engine. After a pull of the engine, the release notes say in
+Action required to run `/migrate` on every project, on one clone, and
+then save.
 
-1. `/pull` shows the Action required lines of the release crossed.
-   They say to run `/migrate` on every project, on one clone, then
-   `/save`.
-2. Until then, the state map and `/check project` on `example-project`
-   say "shape before the migration, run `/migrate`", and no command
-   writes into it.
-3. On `main`, with a clean working tree and an origin it can reach,
-   the principal runs `/migrate example-project`. The dry run prints
-   the five marks, all missing, and what each step would change.
-4. On the principal's word the steps run. The project file is made.
-   The changing fields leave the headers. The ledger's knowledge
-   becomes records, the old ledger is archived and taken out of git.
-   The threads file is cut into one file per thread. The attributes
-   file is added. Claude judges where each thread came from, from the
-   script's print.
-5. `/check light` and `/check project` run on the project. Every mark
-   is now present.
-6. The principal saves with `/save`. Colleagues working on the same
-   project pull it rather than migrate it again.
-
-```
-before                         after
-------                         -----
-headers with a date            headers without changing fields
-threads in one file            threads/<one file per thread>
-no project.md                  project.md
-no .gitattributes              .gitattributes
-ledger.md in git               ledger.md out of git, archive kept
-```
+1. The user runs the dry run:
+   `python scripts/forge-migrate.py example-project`. It prints the
+   marks. Say the project file and `threads/` are missing and the
+   other marks are present. For those two steps it prints what it
+   would change.
+2. The user takes a backup only if the project is outside git. Here it
+   is a repository of its own, clean, on `main` and level with its
+   origin, so `--apply` is allowed.
+3. Through `/migrate example-project`, the script creates the project
+   file and cuts the threads file into one file per thread. It prints
+   the origin it guessed for each thread, and Claude judges those
+   origins with the principal. The checks then run on the project.
+4. If the result is wrong, `--undo` takes the run back. If it is
+   right, `/save` commits it.
+5. On every other clone, the project is pulled. Nobody migrates it a
+   second time.
 
 ## See also
 
-- [Upgrade the engine](../use/upgrade-the-engine.md): the steps after
-  a pull of the engine.
-- [Migrate a project](../use/migrate-a-project.md): running
-  `/migrate`, and its two further forms.
-- [Projects and the engine](projects-and-the-engine.md): why the
-  engine does not know the projects.
-- [The ledger, made from the records](the-ledger.md): what the first
-  migration made of the hand-kept ledger.
+- [Upgrade the engine](../use/upgrade-the-engine.md): the steps after a pull of the engine.
+- [Migrate a project](../use/migrate-a-project.md): running `/migrate`, and its two further forms.
+- [Projects and the engine](projects-and-the-engine.md): why the engine does not know the projects.
+- [The ledger, made from the records](the-ledger.md): what the first migration made of the hand-kept ledger.
 - [Open questions](open-questions.md): the one mark of blocking.
-- [Templates](../reference/templates.md): the templates and the line
-  that names one in a file made from it.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Templates](../reference/templates.md): the templates and the line that names one in a file made from it.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the
-front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

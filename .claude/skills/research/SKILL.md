@@ -1,5 +1,5 @@
 ---
-description: Research a topic from a plan the principal confirms first, on two model families, into a bundle of notes with a synthesis
+description: Research a topic from a plan the principal confirms first, quick or deep — one note, or a bundle of notes with a synthesis; a second model family where `--engine` names one
 argument-hint: "[--quick | --deep [--engine <name>]] <topic> [project-slug]"
 ---
 

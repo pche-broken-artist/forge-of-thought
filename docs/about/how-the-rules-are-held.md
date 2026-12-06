@@ -1,16 +1,12 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: abf383156a3d9eef
+inputs-hash: 3bc61b7526689c70
 inputs:
-  - CLAUDE.md#What this workspace is
   - CLAUDE.md#Prime directives
-  - CLAUDE.md#Working methods
+  - CLAUDE.md#What this workspace is
   - CLAUDE.md#Isolated reviewers
-  - CLAUDE.md#Commands
-  - CLAUDE.md#ID scheme
-  - CLAUDE.md#Repository layout
   - .claude/settings.json
   - scripts/hook-walkthrough.py
   - scripts/hook-git.py
@@ -24,7 +20,7 @@ inputs:
   - projects/forge/10-intent.md#REJ.0500
   - projects/forge/10-intent.md#POS.1200
   - projects/forge/10-intent.md#POS.2100
-  - projects/forge/40-solution-design.md#The instruction layer
+  - projects/forge/40-solution-design.md#SOL.0030
   - projects/forge/40-solution-design.md#SOL.0110
   - projects/forge/40-solution-design.md#SOL.0520
   - projects/forge/40-solution-design.md#SOL.1050
@@ -32,285 +28,273 @@ inputs:
 
 # How the rules are held
 
-The forge keeps its rules in force through a small always-loaded
-core, a hook that repeats the rules that fade, files that are read
-when their situation arises, and the permission rules of the tool
-it runs in. This page explains how these parts work together, in a
-long conversation and inside a subagent, and why each part is
-there. It is written for the extender, who changes the forge, and
-for the evaluator, who wants to know what the forge can promise.
+The forge's rules are held in force by a small set of mechanisms,
+each with its own job: text that is always loaded, text that is
+repeated at every prompt, permission rules of Claude Code, a hook on
+git, and the habits of conduct that rest on them. This page explains
+those mechanisms, how they fit together and why each is shaped as it
+is. It is for the extender who changes the forge and the evaluator
+who wants to know how far its rules can be trusted.
 
 ## What it is
 
-The forge is a set of files that tell Claude how to work. Those
-files are the operating layer, described in
-[What the forge is made of](../extend/what-it-is-made-of.md). The
-forge runs in a harness: Claude Code, Anthropic's agent for the
-command line, whose slash commands, skills, agents and hooks are
-the forge's mechanisms. The engine's settings configure the
-harness's hooks and permission rules. Every term of the forge is
-given in one line in the [Glossary](../reference/glossary.md).
+The forge runs in Claude Code, Anthropic's agent for the command
+line. Its slash commands, skills, agents and hooks are the mechanisms
+of Claude Code, and the forge is what they are told. A rule of the
+forge is therefore held in one of a few ways:
 
-The rules are held in four ways:
+- by text Claude reads (the always-loaded core, the definitions, the
+  pages read on demand);
+- by text repeated at every prompt (a hook that adds lines to each
+  turn);
+- by the permission system of Claude Code (deny rules and a second
+  hook that answers before a shell command runs);
+- by conduct (the working methods Claude follows with the
+  principal, that is, the person whose thinking is being forged).
 
-- one always-on core, `CLAUDE.md`, loaded into every session (one
-  run of Claude Code) and into every subagent (an agent Claude
-  launches to do one job in its own context);
-- files read on demand, which the core names but does not carry;
-- a hook that repeats, at every prompt, the rules that must hold
-  through a long conversation;
-- the harness's permission rules and a second hook, which enforce
-  what they can.
+None of these guarantees behaviour on its own. A hook and a deny rule
+narrow what Claude can do. Whether a rule repeated in text is acted
+on is judged by behaviour in use.
 
-Behind all four stands one rule: one mechanism lives in one place.
-Whatever the forge has a procedure for (a command, a skill, a
-script, an agent) is used through its own definition and cited by
-path everywhere else. A procedure stated in two places is a defect.
+The files these mechanisms live in are listed on
+[What the forge is made of](../extend/what-it-is-made-of.md), and the
+settings exactly as configured on
+[Configuration](../reference/configuration.md). Every term of the
+forge has one line in the [Glossary](../reference/glossary.md).
 
 ## How it works
 
-### The core and the files read on demand
+### One core, the rest read when its moment comes
 
-`CLAUDE.md` holds what must hold in every session and for every
-subagent. Everything else is a file read when its situation arises.
-The core names such a file and does not carry its content:
+`CLAUDE.md` is loaded always and holds what must hold in every
+message; everything else is read when its moment comes, as
+[The core and what is read on demand](the-core-and-what-is-read-on-demand.md)
+explains.
 
-- the table of the commands is `.claude/reference/commands.md`,
-  read when a command is looked for;
-- the table of the ID prefixes is `.claude/reference/id-prefixes.md`,
-  read when a prefix is looked for;
-- the layout of the engine's root is
-  `.claude/reference/repository-layout.md`, read when a file of the
-  engine is looked for;
-- the layout of a project and of a library is
-  `.claude/reference/project-layout.md`, read when a file of a
-  project is made, placed, named or looked for.
+### One mechanism in one place
 
-The pattern is the same throughout. What is always on is one
-sentence and a pointer. The detail is a file read when its
-situation arises.
+Whatever the forge has a procedure for (a command, a skill, a script,
+an agent) is used through its own definition whenever its situation
+arises. It is never re-described or improvised. A command that needs
+another command's mechanism cites it by path. A procedure stated in
+two places is a defect. A one-line reminder at the point of action
+that names its owner is not a restatement. The citation keeps it
+honest.
 
-### The hook at every prompt
+The principal's request in free words counts as the command. What he
+asks for runs through its definition as if he had typed it.
 
-A per-prompt hook, `scripts/hook-walkthrough.py`, is configured in
-`.claude/settings.json`. The harness runs it at every prompt of the
-principal (the person whose thinking is being forged, final
-authority on all content) and adds what it prints to the context of
-that turn. It prints:
+### A rule repeated at every prompt
 
-- the one-item rule of the walkthrough (a list of decisions worked
-  one item per message), with the verdict line
-  `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark` that closes
-  every proposition;
-- the pointer to the full shape of the walkthrough,
-  `.claude/skills/walkthrough/SKILL.md`, for when a walkthrough or
-  an interview runs;
-- the line on tools: where the forge has a script, the script is
-  used and never the raw tool, and the scripts are found through
-  their index, `.claude/reference/scripts.md`, read once in a
+A rule that must hold through a long conversation is not trusted to
+`CLAUDE.md` alone. A hook configured in the engine's
+`.claude/settings.json` runs `scripts/hook-walkthrough.py` at every
+prompt (the `UserPromptSubmit` hook of Claude Code). Claude Code adds
+what the script prints to that turn. It prints:
+
+- the one-item rule of the walkthrough (a list of items needing the
+  principal's decision is worked one item per reply), with the
+  verdict line `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`
+  that closes every proposition;
+- a pointer to `.claude/skills/walkthrough/SKILL.md`, the full shape
+  of a walkthrough, for when a walkthrough or an interview runs;
+- a line on tools: where the forge has a script, the script is used,
+  never the raw tool, and the scripts are found through their index,
+  `.claude/reference/scripts.md`, which Claude reads once in a
   conversation before anything else is done;
-- the line on skills: where the forge has a skill for what is
-  asked, the skill is run at once and its work is never done by
-  hand;
-- the line on own commands: before running anything of its own that
-  is not plain reading, Claude says what it does and why, and waits
-  for the principal's yes;
-- the line on consent: nothing is written, run or changed that was
-  not agreed and approved;
-- the line on decisions: every question that asks the principal to
-  decide is one proposition, closed with the verdict line.
+- a line on skills: where the forge has a skill for what is asked,
+  Claude runs the skill at once, never its work by hand;
+- a line on commands of Claude's own: before running anything that is
+  not plain reading, Claude says what it does and why, and waits for
+  the principal's yes;
+- a line on consent: nothing is written, run or changed that was not
+  agreed and approved;
+- a line on decisions: every question that asks the principal to
+  decide is one proposition with Claude's recommendation, closed with
+  the verdict line.
 
-A hook of this kind adds context. It does not enforce anything.
-Whether a repeated rule is acted on is judged by how Claude behaves
-in use.
+The hook carries the sentence and the pointer. The page it points at
+carries the listing.
 
 ### The index of the scripts
 
-What a script is for is written once, in the script's own header.
-The index, listed in [Scripts](../reference/scripts.md), is made
-from those headers by a script, and nobody keeps it by hand. The
-hook's line on tools points at the index. The core carries nothing
-of the listing. The index is read on demand, so it adds nothing to
-what is always loaded.
+What a script is for is written once, in the header of the script
+itself. From there it is gathered into one page,
+[Scripts](../reference/scripts.md), that nobody keeps by hand. The
+hook's line on tools tells Claude to read that page where it is not
+in the conversation yet.
 
-### What the harness enforces
+An isolated subagent (an agent Claude launches that sees nothing of
+the conversation) is not reached by this hook.
 
-The engine's settings file, `.claude/settings.json`, holds three
-deny rules and two hooks:
+### The permission rules of Claude Code
 
-- a deny rule keeps Claude from reading `~/.ssh`;
-- a deny rule keeps Claude from reading `~/.aws`;
-- a deny rule closes the PowerShell tool to git entirely, so that
-  every git command Claude sends goes through one tool;
-- the per-prompt hook described above;
-- a second hook, `scripts/hook-git.py`, run before every command
-  Claude sends to the Bash tool.
+Claude Code enforces what its permission rules can, as the engine's
+`.claude/settings.json` configures them:
 
-The second hook holds the line between reading git and writing it:
-reading is open, and a write outside the forge's scripts is refused
-with the name of the script to use instead. How that line runs is
-explained in [Persistence in git](persistence-in-git.md).
+- two deny rules keep Claude from reading two sensitive paths,
+  `~/.ssh` and `~/.aws`;
+- one deny rule keeps the PowerShell tool from git whole, so that the
+  Bash tool is the one way Claude reaches git;
+- a second hook, `scripts/hook-git.py`, runs before every Bash
+  command (the `PreToolUse` hook of Claude Code).
 
-This protection is the harness's permission system. It is not a
-sandbox of the operating system. The exact settings are listed in
-[Configuration](../reference/configuration.md).
+That second hook holds the line between reading git and writing it.
+It allows reading, puts the few commands that finish a conflict to
+the principal, and denies every other write with the forge's script
+to use instead, as [Persistence in git](persistence-in-git.md)
+explains.
 
-### Commands that change files at once
+The protection is the permission system of Claude Code. It is not a
+sandbox of the operating system.
+
+### Commands that start on the principal's word
 
 A command that changes files the moment it runs, with no round of
-conversation and no word to write in between, starts on the
-principal's word. It never starts on Claude's judgement. The
-principal invokes it by slash, or asks in his own words and Claude
-invokes the skill itself. Claude never replays the command's steps
-by hand.
-
-No field of the harness blocks the model from these commands. Every
-skill can be invoked by the model. The guard is conduct: the
-step-by-step method (any action needing consent arrives as one
-step, with its operation, target and reason, and runs on the
-principal's word), described in
-[The working methods](working-methods.md), together with the wall
-on git.
+conversation and no `write` in between, starts on the principal's
+word and never on Claude's judgement. The principal either invokes it
+by slash, or asks in words and Claude invokes the skill itself. The
+steps of the skill are never replayed by hand.
 
 A command that writes only at the end of a round on the principal's
-word, or files the record of a run he asked for, needs no guard.
-The word is already in its procedure.
+word, or files the immutable record of a run he asked for, needs no
+such guard. The word is already in its procedure.
 
-### Inside a subagent
+The guard is conduct: the step-by-step method of
+[The working methods](working-methods.md), together with the hook on
+git. No command carries the field of Claude Code that blocks the
+model from invoking it (`disable-model-invocation`).
 
-A subagent sees nothing of the conversation. It receives what the
-session loaded at its start, `CLAUDE.md` among it, and may take that
-copy for the file on disk. So every isolated subagent of the forge
-reads its inputs from disk in its own run. It also lets no fact of
-one installation into what it returns, and the files it generates
-are scanned mechanically before they are kept.
+### Isolated subagents read from disk
 
-The per-prompt hook does not reach an isolated subagent. What holds
-there is what the subagent's own definition and the core say.
+A subagent receives what the session (one run of Claude Code from
+start to end) loaded at its start: `CLAUDE.md` as the session read
+it, the instance file, the assistant's memory and the state of git.
+It receives nothing of the conversation. It may take that copy for
+the file on disk. Every isolated subagent of the forge therefore
+reads its inputs from disk in its own run. The files the agents
+generate are scanned mechanically for the facts of one installation
+before they are kept.
 
 ### One model
 
-The whole forge runs on one model, the one the session runs on.
-There are three exceptions, named by kind:
+The whole forge runs on one model, the session model. The exceptions
+are named by kind:
 
 - the headless conversions behind `/publish`;
 - the writer of a mirrored page of the documentation;
 - the light check.
 
-### Behaviour lives in the engine
+### Nothing in the assistant's memory
 
-Claude Code keeps a memory of its own per directory, outside the
-repository. Whatever it learns there about how the forge should
-work is written into the engine's files and removed from memory.
-Memory keeps only what is personal to one principal.
+Claude Code keeps a memory per directory, outside the repository. The
+forge's behaviour never lives there. Whatever Claude learns there
+about how the forge should work (a working method, a rule of a
+command, a convention) is written into `CLAUDE.md`, the commands or
+the templates and removed from memory. Memory is left with what is
+personal to one principal.
 
-### One door for help
+### One door to explanation
 
-The forge explains itself through one command, `/man`. It is a
-reader with no text of its own. It reads the definitions and the
-documentation in the run and never answers from memory. A need said
-in free words is answered with the way the forge has for it. How
-you use it is shown in
+The forge explains itself through one command, `/man`, described on
 [Look up a command, or ask how to do something](../use/look-up-a-command.md).
-There is no second help command.
+It is a reader with no text of its own. It reads the definitions and
+the documentation in the run, never answers from memory, and cites
+what it read by path. Where the forge has nothing on a question, the
+answer says so. There is no second help command.
+
+### The mechanisms in one picture
+
+```mermaid
+flowchart TD
+    P[Principal's prompt] --> H1[hook-walkthrough.py<br/>adds the one-item rule,<br/>the pointers and the lines of conduct]
+    H1 --> C[Claude]
+    C -->|reads on demand| R[definitions, skills,<br/>.claude/reference/scripts.md]
+    C -->|Bash command| H2[hook-git.py]
+    H2 -->|reading git| A[allow]
+    H2 -->|finishing a conflict| Q[ask the principal]
+    H2 -->|any other write of git| D[deny, script named]
+    C -->|git in PowerShell| D2[deny rule]
+    C -->|read ~/.ssh or ~/.aws| D2
+    C -->|launches| S[isolated subagent<br/>reads its inputs from disk,<br/>not reached by the per-prompt hook]
+```
 
 ## Why
 
-**Why one core and files read on demand.** The core is the file
-Claude Code loads into every session. What it costs is its size,
-because every session and every subagent carries it. So the core
-carries the rule and the pointer, and the detail waits in a file.
-
-**Why one mechanism in one place.** Two copies of a procedure
-drift. The copy that lacks a rule silently loses it.
-
-**Why a hook repeats rules.** Text loaded once dissolves as the
-conversation grows. A rule that must hold in a long conversation is
-therefore not trusted to `CLAUDE.md` alone.
-
-**Why the scripts are found through one page made from them.** That
-Claude uses the forge's script holds only as far as Claude knows a
-script exists for the job. There are three reasons for the page:
-
-- a list kept by hand goes stale;
-- a tool named nowhere in what the model has read is almost never
-  used;
-- a file pointed at in words is opened only if the model decides to.
-
-Because of the third reason, the hook's pointer is worded as an
-order and not as an offer. Whether the page, once read, is acted on
-late in a long conversation is judged by behaviour.
-
-**Why the PowerShell tool is closed to git whole.** So that there is
-one parser of git commands and one door.
-
-**Why a permission system and not a sandbox.** A sandbox of the
-operating system is unavailable on Windows. Enforcing one there
-meant having no shell at all.
-
-**Why no harness field blocks the commands.** Such a field did not
-make Claude wait for the principal's word. It made Claude mimic the
-command outside the skill, where the principal could not see it.
-
-**Why subagents read from disk.** A subagent's copy of a file may be
-older than the file on disk.
-
-**Why one model.** So that the strongest model the forge runs on is
-a decision, and never the accident of a setting that has aged. The
-reasons for the exceptions:
-
-- a headless run has no session model, so each conversion needs an
-  explicit default of its own;
-- a mirrored page leaves the model no room, so a faster model can
-  write it;
-- the light check verifies bookkeeping and runs at every save.
-
-**Why behaviour never lives in memory.** So that every installation
-of the forge behaves the same, and a new principal meets the same
-forge as the one before.
-
-**Why only one help command.** A second name for a question is one
-more thing to learn.
+- **The repetition at every prompt.** Text loaded once dissolves as
+  the conversation grows. A rule that must hold in a long
+  conversation is therefore repeated with every prompt.
+- **One mechanism in one place.** Two copies of a procedure drift.
+  The copy without a rule silently loses it.
+- **One page of scripts made from the scripts.** That Claude uses the
+  forge's script where one exists holds only as far as Claude knows,
+  when a job arises, that the script exists. A list kept by hand goes
+  stale. A tool named nowhere in what the model has read is almost
+  never used. A file pointed at in words is opened only if the model
+  decides to. So the hook's pointer is worded as an order, not an
+  offer. Whether the page, once read, is acted on late in a long
+  conversation is judged by behaviour in use.
+- **Commands guarded by conduct, not by the field.** The field that
+  blocks the model from a command did not make Claude wait for the
+  principal's word. It made Claude mimic the command outside the
+  skill, where the principal could not see it.
+- **A command that writes the moment it runs is guarded; one that
+  writes at the end of a round is not.** The second already carries
+  the principal's word in its procedure.
+- **Reading from disk.** The copy of `CLAUDE.md` a subagent carries
+  may be older than the file on disk.
+- **One model.** The strongest model the forge runs on is then a
+  decision, never an accident of a pinned model that has aged. Speed
+  is bought with context, not with weaker models. A headless
+  conversion has no session model, so it needs a default of its own.
+  A mirrored page leaves the model no room, so it is written on a
+  faster model. The light check verifies bookkeeping and runs at
+  every save.
+- **Nothing in memory.** Every instance of the forge then behaves the
+  same, and a new user meets the same forge as the principal.
+- **One door to explanation.** A second name for a question is one
+  more thing to learn.
 
 ## A worked example
 
-Late in a long conversation on a project called `<slug>`, the
-principal writes in his own words that the work should be saved.
+Deep in a long conversation on a project `example-project`, the
+principal writes "commit what we have". At that prompt the
+per-prompt hook adds its lines again, among them the line on skills
+and the line on consent, however far back `CLAUDE.md` was loaded.
+Claude invokes the `/save` skill rather than replaying its steps.
 
-1. The hook has added its lines to this turn, as to every turn. The
-   line on tools tells Claude to read `.claude/reference/scripts.md`
-   if it is not yet in the conversation. The line on skills tells it
-   to run the forge's skill for what is asked.
-2. Claude invokes the skill for saving itself. It does not type the
-   git commands of that skill by hand.
-3. Suppose Claude did reach for a raw `git commit` in the Bash tool.
-   The git hook refuses it and names the forge's script to use
-   instead. The same command in the PowerShell tool is refused by a
-   deny rule.
-4. The light check runs at every save, in an isolated subagent. The
-   hook's lines do not reach it. It reads its inputs from disk,
-   because its copy of `CLAUDE.md` may be older than the file.
+Suppose Claude instead sent `git commit -m "..."` through the Bash
+tool. The git hook would deny it and name the forge's way instead:
 
-At each step the rules were held by a different means: the hook's
-repeated lines, the skill as the one place of the procedure, the
-permission rules, and the subagent's own reading from disk.
+```
+python scripts/forge-save.py <slug> -m "<message>" (/save)
+```
+
+Had Claude tried the same through the PowerShell tool, the deny rule
+in `.claude/settings.json` would refuse it. The git hook watches the
+Bash tool alone. A reviewer launched in the same conversation sees
+none of this: it reads its inputs from disk and is not reached by the
+per-prompt hook.
 
 ## See also
 
+- [The core and what is read on demand](the-core-and-what-is-read-on-demand.md):
+  what is always loaded, what is read when its moment comes, and how
+  the core is sorted into parts.
 - [What the forge is made of](../extend/what-it-is-made-of.md): the
   files of the operating layer.
 - [Scripts](../reference/scripts.md): the index of the scripts, made
   from their headers.
-- [Persistence in git](persistence-in-git.md): the hook that holds
-  the line between reading and writing git.
+- [Persistence in git](persistence-in-git.md): the hook that holds the
+  line between reading and writing git.
 - [The working methods](working-methods.md): the step-by-step method
   the guard rests on.
 - [Look up a command, or ask how to do something](../use/look-up-a-command.md):
   the manual, `/man`, as you use it.
 - [Configuration](../reference/configuration.md): the settings,
   exactly.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-04 for version 7.30 from the files the
+Generated on 2026-12-06 for version 7.33 from the files the
 front-matter names; never edited by hand.

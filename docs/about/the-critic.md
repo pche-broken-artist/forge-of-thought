@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 6991015e393e8133
+inputs-hash: 0da8ecf6558ffaeb
 inputs:
   - .claude/skills/critic-contract/SKILL.md
   - projects/forge/10-intent.md#POS.0400
@@ -14,194 +14,190 @@ inputs:
 
 # The critic
 
-The critic is the reviewer that judges how well the documents of a
-project are written, through one of two lenses, and never whether
-the thinking in them is right. This page explains what a lens judges,
-how a run works, what it produces and why there are two lenses. It is
-for anyone who runs the critic, who adds a lens of their own, or who
-weighs whether the forge's reviews can be trusted.
+The critic is the reviewer that judges how well the artefacts of a
+project are written as documents. It never judges whether the thinking
+in them is right. This page explains what a critic lens looks at, how a
+run works, what it produces and why there are two lenses. It is for
+anyone who uses the critic, adds a lens of their own or weighs whether
+the forge reviews its documents soundly.
 
 ## What it is
 
-The critic reads the artefacts of a project (the documents of the
-chain, from the brief through the intent to every layer below it)
-and judges their quality as documents. It does not judge the
-substance of the principal's thinking. The principal is the person
-whose thinking is being forged and who decides everything. Whether the
-objective is the real problem, or what a plan rests on, belongs to the
-challenger, a separate reviewer. If a document is sound but the
-thinking in it is wrong, the critic says nothing.
+The critic is an isolated subagent. A subagent is a separate run of
+Claude with its own context. It sees nothing of the working
+conversation and reads every input from disk in its own run. The
+artefacts are the documents of the chain: the briefs, the intent and
+every layer below it that the project has. The critic reads them for
+their quality as documents. The substance of the thinking belongs to
+the challengers: whether the objective is the real problem, what the
+plan assumes, what it does to the organisation. Where a document is
+sound but the thinking behind it is wrong, the critic says nothing.
 
-The critic runs as an isolated subagent: a separate run of Claude
-that sees nothing of the working conversation and reads every input
-from disk itself. It did not take part in the drafting and is never
-told what the drafter meant. It judges only what the documents say.
-
-The critic works through a lens, that is one angle of judgement with
-its own agent file. There are two lenses:
+The critic reads through a lens. Each lens is one agent with one angle,
+and every lens shares one contract that says what all of them do. There
+are two lenses:
 
 - `clarity`: reads each artefact on its own.
-- `essence`: reads the chain, one adjacent pair at a time (brief to
-  intent, intent to assignment, and every later layer to its
-  parent).
+- `essence`: reads the chain. For every adjacent pair (brief to intent,
+  intent to assignment, every later layer to its parent) it first
+  distils the essence of the downstream artefact in a few sentences,
+  blind, then the essence of the upstream one the same way, and
+  compares the two. A finding of `essence` is a difference of essences,
+  not of texts.
 
-For `essence`, Claude first distils the essence of the downstream
-artefact in a few sentences, without looking at the upstream one.
-Then it distils the upstream artefact the same way, and compares the
-two. A finding of `essence` is a difference of essences, not of
-texts. The lenses and their angles are listed in
-[Critic lenses](../reference/critic-lenses.md).
+The lenses and their angles are listed in
+[Critic lenses](../reference/critic-lenses.md). Every term of the forge
+has one line in the [Glossary](../reference/glossary.md).
 
-A finding is one result of a reviewer: one defect of a document,
-with where it is, what is wrong, why it matters and a suggested fix.
-Every term of the forge is in the [Glossary](../reference/glossary.md).
+The critic runs only when the principal starts it by hand. The
+principal is the person whose thinking is forged, and the final
+authority on every document. No save runs the critic. A release offers
+the `essence` lens once and runs no reviewer on its own. How to start a
+run is shown in [Critique the documents](../use/critique-the-documents.md).
 
 ## How it works
 
-### What a run reads
+### The target
 
-You start a run by hand, naming the lens; how is described in
-[Critique the documents](../use/critique-the-documents.md). Without a
-target, the lens reads everything it reads by its definition: the
-briefs, the intent, the threads, every layer below the intent,
-the decisions, the ledger (the state of the project, made from its
-documents when it is read) and every earlier report in `reviews/`. It
-reads them and never changes them.
+A run may take a target, and the target narrows it.
 
-A target narrows the run:
-
-- An artefact, named as the forge names it (such as `intent`): `clarity`
+- An artefact named as `/forge` names it (such as `intent`): `clarity`
   reads that artefact, and `essence` reads that artefact against its
-  parent.
-- Any file of the project, named by its path: the lens reads it with
-  the chain around it, and a work product (an output made with work
-  of its own) with the specification beside it.
-
-A transition between two layers is named by its downstream artefact.
-Every layer has exactly one parent, so no arrow between two names is
-ever typed. Where a file gives the lens nothing to work on, the report
-says so and carries nothing else.
+  parent. A transition is addressed by its downstream artefact, because
+  every layer has exactly one parent.
+- Any file of the project, named by its path: the file is read with the
+  chain around it, and a work product is read with its specification.
+  Where the file gives the lens nothing to work on, the report says so
+  and carries nothing else.
+- No target: the lens reads everything it reads.
 
 ### The way of working
 
-The contract that every lens shares sets these ways of working:
+- **Regression first.** Before anything new, the lens re-tests every
+  finding of its own that was marked resolved since its last run. It
+  reports each one as verified or reopened. A filed finding is always
+  reported under the ID it already has: still open, reopened or verified
+  resolved.
+- **Respect for rejected findings.** A finding the principal rejected
+  is not raised again. Rejection is a legitimate outcome, not a failure.
+- **Sharp and few.** A few sharp findings are worth more than many
+  trivial ones. A lens never invents a finding to look thorough, and
+  never softens one because the fix is inconvenient.
+- **Each artefact against its own definition.** The definition of an
+  artefact says what that artefact is and owns its rules. The lens
+  judges an artefact by its own definition, never by another's.
+- **Deliberate omissions are never defects.** An assignment stays
+  high-level on purpose, and its recipients are taken to be competent
+  and senior. Completeness is the test, not brevity. A missing section
+  may be a deliberate delegation to the recipients. So the lens never
+  reports as a defect a missing stakeholder list, a RACI, an impact
+  analysis, a decomposition, a table of contents or absent priorities.
+  In a solution design it never reports a choice said to have had no
+  real alternative, or a section deleted because it was empty.
+- **Testability is a recommendation.** Wording that is hard to test is
+  put among the recommendations, never raised as a finding.
+- **The document, not the substance.** The lens never edits an artefact
+  and never proposes substance. It proposes the fix of the document.
 
-- **Regression first.** Every finding of the lens that has been marked
-  resolved since its last run is tested again. Each is reported as
-  verified or as reopened.
-- **Known findings keep their ID.** A finding already filed is reported
-  under the ID it has: still open, reopened or verified resolved.
-- **Respect for rejected findings.** A finding the principal has
-  rejected is not raised again.
-- **New findings carry a severity and a category.** The severity is
-  high, medium or low. The category comes from the lens.
-- **Each artefact is judged against its own definition.** The
-  definition is the file that says what an artefact of that kind is,
-  and an artefact is never judged against another kind's definition.
-- **Deliberate omissions are never defects.** The principal sets the
-  direction. A missing list of stakeholders, a missing table of
-  contents or absent priorities are not reported. A missing section
-  that may be a delegation to the recipients is not reported either.
-- **Testability is a recommendation.** Wording that is hard to test
-  goes into the report's recommendations, never into a finding.
-- **Sharp and few.** Five sharp findings beat twenty trivial ones. A
-  finding is never invented to look thorough. A finding is never
-  softened because the fix is inconvenient.
-- **The fix of the document, not of the thinking.** The critic never
-  edits an artefact and never proposes substance.
+### Who numbers and files
 
-### What it produces
+The lens writes no file. It returns its report in its last message,
+with its new findings unnumbered. The `/critique` command then gives
+each new finding its ID and files the report as an immutable, dated
+record in the project's `reviews/` folder. The findings are then
+settled by walkthrough. A walkthrough works a list one item per
+message, each item closed by the principal's verdict.
 
-The lens returns one report in its final message and writes no file.
-The report opens with a summary of what changed since the last run:
+## What it produces
 
-- the count of new findings;
-- the findings verified resolved;
-- the findings still open;
-- the findings that have become obsolete.
+One report per run, in English. It holds:
 
-The findings follow, each with its location, the issue, why it matters
-and a suggested fix. Recommendations come after them; the principal may
-ignore them without recording anything. A lens may add sections of its
-own.
+- a delta summary: how many findings are new, which earlier ones were
+  verified resolved, which are still open and which have become
+  obsolete;
+- the findings, each with a severity (high, medium or low), a category
+  from the lens, a one-line headline, its location, the issue, why it
+  matters and a suggested fix;
+- recommendations, which are not findings: wording that is hard to
+  test, groups that overlap, items that could be split. The principal
+  may ignore them without recording anything;
+- any sections of the lens's own.
 
-New findings in the report carry no ID. The `/critique` command gives
-each new finding its ID and files the report, dated, in the project's
-`reviews/` folder. A filed report is never changed. The findings are
-then settled by walkthrough: Claude puts them to the principal one at a
-time, and the principal gives a verdict on each. Rejecting a finding is
-a legitimate outcome, not a failure of the critic.
+The state of each finding is kept in records, and the ledger is made
+from them. The ledger is the project's one source of truth for state,
+built from the documents whenever it is read.
 
 ## Why
 
-**Why the critic is blind to the conversation.** The isolation is the
-source of the reviewer's value: a reviewer that never saw what was
-meant can only judge what was written.
+**Why two lenses.** One critic hunted formalities and never guarded the
+chain. So `clarity` reads each artefact for itself, and `essence`
+guards the drift between one layer and the next. Because `essence` is
+the one lens that guards what a release publishes, it is the lens a
+release offers.
 
-**Why two lenses.** One critic hunted formalities and never guarded
-the chain. `clarity` keeps the look at each document. `essence` guards
-the chain itself: whether each layer still carries what its parent
-says. `/release` offers `critique essence` once for this reason. It is
-the one lens that guards what a release publishes, which is the drift
-of the chain.
+**Why the critic is blind.** It never sees the working conversation,
+and it is never told what the drafter intended. That blindness is the
+source of its value: it judges only what the documents say.
 
-**Why a single file may be the target.** What Claude composes and the
-principal judges deserves the isolated look as much as the chain does,
-and a work product above all. The cost is a report that sometimes says
-there was nothing to find.
+**Why any file may be the target.** What Claude composes and the
+principal judges, a work product above all, deserves the isolated look
+as much as the chain. The cost is a report that sometimes says there
+was nothing to find.
 
 **Why testability is only a recommendation.** Assignments are
-deliberately high-level. Leaving the concrete detail to the recipients
-is a legitimate outcome, not a defect.
+deliberately high-level, and delegating the concrete detail to the
+recipients is a legitimate outcome.
 
-**Why every finding gets an ID.** A finding without an ID has no place
-for its verdict. A rejected one would then come back at the next run.
-
-**Why the command gives the IDs, never the lens.** The IDs of a
+**Why the command gives the IDs and never the lens.** The IDs of a
 project's findings are given in one place. Two reviewers run at once
 would otherwise take the same ID. Because the lens returns its findings
-unnumbered, reviewers of any kind may run in parallel.
+unnumbered and the command numbers them, reviewers of any kind may run
+in parallel. A finding needs an ID so that its verdict has a place.
+Without one, a rejected finding would return at the next run.
 
-**Why a run happens only on the principal's word.** A run costs tokens,
-and what is spent is the principal's to decide. There is no other
-reason.
+**Why the principal starts every run.** A run costs tokens, and what is
+spent is the principal's to decide. There is no other reason.
 
-**Why regression comes first, and why sharp and few.** The reason is
-not recorded.
+**Why regression comes first.** The reason is not recorded.
+
+**Why few sharp findings.** The contract states that five sharp
+findings beat twenty trivial ones. A reason beyond that is not
+recorded.
 
 ## A worked example
 
-A project has an intent with a group of items about onboarding. A run
-of `clarity` with the target `intent` finds that two items there use
-"account" for two different things. It returns this finding, without
-an ID:
+The `clarity` lens reads the intent of a project with the placeholder
+slug `example-project`. One item of the intent says "the platform" and
+a later one says "the system" for what appears to be the same thing.
+Nothing in the document says whether they are one thing or two.
 
-- **Headline:** [medium] [category of the lens] "Account" names two
-  different things in one group.
-- **Location:** `10-intent.md`, the onboarding group, two of its
-  items.
-- **Issue:** one item uses "account" for a person's login, the other
-  for a customer organisation.
-- **Why it matters:** a reader cannot tell which one an item that
-  follows refers to.
-- **Suggested fix:** keep "account" for the login and name the
-  organisation "customer" throughout.
+The lens returns a finding with no ID:
 
-`/critique` files the report and gives the finding the next free ID,
-`FND.NNNN`. In the walkthrough the principal accepts it and the intent
-is reworded. At the next run of `clarity`, the lens tests the finding
-again first and reports it as verified resolved.
+- severity: medium, with a category from the lens;
+- headline: one thing named two ways in the intent;
+- location: the intent, the two items by their IDs;
+- issue: "the platform" and "the system" are used for what appears to
+  be one thing, and the text never says so;
+- why it matters: a recipient cannot tell whether one or two things
+  are meant;
+- suggested fix: use one name throughout, or say how the two differ.
 
-A run of `clarity` would not report as a finding that the onboarding
-group lacks a list of stakeholders, nor that an item is hard to test.
-The first may be a deliberate choice of the principal. The second
-belongs among the recommendations.
+The lens does not ask whether a platform is the right answer. That is
+substance, and it belongs to the challengers. `/critique` gives the
+finding the project's next finding ID and files the report. The
+principal then accepts, modifies or rejects it in the walkthrough. If
+the principal rejects it, no later run raises it again.
 
 ## See also
 
-- [Critique the documents](../use/critique-the-documents.md): running a lens.
-- [Critic lenses](../reference/critic-lenses.md): the lenses and their angles.
-- [Add a critic lens](../extend/add-a-critic-lens.md): adding a lens of one's own.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Critique the documents](../use/critique-the-documents.md): running a
+  lens.
+- [Critic lenses](../reference/critic-lenses.md): the lenses and their
+  angles.
+- [Add a critic lens](../extend/add-a-critic-lens.md): adding a lens of
+  one's own.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

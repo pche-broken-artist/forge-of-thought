@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 73180409cd42e2c3
+inputs-hash: 8cba0a9fc4cf29cf
 inputs:
   - projects/forge/10-intent.md#POS.0050
   - projects/forge/10-intent.md#POS.1860
@@ -19,364 +19,274 @@ inputs:
 
 # How a research is made
 
-A research is a look into what the world has already solved on a
-topic, made from a plan that the
-[principal](../reference/glossary.md) (the person whose thinking is
-being forged) confirms before anything is searched. This page
-explains how a research is planned, searched, checked and put
-together, and why it is made in that order. It is for the reader who
-runs a research, the one who extends the forge and the one who judges
-how far a result can be trusted. How the command is run is on
+A research is the forge's way of finding out what the world has
+already solved before the principal (the person whose thinking is
+being forged) writes it into his own documents. This page explains
+why a research is planned before anything is searched, how the
+searching is done, and how what it found is kept honest. It is for
+anyone who runs a research, extends the forge, or weighs whether its
+answers can be trusted. How to run one is on
 [Research a topic](../use/research-a-topic.md).
 
 ## What it is
 
-A research grounds the principal's
-[artefacts](../reference/glossary.md) (the documents of the project's
-chain) in what the world has already solved. The principal does not
-want to reinvent it. For key topics Claude researches current best
-practice rather than inventing, and outside inspiration is a
-legitimate input. What is found is stored in the project's
-`research/` directory, not left in the conversation.
+A research grounds the principal's artefacts in current practice.
+Its purpose is that he does not reinvent what others have already
+worked out. Outside inspiration is a legitimate input to his
+thinking. What a research finds is stored as a file in the project's
+`research/` folder, not left in the conversation. How research sits
+among the other resources of a project is on
+[Sources and research](sources-and-research.md).
 
 The quality of a research is made by its plan, not by the searching.
-The plan cuts the topic into cards. A card is one question answered
-by one kind of evidence from one kind of source. An isolated agent
-searches each card and returns one
-[note](../reference/research-bundle.md). Claude puts the notes
-together in a synthesis.
+The plan breaks the topic into cards. A card is one question,
+answered by one kind of evidence from one kind of source. A card
+that needs two kinds of evidence is two cards.
 
-A research has two depths:
+A research comes in two depths:
 
-- **Deep**: a plan of several cards. It is filed as a
-  [bundle](../reference/research-bundle.md), that is a directory
-  `research/YYYY-MM-DD-<topic>/` with the plan and the synthesis at
-  its head and one note per card per engine. An engine is the forge's
-  name for a model family that searches. The forge names engines,
-  never models.
-- **Quick**: one card. The card is still shown before the search.
-  There is no synthesis, and the result is filed as a single note
-  `research/YYYY-MM-DD-<topic>.md`.
+- **deep**: a plan of several cards, filed as a bundle (one folder
+  holding the plan, the synthesis and one note per card);
+- **quick**: one card, filed as a single note, with no synthesis.
 
-The principal names the depth with a word of the command. Without
-the word, Claude proposes the depth in the plan and gives its reason:
-quick where one question is to be answered and cited, deep where a
-position, a layer of the chain or a design will rest on the answer.
-The principal decides. A deep research can also run on a second
-model family beside the first, asked for by name:
-[Another model family](another-model-family.md) says how the second
-engine is reached and how its independence is measured.
+Without a word from the principal, Claude proposes the depth with
+its reason. Quick fits where one question is to be answered and
+cited. Deep fits where a position, a layer of the chain or a design
+will rest on the answer. The principal decides.
 
 ## How it works
 
-The course of a deep research, from the first question to the
-synthesis:
-
-```
-questions to the principal
-  -> draft plan
-  -> walkthrough of the plan: confirmed, the bundle is born
-  -> per card: one packet, one isolated agent, one note
-  -> per note: read against its shape, scanned for instance facts,
-     every URL opened; a failing note goes back to its agent
-  -> the note is filed
-  -> synthesis, from the notes alone
-  -> a second round for gaps the notes name, at most one
-```
-
 ### The plan comes first
 
-Before a plan is drafted, Claude asks what the research serves and
-what the principal already knows or wants excluded, one question per
-message. It reads the project's two indexes (the catalogues of its
-research and of its sources) and names the notes and sources the plan
-will build on. Nothing is searched.
+Before drafting, Claude asks what the research serves and what the
+principal already knows or wants left out, one question at a time.
+Nothing is searched yet.
 
-The draft plan has these sections:
+The draft plan is then shown to the principal in a walkthrough (one
+item per message, each closed with a verdict he gives by a letter).
+The perspectives come first, then the cards, then the rest. Changing
+a card is the normal verdict. The plan is written nowhere until the
+principal confirms it. A plan holds these sections:
 
-- **Purpose**: what the research serves in the project, and what is
-  already known.
+- **Purpose**: what the research serves in the project, and the notes
+  and sources it builds on;
 - **Perspectives**: the standpoints from which the topic is treated,
-  one line each, with the cards that serve it, or "no card" where the
-  plan leaves a perspective empty on purpose.
+  each with the cards that serve it, or "no card" where a perspective
+  is left empty on purpose;
 - **Assumptions**: what the plan takes for granted about where the
-  answer lives, and what would make it rethink. Then a premortem,
-  answered once by Claude and marked as its own: "the research is
-  done and missed the most interesting thing: what was it?"
-- **Left out**: the fields and questions considered and deliberately
-  not pursued.
-- **Cards**: the questions themselves.
+  answer lives, and a premortem answered once by Claude and marked as
+  its own ("the research is done and missed the most interesting
+  thing: what was it?");
+- **Left out**: the fields and questions deliberately not pursued,
+  which makes "did not look" a statement instead of a silence;
+- **Cards**: the questions themselves;
 - **Agents**: how many agents search, and the rule that fixed the
-  count, which is one per card per engine and none for a question
-  another card answers. Also whether a second round is allowed, and
-  for what.
+  count (one per card, none for a question another card answers).
 
-A card has six lines:
+Every card carries the same fields:
 
 - **Question**: what is asked, about what, in what context, against
-  what alternative.
-- **Why it matters**: the decision or artefact the card serves, in
-  one sentence.
+  what alternative;
+- **Why it matters**: the decision or artefact it serves, in one
+  sentence;
 - **What would answer it**: one kind of evidence, and the kind of
-  source it lives in.
-- **Where to look**: kinds of source, by more than one route, and the
-  known items that must turn up.
-- **Disconfirming query**: one search written to find the opposite of
-  what is expected, and what is expected.
-- **Stop rule**: a differently-worded query brings nothing new and
-  every perspective of the card has a primary source, or the budget
-  of opened pages is spent.
+  source it lives in;
+- **Where to look**: kinds of source, by more than one route, and
+  the known items that must turn up;
+- **Disconfirming query**: one search written to find the opposite
+  of what is expected;
+- **Stop rule**: when the search ends.
 
-A card that needs two kinds of evidence or two kinds of source is two
-cards. A card with no sentence under "Why it matters" is cut. For a
-topic new to the project, the first card asks whether a synthesis
-already exists and in what words the field speaks. Its return may
-rewrite the other cards, and the plan says so. The number of cards is
-bounded by the rule of kind, not by a count. Past about seven, cards
-are grouped. Where the groups still exceed that, the topic is several
-researches.
+A card with nothing under "why it matters" is cut. For a topic new to
+the project, the first card asks whether a synthesis already exists
+and in what words the field speaks. Its answer may rewrite the other
+cards. The number of cards is bounded by the kind rule, not by a
+count. Past about seven, cards are grouped. If the groups are still
+too many, the topic is several researches.
 
-The plan is confirmed in a [walkthrough](../reference/glossary.md)
-(a list of items worked one per message, each closed with a line of
-verdicts for the principal to choose from) before anything is
-searched or costs anything. The perspectives come first, then the
-cards, then the rest. The normal verdict on a card is "modify". The
-plan is written nowhere until the principal confirms it. On the
-principal's word the bundle is born, with the plan as confirmed, word
-for word. A quick research has one card, shown in one message with
-the line of verdicts, before anything is searched.
+A quick research keeps the same discipline in small. Its one card is
+shown in one message before anything is searched.
 
-### Every card is searched in isolation
+### Each card is searched in isolation
 
-For each card Claude composes a packet. The packet is the whole
-context of one agent. It holds:
+Each card goes to an isolated agent (a subagent: a separate run of
+Claude that sees nothing of the conversation). The agent's whole
+context is a packet made from the forge's own definition of a
+research. A packet holds:
 
 - the card, word for word;
-- the agent's brief, word for word, the same in every packet;
-- the shape of a note;
-- copies of the notes the project already holds that the card names,
-  and the list of them;
-- the sentence that the agent writes no file and returns the whole
-  note as its final message.
+- the agent's brief, the same text in every packet;
+- the shape the note must take;
+- the earlier notes the card names, attached as copies.
 
-Nothing of the conversation reaches a packet. One isolated agent with
-access to the web takes each packet. The agents run in parallel and
-never speak to each other. Claude says the model and the size of the
-run before the agents start. The packets stay in the working folder
-of the run under `tmp/` for inspection, and nothing there is a source
-of truth.
+The agents never speak to each other. The brief asks the agent to
+answer the card as put, without widening or narrowing it. A find that
+changes the question goes under Unexpected while the card is still
+answered. The agent opens a page before citing it and cites the first
+publisher rather than a copy. It records every source it found,
+names conflicts between sources and says what it did not find. It
+runs the card's disconfirming query and reports what came back, even
+nothing. It spends a limited budget of opened pages on primary
+sources. It stops by the card's stop rule or when the budget is
+spent, and writes which of the two ended the run.
 
-The brief is kept in one place (the skill of the command,
-`.claude/skills/research/SKILL.md`). It holds every agent to the same
-conduct:
-
-- **It answers the card as put.** The question belongs to the
-  principal and is neither widened nor narrowed. A find that
-  reconfigures the question is reported as unexpected, and the card
-  is still answered.
-- **It starts wide, then narrows.** Short broad queries come first,
-  and the list of results is read before any page is opened.
-- **It opens a page or does not cite it.** No finding rests on a
-  search snippet or on a search engine's summary. A fetch that
-  summarises a page is a tertiary source, and the note says where it
-  rests on one. A page that was not opened is recorded as "not
-  opened".
-- **It goes upstream.** The first publisher is cited. A copy, a
-  syndication, an aggregator or a vendor's write-up of someone else's
-  result is cited only when the original is unreachable, and then as
-  a copy.
-- **It excludes sources by kind, never by a list.** Excluded are
-  affiliate pages whose content comes from the merchant, pages
-  mass-produced without oversight, third-party content that rides a
-  host's reputation, a vendor's blog on its own market and undated
-  pages for a time-sensitive claim. A vendor's own documentation
-  about its own product is a primary source and is used.
-- **It names conflicts.** Two sources that disagree are both cited,
-  never one picked in silence. Agreement of copies is not agreement.
-- **It says what it did not find.** "No reliable source on X" is a
-  finding. The card's disconfirming query is run and its result
-  reported, including nothing.
-- **It stops by a rule.** The run ends by the card's stop rule or
-  when the openings are spent (about ten to fifteen opened pages).
-  The note's search record says which of the two ended the run.
-- **It never fabricates.** No source, quote, date or figure is made
-  up. A quote is verbatim and short, with its place in the page. An
-  identifier of a paper is cited only from the page opened under it,
-  never from memory.
-
-Nothing that names a person, a company or a host of the principal's
-own stands in a packet, and nothing of the kind enters a note.
+Where the principal asks for it, a deep research also runs on a model
+of a second family beside Claude, as
+[Another model family](another-model-family.md) explains.
 
 ### A note is checked before it is filed
 
-Three checks stand between an agent's return and the filing, in this
-order:
+No note is filed before it passes three checks:
 
-1. Claude reads the note against the shape of a note. A note fails
-   where a finding rests on a snippet or a summarised fetch alone
-   without saying so, where a source is cited for content but listed
-   as not opened, where a quote has no place, or where the search
-   record is empty. A failing note goes back to its agent as a failed
-   run and is not filed.
-2. The script `scripts/docs-check.py` scans the note for instance
-   facts (facts of one installation, such as a person, a company or a
-   host of the principal's own). Every file that may be quoted is
-   scanned in this way.
-3. The script `scripts/forge-cite.py` opens every URL the note cites,
-   once, and judges each.
+1. Claude reads the note against its shape. A note goes back to its
+   agent as a failed run where a finding rests on a search snippet
+   without saying so, a source is cited but listed as not opened, a
+   quote has no place, or the search record is empty.
+2. The note is scanned for facts of the instance (one installation of
+   the forge), such as names or hosts that must not reach a file that
+   may be quoted.
+3. A script opens every URL the note cites and checks every paper
+   identifier against the title the note gives it.
 
-The script gives each URL one of four verdicts:
+The script judges each cited page in one of four ways:
 
-- **ok**: the citation resolves.
-- **dead**: the page is dead.
-- **mismatch**: an identifier of a paper names another paper than the
-  note says. The script finds this where the title under an arXiv
-  identifier shares too few words with the note's entry.
-- **unverifiable**: the page refused or did not answer. This is said
-  and never counted as a failure.
+| Result | What it means | What follows |
+|---|---|---|
+| ok | the page opened | nothing |
+| dead | the page is gone | the note goes back to its agent once, with the report |
+| mismatch | a paper identifier names another paper | the note goes back to its agent once, with the report |
+| unverifiable | the page refused or did not answer | said so; never counted as a failure |
 
-The script writes its report into the working folder of the run and
-ends with a failure on anything dead or mismatched. It writes nothing
-into the note.
+A note that comes back still failing is filed as it is. The synthesis
+then names every finding that rests on a failed citation as without
+support. The check writes nothing into the note itself.
 
-A note with a dead or mismatched citation goes back to its agent
-once, with the report, as a failed run. A note that comes back still
-failing is filed as it is, and the synthesis names every finding that
-rests on a failed citation as without support.
+### The synthesis is Claude's
 
-### The synthesis is made from the notes alone
+When every note has returned, Claude writes the synthesis from the
+notes alone. It sits under the plan in the bundle and has these parts,
+in this order:
 
-When every note has returned, Claude writes the synthesis itself,
-from the notes alone, under the plan at the head of the bundle. Its
-parts stand in a fixed order:
+- **Completeness, card by card**: answered or not found, the stop
+  rule met or why searching ended, and what the disconfirming query
+  found;
+- **Answers side by side**: where a card has more than one note, the
+  answers laid next to each other, agreement reported as consistency
+  and never as validation, the differences spelled out;
+- **Unexpected, gathered**: the unexpected finds of every note, shown
+  before any judgement;
+- **Not found, gathered**: what every note reported not finding;
+- **Claude's view**: last and apart, marked as Claude's own, with
+  whether it is verified or a hypothesis said in plain words.
 
-- **Completeness, card by card**: whether the card was answered, or
-  not found and where it was looked; whether the stop rule was met,
-  or why searching ended; what the disconfirming query found,
-  including nothing.
-- **Answers side by side**: per card, the answers laid beside each
-  other with the engine named. Agreement is reported as consistency,
-  never as validation. The differences are spelled out: they are the
-  valuable part. Two answers that cite the same copy are noted as one
-  source, not two.
-- **Unexpected, gathered**: what every note reported as unexpected,
-  sorted by one test: a find that reconfigured a question or brought
-  a mechanism from elsewhere, against a find that adds a source to a
-  point already made. It is shown before any judgement.
-- **Not found, gathered**: what every note reported not finding, put
-  together.
-- **Claude's view**: last and apart, marked as its own, with verified
-  or hypothesis said in plain words. What it suggests for an artefact
-  is proposed explicitly, never silently.
-
-A summary is written at the synthesis and placed first in the head of
-the bundle: what the research says, in the words Claude reports it to
-the principal with. A reader who stops there has the result. Every
-note opens in the same way, with its answer in a few sentences. Every
-difference between the plan as confirmed and the run as it went is
-recorded in the bundle with its reason, and "None" is a legitimate
-entry. With the synthesis filed the bundle is immutable: nothing in
-it changes afterwards.
-
-A second round is run only for gaps the notes name. Claude proposes
-it with the gaps listed, and it runs on the principal's word. There
-is never a third.
-
-The bundle then gets one entry in the index of the project's
-research, written from the synthesis: the question, the answer in
-short and when to consult it. How research serves a project as a
-resource is on [Sources and research](sources-and-research.md).
-Claude's report to the principal leads with what the research says,
-not with a literature review.
+A summary is placed at the head of the bundle once the synthesis is
+written. A second round of searching is allowed only for gaps the
+notes name. It is proposed with the gaps listed and runs on the
+principal's word. There is never a third round. From the synthesis
+on, the bundle does not change.
 
 ## Why
 
-**The plan before the search.** The quality of a research is made by
-the decomposition into cards, not by the searching. The plan is also
-where the principal sees the questions before they cost anything. The
-design chose the plan as the unit of consent, against the finished
-note. The reason it records is the wish of the forge's own principal.
+**Why research at all.** The principal does not want to reinvent what
+the world has already solved. Why a finding is stored in a file
+instead of left in the conversation is not recorded beyond the rule
+itself.
 
-**What is left out is written down.** The plan names the fields and
-questions it does not pursue. "Did not look" is then a statement, not
-a silence.
+**Why the plan first.** The quality of a research is made by breaking
+the topic into cards, not by the searching. The plan is where the
+principal sees the questions before they cost anything. The plan was
+chosen as the thing the principal consents to, instead of the
+finished note as before. The reason is the principal's wish.
 
-**A small budget of opened pages.** The agent's brief gives the
-reason: more calls have been measured to lower the accuracy of
-citations, not to raise it.
+**Why one question and one kind of evidence per card.** The reason is
+not recorded.
 
-**Every citation opened by a script.** Nobody checks citations by
-hand across cards and engines. Resolving the URL is the one
-mitigation of fabricated citations with a measured effect. A dead
-page or an identifier that names another paper is the mark of a
-fabricated citation. A page that refused or did not answer is not a
-failure. The reason is that a site that blocks bots is the normal
-case. The check writes nothing into the note. The reason is that the
-note is the agent's record.
+**Why the same brief in every packet.** The brief is kept in one
+place, and every packet carries it word for word. Why the agent sees
+nothing of the conversation is not recorded among the reasons of
+the research.
 
-**Claude's view last and apart.** Whatever Claude brings as knowledge
-says in plain words whether it is verified and on what, unverified,
-or a hypothesis. A claim never gains certainty by being written into
-an artefact. In a synthesis the gathered notes therefore come first,
-and Claude's own view stands after them, marked as its own.
+**Why every citation is opened by a script.** Nobody checks citations
+by hand across many cards. A dead page or an identifier that names
+another paper is the mark of a fabricated citation. Resolving the URL
+is the one known safeguard against fabricated citations whose effect
+has been measured. A page that refuses or does not answer is never a
+failure. The reason is that a site blocking automated readers is the
+normal case. The check writes nothing into the note. The reason is
+that the note is the agent's own record.
 
-Three things a research does not do, each with its reason:
+**Why a limited budget of opened pages.** The brief gives the reason:
+more searching has been measured to lower the accuracy of citations,
+not raise it.
 
-- **No recursive deep-dive to a fixed depth.** Depth comes from the
-  decomposition into cards and from the one second round for gaps the
-  notes name.
-- **No fact verified by a count of agreeing sources.** Agreement of
-  copies is not agreement. A source is opened, dated and placed by
-  kind, conflicts are named, and a citation is verified by resolving
-  it.
-- **No saturation as a percentage.** The stop rule is a rule of kind:
-  a differently-worded query brings nothing new and every perspective
-  has a primary source, or the openings are spent. Which of the two
-  ended the run is written into the search record.
+**Why Claude's view stands last and apart.** How sure a claim is, is
+said in words. A claim never gains certainty by being written down.
+Claude's own constructions must not pass for facts.
 
-For three rules the reason is not recorded:
+**Why no recursive deep-dive to a fixed depth.** Depth comes from the
+breaking of the topic into cards, and from a second round only for
+gaps the notes name. Searching deeper by a fixed number of levels was
+rejected for that reason.
 
-- why an agent sees nothing of the conversation;
-- why a note with a failed citation goes back to its agent once and
-  no more;
-- why a second round is never followed by a third.
+**Why no fact is verified by counting agreeing sources.** Agreement of
+copies is not agreement. Instead, a source is opened, dated and
+placed by kind, conflicts are named, and a citation is verified by
+resolving it.
+
+**Why no saturation as a percentage.** The stop rule is a rule of
+kind. Either a differently worded query brings nothing new and every
+perspective has a primary source, or the budget of opened pages is
+spent. Which of these ended the search is written into the note's
+search record.
+
+**Why the unexpected finds are gathered before any judgement.** The
+reason is not recorded.
 
 ## A worked example
 
-A generic card, in the shape the template of a plan
-(`templates/research-plan.md`) gives:
+A generic card, as it would stand in a plan on a topic such as how
+teams keep a record of their decisions:
 
 ```
-#### Card 2: does a handover checklist reduce omissions
-- **Question:** Does a written checklist at a shift handover reduce the items left out, in teams that hand over every day, against a handover told from memory?
-- **Why it matters:** The decision whether handovers get a prescribed checklist rests on this answer.
-- **What would answer it:** Measured comparisons of omissions with and without a checklist, in peer-reviewed studies.
-- **Where to look:** Journals of the fields that hand over every day, reached by a database search and by the references of a review; the review the project already holds must turn up.
-- **Disconfirming query:** "handover checklist no effect"; what is expected is that a checklist reduces omissions.
-- **Stop rule:** A differently-worded query brings nothing new and every perspective of the card has a primary source, or twelve pages are opened.
+#### Card 2: lightweight decision records in practice
+- **Question:** How do small teams keep a record of their decisions
+  and reasons, compared with leaving them in meeting notes?
+- **Why it matters:** The project's intent is to say where decisions
+  are kept.
+- **What would answer it:** Practitioners' accounts of a format in
+  use, found in write-ups that teams publish about their own practice.
+- **Where to look:** Engineering handbooks published by teams; talks
+  and articles by practitioners; the format's original description,
+  which must turn up.
+- **Disconfirming query:** "decision records abandoned why"; expected:
+  little, perhaps reports of records no one reads.
+- **Stop rule:** a differently worded query brings nothing new, and
+  every perspective of the card has a primary source; about ten to
+  fifteen pages opened.
 ```
 
-This is one card: one question, one kind of evidence (measured
-comparisons) and one kind of source (peer-reviewed studies). Had it
-also asked how the people who hand over judge the checklist, that
-would be a second kind of evidence from a second kind of source, and
-a second card. Had nothing stood under "Why it matters", the card
-would have been cut. The disconfirming query looks for the opposite
-of what is expected, and the agent reports what it found, including
-nothing. The stop rule tells the agent when to end, and the note's
-search record says which part of the rule ended the run.
+The agent that takes this card answers the question as put. If it
+finds that teams keep their reasons somewhere the card did not
+foresee, that goes under Unexpected. Before the note is filed, the
+script opens every page it cites. A dead link sends the note back
+once.
+
+The full shape of a note, a bundle and its plan is on
+[Research note and bundle](../reference/research-bundle.md). Every
+term of the forge in one line is in the
+[Glossary](../reference/glossary.md).
 
 ## See also
 
-- [Research a topic](../use/research-a-topic.md): running
-  `/research`.
+- [Research a topic](../use/research-a-topic.md): running `/research`.
 - [Another model family](another-model-family.md): the second engine,
   how it is reached and how its independence is measured.
 - [Sources and research](sources-and-research.md): research as a
   resource of the project.
 - [Research note and bundle](../reference/research-bundle.md): the
   shape of a note, a bundle and its plan.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

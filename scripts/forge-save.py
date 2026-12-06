@@ -45,9 +45,9 @@ WHAT IT DOES
 
     A rebase that conflicts is left standing, the commit made and
     nothing lost: the script prints the files in conflict and the step
-    that follows, the step of a conflict, as CLAUDE.md, Persistence,
-    has it, then this script again, which pushes the clean repository
-    that is ahead. A repository with a rebase or a merge already in
+    that follows, the step of a conflict, as the save skill has it
+    (.claude/skills/save/SKILL.md), then this script again, which
+    pushes the clean repository that is ahead. A repository with a rebase or a merge already in
     progress is refused before anything is staged, so that conflict
     markers are never committed.
 
@@ -96,7 +96,8 @@ def save_repo(name, path, message, tag):
         files = fr.conflicted(path)
         shown = "\n".join(f"  {f}" for f in files) or "  (none left in conflict)"
         fr.fail(f"A {standing} is in progress in {name} - nothing was staged or committed. "
-                f"Finish the step of a conflict first, then save again:\n{shown}\n"
+                "Finish the step of a conflict first (.claude/skills/save/SKILL.md), "
+                f"then save again:\n{shown}\n"
                 f"  settle each file, then: git -C '{path}' add <file>\n"
                 f"  git -C '{path}' {standing} --continue   (or --abort to give it up)")
 
@@ -164,7 +165,8 @@ def save_repo(name, path, message, tag):
             files = fr.conflicted(path)
             shown = "\n".join(f"  {f}" for f in files) or "  (none left in conflict)"
             fr.fail(f"Remote changes in {name} conflict with yours. The rebase stands where it stopped, "
-                    "the commit is made and nothing was lost. The step of a conflict follows, one file at a time:\n"
+                    "the commit is made and nothing was lost. The step of a conflict follows "
+                    "(.claude/skills/save/SKILL.md), one file at a time:\n"
                     f"{shown}\n"
                     f"  settle each file (both sides laid out, the principal deciding), then: git -C '{path}' add <file>\n"
                     f"  git -C '{path}' rebase --continue   (again after each conflict, until it ends; --abort gives it up)\n"

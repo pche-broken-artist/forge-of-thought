@@ -17,7 +17,7 @@ WHAT IT DOES
     decision at the end of decisions.md. Nothing with --dry-run.
 
     No model, no git. The histories and the decisions are append-only
-    (CLAUDE.md, Document kinds; templates/history.md,
+    (.claude/reference/document-kinds.md; templates/history.md,
     templates/decisions.md): a record is one line, or a decision one
     block, added after the last line of the file and nothing else
     changed. This script is the way such a write is made (THR.0880),

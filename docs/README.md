@@ -1,6 +1,6 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
 inputs:
   - projects/forge/docs-map.md
@@ -12,7 +12,7 @@ This is the documentation of Forge of Thought: pages of one topic
 each, generated from the engine as it stands, for three readers.
 Every page stands on its own; start where your question is.
 
-Generated on 2026-12-04 for Forge of Thought at version 7.30
+Generated on 2026-12-06 for Forge of Thought at version 7.33
 (the version of the engine's intent; a release carries the same
 number).
 
@@ -108,6 +108,7 @@ number).
 - [What the forge reads on GitHub, and what it posts](about/what-the-forge-reads-on-github.md): What waits on GitHub outside git, how did what GitHub ran end, and why does the forge read it and post nothing but a reply?
 - [Upgrades and migration](about/upgrades-and-migration.md): How does a project follow a new release of the engine, and why does a change of the shape of files come with a migration?
 - [How the rules are held](about/how-the-rules-are-held.md): How does the forge keep its rules in force across a long conversation and inside a subagent?
+- [The core and what is read on demand](about/the-core-and-what-is-read-on-demand.md): What does the always-loaded core hold, what is read only when its moment comes, and why is the core sorted into parts?
 - [Languages](about/languages.md): Which language does each kind of document carry, and why only one output language per project?
 - [Where the forge is going](about/where-it-is-going.md): In which direction is the forge developed, and what is deliberately not promised?
 - [The tests](about/the-tests.md): What do the engine's tests cover, what is the fixture they run on, and why are they in proportion rather than complete?

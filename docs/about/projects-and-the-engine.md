@@ -1,13 +1,13 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 92d9a9b1894d89e2
+inputs-hash: af8536260f599683
 inputs:
   - CLAUDE.md#Repository layout
   - .claude/reference/repository-layout.md
   - .claude/reference/project-layout.md
-  - CLAUDE.md#The system's own project
+  - .claude/reference/development.md#The system's own project
   - projects/README.md
   - templates/project.md
   - projects/forge/10-intent.md#POS.0550
@@ -30,318 +30,292 @@ inputs:
 
 # Projects and the engine
 
-The engine is the one public git repository that holds Forge of
-Thought itself, and every project is a git repository of its own
-that the engine does not know. This page explains how the two are
-kept apart, how the forge tells a project under git from one outside
-it, where the forge's own project stands among the others, and why
-the relation has this shape. It is written for anyone who uses the
-forge, extends it or weighs it up.
+The engine is the one public git repository of Forge of Thought.
+It holds the core and nothing else, and every project is a git
+repository of its own that the engine does not know. This page
+explains how the engine and the projects stand to each other: what a
+project is under git and outside it, what the project file declares,
+what a library is, and why the forge's own project is one repository
+among the others. It is written for anyone who uses the forge,
+extends it or weighs whether to adopt it.
 
 ## What it is
 
-The engine is the core and nothing else.
-Its root holds:
+The engine is what you clone. It holds the universal core in its
+root:
 
-- `CLAUDE.md`: the universal core, read by Claude.
-- `.claude/`: the skills, the agents, the reference files and the
-  settings.
-- `scripts/`: the scripts of the forge and the modules they share.
-- `templates/`: the canonical skeletons.
-- `docs/`: the documentation.
-- `tests/`: the engine's tests.
-- `tmp/`: the engine's working folder, whose contents never enter
-  git.
-- The root files: the README, the release notes, CONTRIBUTING, the
-  security policy, the code of conduct, the licence and the git
-  settings among them.
+- `CLAUDE.md`: what Claude, the assistant the forge runs on, is told.
+- `README.md` and the other root files: for humans.
+- `templates/`: the skeletons every new file is made from.
+- `scripts/`: the scripts of the forge.
+- `.claude/`: the commands, the agents and what they read on demand.
+- `docs/`: this documentation.
+- `tests/` and `tmp/`: the engine's tests and its working folder.
 
-The engine holds no project.
+It holds no project. The root, file by file, is listed on
+[Repository layout](../reference/repository-layout.md).
+
 Every project lives in a directory of its own, `projects/<slug>/`,
-under a `projects/` directory that the engine's git ignores.
-One file of that directory enters the engine: its own `README.md`.
-It is kept so that a clone of the engine has the directory and a
-line on what belongs in it.
-A project's repository may have any remote and any visibility, or
-none.
+and is a git repository of its own. It may have any remote and any
+visibility, or none. The engine's `.gitignore` ignores everything
+under `projects/` but one file: the directory's own `README.md`.
+That file stays in the engine so that a clone of the engine has the
+directory and a line on what belongs in it.
 
-A project is one of two kinds, declared in its project file:
+The forge's own project, `projects/forge`, holds the thinking behind
+the engine. It is one project among the others: a repository of its
+own beside the engine, public under the same account.
 
-- **thought**: a project with a chain of documents, from a brief and
-  an intent downwards.
-- **library**: material shared across projects, with no chain; its
-  directory name starts with `lib-`.
+The diagram shows the three parts as they lie on the disk of
+someone who develops the engine. A user who only works with the
+forge has the engine and his own projects, and no `projects/forge`.
 
-The forge's own project, `projects/forge`, is the thinking behind
-the engine: its brief, its intent and its records.
-It is one project among the others.
-The file-by-file layout of the engine's root and of a project is on
-[Repository layout](../reference/repository-layout.md); every term
-of the forge has its line in the [Glossary](../reference/glossary.md).
+```
+forge-of-thought/                  the engine: one public repository
+├── CLAUDE.md, README.md, ...      the root files
+├── templates/  scripts/  .claude/  docs/  tests/  tmp/
+└── projects/                      ignored by the engine's git
+    ├── README.md                  the one file the engine keeps here
+    ├── forge/                     the forge's own project:
+    │                              a public repository of its own
+    ├── <slug>/                    a thought project:
+    │                              a repository of its own, any remote
+    └── lib-<name>/                a library: a repository of its own
+```
 
 ## How it works
 
-### The engine ignores the projects
+### A project under git and a project outside git
 
-The engine's ignore file carries the pattern `projects/*`, with the
-directory's `README.md` named as the one file taken back in.
-The pattern is `projects/*` and not `projects/`, because with
-`projects/` the taking back fails without a word.
-The engine's ignore file carries no line of any single project.
-Each project's own ignore file keeps its own derived files, such as
-its ledger (the state file the forge makes from the documents at
-read time), out of its own git.
+A project is under git when git names its directory as the top of a
+repository. That is the one question the scripts ask. They ask git
+for the top of the repository and compare the resolved paths, so a
+linked directory is judged the same way as a plain one. They never
+look for a `.git` directory themselves. The reason git is asked
+instead is not recorded.
 
-### Under git or outside git
+A project whose top lies elsewhere is a project outside git. So is a
+project with no repository at all. An example of the first is a
+project that is a directory inside someone else's larger repository.
+For a project outside git, the forge writes its files to disk and
+runs no git on it. The repository above it belongs to its owner and
+is asked nothing, not even what it tracks.
 
-A project is under git when git names its directory as the top of
-a repository.
-That is the one question the scripts ask: git itself is asked where
-the top of the repository lies, and no `.git` directory is looked
-for.
-The reason for asking git rather than looking for a `.git`
-directory is not recorded.
+The engine creates files only. `git init` and the remote are your
+own one-off act: `/new-project` never touches git. A project that
+starts outside git is a property of that project, not a defect. A
+project kept local, with no repository or with a repository and no
+origin, is a legitimate shape for a sensitive project. The second
+keeps the history that the renders and the recipes rely on. The
+first does not.
 
-A project whose top lies elsewhere is a project outside git.
-So is a project with no repository at all.
-A directory inside another person's repository is the common case
-of a top that lies elsewhere.
-For a project outside git:
-
-- the forge writes its files to disk;
-- the forge runs no git on it;
-- the repository above it, if there is one, is asked nothing, not
-  even what it tracks.
-
-A project outside git comes in by hand, as a copy or a link into
-`projects/`, and the forge knows it from then on.
-Being outside git is a property of a project, not a defect.
-`/new-project` and the other commands that create a project write
-files only and never touch git.
-Running `git init` and adding a remote is the owner's own one-off
-act.
+A project that lives elsewhere comes in by hand, as a copy or a link
+into `projects/`. The forge knows it from then on. A project in a
+repository of its own is brought in with `/import-project`, as
+[Bring in an existing project](../use/bring-in-an-existing-project.md)
+shows.
 
 ### The project file
 
-Every project has a project file, `project.md`, written once when
-the project is created.
-It declares three things:
+Every project has a project file, `project.md`, written once when the
+project is created. It declares three things:
 
-- `project`: the project's slug.
-- `kind`: `thought` or `library`.
-- `language`: the language of the project's artefacts, as an
-  ISO 639-1 code.
+- `project`: the slug of the project.
+- `kind`: `thought` (a project with the chain of documents) or
+  `library` (shared material, no chain). The default is `thought`.
+- `language`: the language of the project's artefacts, as an ISO 639-1
+  code.
 
-A round of work never rewrites it.
-The rules of each kind live in the engine.
-The project carries only the marker of its kind.
+The rules of each kind live in the engine. The project carries only
+the marker of its kind. What else a new project is made of is
+described on [Start a project](../use/start-a-project.md).
 
 ### A library
 
-A library is a project of kind `library`.
-It holds a ledger, `sources/` and `research/` with their indexes,
-and a README rendered from its recipe.
-Its documents are kept by their owner, who may overwrite them or
-put a new version beside an old one.
-Another project cites a library document by its path.
-Such a citation is a dependency taken knowingly.
-Only someone who has both repositories can read the cited document.
-The citation carries no version, because the document is meant to
-move.
-The citing project registers each such document in its ledger, so
-that the dependency is written down where state lives.
-How a library is used is on
+A library is a project of kind `library`, its slug prefixed `lib-`.
+It is a collection of documents used across projects, kept in a
+repository of its own and so with a visibility of its own. Its
+documents are maintained by an owner who is also their author.
+
+Another project cites a library document by its path. That citation
+is a dependency between two repositories, taken knowingly:
+
+- Only someone who has both repositories can read the cited document.
+- The citation carries no version, because the library document is a
+  moving target by design.
+- The citing project registers it in the Dependencies table of its
+  ledger (the file of state the forge builds from the documents).
+
+How a library is used is shown on
 [Share material through a library](../use/share-material-through-a-library.md).
 
-### What the engine does not carry
+### The forge's own project beside the engine
 
-The engine carries no instance facts.
-An instance is one installation of the forge.
-Who the principal is (the person whose thinking is forged), the
-language the conversation runs in and the principal's handle live
-in `CLAUDE.local.md` at the engine root.
-That file is kept out of the engine's repository.
-How the forge behaves lives in the engine: in `CLAUDE.md`, the
-commands and the templates.
-It never lives in the private memory of the assistant.
-What the assistant learns there about how the forge should work is
-written into the engine and removed from its memory.
+The forge's own project is a repository named `forge`. The name
+lets `/import-project` bring it into `projects/forge` without a
+rename.
 
-A project records no engine version; how a project follows the
-engine is on [Upgrades and migration](upgrades-and-migration.md).
-The engine is the one public place of an instance: what a project
-shows in public goes out as a file into the engine, as
-[The public folders of the engine](the-public-folders.md) explains.
+A user clones the engine alone, and nothing he runs reads the forge's
+own project. Whoever develops the engine clones the project beside
+it, because the commands of the engine's author read it:
 
-### The forge's own project
-
-The forge's own project is a repository of its own beside the
-engine.
-It is public under the same account as the engine.
-Its repository is named `forge`, so that `/import-project` brings it
-into `projects/forge` without a rename.
-
-Who clones it depends on the work:
-
-- **Someone who only uses the forge** clones the engine alone.
-  Nothing that person runs reads the forge's own project.
-- **Whoever develops the engine** (the author on any machine, and a
-  contributor) clones the project beside the engine.
-  The author's commands read it: `/check engine`, `/document`,
-  `/release forge`, `/new-artefact` and the renders of the README,
-  the release notes and CONTRIBUTING.
+- `/check engine`
+- `/document`
+- `/release forge`
+- `/new-artefact`
+- the renders of the README, the release notes and CONTRIBUTING.
 
 The paths `projects/forge/...` that the documentation cites are the
-paths of that clone.
-How a contributor works with the two repositories side by side is on
-[Make a change to the forge](../extend/how-a-change-is-made.md);
-bringing the project into `projects/` is on
-[Bring in an existing project](../use/bring-in-an-existing-project.md).
+paths of that clone. How a contributor works with the two
+repositories side by side is on
+[Make a change to the forge](../extend/how-a-change-is-made.md).
 
-What stays special about the forge's own project lies in its
-recipes, not in the scripts.
-Its root renders (the engine's README, release notes and
-CONTRIBUTING) are made from recipes of the project.
-Each such recipe sends its output into the engine root by its
-`output:` path.
-So a release of the engine lands in two commits: the project's
-documents in the project's repository, the engine's derived files in
-the engine's.
-The renders are explained on [Renders and recipes](renders-and-recipes.md).
-The project's own README on GitHub is a render as well, made from a
-recipe of its own.
+What stays special about the forge's own project lies in its recipes
+(the versioned files that say how a render is made), not in the
+scripts. The project's root renders, such as the engine's README and
+release notes, land in the engine's root by the `output:` path of
+their recipe. A release of the engine therefore lands in two commits:
 
-The word `forge` means two things, depending on the command:
+- one in the forge's own project, with its documents;
+- one in the engine, with its derived files.
 
-- **In the commands of git** (`/save`, `/pull`, the branch script
-  and `/release`), `forge` names the whole: the engine's repository
-  and the project beside it, where it is cloned.
-  Each gets its own commit.
-  A release puts a tag on both under one name, so that one release
-  is one tag in both repositories.
-  The scripts label the two as `forge (engine)` and
+Renders and their recipes are explained on
+[Renders and recipes](renders-and-recipes.md).
+
+### What the word `forge` names
+
+The word `forge` names different things in two groups of commands:
+
+- In the commands of git (`/save`, `/pull`, the branch script
+  `forge-branch` and `/release`), `forge` names the whole: the
+  engine's repository and the forge's own project beside it, where it
+  is cloned. Each gets its own commit. A release puts one tag on both
+  under one name, so that one release is one tag in both
+  repositories. The two are labelled `forge (engine)` and
   `forge (project)`.
-- **In the commands over documents**, `forge` is the project.
+- In the commands over documents, `forge` is the project.
 
-### The layout in a picture
+### Instance facts and the forge's behaviour
 
-```
-<engine root>/                  one public repository: the engine
-├── CLAUDE.md                   the universal core
-├── CLAUDE.local.md             instance facts, never in git
-├── .claude/  scripts/  templates/  docs/  tests/  tmp/
-├── README.md  RELEASE-NOTES.md  CONTRIBUTING.md   root renders,
-│                               made from recipes of projects/forge
-└── projects/                   ignored by the engine's git
-    ├── README.md               the one file the engine keeps
-    ├── forge/                  repository of its own: the forge's
-    │                           own project, public, cloned by
-    │                           whoever develops the engine
-    ├── <slug>/                 repository of its own: a thought
-    │                           project, any remote, any visibility
-    ├── lib-<name>/             repository of its own: a library
-    └── <other-slug>/           no repository: a project outside git
-```
+An instance is one installation of the forge. The facts of an
+instance (who the principal is, the person whose thinking is forged,
+named by role; the language of the conversation; the handle the
+principal signs records with) live in `CLAUDE.local.md`. That file
+is kept out of the engine's repository. Git identities such as names
+and e-mail addresses live in the user's own git configuration,
+outside the engine.
+
+The forge's behaviour lives in the engine, never in the assistant's
+private memory. Claude Code keeps a memory per directory outside the
+repository. Whatever Claude learns there about how the forge should
+work is written into `CLAUDE.md`, the commands or the templates and
+removed from that memory. The memory keeps only what is personal to
+one principal.
+
+### Versions and public files
+
+A project records no engine version: it is measured against the
+conventions of the engine as it stands, as
+[Upgrades and migration](upgrades-and-migration.md) explains.
+
+The engine is the one public place of an instance, so what a project
+shows in public goes out as a file into the engine, as
+[The public folders of the engine](the-public-folders.md) describes.
 
 ## Why
 
 The engine and the forge's own project hold nothing sensitive and no
-instance facts, so both are public.
-Users keep their projects wherever they choose.
-They answer themselves for what those projects contain and where
-they live, generated decks with an employer's branding included.
+instance facts, so both are public. Users keep their projects
+wherever they choose. They answer themselves for what those projects
+contain and where they live, decks with a company's branding
+included. Keeping every project in a repository of its own under an
+ignored `projects/` holds both sides apart.
 
-A project without a repository, or with a repository and no remote,
-is a legitimate shape: a sensitive project kept local is one.
-The difference between the two is the history.
-A project with a repository keeps the history that its renders and
-recipes rely on; a project without one does not.
-
-A project outside git is asked nothing and has no git run on it.
-The repository above it belongs to its owner.
+The engine does not know the projects. Upgrading the engine is
+therefore a pull of the engine alone, and a project carries no record
+of which engine made it.
 
 The project file exists because the slug, the kind and the language
-need a home in git.
-The ledger is made at read time and kept out of git, so it cannot
-be that home.
-A library's repository is, at its creation, the project file alone.
+need a home that git keeps. The ledger, where they stood before, is
+made at read time and never enters git.
 
-The rules of a kind live in the engine and not in the project,
-because carrying them in the project would copy the engine into it.
+The kind lives in the project file as a marker only. A project's
+optional `CLAUDE.md` stays polish and never carries the rules of a
+kind, because that would copy the engine into the project.
 
-The forge's behaviour lives in the engine and not in the
-assistant's memory, so that every instance of the forge behaves the
-same.
-A new user then meets the same forge as the principal.
+A library citation is registered in the ledger, because a dependency
+taken knowingly means written down where state lives. Otherwise it
+is discovered only when a render loses its template.
 
-The forge's own project was made a repository of its own rather than
-a filtered branch of the engine offered to users.
-That choice became possible once the ledger was made at read time and
-nothing a user runs read the project.
-No further reason for the choice is recorded.
+The forge's behaviour is kept out of the assistant's memory so that
+every instance of the forge behaves the same. A new user meets the
+same forge as the principal does.
 
-A change of how the forge behaves that touches both the engine and
-the forge's own project is merged in both or in neither, in one
-sitting, never with a release between the two.
-Git merges no two repositories as one.
-The release is where the engine and the intent are read together.
+The forge's own project is a repository of its own, chosen against a
+filtered branch of the engine for users. The choice became possible
+once the ledger was made at read time and nothing on a user's path
+read the project. Any further reason for preferring it is not
+recorded.
 
 ### The shapes rejected
 
-These shapes of the relation between the engine and the projects
-were weighed and rejected:
-
-- **Git submodules, subtree and worktrees**: they model a
-  dependency, and the relation between the engine and a project is
-  not one.
-- **The engine as a template repository, or copied into each
-  project**: every comparable project that does so ends in
-  manifests, override layers and migrations.
-- **A plugin as the only shape**: rejected for now; the reason is
-  not recorded.
-- **A `local/` directory for files of one user**: it existed only
-  to keep company material out of the repository, and the ignored
-  `projects/*` now does that.
-  Shared material such as deck templates lives in a library and is
-  named by its path.
+- Git submodules, subtree and worktrees: they model a dependency, and
+  the relation between the engine and a project is not one.
+- The engine as a template repository, or the engine copied into each
+  project: every comparable project that does so ends in manifests,
+  override layers and migrations.
+- A plugin as the only shape, for now: the reason is not recorded.
+- A `local/` folder as the home of files kept off the public
+  repository: it existed only to keep such material out of the
+  repository, and the ignored `projects/` now does that. Shared files
+  such as deck templates live in a library and are named by path.
+- A filtered branch of the engine for users, in place of a repository
+  of its own for the forge's own project.
 
 ## A worked example
 
-Someone clones the engine and finds `projects/` holding only its
-README.
+You clone the engine. Under `projects/` you find only its
+`README.md`.
 
-They create a project with `/new-project my-project`.
-The forge writes `projects/my-project/` with its project file
-(`kind: thought`, the language of its artefacts) and the files of a
-new chain.
-It runs no git: the directory is not the top of a repository, so
-`my-project` is a project outside git, and the forge writes its
-files and leaves git alone.
+You run `/new-project my-project`. The forge creates the files of
+`projects/my-project/`, its project file among them, and touches no
+git. Git names no repository whose top is `projects/my-project/`,
+so for the forge this is a project outside git. Its files are
+written to disk, and no git runs on it.
 
-Later they run `git init` in `projects/my-project/` and give it a
-private remote.
-Git now names that directory as the top of a repository, and the
-scripts treat `my-project` as a repository of its own.
-The engine's git still sees nothing of it, because `projects/*` is
-ignored.
+You run `git init` inside `projects/my-project/` and give it a
+remote of your choice, or none. Git now names that directory as the
+top of a repository. The project is under git, and the git scripts
+serve it from then on. The engine's own repository still records
+nothing of it.
 
-They also keep deck templates in a second repository, brought into
-`projects/lib-decks/` with `/import-project <git-url>`, its project
-file saying `kind: library`.
-A recipe of `my-project` names a template there by its path, and the
-ledger of `my-project` registers that document as a dependency.
-
-They never clone `projects/forge`: nothing they run reads it.
+Later you want a project that lives as a directory inside a larger
+repository of yours. You link it into `projects/`. Git names the
+larger repository's directory as the top, not the project's, so
+the forge treats it as a project outside git: it writes the
+project's files and asks the larger repository nothing.
 
 ## See also
 
-- [Share material through a library](../use/share-material-through-a-library.md): using a library.
-- [Bring in an existing project](../use/bring-in-an-existing-project.md): cloning a project, the forge's own among them, into `projects/`.
-- [Upgrades and migration](upgrades-and-migration.md): why a project records no engine version and how it follows the engine.
-- [The public folders of the engine](the-public-folders.md): the public files a project sends into the engine.
-- [Renders and recipes](renders-and-recipes.md): the renders, the root renders of the forge's own project among them.
-- [Make a change to the forge](../extend/how-a-change-is-made.md): how a contributor works with the engine and the forge's own project side by side.
-- [Repository layout](../reference/repository-layout.md): the layout, file by file.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Start a project](../use/start-a-project.md): what `/new-project`
+  creates for a thought project and for a library.
+- [Share material through a library](../use/share-material-through-a-library.md):
+  using a library.
+- [Bring in an existing project](../use/bring-in-an-existing-project.md):
+  cloning a project, the forge's own among them, into `projects/`.
+- [Upgrades and migration](upgrades-and-migration.md): why a project
+  records no engine version and how it follows the engine.
+- [The public folders of the engine](the-public-folders.md): the
+  public files a project sends into the engine.
+- [Renders and recipes](renders-and-recipes.md): the renders, the
+  root renders of the forge's own project among them.
+- [Make a change to the forge](../extend/how-a-change-is-made.md): how
+  a contributor works with the engine and the forge's own project
+  side by side.
+- [Repository layout](../reference/repository-layout.md): the layout,
+  file by file.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

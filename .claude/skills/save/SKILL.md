@@ -66,7 +66,7 @@ the script's note in the report. Saves made directly from the shell,
    outcome — the script itself prints the commit's file summary and
    the tag; no direct git verification afterwards. Where the script
    leaves a conflicting rebase standing, the session goes on with the
-   step of a conflict as CLAUDE.md, Persistence, has it (POS.1710) and
+   step of a conflict below (POS.1710) and
    saves again; where it refuses because a rebase or merge is already
    standing, report that refusal and the step it names.
 5. After a push, say how what GitHub ran on the pushed commit ended
@@ -80,3 +80,14 @@ the script's note in the report. Saves made directly from the shell,
    as the script says them. Where the session ends before the script,
    the map says the result (`/forge`, `/pull`). `--quick` leaves this
    step in.
+
+**The step of a conflict.** What holds whenever a rebase or a merge
+stands in conflict, whoever started it: this command, a merge made by
+hand, or a session that found it standing. The conflict is left
+standing, not aborted, and settled here: Claude lays both sides out
+as a walkthrough, the principal decides, Claude writes the wording,
+and the finishing commands of git run on the ask of the hook
+(`scripts/hook-git.py`); then `forge-save` again. What the forge
+promises two people on one project is POS.1750's, and the record
+files merge as text, two tails kept both. Immutability of documents
+is a process rule, not a git mechanism.

@@ -184,6 +184,31 @@ def remote_state(path):
     return "up to date"
 
 
+def main_state(path):
+    """The branch of `path` against the origin's main after a fetch of
+    it, for a repository that is on another branch: 'ahead N, behind M',
+    the commits the branch has that main lacks and those main has that
+    the branch lacks, which is what a merge into main will meet. None
+    on main itself, on no branch and without an origin, where there is
+    nothing to say; 'could not be read - <git's reason>' where the
+    origin's main was not reached, a state being said only of an origin
+    just seen, as in remote_state. The fetch changes nothing in the
+    working tree. Used by forge-status (--remote)."""
+    if not git_out(["remote", "get-url", "origin"], path):
+        return None
+    branch = git_out(["rev-parse", "--abbrev-ref", "HEAD"], path)
+    if not branch or branch in ("HEAD", "main"):
+        return None
+    fetched = git(["fetch", "origin", "main"], path)
+    if fetched.returncode != 0:
+        return "could not be read - " + _first_line(fetched.stdout)
+    counts = git_out(["rev-list", "--left-right", "--count", "HEAD...origin/main"], path)
+    if not counts:
+        return None
+    ahead, behind = (int(x) for x in counts.split())
+    return f"ahead {ahead}, behind {behind}"
+
+
 _GITHUB_QUERY = """
 query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {

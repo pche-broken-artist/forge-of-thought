@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 6a6d85024053a438
+inputs-hash: 453be64728a67706
 inputs:
   - projects/forge/10-intent.md#POS.2050
   - projects/forge/10-intent.md#REJ.0570
@@ -13,156 +13,136 @@ inputs:
 
 # The commit message
 
-A commit message is the text git keeps with a saved change: a subject
-and, where the subject does not say all, a body. This page is for
-anyone who confirms such a message, reads a list of commits or wants
-to know why the first line holds so little. Terms of the forge are in
-the [Glossary](../reference/glossary.md).
+A commit message in the forge is a subject and, where the subject
+does not say all, a body below it. This page explains what each part
+holds, how the message comes to be written and why the first line
+holds nothing but the one thing the commit does. It is for anyone who
+saves or releases with the forge, extends it, or weighs how it keeps
+its git history.
 
 ## What it is
 
-The message has two parts, and each holds its own kind of content:
+A message has two parts:
 
-- the subject: the one thing the commit does;
-- the body: whatever else the round holds. A round is one working
-  conversation, written once at its end.
+- the subject: one line that says the one thing the commit does;
+- the body: what else the round holds, after a blank line.
 
-A commit whose subject says all has no body.
+A round is one working conversation, written once at its end (see the
+[Glossary](../reference/glossary.md)). A commit whose subject says
+all has no body.
 
 ## How it works
 
 ### The subject
 
 The subject is one clause in the imperative. It opens in lower case
-and has no full stop. It has at most about 72 characters, so that it
-stands whole wherever commits are listed.
+and has no full stop. It is at most about 72 characters long. That is
+the length at which the lists of commits cut a line, such as
+`git log --oneline` in a terminal or the lists on GitHub.
 
-The subject opens with what the commit does. Three things therefore
-do not stand at its head:
+The subject opens with what the commit does. No prefix names the
+repository. No type and no scope sort the commit.
 
-- the name of the repository;
-- a type, such as `feat`, `fix` or `docs`;
-- a scope (the part a change belongs to).
-
-### The one fixed opening
-
-The subject of a release opens with `release <intent version>:` and
-goes on with what the release brings. Its body holds the rounds since
-the last release. By this opening the releases crossed are read off a
-pull. The subject of a library's release carries no version. A
-library is a project of shared material.
+The one fixed opening is the release's. The subject of a release
+opens with `release <intent version>:` and goes on with what the
+release brings. Its body holds the rounds since the last release. By
+that opening, the releases a pull has crossed can be read off the
+list of commits it brought. The subject of a library's release carries
+no version.
 
 ### The body
 
-A blank line separates the body from the subject. The body is written
-in sentences, wrapped at about 72 columns. It has a paragraph for each
-thing it says:
+The body follows a blank line. It is written in sentences wrapped at
+about 72 columns, like the rest of the forge's prose. It has a
+paragraph for each thing it says:
 
 - what changed and why, with the items and their versions;
 - what was built and what the tests said;
-- where the matter came from, such as a source, a thread (a matter set
-  aside to be taken up later) or a check.
+- where the matter came from (a source, a thread or a check).
 
-### How the message comes to be
+### Who writes it
 
-`/save` and `/release` draft the message in English, unless one is
-given with the command. They draft it from the records the round
-appended to the histories of the documents it touched. What a record
-is, the page [Versioning and history](versioning-and-history.md) says.
+`/save` and `/release` draft the message for you. Claude drafts it in
+English from the records the round appended to the histories of the
+documents it touched (see [Versioning and
+history](versioning-and-history.md)). It proposes the draft to the
+principal (the person whose thinking is being forged, and the final
+authority on it). The principal confirms the message word for word or
+adjusts it, and the commit is made with that wording.
 
-The principal (the person whose thinking is being forged) confirms or
-adjusts the draft. The commit carries the wording confirmed, word for
-word. [Save your work](../use/save-your-work.md) shows this from the
-side of the person saving, and
-[Release a version](../use/release-a-version.md) does so for a
-release.
+A few further rules hold for the draft:
 
-Where several repositories have changes, each gets its own message,
-or the save is run for one project at a time. With `forge`, the
-engine and its own project, one message serves both commits.
+- A message given with `-m` is used as it stands, and no draft is
+  made.
+- When more than one repository has changes, one message is drafted
+  for each, or the save is run for one project at a time.
+- When the forge saves both the engine and its own project (`forge`),
+  one message serves both commits.
+- A message with a body is written to a file in the engine's `tmp/`
+  folder and handed to the save script with `-F <file>`. A subject
+  alone goes through `-m`.
+- When the script is given no message, it makes one from the files:
+  `save N file(s)` as the subject and the files in the body, one to a
+  line. That message is used only if the principal says so.
 
-A message with a body is written to a file in `tmp/` and reaches the
-script `scripts/forge-save.py` through `-F <file>`. A subject alone
-goes through `-m`. After the commit the script prints the subject
-alone.
-
-Given no message, the script makes one of the same shape from the
-files. Its subject is `save N file(s)`, and its body names the files,
-one to a line. A message drafted by `/save` gives way to this one only
-if the principal says so.
-
-### What nothing does
-
-Nothing checks the shape of a message. A commit made before the shape
-was set keeps its message.
-
-### A worked example
-
-A round in a thought project has changed two items and built nothing.
-The message names the items and the new version of the document. The
-items and names here are placeholders.
-
-```
-let a customer cancel an order until it is packed
-
-The requirement on cancelling (REQ.0040, assignment 0.6) now ends at
-packing instead of at payment, because a paid order can still be
-returned to stock at no cost. The success criterion on refunds
-(REQ.0110) follows it.
-
-The matter came from the registered transcript of the workshop with
-the warehouse.
-```
-
-The subject says the one thing the commit does and is complete without
-the body. The first paragraph says what changed and why, the second
-where the matter came from. Nothing was built or tested, so no
-paragraph says so.
+Nothing checks the shape of a message. A commit made before the rule
+keeps its message.
 
 ## Why
 
-**Why a short subject with a body.** The first line had come to hold
-the whole round. Every list of commits, in git, on GitHub and in the
-forge itself, then showed a cut sentence or a wall of text. The rule
-answers this by naming the kind of content each part holds, not by
-setting a length.
+The first line had come to hold the whole round. Every list of
+commits (git's, GitHub's and the forge's own) then showed either a cut
+sentence or a wall of text. The rule therefore names the kind of
+content each part holds, not a length.
 
-**Why about 72 characters.** The lists of commits cut a subject there:
-the length is the one the tools set. The common convention of 50
-characters was not taken. The names of the forge's own things outgrow
-it.
+The subject is limited to about 72 characters, not to the 50 of the
+common convention. That is the length the tools cut at. The forge's
+own names outgrow 50 characters.
 
-**Why no prefix for the repository.** Every list of commits names the
-repository beside the subject already.
+No prefix names the repository, because every list of commits already
+names the repository beside the commit.
 
-**Why no type and no scope.** The types of Conventional Commits were
-considered and rejected, a type of its own for a release among them.
-There are four reasons:
+No type sorts the commit (`feat`, `fix`, `docs` and the like, as in
+Conventional Commits). There are four reasons:
 
-- nothing would read the type: the release notes and the version come
-  from the records and the intent (the document that holds the
-  principal's positions);
-- a save is one round and holds changes of several kinds, which the
-  standard answers by splitting the commit;
-- the forge's rules are prose, so choosing between `docs`, `fix` and
-  `feat` would be a judgement at every save;
-- in a thought project nearly every commit would carry the same type.
+- Nothing would read it. The release notes and the version come from
+  the records and the intent.
+- A save is one round and holds changes of several kinds. The
+  standard answers that by splitting the commit.
+- The forge's rules are prose. Whether a change is `docs`, `fix` or
+  `feat` would be a judgement at every save.
+- In a project of thought nearly every commit would carry the same
+  type.
 
-**Why a release has a fixed opening.** The releases that a pull
-crosses are read off it.
+Nothing checks the shape, in `/save`, in the script or by a linter in
+CI. The forge is kept thin and bound to no further tool. A check would
+come after the commit or stop the save. It could read the length
+alone, never whether the subject says one thing.
 
-**Why no check.** The forge is kept thin and bound to no further tool.
-A check would come after the commit or stop the save. It could read
-the length alone, never whether the subject says one thing.
+A message with a body goes through a file, not through `-m` alone.
+Passing a body through `-m` needs a construction of the shell around
+it. Claude Code stops for consent at that construction at every save.
+A file takes one short command.
 
-**Why drafted from the records.** The records of the histories are the
-primary record of every round.
+## A worked example
 
-**Why a file for a message with a body.** A file lets the message
-reach the script in one short command. Through `-m` a body would need
-a construction of the shell around it. Claude Code (the program the
-forge runs in) would stop at that construction for consent at every
-save.
+A generic message for one round on a project, subject and body:
+
+```
+add the acceptance criteria to the open requirements
+
+The intent goes to 0.4: REQ.0120 and REQ.0130 gain acceptance
+criteria, and REQ.0140 is narrowed to the one case the recipients
+named. The assignment follows to 0.3 with the same wording.
+
+The tests passed and the light check found nothing.
+
+The matter came from the critique of the intent at 0.3.
+```
+
+The subject says the one thing the commit does. Each paragraph of the
+body says one thing: what changed with the items and their versions,
+what was built and tested, and where the matter came from.
 
 ## See also
 
@@ -175,5 +155,5 @@ save.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the
+Generated on 2026-12-06 for version 7.33 from the files the
 front-matter names; never edited by hand.

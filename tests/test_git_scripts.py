@@ -324,6 +324,18 @@ def test_status_says_no_upstream_of_a_branch_the_origin_does_not_have(repo, git_
     assert "no upstream" in line and "unreachable" not in line  # the origin was reached: the two are told apart
 
 
+def test_status_on_a_branch_says_how_it_stands_to_the_origins_main(repo, other_clone, git_env, run_script):
+    r = run_script("forge-status", repo, "--remote", env=git_env)
+    assert "to main:" not in r.stdout                  # on main there is nothing to say
+    assert run_script("forge-branch", repo, "trial", env=git_env).returncode == 0
+    change(repo)
+    git(["commit", "-q", "-am", "trial: a light"], repo, git_env)
+    other_pushes(other_clone, git_env)                 # main moves on at the origin meanwhile
+    r = run_script("forge-status", repo, "--remote", env=git_env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "to main:     ahead 1, behind 1" in r.stdout
+
+
 def test_pull_names_an_origin_it_cannot_reach_and_never_a_parted_history(repo, other_clone, git_env, run_script):
     other_pushes(other_clone, git_env)
     cut_off(repo, git_env)

@@ -26,7 +26,7 @@ WHAT IT DOES
     The shape of a project is a set of marks, one per step, never an
     engine version in the project: the project file exists (B0), no
     header of an artefact, a specification, a recipe, an index or the
-    map carries a field that changes with a round (A), `threads/`
+    map carries a field that changes with an operation (A), `threads/`
     exists or the project has no threads file (C1), `.gitattributes`
     exists (D), `ledger.md` is out of git's index (B). The dry run,
     the default, prints the marks and, for every step still missing,
