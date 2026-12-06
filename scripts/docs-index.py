@@ -161,7 +161,8 @@ def main(argv):
     map_rel = map_path.as_posix()
     out = render(front, entries, docs_map.reader_paths(text), map_rel, a.date,
                  docs_map.intent_version(map_path), docs_map.articles(docs))
-    (docs / "README.md").write_text(out, encoding="utf-8", newline="\n")
+    with open(docs / "README.md", "w", encoding="utf-8", newline="\n") as f:   # Path.write_text has no newline before 3.10
+        f.write(out)
     print(f"{len(entries)} entries, index written to {docs / 'README.md'}")
     return 0
 

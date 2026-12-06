@@ -209,10 +209,10 @@ def write_failures(failed, tasks_dir):
             said.append(f"failed twice, to be left out: {rel}")
             continue
         lines = "\n".join(f"- {m}" for m in failed[rel])
-        task.write_text(text.rstrip("\n") + "\n\n" + REGENERATION + " the page made before failed the"
-                        " check `docs-check.py` with what follows. Write it again so that none of"
-                        " it stands, the rules of a page unchanged.\n\n" + lines + "\n",
-                        encoding="utf-8", newline="\n")
+        with open(task, "w", encoding="utf-8", newline="\n") as f:   # Path.write_text has no newline before 3.10
+            f.write(text.rstrip("\n") + "\n\n" + REGENERATION + " the page made before failed the"
+                    " check `docs-check.py` with what follows. Write it again so that none of"
+                    " it stands, the rules of a page unchanged.\n\n" + lines + "\n")
         said.append(f"failure written into its task: {rel}")
     return said
 

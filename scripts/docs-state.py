@@ -188,6 +188,13 @@ def task_text(entry, root, docs_dir, date, version, digest, titles, report=None)
     )
 
 
+def write_lf(path, text):
+    """Write `text` in UTF-8 with LF line ends on every system; Path.write_text
+    takes no newline before Python 3.10."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 REPORTS = "reports"          # the agents' reports, beside the tasks
 PLANNER_REPORT = "planner.md"
 
@@ -232,7 +239,7 @@ def previous_map(map_path, out):
         print("none")
         return 0
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text + "\n", encoding="utf-8", newline="\n")
+    write_lf(out, text + "\n")
     print(out.as_posix())
     return 0
 
@@ -298,16 +305,14 @@ def main(argv):
         if state != "keep":
             name = rel.replace("/", "-").replace(".md", "") + ".md"
             report = (reports_dir / name).resolve()
-            (tasks_dir / name).write_text(task_text(e, root, docs_dir, a.date, version, digest, titles,
-                                                    report),
-                                          encoding="utf-8", newline="\n")
+            write_lf(tasks_dir / name, task_text(e, root, docs_dir, a.date, version, digest, titles, report))
             made = e["fields"].get("made", "").strip()
             writers[made if made in writers else "not said"] += 1
         # locate the entry's lines in the file and replace the state line
         start = new_lines.index(e["lines"][0])
         end = start + len(e["lines"])
         new_lines[start:end] = set_state(new_lines[start:end], state)
-    map_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8", newline="\n")
+    write_lf(map_path, "\n".join(new_lines) + "\n")
 
     mapped = {e["path"] for e in entries}
     remove = sorted(set(marked) | {
