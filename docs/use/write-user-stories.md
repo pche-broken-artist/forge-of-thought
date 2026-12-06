@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: 1412ee07d4e783f7
+inputs-hash: 570c9e4d53d5209a
 inputs:
   - .claude/skills/forge/states/user-stories.md
   - templates/user-stories.md
@@ -13,193 +13,187 @@ inputs:
 
 # Write user stories
 
-This page shows how you break a BRD (the business requirements
-document of a project), or a small change of the intent, into user
-stories with `/forge user-stories`, and how you hand the stakeholders
-their export. It is for the principal, the person whose thinking is
-being forged and who has the final word on every story. What a story
-is and what it holds is explained in [The user
-stories](../about/the-user-stories.md).
+This page shows how you break a BRD, or a small change of the intent,
+into user stories with `/forge user-stories`, and how you hand the
+stakeholders their export. It is for you as the principal, the person
+whose thinking is being forged. What a story is and why the export
+leaves the intent out is explained in
+[The user stories](../about/the-user-stories.md).
 
 ## When to use it
 
-Use it when the requirements are settled enough to be broken into
+Use it when the requirements are settled enough to be cut into
 behaviour that the stakeholders approve as a whole, the delivery
-builds from and the testers test from. The usual parent of the stories
-is the BRD ([Write a BRD](write-a-brd.md)).
+builds from and the testers test from. The usual parent of the
+stories is the BRD ([Write a BRD](write-a-brd.md)).
 
-Use the intent as the parent only where the change is small, the ask
-is precise and it has no further impact. In that case you say so when
-you ask. Whether the ask suffices is your word. Claude may say why it
-thinks the ask does not suffice, but it does not decide.
+You name the parent when you ask for the stories:
 
-If the requirements are a document of someone else, register it first
-with `/ingest`. The stories made from it are a work product in
-`work/`, never `35-user-stories.md` ([Work a work
-product](work-a-work-product.md)). Each such story cites its place in
-the source.
+- The BRD. Claude reads it with the layers above it, for the reasons
+  the BRD does not carry.
+- The intent. Choose it where the change is small, the ask is
+  precise and it has no further impact, and say so.
+
+Whether the ask suffices is your word. Claude may say why it thinks
+it does not.
+
+A requirements document of someone else is a different case. You
+register it first with `/ingest`. The stories made from it are a
+work product in `work/`, never `35-user-stories.md`
+([Work a work product](work-a-work-product.md)).
 
 ## The command
+
+```
+/forge user-stories [slug]
+```
+
+The command iterates `35-user-stories.md`. Without a slug it works
+on the project at hand.
+
+## What happens
+
+The default way is handing over: Claude works the artefact alone and
+returns a proposal for your judgement
+([The working methods](../about/working-methods.md)). Nothing is
+derived from the draft before you have judged it.
+
+1. Claude walks the Map of the definition alone. It returns first the
+   cut: the name of every story with a short description of what it
+   covers, and the items of the parent that no story serves, named by
+   what they say. You give your word on the cut.
+   You should now see a list of story names with descriptions, and
+   the unserved items of the parent beside it.
+2. Only on the cut agreed, Claude drafts the whole stories. It asks
+   nothing while it drafts and returns the draft.
+   You should now see every story in full, with its parts.
+3. You walk the stories one per message, each closed with the verdict
+   line ([Walk through a list](walk-through-a-list.md)).
+   You should now see one story at a time, waiting for your verdict.
+4. A story whose parent does not suffice turns the walk into an
+   interview on that story, one question at a time.
+   You should now see a single question, not the next story.
+5. A question of a story is kept as a TBC item inside it, with its
+   owner and its mark: `blocker: yes` where it blocks the delivery,
+   `blocker: no` where it does not
+   ([Open questions](../about/open-questions.md)).
+   You should now see the question under `Questions` in its story.
+6. The round ends. Claude names what changed and what stays open, and
+   offers the approval.
+   You should now see the list of changes, the list of open
+   questions and the offer.
+
+Two other ways in exist. A parent that moved runs the pass on what
+changed only. A wording fix is made directly.
+
+The style of a story's parts is described in
+[Requirement style and Story style](../reference/requirement-style.md).
+
+## What you have afterwards
+
+- `35-user-stories.md` with its history beside it, or the stories as
+  a work product where they came from someone else's document.
+- Every question with an owner and a mark of blocking.
+
+The approval of the whole by the stakeholders is your organisation's
+act. It is recorded in the decisions where you want it kept.
+
+## Reviewers
+
+Three reviewers are offered, each run by hand:
+
+- `/check user-stories` for the mechanics
+  ([Check conformance](check-conformance.md)).
+- `/critique clarity`, read with the Story style.
+- `/critique essence`, for drift from the parent.
+
+## The export for the stakeholders
+
+The export is a render and never the artefact: the stories stay the
+source. It is made in two commands.
+
+1. `/recipe user-stories-export` composes its recipe through a short
+   interview ([Compose a recipe](compose-a-recipe.md)). It asks for
+   the input, the section heading and the purpose line.
+   You should now see the recipe written for the project.
+2. `/render user-stories-export` writes
+   `renders/user-stories-export.md`
+   ([Render an output](render-an-output.md)).
+   You should now see that file.
+
+The export has these properties:
+
+- One heading per story, with its parts on lines of their own.
+- No table, and no line wrapped.
+- Each question on one line with its ID, its owner and `(blocker)`
+  at the end where it blocks.
+- Every reference to the intent left out, since the stakeholders
+  never see the intent.
+- Ready to be pasted into a wiki or a tracker.
+
+## If something goes wrong
+
+- The ask does not suffice for the parent. Claude says why and turns
+  the walk into an interview on that story. The decision stays
+  yours.
+- Something is missing in the parent. It stands as a question with
+  an owner, never as an assumption.
+- A story whose Reference holds only items of the intent has no
+  Reference line in the export.
+
+## A worked example
+
+You ask for the stories of a project with the slug `<slug>`, naming
+the BRD as the parent.
 
 ```
 /forge user-stories <slug>
 ```
 
-You name the parent when you ask: the BRD, read together with the
-layers above it, or the intent. The slug may be left out where the
-project is clear.
+Claude returns the cut:
 
-## What happens
+- Reset a forgotten password: a registered visitor gets back into
+  the account without help.
+- Change the e-mail address: a logged-in user replaces the address
+  the account is tied to.
+- Not served by any story: "the old accounts are archived after a
+  year", for your word.
 
-The default way is handing over: Claude works the layer alone and
-returns a proposal for your judgement ([The working
-methods](../about/working-methods.md)). Nothing is derived from the
-draft before you have judged it.
-
-1. Claude walks the layer's areas alone and returns the cut first.
-   The cut is the name of every story with a short description of
-   what it covers, and the items of the parent that no story serves,
-   named by what they say.
-   You should now see a list of stories and a list of unserved items,
-   and no drafted story yet.
-2. You give your word on the cut. You may change it.
-   You should now see Claude hold the draft until the cut is agreed.
-3. On the cut agreed, Claude drafts the whole stories. It asks
-   nothing and returns the draft.
-   You should now see every story of the cut in full.
-4. The stories are walked story by story, one per message, each
-   closed with the verdict line ([Walk through a
-   list](walk-through-a-list.md)).
-   You should now see one story and the line
-   `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`.
-5. Where the parent does not suffice for a story, the walk turns into
-   an interview on that story, one question at a time.
-   You should now see a single question about that story.
-6. A question that stays open becomes a TBC item inside its story,
-   with its owner and its mark: `blocker: yes` where it blocks the
-   delivery and `blocker: no` where it does not ([Open
-   questions](../about/open-questions.md)).
-   You should now see the question under `Questions` in the story.
-7. The round ends with Claude naming what changed and what stays
-   open. When the stories are complete it offers the approval.
-   You should now see that summary and the offer.
-
-Two cases run differently. When the parent has moved, the pass runs
-only on what changed. A wording fix is made directly.
-
-The stakeholders' approval of the whole is your organisation's act.
-It is recorded in the decisions where you want it kept.
-
-The reviewers you may call on the result:
-
-- `/check user-stories` for the mechanics ([Check
-  conformance](check-conformance.md))
-- `/critique clarity`, read against the Story style ([Requirement
-  style and Story style](../reference/requirement-style.md))
-- `/critique essence`, for drift from the parent
-
-## Hand the stakeholders their export
-
-The export is a render and never the artefact. Its recipe is made
-once, then the render is repeated whenever the stories change.
+You agree the cut. Claude drafts, and the first story is walked:
 
 ```
-/recipe user-stories-export
-/render user-stories-export
-```
-
-1. `/recipe user-stories-export` composes the recipe through a short
-   interview ([Compose a recipe](compose-a-recipe.md)). It asks for
-   the input (`35-user-stories.md`, or the work product where the
-   stories came from a source), the section heading and the purpose
-   line, in the words of the export you hand over.
-   You should now see a recipe for the export in `recipes/`.
-2. `/render user-stories-export` writes the export ([Render an
-   output](render-an-output.md)).
-   You should now see `renders/user-stories-export.md`.
-
-The export has one heading per story with its parts on lines of their
-own. It has no table and no wrapped line, so that it can be pasted
-into a wiki or a tracker without a story running into one paragraph.
-Each question stands on one line with its ID and its owner, and
-`(blocker)` at the end where it blocks. Every reference to a position
-of the intent is left out, because the stakeholders never see the
-intent. The reason for this is in [The user
-stories](../about/the-user-stories.md).
-
-## What you have afterwards
-
-- `35-user-stories.md` with its history, the stories you judged, each
-  with its Reference.
-- The questions that remain as TBC items, each with an owner and a
-  mark of blocking.
-- After the render, `renders/user-stories-export.md`, ready to paste.
-
-## If something goes wrong
-
-- A story the parent cannot support is not filled by assumption. It
-  stands as a question with an owner, and the walk turns into an
-  interview on it.
-- A change of substance goes to the parent first, then the stories
-  follow. Only wording is fixed in the stories directly.
-- A word that names a quality without a value ("fast", "suitable") is
-  not accepted in a criterion. It becomes a value, or a question with
-  an owner where nobody gave one.
-
-The terms are in the [Glossary](../reference/glossary.md).
-
-## A worked example
-
-The project is `<slug>`. Its BRD asks for a way to hand a monthly
-report to a manager. The names below are generic.
-
-The cut Claude returns first:
-
-```
-Stories
-- Send the monthly report: a clerk sends the finished report to the
-  manager who approves it.
-- See the state of a report: a manager sees whether a report is
-  waiting, approved or returned.
-
-Items no story serves
-- "Reports are kept for the audit": no story serves it yet.
-```
-
-You give your word: keep both stories, and add one for the audit
-item. Claude drafts the stories and walks them. One story, as it
-stands in `35-user-stories.md`:
-
-```
-### US.0010 — Send the monthly report
-A clerk sends the finished report to the manager, so that the manager
-can approve it.
-- The clerk chooses the manager from the list of managers.
-- The system shows the report as "waiting" after it is sent.
+### US.0010 — Reset a forgotten password
+A registered visitor who forgot the password asks for a reset, so
+that they get back into the account without help.
+- The login page offers a link "Forgot password".
+- The visitor receives a reset link at the registered address.
 
 **Edge cases:**
-- The report has no attachment → the system refuses to send it and says so.
+- The address is not registered → the page gives the same answer as
+  for a registered one.
 
 **Questions:**
-- **TBC.0010** (owner: the head of finance; blocker: yes) How many days may a report wait before a reminder is sent?
+- **TBC.0010** (owner: product owner; blocker: yes) How long does the
+  reset link stay valid?
 
 **Reference:** BR.0010
 ```
 
-The export of that story in `renders/user-stories-export.md`:
+You answer with a verdict on the story. The export of that story
+reads:
 
 ```
-### US.0010 — Send the monthly report
+### US.0010 — Reset a forgotten password
 
-A clerk sends the finished report to the manager, so that the manager can approve it.
-- The clerk chooses the manager from the list of managers.
-- The system shows the report as "waiting" after it is sent.
+A registered visitor who forgot the password asks for a reset, so that they get back into the account without help.
+- The login page offers a link "Forgot password".
+- The visitor receives a reset link at the registered address.
 
 **Edge cases:**
-- The report has no attachment → the system refuses to send it and says so.
+- The address is not registered → the page gives the same answer as for a registered one.
 
 **Questions:**
-- TBC.0010 How many days may a report wait before a reminder is sent? → the head of finance (blocker)
+- TBC.0010 How long does the reset link stay valid? → product owner (blocker)
 
 **Reference:** BR.0010
 ```
@@ -218,4 +212,4 @@ A clerk sends the finished report to the manager, so that the manager can approv
 - [Requirement style and Story style](../reference/requirement-style.md): the Story style of a story's parts.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 21f7169ba3ee0a5b
+inputs-hash: 8da14763b2448b36
 inputs:
   - CLAUDE.md#Document chain
   - templates/recipe.md
@@ -26,238 +26,332 @@ inputs:
 
 # Renders and recipes
 
-A render is an output for one audience, generated from the documents of
-a project, and a recipe is the file that says how it is made. This page
-is for whoever uses, extends or evaluates the forge. It explains why an
-output is generated from a recipe and never edited by hand. Every term
-of the forge stands in one line in the [Glossary](../reference/glossary.md).
+A render is an output made for one audience and generated from the
+documents of a project, such as a pitch, an executive summary, an
+architecture picture or the README of a repository. Its recipe is the
+file it is generated from, and the recipe is what you change when the
+output should change. This page explains what the two are, how an
+output is made from them, and why a render is never edited by hand.
+It is written for the user who makes outputs, the extender who adds a
+kind of recipe, and the evaluator who wants to know where the truth
+of a project lies.
 
 ## What it is
 
-The chain is the sequence of artefacts a project carries, from the
-brief and the intent to the layers below them. A **render** is an
-audience-specific output generated from that chain. Examples are:
+The chain is the series of versioned documents of a project (the
+brief, the intent and the layers below it), which the principal
+composes with Claude. The principal is the person whose thinking is
+being forged and who has the final word on all content. A document of
+the chain is called an artefact.
 
-- a pitch for a group
-- an architecture picture
-- an executive summary
-- the README of a repository
-
-A render assigns nothing and is never a source of truth: the artefacts
-are. It is never edited by hand.
-
-A **recipe** (`recipes/<recipe>.md`) is what is iterated instead. It is
-one versioned file that holds:
-
-- the inputs: the artefacts the render is generated from, one or
-  several
-- the audience
-- the instructions: everything the renderer must know beyond the
-  template
-- the template: the literal skeleton of the output, with placeholders
+A render is generated from artefacts for an audience. It is not part
+of the chain and assigns nothing. The artefacts stay the source of
+truth, and a render is never edited by hand.
 
 The boundary between the chain and a render is authorship, not
-audience. An artefact is composed by the principal (the person whose
-thinking is being forged), with Claude proposing. A render is generated
-from artefacts. An article the principal writes is therefore a layer of
-the chain, and its translation is a render.
+audience. A chain artefact is composed by the principal, with Claude
+proposing. A render is generated from artefacts. So an article the
+principal writes is a layer of the chain, and its translation is a
+render.
 
-Three kinds of output stand outside renders:
+A recipe lives in `recipes/<recipe>.md` of a project. It holds in one
+file:
 
-- A page of the documentation is generated without a recipe: see
-  [The documentation](the-documentation.md).
-- A work product carries content of its own, and the principal works
-  with its file freely: see [The work product](the-work-product.md).
-- The security policy and the code of conduct derive from nothing in
-  the chain: see
-  [The security policy and the code of conduct](the-security-policy-and-the-code-of-conduct.md).
+- the inputs: the artefacts the render is generated from, one or
+  several;
+- the audience and the instructions: tone, emphasis, what to omit,
+  length, register;
+- the format: optional, the file to be made beside the Markdown;
+- the template: the literal skeleton of the render, with
+  placeholders.
+
+A recipe is a tool, not a record of thinking. It carries a version
+and no status. It stays at 0.x while it is iterated, unless the
+principal names an integer such as 1.0 or 2.0. The recipe then takes
+that number and the count goes on from it (2.1, 2.2). Claude never
+proposes an integer. The integer is the principal's own mark and not
+an approval, and nothing guards or reads it. The reason is that
+approval means something only where someone receives the document,
+and a recipe is received by nobody. Like every versioned document, a
+recipe keeps its changes in a history companion beside it, and its
+date is computed from that history.
+
+Some outputs look like renders and are not:
+
+- **A page of the documentation** is generated from the project's
+  documents through the documentation map, with no recipe (see
+  [The documentation](the-documentation.md)).
+- **A work product** is an output made with work of its own, which
+  the principal works with freely (see
+  [The work product](the-work-product.md)).
+- **The security policy and the code of conduct** in the engine's
+  root derive from nothing in the chain (see
+  [The security policy and the code of conduct](the-security-policy-and-the-code-of-conduct.md)).
 
 ## How it works
 
-### The recipe
+### From recipe to render
 
-A recipe is a tool, not a record of thinking. It carries a version and
-no status, and its changes are kept in a history file beside it. It is
-composed in conversation with the principal:
-[Compose a recipe](../use/compose-a-recipe.md).
+`/render <recipe>` generates the render from the recipe and its
+inputs. The render is overwritten freely and carries no date in its
+name. By default it lands in `renders/<recipe>.md`. A recipe's
+`output:` line may send it elsewhere, read from the project root. A
+path with a leading slash is read from the engine root.
 
-The version stays at 0.x unless the principal names an integer. Then
-the recipe takes the integer and the count goes on from there (2.0, 2.1,
-2.2). Claude never proposes one. The integer is the principal's own mark
-and not an approval, and nothing guards or reads it.
+Every render opens with its provenance: the recipe and every input,
+each with its version. A render is stale when a version it cites
+differs from the current one. The block and the exact definition of
+stale are on [Render provenance](../reference/render-provenance.md).
 
-A recipe may be composed by genre. A genre is a definition with a
-checklist of questions and a canonical skeleton, which extends the base
-shape of a recipe and never replaces it. The genres are:
+A recipe fixes the structure and what information stands where,
+never the wording. A presentation recipe says what belongs on a
+slide, not how it is phrased. Each rendering derives the words again
+from the current inputs. The reason is that text fixed in the
+template would turn the recipe into the render and make the inputs
+meaningless. Where a wording must not move (a title, a claim, a fixed
+line), the recipe pins it as fixed text, and that text is generated
+word for word.
 
-- `presentation`: a deck, slide by slide
-- `readme`: the front page of a project
-- `release-notes`: the log of a project's releases
-- `screenplay`: a render that becomes a video or is played in a page
-- `user-stories-export`: an export of user stories
+A render may be the input of another render, such as a slide that
+cites an architecture picture. The citing recipe then names it among
+its inputs, so that provenance and staleness follow the dependency.
 
-The template of a recipe fixes the structure and what information
-appears where, never the wording. Where a particular wording carries
-weight, such as a title or a claim, the recipe pins it as fixed text.
-What is pinned is regenerated verbatim.
+### When a render is made again
 
-### The render
+A render is made again only by a `/release` or by the principal's own
+`/render`. Claude never regenerates a render on its own judgement:
+it reports that a render is stale and offers to make it. The reason
+is that regeneration is stochastic. The same inputs never guarantee
+the same words, so a regeneration nobody looked at is an edit of an
+outward-facing document that nobody reviewed.
 
-`/render` generates the output from the recipe and the current inputs:
-[Render an output](../use/render-an-output.md). The result is undated
-and overwritten freely.
+Two light defences stand against this, and neither blocks anything:
 
-Every render opens with its provenance, which cites the recipe and
-every input with their versions. A render is stale when a cited version
-differs from the present one. The block and the exact definition are in
-[Render provenance](../reference/render-provenance.md).
+- the pinned fixed text of the recipe, described above;
+- a `/release` that regenerated renders says in its summary what
+  materially changed in them, so that the principal rules on the
+  change before the release is committed.
 
-A stale render is not regenerated by itself. It is regenerated by
-the principal's explicit `/render` or by a release. Every release
-regenerates the README and the release notes, and every other render
-is as stale as the principal lets it be. Claude reports staleness and
-offers, and never regenerates on its own judgement. No check reports
-it: the state map that `/forge` prints shows it. A release that
-regenerated renders reports what materially changed in them, so that
-the principal can judge the difference before the release commit.
-
-A render may be the input of another render. A slide may cite an
-architecture picture, for instance. The citing recipe must then declare
-that render among its inputs, so that provenance and staleness follow
-the dependency.
+The README and the release notes are regenerated by every release.
+Every other render is as stale as the principal lets it be. No check
+reports the staleness of a render. The state map of `/forge` shows
+it.
 
 ### Several languages
 
-A recipe may declare several output languages in its `languages:` line.
-The first is the primary one. `/render` generates the primary render
-and, in the same run, translates it into every other language. There is
-one render per language, `renders/<recipe>.<lang>.md`, each with its own
-provenance. A translation cites the primary render it was made from. A
-recipe with one language keeps `renders/<recipe>.md`.
+A recipe may declare its output languages in a `languages:` line.
+The first is the primary language, and the others are translations
+of it. `/render` generates the primary render and, in the same run,
+translates it into every other language scene for scene and line for
+line. Each language gets its own render, `renders/<recipe>.<lang>.md`,
+with its own provenance. A translation cites the primary render it
+was made from. The reason for translating instead of generating
+again is that a second generation would choose the quotes, the beats
+and the cut again, and differently.
 
-### Markdown and pictures
+### Markdown first, two steps to a file
 
 Everything the forge produces is Markdown, renders included. A
-presentation is a Markdown file that says what is on each slide.
+presentation is a `.md` that says what is on each slide. A picture
+takes the format its recipe names, which is the principal's choice
+recipe by recipe:
 
-A picture comes in the format its recipe names, which is the principal's
-choice recipe by recipe:
+- **mermaid**: the diagram stands inside the Markdown;
+- **`png`**: the renderer draws the picture itself in the render's
+  run, beside a render that carries the provenance and a link to the
+  picture. The recipe states the width in pixels, and the height
+  follows the content.
 
-- mermaid: the diagram is text inside the Markdown
-- `png`: the renderer draws the picture itself in the render's run,
-  beside a render that carries the provenance and a link to the picture
+The Markdown render stays the one source of truth. A file made from
+it is an output of second order. It is made again at will and never
+edited by hand.
 
-### The two steps of an output
+An output is made in two steps, each with its own command. The steps
+are divided by cost, so that the expensive conversion runs as seldom
+as possible.
 
-An output is made in two steps, each with its own command.
+1. **The plain file.** `/render` makes the Markdown and, where the
+   recipe's Format section names a format, the plain file beside it
+   through pandoc. This step is deterministic and cheap, and it is
+   repeated freely. A screenplay is turned into a video or into the
+   events of its player through `scripts/md2video.py` instead (see
+   [The screenplay and its player](the-screenplay-and-its-player.md)).
+2. **The designed file.** `/publish` makes the designed `.pptx` or
+   `.docx` through a model and its document skills, into
+   `published/`. It runs only on the principal's command, never by
+   `/render`, by `/release` or on Claude's own judgement. It makes a
+   file and sends nothing anywhere.
+
+A screenplay and a `png` picture have no designed step. A recipe that
+names no format ends at the Markdown.
+
+`/publish` takes the render as it lies on disk and never renders. The
+reason is that a render is made by a model and is never the same
+twice, so a second rendering would publish a text the principal has
+not read. Where the render is stale, `/publish` names the version
+that differs before anything runs, and the principal decides whether
+to publish as it is or to render first.
+
+Beside the designed file `/publish` writes its companion,
+`published/<recipe>.md`, which holds its provenance:
+
+- `project`;
+- `file`: the name of the published file;
+- `recipe`: with its version;
+- `render`: the date the render was generated and the input versions
+  of its provenance;
+- `model`;
+- `published`: the date.
+
+Whether the published file is current or stale is not written in the
+companion. The ledger computes it from the date the render was
+generated. The ledger is the generated file that holds the state of a
+project. A failed run writes no companion.
+
+The plain file and the published file are kept in git like any
+render output. A stale published file is reported, never made again
+without the principal's command.
 
 ```mermaid
 flowchart LR
-  A[artefacts] --> R["/render"]
-  C[recipe] --> R
-  R --> M[the Markdown render]
-  R --> P[the plain file]
-  M --> U["/publish"]
-  U --> D[the designed file]
-  U --> K[its companion]
+  A[artefacts of the chain] --> R[recipe]
+  R -->|/render| M[render, Markdown]
+  M -->|/render, pandoc| P[plain file]
+  M -->|/publish, a model| D[designed file]
+  D --- C[companion with provenance]
 ```
-
-1. `/render` makes the Markdown and, where the recipe names a format,
-   the plain file beside it. A deck or a document goes through the
-   converter pandoc. A screenplay goes through a script of its own. This
-   step is cheap and repeated freely.
-2. `/publish` makes the designed file into `published/`, through a model
-   and its document skills. It is expensive and runs only on the
-   principal's command. No other command runs it:
-   [Publish a designed file](../use/publish-a-designed-file.md).
-
-`/publish` takes the render as it lies on disk and never renders. Where
-the render is stale, it says which version differs and waits for the
-principal's word. It makes a file and sends nothing anywhere.
-
-The provenance of the designed file stands in a companion beside it,
-`published/<recipe>.md`. The companion names:
-
-- the project and the file
-- the recipe with its version
-- the render: the date it was generated and its input versions
-- the model
-- the date of publishing
-
-Whether the designed file is current or stale is never written there. It
-is computed for the ledger (the overview of the project's state, built
-by a script whenever it is needed).
-
-Not every recipe takes both steps:
-
-- A recipe that names no format ends at the Markdown.
-- A screenplay has no designed step: see
-  [The screenplay and its player](the-screenplay-and-its-player.md).
-- A picture as a `png` has neither a plain file nor a designed step.
-
-Plain and designed files are kept in git and never edited by hand. The
-Markdown render stays the source of truth.
-
-### Where an output lands
-
-A render lands in `renders/` unless its recipe has an `output:` line.
-The path in that line is read from the root of the project, and a
-leading slash means the root of the engine.
-
-- Every project has a README, which is a render of its own recipe into
-  the project's root. A README says what the thing is, what one gets,
-  how to start, where it stands and where the documentation is.
-- Every project with a chain also has release notes, made the same way.
-  They are a log of releases derived from the records of its histories,
-  newest first, with one sentence per change. A library has none: they
-  are derived from the history of an intent, which a library does not
-  have.
-- The forge's own project sends the engine's README, release notes and
-  CONTRIBUTING into the engine root: see
-  [Projects and the engine](projects-and-the-engine.md).
-- An output may also go to a folder that is made public: see
-  [The public folders of the engine](the-public-folders.md).
 
 ### The principal's own files
 
-In `renders/` and `published/` the forge owns only the files its recipes
-name:
+In `renders/` and `published/` the forge owns only the files its
+recipes name:
 
-- the render and its translations
-- the plain file
-- the designed file and its companion
+- the render and its translations;
+- the plain file;
+- the designed file and its companion.
 
 Any other file there is the principal's own, made by hand from the
-forge's files. Examples are a copy under a new name that the principal
-edits, a PDF saved from Word or PowerPoint, or an HTML of a diagram.
+forge's files. Examples are a copy under a new name that he edits, a
+PDF saved from a word processor or a presentation program, or an HTML
+of a diagram. Such a file is kept in git beside the forge's files. It
+has no companion, no row in the ledger and no check, and the forge
+never reads, overwrites or raises it. A file of the forge stays
+untouched by hand: what is to change in it is copied first. The
+reason for this arrangement is not recorded.
 
-Such a file is kept in git beside the others. It has no companion, no
-row in the ledger and no check. The forge never reads it, overwrites it
-or raises it. The forge's own file stays untouched by hand: what is to
-change in it is copied first.
+### The README and the release notes
 
-### A worked example
+Every project has a README. A thought project also has release notes.
+Both are renders of the project's own recipes, `recipes/readme.md`
+and `recipes/release-notes.md`, whose `output:` places them in the
+project root. Every `/release` of the project regenerates both after
+its check.
 
-A generic recipe for a one-page summary, in the shape the template of a
-recipe gives:
+The README presents the project to someone meeting its repository for
+the first time, and it stands alone. It carries what the thing is,
+what one gets, how to start, where it stands and where the
+documentation is. Every claim in it is derived from its inputs. A
+README closes with a short section saying it is a render, followed by
+a fixed sentence that names what runs the project.
+
+The release notes are a log of releases, not a story. They hold one
+section per release, newest first, with fixed groups in a fixed order
+and one sentence per change from the reader's side. The sections are
+derived from the history records since the previous release. What the
+reader must do is never derived: it is written with the change and
+carried into the release notes word for word. The reason given is
+that a reader wants to see plainly what was added, changed and
+removed.
+
+A library has a README only. The reason is that release notes are
+derived from the history of an intent, which a library does not
+have.
+
+The forge's own project uses the same mechanism for the engine. Its
+recipes send the README, the release notes and CONTRIBUTING into the
+engine root by their `output:` (see
+[Projects and the engine](projects-and-the-engine.md)).
+
+### Recipes by genre
+
+A recipe may be composed by genre through `/recipe <genre>`. Each
+genre has one definition with its questions and a skeleton that
+extends the base recipe shape, never replaces it. The genres are:
+
+- `presentation`: a deck, slide by slide, turned into a PowerPoint
+  file;
+- `readme`;
+- `release-notes`;
+- `screenplay`;
+- `user-stories-export`.
+
+How a recipe is composed is on
+[Compose a recipe](../use/compose-a-recipe.md).
+
+## Why
+
+- **Never edited by hand.** The artefacts are the source of truth,
+  and a render carries no content of its own. Fixes go into the
+  recipe or the inputs, and the render is generated again.
+- **The recipe is loose.** Fixing the words would make the recipe the
+  render and the inputs meaningless.
+- **No status on a recipe.** A recipe is received by nobody, so
+  approval means nothing for it.
+- **Regenerated only on the principal's word or by a release.**
+  Regeneration is stochastic, and every regeneration is an edit of an
+  outward-facing document.
+- **Two steps.** The conversion through a model is expensive, so it
+  runs only when the principal asks for it.
+- **Translated, not generated again.** A second generation would cut
+  differently.
+- **A work product is no render.** Stretching the render to cover it
+  was weighed and dropped. It would have cost the rule that a render
+  is never edited by hand.
+- **The policy and the code of conduct are no render.** A policy
+  derived from the design stays true only when it is rendered again,
+  and a release renders the documentation again, not a policy. A
+  standard that is adopted is worth exactly its unchanged text.
+- **A page of the documentation is no render.** A recipe per page was
+  considered and dropped. Eighty pages would mean eighty recipes to
+  iterate by hand. A recipe is a tool the principal shapes, while a
+  page is to come from the project's documents with no hand in
+  between. The documentation map replaces the recipes, with one
+  generated entry per page.
+- **No stale-only rendering at the save.** A design was rejected in
+  which `/save` regenerated only the renders whose recipe or input had
+  moved in that save, with a mark in the ledger for a render skipped on
+  the principal's word. It would have spared perhaps a third of the
+  engine's saves. It would have added a staleness state that `/save`,
+  `/forge` and `/check` must all read alike. The shape that was kept,
+  in which a save regenerates nothing and a release does, spares all
+  of that work and adds nothing.
+
+## A worked example
+
+A generic recipe for a one-page summary of a project with the
+placeholder slug `example-project`, following `templates/recipe.md`:
 
 ```markdown
 ---
-project: my-project
-purpose: one-page summary
-audience: the steering group
+project: example-project
+purpose: summary
+audience: colleagues who have not followed the project
 version: 0.3
-languages: <first>, <second>
+languages: en, cs
 ---
 
-# Recipe — one-page summary
+# Recipe — summary
+
+<!-- Shape: templates/recipe.md -->
 
 ## Inputs
 - 10-intent.md
 
 ## Instructions
-- Plain and direct; one page; leave out what is still open.
-- The title is fixed: "My project in one page".
+- One page, plain and direct; the problem, the direction and what is
+  asked of the reader.
+- Omit the open threads.
+- Fixed text, verbatim: the title "Summary of the project".
 
 ## Format
 - Format: docx
@@ -267,68 +361,22 @@ languages: <first>, <second>
   model <name>.
 
 ## Template
-# My project in one page
+# Summary of the project
 
-## The problem
-<what is wrong today, for whom>
+<one paragraph: the problem>
 
-## What is proposed
-<the direction, in a few sentences>
+<one paragraph: the direction>
+
+<a short list: what is asked of the reader>
 ```
 
-`/render` would make the render in the first language and, in the same
-run, a translation into the second, with a plain `.docx` for each. The
-title would stand word for word each time the primary render is made.
-The text under the two headings would be derived anew from the intent.
-
-## Why
-
-**Why a render is not edited by hand.** The artefacts are the sole
-source of truth, so a correction belongs in the recipe or in the
-inputs. The file is then regenerated.
-
-**Why the template does not fix the wording.** Each rendering derives
-the words anew from the current inputs. Fixing the text in the template
-would turn the recipe into the render and make the inputs meaningless.
-
-**Why regeneration waits for a word.** Regeneration is stochastic: the
-same inputs never guarantee the same words. An unreviewed regeneration
-is therefore an unreviewed edit of an outward-facing document. Pinned
-wording and the report of a release are the two defences, and neither
-is a gate.
-
-**Why a save does not regenerate stale renders.** Regenerating at the
-save only what had moved was considered and rejected. It would save
-little, and nothing in a project whose README depends on the ledger,
-which moves at every operation. It would also add a staleness state that
-several commands must read alike.
-
-**Why a recipe has no status.** Approval has a meaning only where
-someone receives the document, and a recipe is received by nobody.
-
-**Why a translation is made from the primary render.** The quotes of a
-transcript, the beats and the captions are chosen once. A second
-generation would choose them, and so the cut, again differently.
-
-**Why two steps.** They are divided by cost, so that the expensive
-conversion runs as seldom as possible.
-
-**Why `/publish` never renders.** A render is never the same twice. A
-second one would publish a text the principal has not read.
-
-**Why release notes are a log and not a story.** A reader wants to see
-plainly what was added, changed and removed.
-
-**Why a work product is not a render.** Stretching the render to cover
-it would have cost the rule that a render is never edited by hand.
-
-**Why the documentation has no recipes.** A recipe per page would mean
-some eighty recipes to iterate by hand. A recipe is a tool the principal
-shapes, while a page is to come from the project's documents with no
-hand in between.
-
-**Why the principal's own files are left alone.** The reason is not
-recorded.
+`/render summary` would make `renders/summary.en.md` and its
+translation `renders/summary.cs.md`, each opening with its provenance,
+and a plain `.docx` beside each. Only the principal's `/publish
+summary` would make the designed file in `published/`, with its
+companion. How a render is generated is on
+[Render an output](../use/render-an-output.md), and the designed file
+on [Publish a designed file](../use/publish-a-designed-file.md).
 
 ## See also
 
@@ -336,16 +384,16 @@ recorded.
 - [Render an output](../use/render-an-output.md): generating a render.
 - [Publish a designed file](../use/publish-a-designed-file.md): the
   designed file.
-- [The screenplay and its player](the-screenplay-and-its-player.md): the
-  screenplay and its two formats.
+- [The screenplay and its player](the-screenplay-and-its-player.md):
+  the screenplay and its two formats.
 - [The public folders of the engine](the-public-folders.md): where a
   project's file is made public.
 - [The work product](the-work-product.md): the output that is not a
   render.
-- [Projects and the engine](projects-and-the-engine.md): the forge's own
-  project, whose root renders land in the engine.
-- [Render provenance](../reference/render-provenance.md): the provenance
-  block and the definition of stale.
+- [Projects and the engine](projects-and-the-engine.md): the forge's
+  own project, whose root renders land in the engine.
+- [Render provenance](../reference/render-provenance.md): the
+  provenance block and the definition of stale.
 - [The documentation](the-documentation.md): the pages, generated
   without a recipe.
 - [The security policy and the code of conduct](the-security-policy-and-the-code-of-conduct.md):
@@ -353,4 +401,5 @@ recorded.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

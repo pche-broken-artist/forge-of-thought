@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 6a3d5881df461923
+inputs-hash: 2cd220d937119eb9
 inputs:
   - projects/forge/recipes/readme.md#Instructions
   - projects/forge/recipes/readme.md#Pinned facts (not rendered)
@@ -17,140 +17,146 @@ inputs:
 
 # Get a first result
 
-Getting a first result means going from nothing to a saved intent in
-one sitting. This page is for you, the principal (the person whose
-thinking is forged), once the forge is set up. It takes you through
-five steps. You make a project, you hand Claude a brief, Claude
-interviews you into a first intent, you put the project under git,
-and you save. Every act outside Claude is a step of its own. Terms
-of the forge are explained in one line each in the
-[Glossary](../reference/glossary.md).
+A first result is a new project with an approved brief and a first
+intent, saved to git, made in one sitting. This page is for you, the
+principal (the person whose thinking is being forged), when the forge
+is set up and you want to go from nothing to a saved intent. Each
+act outside Claude is a step of its own and is marked as such. Every
+term used here has one line in the [Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Use it the first time you work with the forge, after
-[Set up the forge](setup.md). Start `claude` from the engine root,
-the folder you cloned.
+Use it the first time you work with the forge, or whenever you start a
+new idea from scratch. You need a finished first run of the forge on
+this machine; see [Set up the forge](setup.md).
 
-If your project already exists as a git repository, there is another
-door. Clone it with `/import-project <git-url>`. It lands in
-`projects/<repository name>`. Then select it with
-`/forge <project-slug>` before any work, because Claude cannot guess
-it. The slug is the repository's name. That whole job is
-[Bring in an existing project](../use/bring-in-an-existing-project.md).
+Every teaching video is a real session of the forge. This sitting is
+shown on real work on the course page:
+https://pche-broken-artist.github.io/forge-of-thought/videos/
 
-Every teaching video is a real session of the forge, nothing staged.
-The course page at
-https://pche-broken-artist.github.io/forge-of-thought/videos/ shows
-this sitting on real work.
+If your project already lives in a git repository of its own, take the
+other door instead of starting one:
 
-## The command
+```
+/import-project <git-url>
+/forge <project-slug>
+```
+
+`/import-project` clones the repository into `projects/`. The slug is
+the repository's name. Then select the project with
+`/forge <project-slug>` before any work. The forge does not track your
+project and cannot guess it, so you name it.
+
+## What you do
+
+Start `claude` at the engine root (the folder of the forge you cloned)
+and type these in order. The third line is typed in your own terminal,
+not to Claude.
 
 ```
 /new-project my-idea
+/forge intent
+git -C projects/my-idea init -b main
+/save
 ```
 
-`my-idea` is a placeholder. Use your own slug, in lowercase letters
-with hyphens and no spaces.
+`my-idea` is a placeholder slug: use your own, lowercase, with hyphens
+and no spaces.
+
+```mermaid
+flowchart LR
+    N["/new-project my-idea"] --> B["paste the brief, say it is finished"]
+    B --> I["/forge intent, then write"]
+    I --> G["git init in your own terminal"]
+    G --> S["/save"]
+```
 
 ## What happens
 
-1. **Make the project.** Type `/new-project my-idea`. Claude creates
-   the folder `projects/my-idea/` and the files a project starts
-   with. It writes files only and never touches git. It may ask in
-   which language the project's documents are to be written. English
-   is the default unless you name another.
-   You should now see Claude asking you to paste or dictate the
-   brief.
+1. **Scaffold the project.** Type `/new-project my-idea`. Claude
+   creates the folder `projects/my-idea/` with its files: the project
+   file, the indexes of sources and research, the decisions file, the
+   recipes and empty folders for reviews, challenges and threads. The
+   project's language is English unless you name another; Claude asks
+   when your words leave it open. It does not touch git.
+   You should now see the folder `projects/my-idea/` and a request to
+   paste or dictate your brief.
 
-2. **Hand over the brief.** A brief is your idea put together in your
-   own words. Paste it whole. A brief can be as short as this
-   invented sample:
+2. **Give the brief.** The brief is your idea as you put it together,
+   in your own words. Paste it whole. A brief can be as short as this
+   generic sample:
 
    ```
-   Our team answers the same customer questions again and again.
-   I want one place where the answers are kept and kept current.
-   Anyone on the team should find an answer in under a minute.
-   It must work with the tools we already use.
-   I do not yet know who should own the answers.
+   Our team loses a week every time someone new joins.
+   Knowledge sits in people's heads and in old chat threads.
+   I want a way for a newcomer to be productive in two days.
+   It must not add work for the people already on the team.
+   I do not yet know whether this is a tool, a habit or both.
    ```
 
-   Claude stores the text as it came and asks whether it is
-   finished. Say that it is, and Claude approves the brief at once.
-   It then proposes `/forge intent` as the next step. It also says
-   once that the project is not under git yet.
-   You should now see `projects/my-idea/00-brief.md`, approved, and
-   the proposal of `/forge intent`.
+   Claude stores the text verbatim in `00-brief.md` and asks whether
+   it is finished. Say that it is: the brief is approved at once.
+   Approval happens only on your explicit word.
+   You should now see the brief named as approved and `/forge intent`
+   proposed as the next step, with a reminder that the project is not
+   under git until you initialise its repository.
 
-   "Not under git" is a fact about the project at this point, not an
-   error. It stays true until step 4.
-
-3. **Forge the intent.** Type `/forge intent`. The intent is the
-   statement of what is wanted and why, kept as items with stable
-   IDs. With no intent yet, Claude mines the brief into the first
-   one through an interview. It works one theme at a time and asks
-   one question per message. It acknowledges each answer before it
-   asks the next question. If you send one thought in several
-   messages, Claude asks nothing until your closing word.
-
-   Nothing is written while the interview runs. Everything agreed is
-   carried in the conversation, and Claude says that it is nowhere
-   yet. When the round looks finished, say `write`. Claude reflects
-   the whole round back to you, and on your yes it writes everything
-   as one round. It ends by naming what changed and what stays open.
-   You should now see `projects/my-idea/10-intent.md` with its
-   history companion `projects/my-idea/10-intent.history.md` beside
-   it.
+3. **Forge the first intent.** Type `/forge intent`. The intent is the
+   trunk of the chain: what is to be achieved and why, as items with
+   stable IDs. With no intent yet, Claude mines your brief into the
+   first one through an interview. It asks one question per message
+   and acknowledges your answer before it asks the next. It works one
+   theme at a time. Nothing is written while you answer: everything
+   agreed is carried in the conversation and is nowhere yet. When the
+   round looks finished, type `write`. Claude reflects the whole round
+   back, and on your yes it writes everything as one round.
+   You should now see `10-intent.md` in the project, and Claude naming
+   what changed and what stays open. Whatever remains unsettled is
+   saved into a thread (a matter set aside to be taken up later).
 
 4. **Put the project under git.** In your own terminal, at the engine
-   root, type:
+   root, type `git -C projects/my-idea init -b main`. This is a
+   one-off act that Claude does not run: Claude writes nothing into
+   git itself. Adding a remote is optional and also yours. Until this
+   step the project is "not under git", and that is a fact about the
+   project, not an error.
+   You should now see that the next save no longer names the project
+   as "not under git".
 
-   ```
-   git -C projects/my-idea init -b main
-   ```
-
-   Claude writes nothing into git itself. Initialising the
-   repository is your one-off act. A remote is optional, and adding
-   one is your act as well.
-   You should now see that `projects/my-idea` is a git repository on
-   the branch `main`.
-
-5. **Save.** Back in Claude, type `/save`. Claude first runs the light
-   check (a check of the forge's conventions) and settles its report
-   with you. A save never waits on a finding you have not asked to
-   fix. Claude then drafts a commit message from the records of the
-   round and proposes it to you. On your word it commits and pushes.
-   After a push it says how the runs on the remote ended.
-   You should now see the summary of the commit's files that the
-   save prints.
+5. **Save.** Type `/save`. Claude runs the light check and settles its
+   report with you. A save never waits on a finding you have not asked
+   to fix. Claude then drafts a commit message from the records of the
+   round and proposes it; you confirm or adjust it. It commits and
+   pushes. After a push it says how the runs on the remote ended.
+   You should now see the commit's file summary in the report.
 
 ## What you have afterwards
 
-You have a project in `projects/my-idea/` with an approved brief and
-a first intent, committed to the project's own git repository. From
-here you go on with the intent in
-[Forge the intent](../use/forge-the-intent.md). The whole job of
-starting a project is [Start a project](../use/start-a-project.md).
-What a save does and asks is [Save your work](../use/save-your-work.md).
+- A project folder `projects/my-idea/` that is a git repository of its
+  own.
+- An approved brief, `00-brief.md`.
+- A first intent, `10-intent.md`, with its history beside it.
+- Threads for whatever you did not settle, to be taken up at the next
+  `/forge intent`.
 
 ## If something goes wrong
 
-- **The folder already exists.** `/new-project` stops and reports it.
-  It never overwrites. Choose another slug.
-- **The save commits nothing.** The save names its cause. There are
-  two:
-  - no repository: the project is not under git yet, so do step 4;
+- **The folder already exists.** `/new-project` stops and reports. It
+  never overwrites a project. Choose another slug. `/import-project`
+  stops and reports in the same way.
+- **The save commits nothing.** A save that commits nothing names its
+  cause. There are two causes:
+  - no repository: the project is "not under git". The save names it
+    in its report and otherwise leaves it alone. Do step 4 and save
+    again.
   - no git identity for the host: git has no name and e-mail to sign
-    commits on this machine, so follow the identity step of
+    commits on this machine. The login that cloned a repository is a
+    different thing. The save commits nothing until git resolves an
+    identity. The ways out are in the identity step of
     [Set up the forge](setup.md).
-- **The save names a project "not under git".** A project without a
-  repository that has changes is named in the report and otherwise
-  left alone. This is a property of the project, not a defect. Do
-  step 4 and save again.
-- **The ledger script fails during the light check.** The ledger is
-  the forge's record of state, made from the documents when it is
-  read. When its script fails, the check reads the ledger as it
-  lies. The save goes on, and Claude says so.
+- **The reflected round is not what you meant.** Before the write
+  Claude reflects the whole round back and writes only on your yes.
+  Say what is wrong instead of yes.
 
 ## See also
 
@@ -166,5 +172,5 @@ What a save does and asks is [Save your work](../use/save-your-work.md).
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-12-04 for version 7.30 from the files the
+Generated on 2026-12-06 for version 7.33 from the files the
 front-matter names; never edited by hand.

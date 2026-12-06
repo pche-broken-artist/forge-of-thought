@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-17
-version: 7.12
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: e27bc2a08448d8ba
+inputs-hash: dab5db990acfcd35
 inputs:
   - .claude/skills/walkthrough/SKILL.md
   - CLAUDE.md#Working methods
@@ -10,44 +10,48 @@ inputs:
 
 # Verdict words
 
-This page lists the words and letters the principal (the person whose thinking is forged) types in a walkthrough or at a step that needs his word. A walkthrough is the method in which Claude puts a list of items in front of him, one item per message. The words are typed exactly as shown.
+The verdict words are the words and letters the principal (the person whose thinking is forged) types in a walkthrough, or at a step that needs his word. This page lists them as they are typed.
 
 ## The verdict line
 
-Every item of a walkthrough closes with this line:
+Claude closes every proposition with this line:
 
 `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`
-
-The same line closes every step that needs the principal's consent, such as a write, a run, a commit or a change of a setting. It also closes every question of Claude's that asks him to decide. In each case Claude's recommendation is what `accept` means. A question for information Claude lacks closes with the question alone.
-
-## The verdicts
 
 | Word | Letter | What it does |
 |---|---|---|
 | `accept` | `a` | Agreed. The text goes in as shown. |
 | `modify` | `m` | A discussion opens on the item. The solution found is put forward to be accepted. |
-| `question` | `q` | The principal asks about the open item. Nothing changes and nothing is written. Claude answers and closes the item again with the verdict line. |
+| `question` | `q` | You ask about the open item. Nothing changes and nothing is written. Claude answers and closes the item again with the verdict line. |
 | `reject` | `r` | Not agreed. Nothing changes and the reason is recorded. |
 | `park` | `p` | Not now. The item waits and comes back. |
-| `obsolete` | none | No longer relevant, with a note why. |
 
-## Single letters
+## The single letters
 
-- A single letter (`a`, `m`, `q`, `r` or `p`) answers the verdict line when it is the whole message.
-- After `m` alone, Claude asks what the principal wants changed.
-- After `q` alone, Claude asks what he wants to ask.
+- A letter is a verdict only when it is your whole message.
+- After `m` alone, Claude asks what you want changed.
+- After `q` alone, Claude asks what you want to ask.
 - Claude's acknowledgement names the verdict in full and says what it does.
-- A message that says yes and also asks a question is `question`, never consent.
+
+## Where the line closes a message
+
+- Every step that needs your consent closes with the same line. That covers a write, a run, a commit and a change of a setting.
+- Every question of Claude's that asks you to decide closes with the same line. That covers a choice between options, an either/or and whether to write.
+- Claude's recommendation is what `accept` means.
+- A message that says yes and carries a question is `question`, never consent.
+- A question for information Claude lacks closes with the question alone, without the line.
+- The same words serve every walkthrough, whatever produced the list. No command has words of its own.
 
 ## Other words
 
-| Word | Where | What it does |
-|---|---|---|
-| `write` | the end of a round of work | Claude reflects the whole round back and, on the principal's yes, writes everything carried as one round. It is typed in full. |
-| `??` | alone at the end of a message, or as the whole message | Asks for Claude's honest opinion of what the principal has just written: three points at most, marked as Claude's own, nothing written or filed. |
-| a closing word such as "done" | after a thought sent in pieces | Closes the pieces. Until it comes, Claude answers each piece with at most one line of acknowledgement. After it, the pieces are one input. |
+| Word | What it does |
+|---|---|
+| `obsolete` | The item is no longer relevant. It is recorded with a note why. It is not on the verdict line and is typed in full. |
+| `write` | Orders a write of what is agreed. Claude reflects the round back and writes on your yes. It is added to the verdict line when the round looks finished. It is typed in full. |
+| `??` | Alone at the end of your message, or as your whole message, it asks for Claude's honest opinion of what you have just written. Claude gives three points at most, marked as its own. Nothing is written or filed. |
+| a closing word such as "done" | Ends a thought you sent in several pieces. Until it comes, Claude answers each piece with at most one line of acknowledgement. After it, the pieces are one input. |
 
-## Words without a letter
+## Letters and full words
 
 No other word of the forge has a letter. `write`, `obsolete` and every command are typed in full.
 
@@ -56,4 +60,4 @@ No other word of the forge has a letter. `write`, `obsolete` and every command a
 - [Walk through a list](../use/walk-through-a-list.md): the procedure the words belong to.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-17 for version 7.12 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

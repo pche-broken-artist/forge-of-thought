@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: 1b21b7c7070d695a
+inputs-hash: 2381f45c0f0c5bc5
 inputs:
   - .claude/skills/check/SKILL.md
   - .claude/skills/check-contract/SKILL.md#Output
@@ -12,150 +12,146 @@ inputs:
 
 # Check conformance
 
-This page shows how to run `/check`, the command that verifies a
-project or the engine against the conventions of the forge. It is for
-you as a user of the forge. The principal is whoever's thinking is being
-forged, and you are that person when you type the command.
-
-A check is one isolated agent (a subagent, a separate Claude run that
-sees nothing of your conversation). It reads the target, judges
-mechanical conformance only and returns a report. It writes nothing
-itself.
+`/check` runs one check against a project or against the engine and
+tells you where the documents depart from the conventions. This page
+is for you as the principal (the person whose thinking is being
+forged), when you want that verification on request. A check
+verifies conformance only. It does not judge the substance of the
+thinking or the quality of a document.
 
 ## When to use it
 
-- You want to know whether a project, or the engine, still follows the
-  conventions.
-- You have upgraded the engine and want to see what no longer fits (see
-  [Upgrade the engine](upgrade-the-engine.md)).
-- You want to know which checks exist and which one fits the moment.
+- You want to know which checks exist and which fits the moment.
+- You want a project, or the engine itself, verified against the
+  conventions before you go on.
+- You have upgraded the engine and want to see that all still holds
+  (see [Upgrade the engine](upgrade-the-engine.md)).
 
-A check does not judge the substance of your thinking or the quality of
-your documents. Other commands do that.
+A save and a release run certain checks of their own. Which ones is
+defined by those two commands, not here.
 
 ## The command
 
-To see the roster of checks and a recommendation:
-
 ```
-/check
+/check [check] [slug]
 ```
 
-To run one check on a project, with the slug of that project:
+- Bare `/check` lists the roster of checks, each with the situation
+  where it fits, and Claude recommends one. The checks of today are
+  listed in [Checks](../reference/checks.md).
+- `/check light forge` runs the check `light` on the engine's own
+  project, whose slug is `forge`.
+- `/check engine` runs the check `engine` on the engine itself. It
+  takes no slug.
 
-```
-/check light my-project
-```
-
-To run the check of the engine itself, which takes no slug:
-
-```
-/check engine
-```
-
-The forge's own project has the slug `forge`, so `/check light forge`
-runs the `light` check on it. The checks of today are listed in
-[Checks](../reference/checks.md). Whether a check takes a project, the
-engine or both is stated in that check's own file.
-
-`/check engine` reads the forge intent, which belongs to the forge's own
-project. It therefore needs that project cloned beside the engine, as it
-is for whoever develops the engine. A user who has only cloned the engine
-does not have it, and has no use for this check. Why the project is a
-repository of its own is explained in
-[Projects and the engine](../about/projects-and-the-engine.md).
+Which target a check takes, and what a missing or an added slug means
+to it, is said in the check's own description.
 
 ## What happens
 
-1. Bare `/check` lists the checks, with the description of each, and
-   recommends the one that fits the moment. The recommendation is not a
-   gate, and no check runs unless you type it.
-
-   You should now see the roster and one recommendation.
-
-2. With a check named, Claude first remakes the ledger of the target
-   (the file that holds the state of a project, built from its documents
-   when it is read), so that the agent reads a current file.
-
-   You should now see Claude start the check on the target you named.
-
-3. Claude starts the check agent on the model that the check's own file
-   names. The agent receives the target path and nothing else. It is
-   read-only. Several checks on one target may run at once and are
-   awaited together.
-
-   You should now see the report come back, with a one-line verdict.
-
-4. If the report has findings, Claude files it in the `reviews/` folder
-   of the target project (for the engine, the forge's own project) under
-   a unique dated name that carries the check's name. Claude adds
-   nothing to the agent's text except the ID (`FND`) that each new
-   finding receives. A report that says the target conforms is filed
-   nowhere.
-
-   You should now see the name of the filed report.
-
-5. Claude presents the findings in their ranking, each with its ID.
-
-   You should now see the findings, most severe first.
-
-6. Claude offers every finding marked "immediate fix" at once, as one
-   step. A fix is applied on your word and the finding is then
-   `resolved`.
-
-   You should now see one offer covering all the immediate fixes.
-
-7. Claude offers a walkthrough of the remaining findings. A walkthrough
-   takes one item per message and closes each with your verdict. See
+1. Claude makes the target's ledger again, so that the check reads a
+   current file. The ledger is the state of a project, made from its
+   documents at the moment it is read.
+   You should now see the ledger rebuilt without an error.
+2. Claude starts one isolated subagent for the check. A subagent is a
+   separate Claude run that sees nothing of your conversation. It
+   gets the target and nothing else, reads the documents from disk,
+   changes nothing and returns its report. It runs on the model that
+   its check file names. You may start several checks on one target
+   at once; Claude awaits them together.
+   You should now see the report come back in Claude's message.
+3. If the report has findings, Claude files it in the `reviews/`
+   folder of the target project (for the engine, `projects/forge`)
+   under a unique dated name, and gives each new finding its own
+   number. It files the text as the agent returned it. A report that
+   says the target conforms is filed nowhere.
+   You should now see the filed name and the findings with their
+   numbers.
+4. Claude presents the report: a one-line verdict, then the findings
+   ranked, compactly.
+   You should now see the verdict and the ranked list.
+5. Claude offers every finding marked "immediate fix" at once, as one
+   step. A fix is pure bookkeeping. It is applied only on your word,
+   and the finding then stands as resolved.
+   You should now see one proposal that covers all immediate fixes.
+6. Claude offers a walkthrough of the remaining findings. A
+   walkthrough works a list one item per message. Settling the
+   findings is described in
    [Walk through a list](walk-through-a-list.md). Accepting a finding
-   here means the fix is agreed in the conversation, written once at the
-   end of the round, and the finding is `resolved`.
+   writes the fix, agreed in the walkthrough and written once at the
+   round's end, and the finding stands as resolved. A rule that is
+   worth changing goes to the intent instead.
+   You should now see the first remaining finding with its verdict
+   line.
 
-   You should now see the first remaining finding, or nothing if there
-   are none.
+Nothing blocks. A release may go on with a finding parked.
+
+## The engine check
+
+`/check engine` reads the engine: `CLAUDE.md`, `.claude/reference/`,
+`templates/`, `.claude/skills/`, `.claude/agents/` and `scripts/`. It
+also reads the forge intent with its threads and the decisions of the
+forge's own project, `projects/forge`. It verifies three things:
+
+- The core agrees with itself: the table of commands with the skills,
+  the agents with their skills, the scripts with their index, the
+  README with `CLAUDE.md`, the templates with the conventions.
+- The core agrees with the forge intent: every position is honoured,
+  nothing withdrawn is still advertised, every decision is reflected.
+- Old names that were dropped or renamed no longer appear outside the
+  historical records.
+
+Because it reads the forge intent, this check needs the forge's own
+project cloned beside the engine. A contributor or a developer of the
+engine has it so. A user who only clones the engine does not, and
+needs neither the project nor this check. For why the project is a
+repository of its own, see
+[Projects and the engine](../about/projects-and-the-engine.md).
+
+The check does not verify the forge project itself, which belongs to
+other checks, and it does not look for a rule stated in more than one
+place, which belongs to another check as well.
 
 ## What you have afterwards
 
-- A filed report in `reviews/` of the target project, when there were
-  findings.
-- Each new finding with an ID of its own, visible in the ledger.
-- Your decisions on the findings, carried out or parked.
+- A filed report in `reviews/`, only when there were findings, and a
+  ledger that counts its findings.
+- Findings resolved, parked or open, as you decided.
 
-## Good to know
+## If something goes wrong
 
-- Nothing blocks. A release may go ahead with a finding parked.
-- Which checks a save and a release run is defined by those commands, not
-  by `/check`.
-- A rule that seems wrong is not changed by a check. A rule worth
-  changing goes to the intent of the forge.
+- The report says the target conforms: nothing is filed, and nothing
+  is left for you to do.
+- No check runs on Claude's own judgement. If you did not type
+  `/check`, none ran.
+- For `/check engine` the forge's own project must be present beside
+  the engine. If it is not, the check cannot read the intent. Clone
+  the project beside the engine first. The messages for other
+  failures are not recorded in the inputs.
 
 ## A worked example
 
-You have a project with the slug `my-project` and want the `light` check
-on it.
+You have a project with the slug `my-project` and want to verify it
+with the check `light`.
 
 ```
 /check light my-project
 ```
 
-Claude remakes the ledger of `my-project`, starts the check and receives
-the report. It has two findings. Claude files the report in
-`reviews/` of `my-project` under a name made of the date and `check-light`,
-and gives the two findings their IDs. It shows both in ranking order. One
-is marked "immediate fix", and Claude offers it as one step. You accept,
-and the finding is `resolved`. Claude then offers a walkthrough of the
-second finding. You take it up, decide, and the fix is written once at
-the end of the round.
+Claude rebuilds the ledger of `my-project` and starts the check. The
+report comes back with two findings. Claude files it as a dated file
+in `reviews/` of `my-project`, gives the two findings their numbers
+and presents them, the more severe first. One is marked "immediate
+fix". Claude offers it as one step and you say yes, so it is
+resolved. Claude then offers a walkthrough of the other finding, and
+you settle it there.
 
 ## See also
 
 - [Checks](../reference/checks.md): the checks of today.
 - [Walk through a list](walk-through-a-list.md): settling the findings.
-- [Upgrade the engine](upgrade-the-engine.md): the checks after an
-  upgrade.
-- [Projects and the engine](../about/projects-and-the-engine.md): why the
-  forge's own project is a repository of its own beside the engine.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Upgrade the engine](upgrade-the-engine.md): the checks after an upgrade.
+- [Projects and the engine](../about/projects-and-the-engine.md): why the forge's own project is a repository of its own beside the engine.
+- [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

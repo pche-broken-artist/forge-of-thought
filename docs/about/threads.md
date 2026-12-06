@@ -1,11 +1,12 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 0fa9a728c4335287
+inputs-hash: 514de6b59bccb5f2
 inputs:
   - .claude/skills/thread/SKILL.md
   - templates/thread.md
+  - templates/ledger.md#Waiting on principal
   - projects/forge/10-intent.md#POS.0120
   - projects/forge/10-intent.md#POS.1680
   - projects/forge/40-solution-design.md#SOL.0720
@@ -15,25 +16,18 @@ inputs:
 # Threads
 
 A thread is one matter of a project set aside to be taken up later.
-This page explains what a thread holds and what it leaves to other
-documents, how a thread lives from its birth to its closing, and why
-every thread is a file of its own. It is written for the person who
-works with the forge and for the one who evaluates it. Every term of
-the forge is also given in one line in the
-[Glossary](../reference/glossary.md).
+This page explains what a thread holds and what it does not, how its
+file is read and kept, and why every thread is a file of its own. It
+is written for the user who works with threads and for the evaluator
+who wants to judge the design.
 
 ## What it is
 
 A thread holds one matter of a project. The matter may be a task, a
-question, a decision to make or an idea. The forge does not ask which
-of these it is.
+question, a decision to make or an idea. The forge does not ask
+which.
 
-A thread may concern an artefact (a document of the chain, such as
-[the intent](the-intent.md)), a recipe, a work product or any other
-document of the project. The intent says what holds. The threads say
-what is being worked.
-
-A thread says:
+A thread says these things about its matter:
 
 - what the matter is;
 - where it came from;
@@ -44,157 +38,186 @@ A thread says:
 Until the matter is taken up, the thread carries what is known of it:
 
 - the situation and its evidence;
-- what was said and tried;
+- what was said and what was tried;
 - the plan of a change under way;
 - the proposals that await a decision;
 - an unfinished conversation on the matter;
 - Claude's view, marked as its own.
 
-Every continuation says where the matter stands and what is open now.
-
 A thread does not hold:
 
-- a second matter: that is a thread of its own;
-- what has been decided: that goes into the document the thread
-  concerns;
-- the text of a source: the source is cited by its path;
-- its origin a second time: the header says it;
+- a second matter (that is a thread of its own);
+- what has been decided (that goes into the document the thread
+  concerns);
+- the text of a source (a source is cited by its path);
+- its origin a second time (the header says it);
 - the thing being made, such as a brief, a specification or a
-  document: it lives in its own file, and the thread points there.
+  document (that lives in its own file, and the thread points there).
+
+A thread may concern an artefact (a document of the chain, such as
+the intent), a recipe, a work product or any other document of the
+project. The intent says what holds; the threads say what is being
+worked. The page [The intent](the-intent.md) explains the intent.
+Every term of the forge is given in one line in the
+[Glossary](../reference/glossary.md).
 
 ## How it works
 
 ### The file and its header
 
 Every thread is a file of its own in the project's `threads/`
-directory, named by its number, `threads/THR.NNNN.md`. A thread has no
-title. Its header is its state:
+directory. A thread has no title. Its header is its state, and it
+has these fields:
 
-- `id`: the thread's number;
-- `concerns`: what of the project the thread concerns, either an
-  artefact as `/forge` names it or another document of the project by
-  its path; several, comma-separated, where several;
-- `origin`: where the matter came from, either the principal, a
-  document by its path, or Claude's synthesis;
-- `owner`: whose the thread is;
-- `priority`: `high`, `medium` or `low`;
-- `blocks`: what waits on the thread, a short free text, written only
-  where something waits;
+- `id`: the thread's number, such as `THR.NNNN`.
+- `concerns`: what of the project the thread concerns. This is an
+  artefact by the name the command `/forge` gives it, or another
+  document of the project by its path. Several may stand, separated
+  by commas.
+- `origin`: where the matter came from. This is the principal (the
+  default), a document by its path, or Claude's synthesis.
+- `owner`: whose the thread is.
+- `priority`: `high`, `medium` or `low`.
+- `blocks`: what waits on the thread. It stands only where something
+  waits; without it, nothing waits.
 - `status`: `open` or `closed`.
 
-The principal is the person whose thinking is forged: he supplies the
-ideas and the decisions and has the final word on all content.
+The principal is the person whose thinking is forged and who decides
+everything the forge writes.
+
+The owner is the handle the instance gives its principal. An instance
+is one installation of the forge. The owner is the handle of whoever
+opened the thread, and it changes when the thread is handed over. The
+owner is never the git identity. Because a project outside git has no
+git identity, it could not be read there. Because the git identity
+would put a name and an address into a public file, it is kept out.
 
 The priority says when the matter is taken up. It does not say how
-much an item of a document binds.
+much an item binds.
 
-Without `blocks`, nothing waits on the thread.
+A thread without `priority` is read as medium. A thread without
+`owner` is read as owner not said. Neither is a fault. So that no
+project need be migrated, a missing field is read this way instead
+of being filled into every older thread.
 
-A thread without a priority is read as medium. A thread without an
-owner is read as owner not said. Neither is a fault. The reason is
-that no project need be migrated when these fields are missing from
-its older threads.
+### The body
 
-The owner is the handle of whoever opened the thread. The handle is
-the one the instance (one installation of the forge) gives its
-principal. It changes when the thread is handed over. The owner is
-never the git identity. The reason is twofold: a project outside git
-has no git identity, and the git identity would put a name and an
-address into a public file.
+The body has three parts:
 
-The body has three parts. The first paragraph states the matter in
-one whole sentence, then the situation, what will close the thread,
-Claude's view where it has one, and the date of opening. Each time the
-thread is taken up, one dated paragraph is added. A closed thread ends
-with a last dated paragraph saying how the matter ended.
+- An opening paragraph: the matter in one whole sentence, the
+  situation and what is known of it, what is to be settled and what
+  will close the thread, Claude's view where it has one, and the day
+  the thread was opened.
+- Continuations: one dated paragraph each time the thread is taken
+  up. Every continuation says where the matter stands and what is
+  open now.
+- A closing paragraph, dated, once the thread is closed: how the
+  matter ended and where what was decided now stands.
 
 ### Birth
 
-A thread is born on the principal's command only. This holds whatever
-the matter came from: his own word, a document he names, or Claude's
-synthesis when he asks for it. Claude may say that a matter deserves a
-thread. It never opens one on its own judgement.
+A thread is born on the principal's command only. This holds
+whatever the matter came from: the principal's own word, a document
+he names, or Claude's synthesis when he asks for it. Claude may say
+that a matter deserves a thread. It drafts one when the principal
+says so. The command `/thread` lists the open threads, bears a new
+one and takes one up; the page
+[Set a matter aside as a thread](../use/set-a-matter-aside.md) shows
+how to use it.
 
-The command `/thread` drafts the thread, and the principal accepts it
-before it is written. How the command is used is the subject of
-[Set a matter aside as a thread](../use/set-a-matter-aside.md).
+The birth is recorded in the history of the intent. The history is
+the append-only record of what changed in a versioned document, and
+why. While the project has no intent, the history of its brief
+records the birth instead.
 
-The birth is recorded in the history of the intent. While the project
-has no intent yet, it is recorded in the history of its brief.
+### Upkeep
 
-### While it is open
+A thread is rewritten freely while it is open, the header included.
+It has no version and no history of its own.
 
-An open thread is rewritten freely, its header too. It has no version
-and no history of its own. The history of the intent records the
-birth and the closing of a thread, not every saving of its debate.
-
-Claude keeps the form of a thread by itself. It does not close a
-thread, change its priority or sort the threads on its own judgement:
-the header changes on the principal's word.
-
-The list of the open threads is made by the ledger, never kept by
-hand. The ledger is the one source of the project's state, made from
-the documents each time it is read; see
-[The ledger, made from the records](the-ledger.md).
+Claude keeps the form of a thread by itself and asks nothing about
+it. Where it sees that a thread is settled, that what waited on it is
+done, or that its priority no longer fits, it says so once and
+proposes the change. The header changes on the principal's word.
+Claude does not close a thread or change its priority on its own
+judgement.
 
 ### Closing
 
 Before a thread is closed, what was decided is written where it
-belongs. Nothing decided stays in the closed thread alone. Closing is
-then a last dated paragraph, `status: closed`, and a record of the
-closing in the history of the intent, or of the brief while there is
-no intent. That record says when and by what.
+belongs. So that nothing decided stays in the closed thread alone,
+this comes first. Closing then adds a last dated paragraph and sets
+`status: closed`. A record in the intent's history, or in the
+brief's while there is no intent, says when the thread was closed
+and by what.
 
-A closed thread is immutable and is the archive. When the matter
-returns, a new thread is born that cites the old one.
+A closed thread is immutable and is the archive. What returns is a
+new thread that cites the old one.
 
 A thread is never moved, renamed or deleted. The one exception is a
-number taken twice when two lines of work are merged; how that is
-settled is the subject of [Stable IDs](stable-ids.md).
+number taken twice, which is settled as the page
+[Stable IDs](stable-ids.md) explains.
+
+### The list of open threads
+
+Nobody keeps a list of threads by hand. The ledger (the state of a
+project, made from its documents each time it is read) makes the list.
+The open threads stand in its list "Waiting on principal", among the
+other matters that wait on the principal. Each open thread stands
+there with its priority and what waits on it, its first sentence and
+its last dated paragraph. The page
+[The ledger, made from the records](the-ledger.md) explains the
+ledger.
 
 ## Why
 
-Every thread is a file of its own for three reasons:
+Every thread is a file of its own, rather than a block in one shared
+file, for three reasons:
 
-- two people working on different threads never conflict;
-- Claude reads only the threads it needs;
-- no merge has to handle a block of text that carries a state inside
-  it.
+- Two people working on different threads never conflict.
+- Claude reads only the threads it needs.
+- No merge need handle a block with an inner state.
 
-The other choice was one file holding all threads as blocks. The
-price of a file per thread is a directory of many small files. How
-files merge when two people work on one project is the subject of
+The price is a directory of many small files. How files merge when
+two people work on one project is explained on the page
 [Working together on one project](working-together.md).
 
-The rules of a thread stand in a skill of their own, the one behind
-`/thread`, and not in the definition of the intent. The reason is that
-a thread is born outside the round of work on the intent too.
+The rules of a thread stand in a skill of their own (the definition
+behind the command `/thread`), not in the definition of the intent.
+Because a thread is born outside the round of work on the intent
+too, its rules cannot live in the intent's definition alone.
 
 ## A worked example
 
-A generic thread, as it might stand after one continuation:
+A generic thread, as its file might look after it was taken up once:
 
-```
+```markdown
 ---
 id: THR.NNNN
 concerns: intent
 origin: the principal
-owner: <handle>
+owner: JDo
 priority: high
-blocks: the next layer
+blocks: the next approved version of the intent
 status: open
 ---
 
-Decide whether the review of a draft runs before or after the
-summary is written. Both orders have been used and they give
-different drafts. The thread closes when the order is decided and
-written into the intent. Claude's view: before, so that the summary
-reflects what the review found. Opened 2026-03-02.
+Decide whether the review step needs a second reviewer before
+approval. Today one reviewer reads each change, and two recent changes
+reached approval with a gap nobody saw. The thread closes when the
+intent says how many reviewers a change needs. Claude's view: a second
+reviewer only for changes to the objective. Opened 2026-03-02.
 
-2026-03-09: The principal tried both orders on one draft. The order
-before the summary read more clearly; open now is whether the rule
-holds for short drafts too.
+2026-03-09: Two options were laid out, a second reviewer for every
+change or only for the objective. The principal leans to the second;
+open now is what counts as a change to the objective.
 ```
+
+The header says what the thread concerns, that the principal raised
+it, whose it is, that it is taken up early and that the next approved
+version of the intent waits on it. The opening paragraph starts with
+the matter in one sentence. The continuation says where the matter
+stands and what is open now.
 
 ## See also
 
@@ -203,12 +226,13 @@ holds for short drafts too.
 - [The intent](the-intent.md): the intent, which says what holds
   while the threads say what is being worked.
 - [The ledger, made from the records](the-ledger.md): the ledger,
-  whose Waiting list is made from the open threads.
+  whose list "Waiting on principal" is made from the open threads
+  among other items.
 - [Working together on one project](working-together.md): how files
   merge when two people work on one project.
 - [Stable IDs](stable-ids.md): how a number taken twice is settled.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the
+Generated on 2026-12-06 for version 7.33 from the files the
 front-matter names; never edited by hand.

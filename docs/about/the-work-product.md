@@ -1,241 +1,221 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 2bee9d405dd1e924
+inputs-hash: 2ae7250fd98d62e5
 inputs:
   - projects/forge/10-intent.md#POS.1520
   - projects/forge/40-solution-design.md#SOL.0640
   - templates/work.md
-  - CLAUDE.md#Document kinds
+  - .claude/reference/document-kinds.md
 ---
 
 # The work product
 
 A work product is an output of a project made with work of its own:
-a model, an analysis, a worked task, in whatever form the work
-needs. This page explains what a work product is, why it is two
-files and why it is neither an artefact of the chain nor a render.
-It is for anyone who uses the forge, extends it or evaluates it.
+a model, an analysis, a worked task, in whatever form the work needs.
+This page explains what a work product is, why it is two files, and
+why it is neither an artefact of the chain nor a render. It is for
+anyone who uses the forge, extends it or weighs whether to adopt it.
 
 ## What it is
 
 A work product is any result of Claude's work that the principal
-asked for. The principal is the person whose thinking is being
-forged, with the final word on all content. A work product:
+asked for. The principal is the person whose thinking is being forged
+and who decides on all content. Such an output does four things:
 
-- takes its inputs from the chain (the versioned documents of the
-  project, from the intent down) and from the project's resources;
-- adds work of its own;
-- is iterated;
-- is handed over as a result of the project;
-- feeds what it shows back into the intent.
+- it takes its inputs from the chain and from the resources of the
+  project;
+- it adds work of its own;
+- it is iterated and handed over as a result of the project;
+- what it shows flows back into the intent.
 
-It is a document kind of its own, **work**, in a group of its own.
-The table of document kinds describes it in these terms:
+It is a document kind of its own, called **work**, and it lives in
+a folder of its own, `work/`. The table of document kinds describes
+it in one row:
 
 | Group | Kind | Meaning | Written by | Versioned | Behaviour |
 |---|---|---|---|---|---|
 | work | work | an output of the project made with work of its own: the file holds the content, the specification beside it the way and the why | Claude, the principal judges | yes, the specification | the file remade from the specification; the principal works with it freely |
 
-The other kinds a project holds are described in
-[Documents and records](documents-and-records.md).
+The other kinds a project holds are explained in
+[Documents and records](documents-and-records.md). Every term of the
+forge has one line in the [Glossary](../reference/glossary.md).
 
 ## How it works
 
-### Two files in `work/`
+### Two files
 
-A work product lives in the folder `work/` of the project as two
-files side by side:
+A work product is two files side by side in `work/`:
 
-- `work/<name>.<ext>`: the file.
-  It holds the content and is named by the work alone.
-- `work/<name>.spec.md`: the specification.
-  It holds the way and the why.
+- `work/<name>.<ext>` (the file): holds the content and is named by
+  the work alone;
+- `work/<name>.spec.md` (the specification): holds the way and the
+  why.
 
-```
-work/
-  <name>.<ext>                 the file: the content
-  <name>.spec.md               the specification: the way and the why
-  <name>.spec.history.md       the specification's history companion
-```
+The specification says:
 
-The file is made from the specification.
-It is made again whenever the specification changes.
-Nothing of the specification is copied into the file.
-
-### What the specification holds
-
-The specification is made from the template `templates/work.md`
-(its skeleton is listed in [Templates](../reference/templates.md)).
-Its sections are these:
-
-- **Task**: what is asked, for whom, and what the file is to show.
-- **Inputs**: the items it starts from by ID and the files by path,
-  as they stand, never copied.
-- **Method**: how the work is done, such as the model, the steps
-  and the structure of the file.
-- **Assumptions**: each one an item with an ID of the prefix `ASM`.
-- **Open**: each open matter an item with an ID of the prefix
-  `TBC`, with an owner and what would close it.
-- **Making**: how the file is made from the specification, by what
+- the task: what is asked, for whom, and what the file is to show;
+- the inputs: items cited by ID and files cited by path, as they
+  stand, never copied;
+- the method: how the work is done, the steps and the structure of
+  the file;
+- the assumptions, as ASM items;
+- what is open, as TBC items, each with an owner and what would
+  close it;
+- the making: how the file is made from the specification, by what
   means, in what format and in what language.
 
-Assumptions and Open are deleted where they are empty.
-The specification has no ID prefix of its own.
+Nothing of the making is copied into the file. The work product has
+no ID prefix of its own. The specification's skeleton is
+`templates/work.md`, listed in [Templates](../reference/templates.md).
+
+### Languages
 
 The specification is written in the project's language, as the
-artefacts of the chain are. The file is written in whatever language
-the work needs, and the specification's Making section says which.
+artefacts are. The file is written in whatever language the work
+needs. The specification's making says which.
 
-### Versioned and approvable
+### Versions and approval
 
-The specification is versioned by the house scheme: `0.1`, `0.2`
-and so on for drafts, an integer for an approved version. It keeps
-its history in a companion file beside it,
-`work/<name>.spec.history.md`, an append-only record of what changed
-and why. The specification can be approved. The file itself carries
-no version.
+The specification is versioned by the house scheme of versions.
+Its history lies beside it in `work/<name>.spec.history.md`. The
+specification can be approved. The reason is that a work product is
+handed over, and a sign-off means something there. The file is made
+again from the specification whenever the specification changes.
 
-### The principal works with the file freely
+### Working with the file
 
-Working with the file is what the file is for. Three things follow
-from that:
+The principal works with the file freely: that is what the file is
+for. Three rules keep the file and the specification in step:
 
-- A conclusion drawn from the file that is to hold goes first into
-  the intent, as a position there.
-- A change made in the file to the way or the why (its task, its
+- A conclusion that is to hold goes first into the intent, as a
+  position, and flows down from there.
+- A change of the way or the why made in the file (its task, its
   inputs, its method or what it assumes) is carried into the
   specification in the same round and written with it.
-- A file the principal has worked by hand and does not want remade
-  is said so by a record in the specification's history.
+- A file touched by hand and not made again is said so by a record
+  in the specification's history.
 
 The states of the work and its wording belong to the file alone.
 
-### The Work table of the ledger
+### The Work table
 
-The ledger is the single source of truth for the state of a project,
-made by a script from the project's documents whenever it is read.
-Its Work table carries one row per work product, made from the
-records of the specification's history. Each row shows:
+The ledger is the project's one source of truth for state, built by
+a script from the documents whenever it is read. Its Work table is
+made from the records of each specification's history and carries
+one row per work product:
 
 - the file;
 - the specification with its version;
 - the inputs with their versions;
 - when the file was made;
-- the file's state.
+- its state.
 
-The state is one of three words:
+The state is one of three:
 
-- `current`: the file was made after the last write of the
-  specification.
+- `current`: the last record is a making of the file;
 - `stale`: the specification was written and the file was not made
-  again after it.
+  again;
 - `by hand`: the principal has worked the file and does not want it
-  remade, recorded on his word.
+  made again, recorded on his word.
 
-### Working one
+### Composing it
 
-A work product is composed as an artefact is: found together with the
-principal by questions, or handed over to Claude with a few sentences
-of what he wants. Claude proposes, with its assumptions and choices
-listed, and the principal judges. The one command for it is
-`/work <name> [slug]`, which works the specification and makes the
-file from it in the same round; how to run it is in
+A work product is composed as any artefact is. It is found together
+with the principal by questions, or handed over to Claude with a few
+sentences of what he wants. Claude proposes, listing what it assumed
+and what it chose, and the principal judges. One command, `/work`,
+lists the work products or works one specification and makes its
+file in the same round; how to run it is on
 [Work a work product](../use/work-a-work-product.md).
 
 ## Why
 
-### Why the specification is versioned and approvable
-
-A work product is handed over as a result of the project.
-A sign-off means something there.
-
-### Why it is two files
-
-The file is for the principal to work with freely, in whatever form
-the work needs. The way and the why stay in the specification, which
-is versioned, approvable and cites its inputs instead of copying
-them. Beyond this, the reason for keeping the way and the why in a
-file of their own is not recorded.
-
 ### Why it is not a render
 
 A render is a view of the chain for an audience. It carries no
-content of its own and is never edited by hand (see
-[Renders and recipes](renders-and-recipes.md)). A work product
-carries content of its own, and the principal works with its file.
+content of its own and is never edited by hand. A work product adds
+work of its own and is meant to be worked by hand, so it cannot be
+a render. Renders are explained in
+[Renders and recipes](renders-and-recipes.md).
 
-Stretching the render to cover the work product was weighed and
+### Why the render was not stretched to cover it
+
+Stretching the render to cover work products was weighed and
 dropped. It would have cost the rule that a render is never edited
 by hand.
 
 ### Why it is not a research note
 
 A research note answers one question about the world outside the
-project. It is immutable once written. A work product is iterated.
+project and is immutable. A work product is iterated and answers a
+task of the project.
 
-### Why it is not an artefact of the chain
+### Why it is not an artefact
 
 An artefact of the chain is the principal's thinking in items with
-IDs. A file of any form cannot carry that.
+IDs. A file of any form, such as a model or a spreadsheet, cannot
+carry that.
 
-### Why one command for the specification and the file
+### Why it is two files
 
-The making of the file is a step of the round, and the specification
-is iterated with the principal. A second command would only separate
-what one conversation does. The price is a command that does two
-things.
+The file holds the content in the form the work needs; the
+specification holds the way and the why, in items, versioned and
+approvable. Why this is split into two files rather than kept in one
+is not stated beyond that: the reason is not recorded.
+
+### Why one command for both
+
+The specification and the file are worked by one command, not two.
+The reason is that making the file is a step of the same round in
+which the specification is iterated with the principal. A second
+command would only separate what one conversation does. The price is
+a command that does two things.
 
 ## A worked example
 
-A generic specification of a cost model, in a project whose language
-is English. The slug, the names and the IDs are placeholders.
+A generic specification, `work/cost-model.spec.md`, for a file
+`work/cost-model.xlsx`, in a project with the placeholder slug
+`<slug>`:
 
 ```markdown
 ---
-version: 0.2
+version: 0.1
 status: draft
-project: example-project
+project: <slug>
 file: work/cost-model.xlsx
 ---
 
 # Cost model — Work specification
 
-<!-- Shape: templates/work.md -->
-
 ## Task
-Estimate the yearly running cost of the two options the intent
-weighs, for the steering group, and show which assumptions move the
-result most.
+A cost model of the proposed change for the steering group: what it
+costs to run per year and where the cost lies.
 
 ## Inputs
-- 10-intent.md: POS.0120, POS.0130
-- sources/vendor-price-list.pdf
+- 10-intent.md: <the items the model starts from, by ID>
+- sources/<offer-file>
 
 ## Method
-One sheet per option, one sheet of shared assumptions, one sheet
-comparing the totals with a sensitivity table over the three largest
-cost drivers.
+One sheet per cost area, a summary sheet that adds them up, every
+figure traced to its input.
 
 ## Assumptions
-- **ASM.0010** Usage grows at the rate the intent states, evenly
-  over the year.
+- **ASM.0010** Prices of the offer hold for the first year.
 
 ## Open
-- **TBC.0010** (owner: finance) The discount the vendor offers for
-  a three-year term. Closed by: the vendor's written offer.
+- **TBC.0010** (owner: <who>) The number of users in the second
+  year. Closed by: the figure from the team that runs the service.
 
 ## Making
-A spreadsheet, made by Claude from this specification, in English.
-The file carries the sheets the Method names and none of this
-specification's text.
+A spreadsheet in English, made from the method above; nothing of this
+specification is copied into it.
 ```
 
-Beside it lie `work/cost-model.xlsx`, the file, and
-`work/cost-model.spec.history.md`, the history companion. Once the
-file is made from version 0.2, the Work table of the ledger shows its
-row as `current`.
+When the principal changes a formula in the spreadsheet and wants to
+keep it, a record in `work/cost-model.spec.history.md` says the file
+was worked by hand, and the Work table shows `by hand`.
 
 ## See also
 
@@ -250,5 +230,5 @@ row as `current`.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the
+Generated on 2026-12-06 for version 7.33 from the files the
 front-matter names; never edited by hand.

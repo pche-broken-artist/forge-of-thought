@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: a3eb07f41ee05771
+inputs-hash: 01b91e853dd59ea9
 inputs:
   - .claude/skills/new-artefact/SKILL.md
   - templates/artefact-definition.md
@@ -65,7 +65,8 @@ in [ID scheme](../reference/id-scheme.md).
 
 1. Run `/new-artefact <name>`. Claude reads the forge intent with its
    threads and the solution design, the existing definitions and
-   their templates, and the rules on IDs and reviewers.
+   their templates, and the rules on IDs and reviewers. You should
+   now see Claude go on, because no definition of that name exists.
 2. Walk the Map with Claude. It covers these areas, and an area may
    stay empty when it was considered and found not to apply:
    - what the artefact is and why it is wanted;
@@ -79,16 +80,21 @@ in [ID scheme](../reference/id-scheme.md).
    - how it reaches a reader, whether a render or the README must show
      it;
    - where it is realised, the item of the solution design.
+
+   You should now see each area found or knowingly left empty.
 3. Let the files be born in the order of The files above, each on
    your word. Claude may propose research with `/research <topic>`
    where the kind has a practice outside the forge, and it runs only
-   on your word.
+   on your word. You should now see the definition and its template
+   side by side.
 4. Add a challenger of the kind's own only where what it hunts
    genuinely differs from the existing ones. It is added through
    `/new-reviewer challenger <persona>`, described on
-   [Add a reviewer](add-a-reviewer.md).
+   [Add a reviewer](add-a-reviewer.md). You should now see a persona
+   file for the kind.
 5. Read what Claude names at the end: what was born and what stays
-   open.
+   open. You should now see the offer of `/check engine` and the
+   proposal of a first `/forge <name>` on a project.
 
 ### When the kind needs a trial first
 
@@ -165,4 +171,4 @@ You want a kind called `<name>`.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

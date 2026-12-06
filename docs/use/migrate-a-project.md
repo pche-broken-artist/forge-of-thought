@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: 66cd31b0bbe74a65
+inputs-hash: 9ee44164bbbeebfc
 inputs:
   - .claude/skills/migrate/SKILL.md
   - scripts/forge-migrate.py
@@ -11,13 +11,13 @@ inputs:
 
 # Migrate a project
 
-This page shows how you bring a project to the shape of files a new release expects, with `/migrate`. It is for you, the principal (the person whose thinking is forged), when an upgrade of the engine has changed the shape of files. It belongs to the upgrade described in [Upgrade the engine](upgrade-the-engine.md).
+This page shows how you bring a project to the shape of files a new release expects, with `/migrate`. It is for the principal (whoever's thinking is being forged) who has upgraded the engine and now has a project in the older shape. The upgrade itself is described in [Upgrade the engine](upgrade-the-engine.md).
 
 ## When to use it
 
-Use it when a release changed the shape of files and your project still has the old one. A project without its project file is of the old shape, and `/migrate` is the one remedy.
+Use it when a release changed the shape of files and a project is still in the older one. The slug `forge` is the forge's own project, a repository of its own beside the engine.
 
-A migration runs once per project, on one clone, on `main`. Everyone else pulls the migrated project. Why a shape change comes with a migration, and why it runs once, is explained in [Upgrades and migration](../about/upgrades-and-migration.md).
+A migration runs once per project, on one clone, on `main`. Everyone else pulls the migrated project. Why a shape change comes with a migration and why it runs once is explained in [Upgrades and migration](../about/upgrades-and-migration.md).
 
 ## The command
 
@@ -25,9 +25,7 @@ A migration runs once per project, on one clone, on `main`. Everyone else pulls 
 /migrate my-idea
 ```
 
-`my-idea` is a placeholder for your project's slug. The slug `forge` is the forge's own project, a repository of its own beside the engine. Without a slug Claude infers the project from the context and asks where it is ambiguous.
-
-Two further forms are steps of their own. They run on your word and are never a condition of a write:
+Two further forms are steps of their own. Each runs on your word and is never a condition of a write.
 
 ```
 /migrate my-idea --comments
@@ -36,101 +34,81 @@ Two further forms are steps of their own. They run on your word and are never a 
 
 ## What happens
 
-1. Claude runs the dry run, `python scripts/forge-migrate.py my-idea`, and shows its print as it came. The print holds the marks of the shape, the steps that would run and what each would change. A project already in shape ends here.
-
-   You should now see the marks listed and, for each missing one, what it would change, closed by a line saying nothing changed.
-
-2. A tag is taken before the migration, with `/save my-idea --tag <name>`. The tag is the way back once the migrated project is saved. See [Save your work](save-your-work.md).
-
-   You should now see the tag taken.
-
-3. On your word, and only then, the script runs with `--apply`. It does these things:
-
+1. Claude runs the dry run, `python scripts/forge-migrate.py <slug>`, and shows its print as it came. The print lists the marks of the shape, the steps that would run and what each would change. You should now see the marks, each checked or open. A project already in shape ends here, and the print says there is nothing to do.
+2. Before the migration you take a tag with `/save <slug> --tag <name>` (see [Save your work](save-your-work.md)). The tag is the way back once the migrated project is saved. You should now see the tag named in the save's report.
+3. On your word, and only then, the script runs with `--apply`. It commits nothing. These changes are made:
    - The fields that change with a round leave the headers.
    - The project file is written.
-   - What only the ledger knew becomes records and index fields. The ledger is the file that holds the state of the project, made at read time.
+   - What only the ledger knew becomes records and index fields. The ledger is the file that states the current state of a project, made when it is read.
    - The hand-kept ledger is kept as an immutable archive, and the ledger leaves git.
    - The threads file is cut into one file per thread.
    - The `.gitattributes` file is written.
 
-   A library takes fewer steps. The script commits nothing.
+   A library takes fewer steps. You should now see the line that the project is migrated and that nothing is committed.
+4. Claude goes through what the script printed, for your judgement. Above all it puts the origin the script guessed for each thread. This is a walkthrough (a list worked one item per message, see [Walk through a list](walk-through-a-list.md)). The verdicts are written into the thread files at the round's end. Text that was not a thread goes where it belongs. You should now see each guessed origin confirmed or corrected.
+5. Claude makes the ledger and proposes `/save <slug>`. The migrated shape reaches the remote by that save. You should now see the saved project.
 
-   You should now see a closing line that names the steps run and says nothing is committed.
+## The comments form
 
-4. Claude walks you through what the script printed, for your judgement. Above all this is the origin the script guessed for each thread. It is a walkthrough (one item at a time, each closed by your verdict), written into the thread files at the round's end. See [Walk through a list](walk-through-a-list.md). Text that was not a thread goes where it belongs.
-
-   You should now see the origins corrected in the thread files.
-
-5. Claude makes the ledger, `python scripts/forge-ledger.py my-idea`, and proposes `/save my-idea`. The migrated shape reaches the remote by that save.
-
-   You should now see the save proposed.
-
-## The step for the comments
-
-`/migrate my-idea --comments` replaces the template's comment with the one line that names the template. It does so in every file made from a template that is not immutable. Closed threads, archives, research and sources are left as they are. See [Templates](../reference/templates.md).
+`/migrate <slug> --comments` replaces, in every file made from a template that is not immutable, the template's comment by the one line that names the template. Closed threads, archives, research and sources are left as they are. The templates and that one line are described in [Templates](../reference/templates.md).
 
 The course is the same:
 
-1. The dry run is shown as it came.
-2. `--comments --apply` runs on your word.
-3. What the script printed is judged by you: a recipe whose genre the file does not tell, and a comment of a file's own that was left and counted.
-4. The ledger is made and `/save my-idea` follows.
+1. Claude shows the dry run as it came.
+2. On your word it runs `--comments --apply`.
+3. You judge what the script printed.
+4. Claude makes the ledger and proposes `/save <slug>`.
 
-## The step for the blocking mark
+## The blocker form
 
-`/migrate my-idea --blocker` brings an open question that says whether it blocks, in the wording before, to the one mark in its brackets: `blocker: yes` or `blocker: no`. See [Open questions](../about/open-questions.md).
+`/migrate <slug> --blocker` brings an open question that says whether it blocks, in the wording before, to the one mark in its brackets: `blocker: yes` or `blocker: no`. The mark is described in [Open questions](../about/open-questions.md).
 
-The course is the same:
+The course:
 
-1. The dry run is shown as it came.
-2. `--blocker --apply` runs on your word.
-3. The items the script printed and left are put to you one by one, each with the wording Claude would give it, and written on your word.
-4. The ledger is made and `/save my-idea` follows.
+1. Claude shows the dry run as it came.
+2. On your word it runs `--blocker --apply`.
+3. The script prints the items it left. Claude puts each to you with the wording it would give it, and writes it on your word.
+4. Claude makes the ledger and proposes `/save <slug>`.
 
 ## What you have afterwards
 
-- A project in the new shape, changed in the working tree and not yet committed.
+- The project in the shape the release expects, saved and on the remote after the save.
+- One file per thread, each with its origin judged.
 - The hand-kept ledger as an archive.
-- The threads as one file each.
-- A tag that is the way back after the save.
+- The tag taken before the migration.
 
 ## The way back
 
-- Before the save: `python scripts/forge-migrate.py my-idea --undo`.
-- After the save: the tag taken before the migration.
+Before the save, run `python scripts/forge-migrate.py <slug> --undo`. After the save, the way back is the tag taken before the migration.
 
 ## A project outside git
 
-A project outside git is migrated the same way, with none of git's refusals. You take a backup before `--apply`, as the dry run tells you. That backup is its way back, and `--undo` refuses there. A run that stops midway is finished by running it again.
+A project outside git is migrated the same way, with none of git's refusals. Before `--apply` you take a backup, as the dry run tells you. That backup is its way back: `--undo` refuses there. A run that stops midway is finished by running it again.
 
 ## If something goes wrong
 
-`--apply` refuses, and changes nothing, in these cases.
+The script refuses `--apply` and changes nothing in these cases, for a project that is a repository of its own:
 
-For a project that is a repository of its own:
+- There are unsaved changes to tracked files. Save first.
+- The branch is behind or diverged from its origin. Pull first.
+- The origin could not be reached. Mend the way to the origin first.
+- The branch is not `main`.
 
-- The working tree has unsaved changes to tracked files: save first.
-- The branch is behind or diverged from its origin: pull first.
-- The origin could not be reached: mend the way to the origin first.
-- The branch is any but `main`.
+For every project, it also refuses when the instance file has no `Author` line. Run `/setup`, because the records need the handle.
 
-For every project:
+If the steps ran but a mark still fails, the script says which and names the `--undo` command.
 
-- The instance file has no `Author` line: run `/setup`, because the records need the handle.
-
-If the steps ran but a mark still fails, the script says which and names the `--undo` that takes the run back.
-
-For the forms and what the script needs, see [Scripts](../reference/scripts.md). For any term of this page, see [Glossary](../reference/glossary.md).
+The script's forms and what it needs are listed in [Scripts](../reference/scripts.md).
 
 ## A worked example
 
-You have a project `my-idea` made before the release.
+A project `my-idea` was made before the release.
 
-1. You type `/migrate my-idea`. Claude shows the dry run: the marks, with the project file missing, and the steps that would run.
-2. Claude takes the tag with `/save my-idea --tag before-migration`.
-3. You say to go on. Claude runs `python scripts/forge-migrate.py my-idea --apply`. The script prints the origin it guessed for each thread it cut, and the text after the last thread that was not a thread.
-4. Claude puts the origins to you as a walkthrough. You correct two. At the round's end Claude writes them into the thread files and puts the stray text where it belongs.
-5. Claude makes the ledger and proposes `/save my-idea`. You accept, and the migrated project reaches the remote.
+1. You type `/migrate my-idea`. Claude runs the dry run and shows the print: the project file is missing, the threads are still in one file, the ledger is still in git. It says three steps would run.
+2. You answer `/save my-idea --tag before-migration`. The tag is taken.
+3. You tell Claude to go on. It runs `python scripts/forge-migrate.py my-idea --apply`. The print ends with the migrated line and "nothing committed".
+4. Claude shows a table of the threads with the origin it guessed for each. You correct one. Claude writes the verdicts into the thread files.
+5. Claude makes the ledger and proposes `/save my-idea`. You accept, and the migrated shape reaches the remote.
 
 ## See also
 
@@ -143,4 +121,4 @@ You have a project `my-idea` made before the release.
 - [Scripts](../reference/scripts.md): `forge-migrate.py`, its forms and what it needs.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

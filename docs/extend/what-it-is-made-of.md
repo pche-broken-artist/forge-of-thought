@@ -1,14 +1,13 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 49ac7ab676f0a11e
+inputs-hash: 0e2543319da4cb5d
 inputs:
   - .claude/reference/repository-layout.md
   - CLAUDE.md#Repository layout
   - CLAUDE.md#Templates
-  - CLAUDE.md#Portability
-  - CLAUDE.md#The system's own project
+  - .claude/reference/development.md
   - tmp/README.md
   - projects/README.md
   - scripts/hook-walkthrough.py
@@ -16,6 +15,8 @@ inputs:
   - projects/forge/10-intent.md#POS.1920
   - projects/forge/10-intent.md#POS.1980
   - projects/forge/40-solution-design.md#SOL.1050
+  - projects/forge/40-solution-design.md#SOL.1060
+  - projects/forge/40-solution-design.md#SOL.1070
   - projects/forge/40-solution-design.md#How the parts work together
   - projects/forge/40-solution-design.md#The instruction layer
   - projects/forge/40-solution-design.md#The commands
@@ -31,289 +32,202 @@ inputs:
 # What the forge is made of
 
 The forge is not a program. It is a set of instruction files that
-Claude Code (Anthropic's agent for the command line) reads, with
-the deterministic work kept at its edge in Python scripts. This
-page is for the extender: the person who changes or adds to the
-forge and needs to know which file holds what, and when Claude
-reads it. It names the files of the engine's root, shows the order
-in which they come into play and traces one command through them.
+Claude Code (Anthropic's agent for the command line, the harness:
+the program that runs Claude and loads its files) reads, with the
+deterministic work kept at the edge in scripts. This page is for
+the extender: whoever wants to change or add to the forge and first
+needs to find which file holds what, and when Claude Code loads it.
+All these files live in the engine, the one repository a user
+clones, which holds no project.
 
 ## When to use it
 
-Use this page before you change anything in the engine.
-It tells you which file owns the thing you want to change.
-It also tells you at which moment Claude reads that file.
-How the change itself is made, recorded and released is described
-in [Make a change to the forge](how-a-change-is-made.md).
+Use this page before you change anything in the forge, to find the
+file that owns the part you mean. Use it also when Claude behaves
+in a way you want to trace back to a file. How a change is then
+made, recorded and released is described in
+[Make a change to the forge](how-a-change-is-made.md).
 
 ## What you do
 
-Find the thing you want to change in the table below and open the
-file or directory its row names.
-The full root of the engine, file by file, is in
-[Repository layout](../reference/repository-layout.md).
-Every term of the forge is explained in one line in the
-[Glossary](../reference/glossary.md).
-
-| Path | What it is | Loaded when |
-|---|---|---|
-| `CLAUDE.md` | The universal core: the roles, the prime directives, the working methods in short, the document kinds, the chain, the layout, persistence, versioning, the ID scheme, the reviewers, the ledger and the commands. | In every session and for every subagent. |
-| `.claude/reference/` | What is read on demand: the table of commands, the table of ID prefixes, the layout of the engine's root, the layout of a project and of a library, and the index of the scripts (`scripts.md`). | The first four when the core's pointer to them applies; the index of the scripts when the per-prompt hook points at it. |
-| `.claude/skills/<name>/SKILL.md` | One skill per command. The state files of `/forge` and the genre files of `/recipe` are supporting files of their skill. Five skills are not commands: the three reviewer contracts, the documentation contract and the walkthrough skill. | A command's skill when the command is invoked; a contract when an agent that names it is launched; the walkthrough skill when a walkthrough or an interview runs. |
-| `.claude/agents/` | One file per critic lens, per challenger persona and per check, and the documentation's planner and writer. | When a command launches the agent as a subagent. |
-| `.claude/settings.json` | The two hooks, and the deny rules: reading the two sensitive paths `~/.ssh/**` and `~/.aws/**`, and git in the other shell tool (`PowerShell(git *)`). | At the start of a session; the per-prompt hook then runs at every prompt, the git hook before every command of the Bash tool. |
-| `templates/` | The canonical skeletons, the skeleton of the video player page among them. | When a file is made from one. |
-| `scripts/` | The Python scripts and the modules they share, the two hooks among them; each script carries its help in its header. | When a step runs one. |
-| `tests/`, `pytest.ini`, `.github/workflows/tests.yml` | The engine's tests with their fixture; how pytest runs them; the CI workflow that runs them. | By `/test`, and by CI at every push and pull request. |
-| `.gitattributes` | The engine's own ways of merging its files by path, its derived files at the root. | By git at a merge. |
-| `.mailmap` | Git's own mapping of the author's names in the history to one handle. | By git when it shows the history. |
-| `tmp/` | The engine's working folder. | Written and read by the scripts and commands on the way to a result. |
-| `projects/` | The projects of this installation, each a git repository of its own. | When a command works on a project. |
-| `docs/` | The generated documentation; `docs/videos/` and `docs/articles/` are public folders, not part of the documentation. | Written by the documentation run. |
-| `SECURITY.md`, `CODE_OF_CONDUCT.md` | The two fixed files of the root: the security policy and the code of conduct. | Never loaded; kept by hand on the principal's word. |
-
-The principal is the person whose thinking is forged, and the final
-authority on all content.
-A session is one conversation with Claude Code.
-A subagent is a separate run of Claude that sees only the files it
-is given and never the working conversation.
-
-To see every script and what it is for, type:
-
-```
-python scripts/forge-scripts.py
-```
-
-To print the whole header of one script without running it, give its
-name:
+Find the part in the table below and open its file. For a script,
+print its whole header (its help) without running it:
 
 ```
 python scripts/forge-scripts.py hook-walkthrough
 ```
 
-### The files in more detail
+Run bare, the same script prints the listing of all scripts and
+names every header that is out of shape. The file-by-file layout of
+the root is on [Repository layout](../reference/repository-layout.md).
 
-**`CLAUDE.md`.**
-It carries what must hold in every session and for every subagent.
-A rule of one artefact is not here but in that artefact's
-definition.
+| Path | What it is | Loaded when |
+|---|---|---|
+| `CLAUDE.md` | The universal core: the rules that must hold in every session and for every subagent. Its text is sorted into three parts by hidden marks that are not loaded ([The core and what is read on demand](../about/the-core-and-what-is-read-on-demand.md)). | Into every session and every subagent, always. |
+| `.claude/reference/` | What is read on demand: the table of commands, the table of ID prefixes, the table of document kinds, the layout of the engine's root, the layout of a project and of a library, what holds only while the forge itself is developed, and the index of the scripts. | Each file at the moment the core names it with, by Claude's own act. The index of the scripts is named by the per-prompt hook instead, and read once in a conversation before anything else is done. |
+| `.claude/skills/<name>/SKILL.md` | One skill per command. The definitions of `/forge` (`.claude/skills/forge/states/<state>.md`) and the genre files of `/recipe` (`.claude/skills/recipe/genres/<genre>.md`) are supporting files of their command. Skills that are no command: the three contracts of the reviewers, the contract of the documentation agents, and the walkthrough skill. | A command's skill when the command is invoked. A supporting file when its command reads it by path. A contract when an agent that names it is launched. The walkthrough skill whenever a walkthrough or an interview runs. |
+| `.claude/agents/` | One file per critic lens, challenger persona and check, and the documentation's planner and writer. | When a command launches that agent as a subagent. |
+| `.claude/settings.json` | The two hooks; the deny rules (reading `~/.ssh/**` and `~/.aws/**`, and `git` in PowerShell, the other shell tool); the attribution switched off. | By Claude Code. The per-prompt hook runs at every prompt; the git hook runs before every use of the Bash tool. |
+| `templates/` | The skeletons, the player page's skeleton `templates/html-player.html` among them ([Templates](../reference/templates.md)). | When a file is made from one of them. |
+| `scripts/` | The forge's Python scripts, the modules they share beside them, and the two hooks among them. Each carries its help in its header. | Run by Claude as `python scripts/<name>.py`; the hooks run by Claude Code. |
+| `tests/`, `pytest.ini`, `.github/workflows/tests.yml` | The engine's tests with their fixture; how pytest runs them; the CI workflow that runs them ([The tests](../about/the-tests.md)). | By `/test`, and by CI at every push and pull request. |
+| `.gitattributes` | The engine's own ways of merging its derived files, by path. | By git, at a merge. |
+| `.mailmap` | Git's own mapping of the author's names in the history to one handle; the history itself stays untouched. | By git, when it shows the history. |
+| `tmp/` | The engine's working folder. The folder is in git with its own README and ignore file; its contents never are. | Written by the scripts and commands on the way to a result. No source of truth: read by no check, no ledger and no history. |
+| `projects/` | Gitignored but for its own README. Every project is a git repository of its own, which the engine does not track ([Projects and the engine](../about/projects-and-the-engine.md)). | By the commands that work a project. |
+| `docs/` | The generated documentation ([The documentation](../about/the-documentation.md)). `docs/videos/` and `docs/articles/` are public folders, not the documentation's ([The public folders of the engine](../about/the-public-folders.md)). | Written by `/document`; its index read by `/man` to answer a question in free words. |
+| `SECURITY.md`, `CODE_OF_CONDUCT.md` | The two fixed files at the root beside the renders: the security policy and the code of conduct ([The security policy and the code of conduct](../about/the-security-policy-and-the-code-of-conduct.md)). | No render; changed only on the principal's word. |
 
-**`.claude/reference/`.**
-The core names the table of commands, the table of prefixes and the
-two layouts, each with the situation in which it is read.
-The index of the scripts is made from the scripts' headers by
-`python scripts/forge-scripts.py --write`, and nobody edits it.
-`CLAUDE.md` carries nothing of it.
-Claude comes to it by the per-prompt hook, which tells it to read the
-page where it is not in the conversation yet, before anything else is
-done.
-An isolated agent is not reached by the hook.
+The principal is the person whose thinking is forged, with final
+authority on all content. A subagent is a separate run of Claude
+that sees only the files it is given, never the working
+conversation.
 
-**`.claude/skills/`.**
-"Command" is the word for what you invoke by slash.
-"Skill" names the file shape, commands and contracts alike.
-The state files (`.claude/skills/forge/states/<state>.md`) and the
-genre files (`.claude/skills/recipe/genres/<genre>.md`) are read by
-path and registered as nothing.
-The reviewer contracts are `critic-contract`, `challenger-contract`
-and `check-contract`; the documentation contract is `docs-contract`.
-A contract is not user-invocable, so it stays out of the `/` menu.
-Claude Code injects the whole contract into an agent at launch.
+Three rules for files made from `templates/`:
 
-**`.claude/agents/`.**
-A lens, persona or check file carries its front-matter, which names
-its contract, and its Lens section, and nothing else.
-A new check is one file.
-Every agent declares `model: inherit`, but for one that names its
-model.
+- A skeleton named `<type>-definition.md` is the skeleton of the
+  definition of one member of a type the forge can be extended by:
+  an artefact, a critic lens, a challenger persona, a check.
+- A file made from a skeleton keeps of the skeleton's comments only
+  the one line that names it, `<!-- Shape: templates/<name>.md -->`,
+  where the skeleton has it.
+- It keeps none of the other comments.
 
-**`.claude/settings.json`.**
-The per-prompt hook runs `scripts/hook-walkthrough.py` at every
-prompt.
-It repeats the one-item walkthrough rule and lines of conduct.
-The other hook runs `scripts/hook-git.py` before every command of
-the Bash tool.
-It holds the line between reading git, which is open, and writing
-git, which goes through the forge's scripts.
-Both hooks are started as `python` with
-`${CLAUDE_PROJECT_DIR}/scripts/<hook>.py` as the one argument.
-
-**`templates/`.**
-A skeleton named `<type>-definition.md` is that of the definition of
-one member of a type the forge can be extended by: an artefact, a
-critic lens, a challenger persona, a check.
-A file made from a skeleton keeps of its comments only the one line
-that names it, `<!-- Shape: templates/<name>.md -->`, where the
-skeleton has it.
-Every skeleton is listed in [Templates](../reference/templates.md).
-
-**`scripts/`.**
-The scripts are Python 3.8 or newer, run as
-`python scripts/<name>.py`.
-What several scripts share lives in one module beside them:
-`forge_repos.py`, `forge_tools.py`, `forge_docs.py`, `docs_map.py`
-and `forge_check.py`.
-A script's header opens with a line `<name>.py - <what it is for>`,
-then `SYNOPSIS`, `WHAT IT DOES` with a first line `Writes:`,
-`WHAT IT NEEDS` and `EXAMPLES` last.
-
-**`tests/`.**
-`tests/conftest.py` holds what the tests share.
-`tests/fixture` is the synthetic fixture project, copied by every
-test.
-`pytest.ini` sets `tests/` as the path and `scripts/` on the import
-path, so the shared modules import by name.
-The CI workflow runs on Linux and Windows, with Python 3.8 and the
-newest.
-What the tests cover is in [The tests](../about/the-tests.md).
-
-**`tmp/`.**
-It holds the packets, envelopes and profiles of runs on another
-engine, the tasks of a documentation run, a check's report before it
-is filed, a dry ledger and the manifest of a migration.
-The folder is in git with its own `README.md` and `.gitignore`, so
-that it exists on every clone.
-Its contents never enter git.
-Nothing in it is a source of truth.
-No check, no ledger and no history reads from it.
-A run is kept for inspection and deleted by hand, never by a script.
-
-**`projects/`.**
-It is gitignored with the pattern `projects/*`, its own `README.md`
-the one file re-included, so that a clone has the directory and a
-line on what belongs in it.
-The forge's own project, `projects/forge`, is one of the projects.
-Whoever develops the engine clones it beside the engine; no user
-needs it.
-Why every project is a repository of its own is explained in
-[Projects and the engine](../about/projects-and-the-engine.md).
-
-**`docs/`.**
-What the documentation and its map are is explained in
-[The documentation](../about/the-documentation.md).
-The two public folders are described in
-[The public folders of the engine](../about/the-public-folders.md).
-
-**The two fixed files.**
-`SECURITY.md` is the principal's own text.
-`CODE_OF_CONDUCT.md` is the Contributor Covenant 3.0 word for word.
-Neither is a render, and neither has a history companion, a ledger
-row or a check.
-A change to either is the principal's word.
-More is in
-[The security policy and the code of conduct](../about/the-security-policy-and-the-code-of-conduct.md).
+The forge's own project, `projects/forge`, is one project among the
+others. It is cloned beside the engine by whoever develops the
+engine and is needed by no user. A clone of the engine has the
+directory `projects/` and a line on what belongs in it, and no
+project.
 
 ## What happens
 
-In one line, the flow is: `CLAUDE.md` at the start of the session,
-then the hook at every prompt, then a skill when its command is
-invoked, then an agent with its contract when the skill launches
-one, then a script when a step writes git or makes a file, with a
-template when a file is born, and the result lands in a project or
-in `docs/`.
+One line of flow, from the moment you type a command:
 
-The steps, in order:
+```
+CLAUDE.md (always) -> per-prompt hook -> the command's skill -> definitions, templates, reference files read by path -> scripts -> subagents from .claude/agents/ -> Markdown files of the project
+```
 
-1. Claude Code starts a session in the engine root and loads
-   `CLAUDE.md` and `.claude/settings.json`.
-   One always-on core carries what must hold everywhere; everything
-   else is read when its situation arises.
-   You should now see Claude follow the core's rules from the first
-   answer.
-2. At every prompt, the hook `scripts/hook-walkthrough.py` adds its
-   lines to the turn.
-   What must hold through a long conversation is repeated there,
-   since text loaded once is not trusted to hold.
-   You should now see the walkthrough rule and the lines of conduct
-   in the context of every turn.
-3. When you invoke a command, Claude Code loads its skill
-   `.claude/skills/<name>/SKILL.md`, and a reference file or a
-   supporting file where the skill reads one.
-   You should now see the command's procedure being followed.
-4. Where the command needs isolation, it launches a subagent from
-   `.claude/agents/`, with its contract preloaded.
-   Isolation is bought with subagents: the agent sees the files it
-   is given and never the working conversation.
-   You should now see the agent's report returned to the session.
-5. Where a step writes git, converts a document or makes derived
-   state, a script in `scripts/` does it.
-   The scripts are the door to a write of git, and the git hook
-   denies every other write.
-   You should now see the script's output in the conversation.
-6. The result is written as Markdown files of a project, its working
-   material in `tmp/` on the way.
-   State lives in those files, never in the conversation.
+The steps in order, each one an idea that carries the layer:
+
+1. **One always-on core.** Claude Code loads `CLAUDE.md` into the
+   session (one run of Claude Code) and into every subagent.
+   Everything else is a file read when its situation arises. The
+   core names each file of `.claude/reference/` by its path as text,
+   never as an import. An import would load the file with the core.
+   The marks of the three parts are comments that open at the first
+   column, and Claude Code strips such comments before loading.
+   You should now see Claude keep the core's rules from the first
+   message on, without being pointed at them.
+2. **What must hold in a long conversation is repeated.** At every
+   prompt the per-prompt hook, `scripts/hook-walkthrough.py`, adds
+   its lines to the context of that turn. They carry the walkthrough
+   rule, the pointer to the walkthrough skill, and the lines of
+   conduct, among them the pointer to the index of the scripts. A
+   walkthrough is the way a list of decisions is worked with the
+   principal: one item per message, each proposition closed with the
+   verdict line. A hook is context, not enforcement.
+   You should now see the same lines when you run
+   `python scripts/hook-walkthrough.py` yourself.
+3. **The command is a skill.** The typed command loads its
+   `SKILL.md`. The skill reads by path what it needs: a definition,
+   a genre file, a template, a file of `.claude/reference/`.
+   You should now see Claude follow the steps that skill gives,
+   the same steps `/man <command>` prints.
+4. **Deterministic work is a script.** Git, the conversion of
+   documents and the hooks are scripts. The scripts are the door to
+   a write of git; reading git is open. The git hook,
+   `scripts/hook-git.py`, holds the line between the two before
+   every use of the Bash tool, and the deny rule closes git in
+   PowerShell.
+   You should now see a script's output in the conversation, and a
+   write of git tried outside the scripts denied
+   ([How the rules are held](../about/how-the-rules-are-held.md)).
+5. **Isolation is bought with subagents.** A reviewer, a check and a
+   render each run in a subagent. The reviewers and the
+   documentation's planner and writer have their agent file in
+   `.claude/agents/`. Claude Code injects the contract skill the
+   agent's front-matter names at launch. The reviewers declare
+   `model: inherit` (the session model), but for the one check whose
+   file names another model. The documentation's writer takes a
+   faster model for a page that only restates its inputs.
+   You should now see the agent's report come back into the
+   conversation, filed by the command, not by the agent.
+6. **State lives in Markdown files.** The result is written into
+   the files of the project, never kept in the conversation or in
+   Claude's memory. What is on the way lies in `tmp/`. Every file
+   has a way of merging, and the forge tells git which. The
+   engine's own ways stand in `.gitattributes`.
    You should now see the changed files in the project's directory.
 
 ## What you have afterwards
 
-You know which file owns what you want to change, and when Claude
-reads it.
-A skill, an agent, a template or a script is read at the moment it
-is invoked, launched, used or run, so a change to it is seen from
-then on.
-The reason the core is kept small and the rest is read on demand is
-explained in [How the rules are held](../about/how-the-rules-are-held.md).
+You know which file owns the part you want to change and at which
+moment Claude Code reads it. The change itself goes through
+[Make a change to the forge](how-a-change-is-made.md). Any term you
+meet here is explained in one line in the [Glossary](../reference/glossary.md).
 
 ## If something goes wrong
 
-- **An agent runs without its contract.**
-  A skill an agent names that does not exist is skipped silently.
-  The check `engine` verifies that every skill an agent names
-  exists: run `/check engine`.
-- **A command shows the first line of its body as its description.**
-  A front-matter with CRLF line endings and an unquoted
-  `argument-hint` of two bracketed items fails to parse.
-  Quote every `argument-hint`.
-- **The index of the scripts and the headers differ.**
-  A test of the engine fails.
-  Run `python scripts/forge-scripts.py --write` in the round that adds
-  a script or changes a first sentence.
-- **A header is out of shape.**
-  `python scripts/forge-scripts.py`, run bare, names the headers out
-  of shape below its listing.
-- **A hook does not run from a subdirectory.**
-  A hook runs in the session's current working directory, not the
-  engine root, and a relative path is resolved against that
-  directory.
-  Invoke the hook in exec form with `${CLAUDE_PROJECT_DIR}` in its
-  path, as `.claude/settings.json` does.
-- **The `README.md` of `projects/` is not in git.**
-  The ignore pattern must be `projects/*`, not `projects/`.
-  With `projects/` the re-include fails silently.
+- **A script is missing from the index of the scripts.** The index,
+  `.claude/reference/scripts.md`, is made from the headers by
+  `python scripts/forge-scripts.py --write` and nobody edits it. A
+  test of the engine (`tests/test_forge_scripts.py`) fails where the
+  page and the headers differ. Write the page again in the round
+  that adds a script or changes the first sentence of a header.
+- **A header is out of shape.** `python scripts/forge-scripts.py`,
+  run bare, names every header out of shape below the listing.
+- **An agent ignores its contract.** A skill an agent names that
+  does not exist is skipped silently. The check `engine` verifies
+  that every skill an agent names exists.
+- **A command shows the first line of its body as its
+  description.** Its front-matter did not parse. A front-matter with
+  CRLF line endings and an unquoted `argument-hint` of two bracketed
+  items fails. Every `argument-hint` is therefore quoted.
+- **The per-prompt hook does not run.** A hook runs in the session's
+  current working directory, not the engine root. For that reason
+  `.claude/settings.json` hands the hook its path through
+  `${CLAUDE_PROJECT_DIR}`. Keep that form when you change a hook.
+- **The README of `projects/` is not tracked.** The ignore pattern
+  must be `projects/*`, not `projects/`. Otherwise the re-include of
+  the README fails silently.
 
 ## A worked example
 
-One check, traced through the layer.
-You type:
+One command traced through the layer: you type
+`/document example`, where `example` is the slug of a project.
 
-```
-/check light
-```
-
-1. `CLAUDE.md` is already loaded.
-   The design it follows runs a reviewer, a check among them, in a
-   subagent.
-2. The hook has added its lines to your prompt.
-3. Claude Code loads the skill `.claude/skills/check/SKILL.md`.
-4. The skill launches the agent `.claude/agents/check-light.md` as a
-   subagent.
-   Its front-matter names `check-contract`, so Claude Code injects
-   `.claude/skills/check-contract/SKILL.md` at launch.
-   The agent reads the project from disk, read-only, and reads each
-   file against the template it names in its `Shape` line.
-5. The agent returns its report, its findings unnumbered.
-   The report waits in `tmp/` before it is filed.
-6. The skill's procedure files the report word for word in the
-   project and gives the findings their IDs.
-
-Nothing of `docs/`, `tests/` or the two fixed files took part.
+1. `CLAUDE.md` is already loaded, and the per-prompt hook has added
+   its lines to the turn.
+2. Claude Code loads `.claude/skills/document/SKILL.md`, the skill
+   of the command. It asks nothing.
+3. The skill launches the planner, `.claude/agents/docs-planner.md`,
+   as a subagent. Claude Code injects the documentation contract,
+   `.claude/skills/docs-contract/SKILL.md`, at launch. The planner
+   reads the project on disk and writes the documentation map,
+   `docs-map.md`, beside the project's ledger (the file of the
+   project's state, made at read time by a script). The map is never
+   placed in `docs/`.
+4. The script `scripts/docs-state.py` computes from the content
+   hashes of each entry's inputs which pages are new, to regenerate,
+   to keep or to remove. It reads the map through the one reader,
+   `scripts/docs_map.py`.
+5. For each page to make, the skill writes a task file into `tmp/`
+   and launches the writer, `.claude/agents/docs-writer.md`, with the
+   same contract preloaded. The writer reads its task and the inputs
+   it names, and writes one page.
+6. `scripts/docs-check.py` scans the pages for broken links, long
+   dashes in prose and instance facts before they are kept.
+   `scripts/docs-index.py` derives the index, `docs/README.md`, from
+   the map.
+7. The pages lie in `docs/` of the project. In the engine,
+   `docs/videos/` and `docs/articles/` are left alone.
 
 ## See also
 
 - [Repository layout](../reference/repository-layout.md): the layout block.
 - [Templates](../reference/templates.md): every skeleton.
-- [How the rules are held](../about/how-the-rules-are-held.md): why the core is small and the rest on demand.
+- [The core and what is read on demand](../about/the-core-and-what-is-read-on-demand.md): why the core is small, what is read on demand and what the marks of its parts are.
+- [How the rules are held](../about/how-the-rules-are-held.md): the hooks, the deny rules and the other mechanisms that keep the rules in force.
 - [The tests](../about/the-tests.md): what the tests cover and what the fixture is.
 - [The security policy and the code of conduct](../about/the-security-policy-and-the-code-of-conduct.md): the two fixed files of the root.
 - [Projects and the engine](../about/projects-and-the-engine.md): why every project, the forge's own among them, is a repository of its own.
@@ -322,4 +236,4 @@ Nothing of `docs/`, `tests/` or the two fixed files took part.
 - [The public folders of the engine](../about/the-public-folders.md): the two folders under `docs/` that are not the documentation's.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.

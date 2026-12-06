@@ -1,29 +1,28 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-06
+version: 7.33
 made: mirrored
-inputs-hash: c98c2e0e72532b02
+inputs-hash: 84fcd76e4d69fdac
 inputs:
   - .claude/skills/end/SKILL.md
   - scripts/forge-status.py
+  - templates/ledger.md#Renders
+  - .claude/skills/render/SKILL.md
 ---
 
 # End a session
 
-`/end` is the command that tells you, before you close the command
-line, what a shutdown would lose. This page is for you as the
-principal (the person whose thinking is being forged) when you are
-about to stop working and want to know that nothing is left only in
-the conversation.
+`/end` is the command that tells you what shutting the command line
+would lose. It is for the principal (the person whose thinking is
+forged) at the end of a working session, before closing the window.
+A session is one run of Claude in the command line, and Claude is the
+assistant that works with you there.
 
 ## When to use it
 
-Use it at the end of a working session, before you close the command
-line. A conversation is not stored by the forge: what matters lives in
-files (see [Documents and records](../about/documents-and-records.md)),
-so a round that was agreed but never written is gone when the session
-ends. For any term of the forge you meet here, the
-[Glossary](../reference/glossary.md) has one line.
+Use it when you are about to stop working. It writes nothing and runs
+nothing but its own scripts, so it is safe to run at any moment. Every
+remedy it finds is an offer, never an action.
 
 ## The command
 
@@ -31,32 +30,34 @@ ends. For any term of the forge you meet here, the
 /end
 ```
 
-The command writes nothing. It runs nothing but its own scripts, and
-every remedy it finds is an offer that waits for your word.
-
 ## What happens
 
-1. Claude says what lives only in this conversation. That covers a
-   round of work that is not yet written, verdicts that are carried
-   and not yet written, and anything Claude promised and has not done.
-   If there is such a round, it offers the write.
+1. Claude says what lives only in this conversation: a round of work
+   not yet written to a file, verdicts carried but not written, and
+   anything it promised and has not done. It offers the write.
 
-   You should now see a list of what is only in the conversation, or a
-   statement that there is nothing.
+   You should now see a list of what exists only in the conversation,
+   with the offer to write it, or a statement that there is nothing.
 
 2. Claude runs the status script without the remote, so no network is
    touched. It names every repository with unsaved changes and offers
-   `/save` for them (see [Save your work](save-your-work.md)).
+   [`/save`](save-your-work.md).
 
-   You should now see, for each repository, either the changed files
-   or the line "clean - nothing to save".
+   You should now see each repository with its unsaved files, or the
+   word "clean" for those with nothing to save.
 
 3. Claude remakes the project's ledger (the file that holds the state
-   of the project, made from its documents each time it is read). From
-   its table of renders it names every render that is stale, as a fact.
-   It makes no offer here, because renders belong to the release.
+   of a project, made at read time from its documents). From the
+   ledger's Renders table it names the renders that are stale. It
+   states this as a fact and makes no offer, because the renders are
+   made by the release.
 
-   You should now see the stale renders named, or none.
+   A render is stale when any version cited in its own provenance
+   front-matter differs from the current version of that file, or a
+   cited file no longer exists. The definition is on
+   [Render provenance](../reference/render-provenance.md).
+
+   You should now see the names of the stale renders, or none.
 
 4. Claude closes with one sentence. Either nothing lives only in this
    conversation and shutting the command line loses nothing, or the
@@ -66,38 +67,43 @@ every remedy it finds is an offer that waits for your word.
 
 ## What you have afterwards
 
-You have a clear answer to one question: is it safe to close the
-command line. Nothing has been changed by the command. If the answer is
-a list, the offers of the first two steps are what you decide on: the
-write of an open round and `/save` of unsaved changes.
-
-## If something goes wrong
-
-- A repository may show a change in progress, with files in conflict.
-  The status script then says so and points to the step of a conflict
-  before a save. Settle that step first.
-- A repository may show "not under git". Nothing is reported as
-  unsaved for it, and `/end` can say nothing of it.
-- If the status script says the registration is missing, it names what
-  is missing and tells you to run `/setup`.
+You know whether you can close the command line. If the closing
+sentence says nothing is lost, you can. If it lists something, the
+list says what to write or save first. `/end` has changed no file
+itself, but for the remade ledger, which is never kept in git.
 
 ## A worked example
 
-The closing when everything is safe:
+A round on a project called `my-project` has been discussed and
+agreed, but not written.
 
-> Nothing lives only in this conversation; shutting the command line
-> loses nothing.
+```
+/end
+```
 
-The closing when something would be lost:
+Claude answers along these lines:
 
-> Shutting the command line now would lose: the round on
-> `<slug>` that is agreed but not written, and the unsaved changes in
-> the project `<slug>`.
+- In the conversation only: the round on the intent, with two
+  verdicts carried. Shall I write it?
+- Unsaved changes: `my-project` has two changed files. Shall I run
+  `/save`?
+- Stale render: `renders/summary.md`. Nothing is offered for it.
+- Closing: shutting the command line would lose the round on the
+  intent and the two changed files.
+
+After you write the round and save, running `/end` again closes with:
+nothing lives only in this conversation and shutting the command line
+loses nothing.
 
 ## See also
 
 - [Save your work](save-your-work.md): the save it offers.
-- [Documents and records](../about/documents-and-records.md): why state lives in files and never in the conversation.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Render provenance](../reference/render-provenance.md): the
+  provenance of a render and the one definition of stale.
+- [Documents and records](../about/documents-and-records.md): why
+  state lives in files and never in the conversation.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.

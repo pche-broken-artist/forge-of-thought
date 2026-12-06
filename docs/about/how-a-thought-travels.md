@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.33
 made: derived
-inputs-hash: 0cd1c94c090b9ddc
+inputs-hash: 178e200c9bbc3708
 inputs:
   - CLAUDE.md#Document chain
   - projects/forge/40-solution-design.md#How the parts work together
@@ -23,429 +23,236 @@ inputs:
 
 # How a thought travels through the forge
 
-The road of a thought through the forge is a chain of versioned
-documents that begins at a rough brief and ends at a saved release.
-This page follows one invented thought along that road, station by
-station, in the order the thought meets them. It is for a user, an
-extender or an evaluator who wants to see the whole road once before
-reading about a single station. Every term of the forge is said in
-one line in the [Glossary](../reference/glossary.md).
+The forge is a workshop where one idea is turned into a chain of
+versioned documents, reviewed blind and saved. This page follows one
+invented thought from the rough text where it starts to the release
+that carries it. It is for anyone who wants the whole journey in one
+picture before reading about any single station: a person who uses
+the forge, a person who extends it, or a person who evaluates it.
 
 ## What it is
 
-The forge is not a program. It is a set of instructions that Claude
-reads, with the deterministic work kept in scripts. A thought that is
-worked in the forge does not live in the conversation and does not
-live in Claude's memory. It lives in the Markdown files of a project,
-and a project is a directory.
+The journey belongs to the principal, that is the person whose
+thinking is being forged. Claude works beside the principal: it
+proposes, keeps order and writes, and the principal decides. The
+journey is a sequence of documents, each one made from the one above
+it, together called the
+[document chain](the-document-chain.md). Every document of the chain
+is an artefact, and every artefact has a definition that says what it
+is and how it is found. Terms of the forge are listed one line each
+in the [Glossary](../reference/glossary.md).
 
-The thought belongs to the principal (the person whose thinking is
-being forged). Claude proposes and the principal composes.
+Not every station is a document of the chain. Beside the chain stand
+these:
 
-The road has this shape:
-
-```
- sources and research (may arrive at any stage)
-      |             |                |
-      v             v                v
-    brief  --->  intent  --->  layers the project needs
-   (rough)     (positions)     (assignment, BRD, user stories,
-                                solution design; many take none)
-      ^             ^                ^
-      |             |                |
- reviewers who never saw the conversation
- (critic: the documents; challenger: the thinking;
-  checks: the conventions)
-
- outputs:  renders through recipes, work products,
-           the documentation
- git:      everything saved, then released
-```
-
-The chain ([The document chain](the-document-chain.md)) starts at a
-brief, and the intent is its trunk. Below the intent a project takes
-the layers it needs.
-
-The thought followed on this page is invented. A principal who leads
-a team thinks that a new colleague takes too long before he can work
-on his own. He wants the first week of a newcomer to go differently.
+- reviews (blind readings of the documents and of the thinking);
+- research (answers about what the world already knows);
+- renders (outputs for an audience, generated from the artefacts);
+- work products (outputs made with work of their own);
+- the documentation (pages generated the same way as renders);
+- git (where everything is saved and released).
 
 ## How it works
 
-### 1. The thought arrives as a brief
+### The brief
 
-A brief is the principal's text of one whole of thinking: what he
-wants and why. It is free-form. Any structure the principal finds
-useful is allowed and none is required. It has no required content
-and no IDs, only a minimal header. A brief holds thoughts to be
-processed, not decisions. A thought of a brief may be changed,
-reworked or dropped later, and only the intent turns it into a
-position.
+A thought arrives as a brief. A brief is the principal's text of one
+whole of thinking: what the principal wants and why. It is free-form.
+It needs no structure, no IDs and only a minimal header. It holds
+thoughts to be processed, not decisions. It is rough on purpose:
+neither perfect nor detailed. It may arrive finished from outside,
+be begun outside and finished with Claude, or be born with Claude
+from the first word.
 
-A brief is rough on purpose. Its usual shape is light:
+### The intent
 
-- the topics of the whole, each with a few sentences of what the
-  principal wants of it;
-- the research that verifies or limits a topic, cited beside it;
-- what is still open.
+The brief is mined into the intent. The intent is the working
+document: the current state of what the principal wants, as items
+with stable IDs. Claude draws out by questions what the principal has
+not yet put into words, and the brief's thoughts are sifted. Not all
+of them survive. In the owners' image the thought is chiselled.
 
-What is gathered before a brief is wide: research, sources, the
-principal's ideas and Claude's. What goes into the brief and what
-stays out is the principal's decision. A brief is composed in a round
-or two. It may arrive in three ways, and the forge does not
-distinguish them:
+The intent is rewritten for coherence every round. It is not a log.
+What changed and why goes into a history beside it, written in the
+same step as the change. A matter that is still being worked waits
+in a thread, a file of its own beside the intent.
 
-- it arrives finished from outside and is stored as it came;
-- it is begun outside and finished with Claude in the forge;
-- it is born in the forge from the first word.
+### The layers below the intent
 
-A brief is versioned like every artefact (a document of the chain).
-It is a draft until the principal approves it, and it may change
-after that.
+Below the intent a project takes the layers it needs. None is a
+condition of another. Many projects end at the intent, where what is
+wanted needs no solution written down. A layer a project does not
+have is not missing.
 
-In the example, the principal writes one page with four topics:
+The layers the forge knows today are these:
 
-- what a newcomer needs on the first day;
-- who answers his questions;
-- how the team learns whether the first week worked;
-- a printed handbook for every newcomer.
+- **the assignment**: the handover document for the recipients,
+  complete and self-contained, carrying the whole in-scope substance
+  of the intent;
+- **the BRD**: the business requirements, below the assignment;
+- **the [user stories](the-user-stories.md)**: behaviour seen from
+  the outside, below the BRD, or below the intent where the change is
+  small;
+- **the solution design**: how the things wanted are realised, made
+  from the lowest layer the project has above it.
 
-One line of the page says what is open: who keeps the list of what a
-newcomer needs.
+Which artefacts the forge has is the listing of their definitions.
+The files of the chain are numbered with gaps of ten, so that a layer
+can be added without renaming anything.
 
-### 2. The brief is worked into the intent
+```mermaid
+flowchart TD
+    SRC[sources and research<br/>arrive at any stage] -.-> B
+    SRC -.-> I
+    B[brief] --> I[intent]
+    I --> A[assignment]
+    A --> BRD[BRD]
+    BRD --> US[user stories]
+    I -. small change .-> US
+    I -. lowest layer above .-> SD[solution design]
+    A -.-> SD
+    BRD -.-> SD
+    US -.-> SD
+```
 
-The intent (`10-intent.md`) is the working document of the project:
-the consolidated current state of what the principal wants. The
-thoughts of the brief are turned into positions there. The forge
-calls this mining the brief. A position says what the principal holds
-and why it holds, and it names what it comes from: a brief or a
-source. Not every thought of a brief survives.
+A solid arrow is the input of a layer. A dotted arrow into the
+solution design means that the design is made from whichever of those
+layers is the lowest the project has.
 
-The work runs in rounds. Claude reads the definition of the intent
-(the file that says what an artefact is and how it is found: by
-questions, research and sources). The content is drawn out in a
-working conversation, by questions. This drawing out is called
-elicitation. One write at the end of a round changes the intent,
-appends the records to its history and brings the ledger (the file
-that shows the state of the project) up to date.
+### Sources and research, at any stage
 
-The intent is not a log. It is rewritten for coherence in every
-round, and the changes are recorded in its history. The way to a
-position does not belong in the position: why it changed, what was
-said on the way, which research turned it. All of that is written
-into the history in the same step that writes the position. What is
-being worked waits in a thread (a file of its own beside the intent).
+External inputs, such as transcripts, offers, documents and
+standards, are registered as sources. They may arrive at any stage:
+before the brief as material for writing it, during the work on the
+intent, or after. A source is immutable once registered. Registering
+it does not mean taking it in. The principal alone decides how and
+when a source is used. What someone said in a meeting never becomes
+the principal's own position in silence: when it enters the intent,
+it is the principal's explicit act, cited with its file.
 
-In the example, Claude asks what "work on his own" means. The
-principal answers that the newcomer closes one ordinary task without
-help. Three topics become positions, each citing the brief. The
-printed handbook does not survive the questions and is dropped. The
-open matter of who keeps the list waits in a thread.
+Research is run where a position, a layer of the chain or a design
+will rest on what the world already knows. A research is planned
+before anything is searched, and the principal confirms the plan in a
+walkthrough, that is one item at a time with a verdict on each. How
+the plan is made is on [How a research is made](the-research.md).
 
-### 3. The project takes the layers it needs
+### Blind reviewers at every layer
 
-Below the intent a project takes the layers it needs. No layer is a
-condition of another, and a layer the project does not have is not
-missing. Many projects end at the intent, where what is wanted needs
-no solution written down.
+At every layer, reviewers press on the documents and on the thinking.
+Each reviewer runs as a subagent, that is a separate run of Claude
+that sees only the files it is given and never the working
+conversation. There are three kinds:
 
-| Layer | File | What it is |
-|---|---|---|
-| Assignment | `20-assignment.md` | the distilled handover document for the recipients |
-| BRD | `30-brd.md` | the business requirements, broken into rules that the stakeholders of each area review on their own |
-| User stories | `35-user-stories.md` | the layer above broken into behaviour seen from the outside ([The user stories](the-user-stories.md)) |
-| Solution design | `40-solution-design.md` | how the things wanted are realised |
+- **the critic**: reads the quality of the documents;
+- **the challenger**: reads the substance of the thinking;
+- **the checks**: read mechanical conformance with the conventions.
 
-The number in a file name orders the files and prescribes no
-sequence. The gaps in the numbers leave room for a layer to be added
-without renumbering. Each layer is an artefact with a definition of
-its own, and the definition names the inputs of the artefact.
+Each produces a dated report that is never changed. Its results are
+settled with the principal by walkthrough. The checks only report
+and propose; the principal decides what is fixed. Why they never see
+the conversation is on
+[The isolated reviewers](isolated-reviewers.md).
 
-The assignment is complete, precise, structured and self-contained.
-It carries the whole in-scope substance of the intent. A matter is
-left out only as an explicit delegation, and a silent omission is a
-defect. What others do with an assignment handed to them is their own
-run of the forge.
+### Outputs, work products and the documentation
 
-The solution design is derived from the lowest layer the project has
-above it. It is worth writing in three cases:
+Outputs for every audience are generated from the artefacts through
+recipes. A recipe holds the inputs, the audience, the instructions and
+the output template in one versioned file. The output, called a
+render, is never edited by hand: what is iterated is the recipe, and
+the render is generated again from it. A render assigns nothing and
+is not part of the chain. See
+[Renders and recipes](renders-and-recipes.md).
 
-- the way is not obvious;
-- a choice has a price;
-- two hands would solve the same matter differently if it were not
-  written down.
+Where the project needs work of its own, such as a model, an analysis
+or a worked task, a work product is made beside the renders. It takes
+its inputs from the chain and the resources, adds work of its own and
+is iterated. What it shows flows back into the intent. See
+[The work product](the-work-product.md).
 
-Whether it is written, the principal says. From the artefacts of the
-chain the thing must be buildable without a look at the finished
-product.
+The documentation is generated the same way: pages of one topic each,
+made from a documentation map and never composed by hand.
 
-In the example, the principal wants to hand the matter over to the
-leads of three teams. The project takes an assignment and nothing
-below it. No system is to be built and the way is obvious, so the
-chain of this project ends at the assignment.
+### Saved and released
 
-### 4. Reviewers who never saw the conversation press on the thought
-
-At every layer the principal may call a reviewer
-([The isolated reviewers](isolated-reviewers.md)). There are three
-kinds on one mechanism:
-
-- the critic reads the quality of the documents;
-- the challenger reads the substance of the thinking;
-- the checks read mechanical conformance, never substance or
-  document quality.
-
-Each runs as an isolated subagent (a separate run of Claude that
-sees the files it is given and never the working conversation). The
-critic has lenses, the challenger has personas, and there is one
-agent per kind of check. The critic and the challenger may be given
-a target: one artefact, or any file of the project by its path.
-Without a target they read the whole chain.
-
-A critique and a challenge each leave a dated report that is never
-changed afterwards. Its findings or challenges carry IDs and are
-settled in a walkthrough (they are put to the principal one at a
-time, and he decides each). What he decided is written in one round.
-The checks are read-only and advisory: they report and propose, and
-the principal decides what is fixed.
-
-No reviewer runs on Claude's own judgement. A run happens on the
-principal's word. The word may be given once, in the definition of a
-command that names the checks it runs: a save and a release have it
-so. Neither the critic nor the challenger runs at a save. A release
-by hand offers one critique once: the lens that guards against the
-drift of the chain.
-
-In the example, the principal calls the critic on the intent, and
-the report names a position that can be read in two ways. He calls a
-challenger, which asks what becomes of the newcomer when the
-colleague who answers his questions is away. He runs a check, which
-reports where a file departs from the conventions. The principal
-decides each point in a walkthrough, and one round writes what he
-decided.
-
-### 5. Research is run where a position will rest on it
-
-A research ([How a research is made](the-research.md)) answers what
-the world outside already knows. It is planned before it is searched.
-Claude shows the plan before anything is searched, and the principal
-confirms it in a walkthrough. The plan holds:
-
-- the purpose;
-- the perspectives from which the topic is looked at;
-- the assumptions;
-- what is left out;
-- the cards, each one question answered by one kind of evidence from
-  one kind of source;
-- the agents and the rule that fixed their count.
-
-A research has two depths:
-
-- quick: one card, filed as one note;
-- deep: one isolated agent per card, filed as a bundle with the plan
-  and the synthesis at its head.
-
-The principal may say the depth. Where he does not, Claude proposes
-one in the plan with its reason, and the principal decides. Quick
-fits where one question is to be answered and cited. Deep fits where
-a position, a layer of the chain or a design will rest on the answer.
-Every agent sees a packet composed from the forge's own definition
-and nothing of the conversation. The synthesis is made by Claude from
-the notes alone, with its own view last and apart. A note, a bundle
-and its plan are immutable from their filing.
-
-In the example, one position says that a named colleague accompanies
-every newcomer through the first week. The principal wants to know
-what is known about such accompanying before the assignment rests on
-it. Claude proposes a deep research and shows the plan. The principal
-strikes one card in the walkthrough and confirms the rest. The
-synthesis limits the position, and the position is rewritten in the
-next round on the intent. Which research turned it is written into
-the history.
-
-### 6. Outputs are generated for every audience
-
-A project makes three kinds of output beside its artefacts.
-
-**Renders** ([Renders and recipes](renders-and-recipes.md)). A
-render is an output for one audience, generated from the chain: a
-pitch, an architecture picture, an executive summary, the README of
-the repository. A render is never edited by hand. What is iterated
-is its recipe. A recipe is one versioned file that holds:
-
-- the inputs;
-- the audience;
-- the instructions;
-- the template of the output.
-
-The template fixes the structure and what information appears where,
-never the wording. A render is generated in an isolated subagent and
-opens with its provenance, which cites the recipe and every input. A
-render assigns nothing and is not part of the chain: the artefacts
-stay the source of truth. The boundary between the two is
-authorship. An article the principal writes is a layer of the chain,
-and its translation is a render.
-
-An output is made in two steps, each with its own command. `/render`
-makes the render and its plain file: it is cheap and repeated
-freely. `/publish` makes the designed file: it is expensive and runs
-only on the principal's command.
-
-**Work products** ([The work product](the-work-product.md)). A work
-product is an output that is neither an artefact nor a render: any
-result of Claude's work the principal asked for, such as a model, an
-analysis or a worked task. It takes its inputs from the chain and
-the resources and adds work of its own. It is two files: the file
-that holds the content, and beside it the specification that holds
-the way and the why. The file is made again from the specification
-whenever the specification changes, and the principal works with the
-file freely. What a work product shows flows back into the intent.
-
-**The documentation.** The documentation is generated in the same
-way and never composed by hand: pages of one topic each, with an
-index, for the user, the extender and the evaluator.
-
-What comes back from the recipients has no channel of its own. The
-principal processes it and feeds the conclusions back into the
-intent.
-
-In the example, the principal and Claude compose a recipe for a
-one-page summary for the management, and the summary is rendered.
-The principal also asks for an analysis of the hours the first week
-costs a team. The analysis is a work product: a table, with its
-specification beside it. What the table shows becomes a position in
-the next round on the intent.
-
-### 7. Everything is saved to git and released
-
-Save and release are two commands. A save runs the light check, then
-commits and pushes: no render, a matter of seconds. It then says how
-what the push started on the remote ended. The principal may leave
-the check out for a save he wants on the remote at once.
-
-A release runs its checks and settles them with the principal,
-regenerates the README and the release notes, and then saves with the
-release message. At an approved major version it also sets a tag. The
-number of a release is the version of the intent. A release offers
-the documentation as well, and the README is made from the
-documentation as the release leaves it. A release may also run
-through on its own: it then stops where a thing is serious, at the
-tag of a major version, and once before the save.
-
-In the example, the principal saves after every round. When the
-assignment is approved, he releases: the checks run, he settles what
-they report, the README and the release notes are regenerated, and
-the release is saved to git.
-
-### Sources and research arrive at any stage
-
-External inputs (transcripts, offers, documents, standards) live in
-`sources/` of the project and are immutable once registered. They
-may arrive at any stage of a project's life:
-
-- before the brief, as material for writing it;
-- during the work on the intent;
-- after it.
-
-`/ingest` stores, registers and catalogues a source, and nothing
-more. Registration does not imply intake. What a source is for is
-individual (a standard to verify against, inspiration, a meeting
-record, material to absorb). It is noted as the Role of the source
-in the index of the directory. The Role is the principal's word: it
-is asked for before the entry is written and never inferred unasked.
-The principal alone directs how and when a source is used. When the
-content of a source does enter the intent, it is his explicit act,
-cited with provenance.
-
-Research arrives at any stage too. A brief cites the research that
-verifies or limits its topics. The definition of every artefact says
-how the artefact is found: by questions, research and sources. A
-position, a layer of the chain or a design may rest on a research.
-
-The directories `sources/` and `research/` each carry an index: a
-light catalogue that tells Claude and the principal what resources
-exist and what they are for without re-reading them. The index
-tracks nothing, and no command takes it as an automatic input.
-
-In the example, the notes of a meeting with the team leads arrive
-after the intent stands. They are registered as a source with the
-Role of a meeting record. One lead said in the meeting that the
-first week should begin with a real task. That sentence is not the
-principal's position. He takes it up in a round on the intent, and
-the new position cites the file.
+Everything is saved to git. A save checks the bookkeeping, commits
+and pushes, in seconds. A release runs its checks and settles them
+with the principal, regenerates the README and the release notes, and
+then saves with the release message.
 
 ### The main courses of events
 
-The main courses of events, each in one sentence:
-
-- **A round of work.** `/forge` reads the definition of the target
-  artefact, the working conversation runs, and one write at the
-  round's end changes the artefact, appends the records to its
-  history and brings the ledger up to date.
-- **A review.** `/critique`, `/challenge` or `/check` launches one
-  isolated agent, its report is filed with IDs, and the findings are
-  settled by walkthrough and written in one round.
-- **A render.** `/render` generates the Markdown in an isolated
-  subagent from a recipe and its inputs and writes the provenance,
-  and `/publish` makes the designed file from the render as it lies
-  on disk.
-- **A save.** `/save` runs the light check, unless the principal
-  leaves it out, and then commits and pushes.
-- **A release.** `/release` runs its checks, settles them,
-  regenerates the README and the release notes, and then saves with
-  the release message and, at an approved major version, the tag.
+- **A round of work**: Claude reads the definition of the target
+  artefact, the conversation runs, and one write at the round's end
+  changes the artefact, appends its records to the history and brings
+  the ledger (the file of the project's state, made from the
+  documents) up to date.
+- **A review**: one isolated agent is launched, its report is filed,
+  and its results are settled by walkthrough and written in one round.
+- **A render**: an isolated agent generates the output from a recipe
+  and its inputs, and the designed file is made from it later, only on
+  the principal's command.
+- **Persistence**: a save checks and pushes, and a release checks,
+  regenerates the README and the release notes and saves with a
+  release message.
 
 ## Why
 
-The reasons recorded for the shape of the road:
+- **The brief is rough on purpose.** A required structure would force
+  premature tidiness. The chiselling belongs to the intent, and a
+  brief polished until the intent has nothing left to do has gone too
+  far.
+- **The intent lives in a file.** Chat context dies, and anything of
+  value must live in a file. The intent is the document to read when
+  returning to a project after weeks, instead of digging through old
+  conversations.
+- **The assignment leaves nothing out.** A silent omission is a
+  defect. Leaving a matter out is legitimate only as an explicit
+  delegation.
+- **The layers are taken, not required.** A solution design is worth
+  writing where the way is not obvious, where a choice has a price, or
+  where two hands would solve the same matter differently if it were
+  not written down. Whether it is written, the principal says.
+- **The reviewers are blind.** That blindness is the source of their
+  value. They run only on the principal's word, because a run costs
+  tokens and what is spent is the principal's to decide.
+- **Research is planned first.** The quality of a research is made by
+  breaking the topic into questions, not by the searching. The plan is
+  where the principal sees the questions before they cost anything.
+- **Renders are generated, never edited.** The artefacts stay the one
+  source of truth.
+- **A work product is a kind of its own.** Stretching the render to
+  cover it was weighed and dropped, because it would have cost the rule
+  that a render is never edited by hand.
+- **Save and release are two steps.** Regenerating the outputs costs
+  minutes and tokens beyond reason at every save. With the outputs
+  made at the release only, the README is current at every release.
+- **The documentation is generated.** The reason is not recorded.
 
-- **The thought lives in files.** The context of a chat dies, and
-  anything of value must live in a file. The intent is the document
-  to read when returning to a project after weeks, instead of
-  digging through old conversations.
-- **A brief is rough and free-form.** A required structure would
-  force premature tidiness. A brief polished until the intent has
-  nothing left to do has gone too far.
-- **The way to a position goes into the history.** It is written in
-  the same step as the position, while the whole context is at hand.
-- **The layers are taken as needed.** Where what is wanted needs no
-  solution written down, the chain ends at the intent.
-- **The assignment has no size target.** Its length is whatever
-  fidelity requires: the goal is to have it right, not short.
-- **The critic and the challenger never see the conversation.** That
-  blindness is the source of their value.
-- **A reviewer runs on the principal's word.** A run costs tokens
-  (some checks cost a great deal), and what is spent is his to
-  decide.
-- **A reviewer may be pointed at any file.** What Claude composes
-  and the principal judges (a work product above all) deserves the
-  isolated look as much as the chain. The cost is a report that
-  sometimes says there was nothing to find.
-- **A research is planned first.** The quality of a research is made
-  by its decomposition into questions, not by the searching. The
-  plan is where the principal sees the questions before they cost
-  anything.
-- **A recipe fixes the structure, never the wording.** Each
-  rendering derives the words again from the current inputs. A text
-  fixed in the template would turn the recipe into the render and
-  make the inputs meaningless.
-- **A work product is a kind of its own.** The principal works with
-  its file freely, and a render is never edited by hand. Stretching
-  the render to cover such an output would cost that rule.
-- **Save and release are two commands.** Renders at every save would
-  cost minutes and tokens beyond reason. With the renders at the
-  release only, the README is current at every release and visibly
-  stale in between, never silently.
-- **A release can run through on its own.** A release done step by
-  step was the biggest chore of the forge. The stop before the save
-  makes the records say truly that the principal decided what was
-  fixed.
-- **A source is registered without being taken in.** What a source
-  is for is individual, and what someone said in a meeting is never
-  silently promoted to the principal's own position.
-- **Feedback from the recipients has no channel of its own.** The
-  reason is not recorded.
+## A worked example
+
+An invented thought: a team wants to replace its weekly status
+meeting with a written update.
+
+1. The principal writes a brief of a few paragraphs: what is wrong
+   with the meeting, what the written update should give, and what is
+   still open. Two transcripts of past meetings are registered as
+   sources beside it.
+2. With Claude, the brief is mined into the intent. Claude asks what
+   the update must answer and for whom, and some thoughts of the brief
+   are dropped. The question of who reads the update first is set
+   aside in a thread.
+3. A challenger reads the intent blind and asks what happens to the
+   decisions the meeting used to take. The principal settles it by
+   walkthrough, and the intent changes in the next round.
+4. The principal wants to know how other teams run written updates.
+   A research is planned, confirmed and run, and one position of the
+   intent now rests on it.
+5. The team is to receive the change, so an assignment is written
+   from the intent. No BRD, no user stories and no solution design are
+   needed: the chain ends at the assignment.
+6. A short pitch for the team is generated from the intent through a
+   recipe.
+7. The work is saved, and a release records it.
 
 ## See also
 
@@ -460,7 +267,8 @@ The reasons recorded for the shape of the road:
   generated from the artefacts.
 - [The work product](the-work-product.md): an output made with work
   of its own.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.33 from the files the
+front-matter names; never edited by hand.
