@@ -29,15 +29,15 @@ What you verify:
    `Category:`. A missing `Owner:` or `Model:` is a fact, not a
    finding: they stand only where somebody gave them.
 2. **The ends of an interface** — the `Provider:` and every one of
-   the `Users:` of an INT is a BB of the same SAD (POS.2130).
+   the `Users:` of an INT is a BB of the same SAD (POS.2160).
 3. **Citations** — every ID in a `Held by:`, in Decisions, in Open
    and in the prose exists in the layer it belongs to and is not
    removed there; a citation to an ID a layer no longer has is a
-   finding (POS.2150). `Held by: carried here` is a fact, not a
+   finding (POS.2180). `Held by: carried here` is a fact, not a
    finding.
 4. **Decisions** — every line cites only items of the kinds the
    definition counts as decisions (The shape of an element) and
-   bears only on elements of the same SAD (POS.2160).
+   bears only on elements of the same SAD (POS.2190).
 5. **Replacement** — an element whose `Effect:` says it replaces or
    is replaced by another names it by ID, and that element's
    `Effect:` names it back (The shape of an element).
@@ -47,7 +47,7 @@ What you verify:
 7. **Principles** — every line of the Principles section is met,
    naming elements of the same SAD, traded off, citing a decision
    that exists, or open, citing a TBC of the same SAD or one it holds
-   above in its Open; met and open may stand together (`templates/sad.md`, Principles; POS.2160).
+   above in its Open; met and open may stand together (`templates/sad.md`, Principles; POS.2190).
 8. **Skeleton residue** — no template comment, no `…`, no
    `<placeholder>`, no `NNNN` left in the file.
 

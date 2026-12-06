@@ -25,7 +25,7 @@ touches it, what it is after the change, and what the SAD draws on
 the baseline by path). The impact — every element by kind, domain
 and category — is a render of the project's recipe of the genre
 `sad-impact`, made from the elements below, never kept here
-(POS.2150). -->
+(POS.2180). -->
 
 ## Business
 <!-- BB items for the processes, capabilities and actors the change
@@ -54,7 +54,7 @@ runs on. Delete if empty. -->
 
 ## Interfaces
 <!-- INT items of every domain, beside the building blocks
-(POS.2130); the domain is a field of the item. -->
+(POS.2160); the domain is a field of the item. -->
 - **INT.0010 <Name>.** <What it is for.> Domain: business |
   information systems | technology. Provider: BB.NNNN. Users:
   BB.NNNN, BB.NNNN. Crosses: <data, format, protocol>.
@@ -71,7 +71,7 @@ only where no layer above holds them. -->
 <!-- One line per principle of the source the principal directs,
 by its own name: met — by which elements; traded off — the
 decision cited; open — the TBC that keeps it undecided; met and
-open may stand together on one line (POS.2160). Delete if the
+open may stand together on one line (POS.2190). Delete if the
 project has no such source. -->
 - <Principle> — met: BB.NNNN, INT.NNNN | traded off: DEC.NNNN | open: TBC.NNNN.
 
@@ -84,7 +84,7 @@ design holds it. -->
 ## Decisions
 <!-- One line per architecture decision the solution rests on, cited
 where it was made, with the elements it bears on. No decision of the
-SAD's own (POS.2160). -->
+SAD's own (POS.2190). -->
 - POS.NNNN | DEC.NNNN | SOL.NNNN — bears on BB.NNNN, INT.NNNN.
 <!-- The ID alone, never the decision's wording; a render for a reader
 who needs the wording brings it from where it stands. -->
