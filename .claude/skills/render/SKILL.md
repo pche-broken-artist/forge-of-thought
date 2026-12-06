@@ -21,7 +21,8 @@ is mechanical.
    Every input is read from disk in the run (CLAUDE.md, Isolated
    reviewers: what holds for every isolated subagent).
 3. Generate in isolation: spawn one subagent (Agent tool, type
-   `general-purpose`, session model — never a model override) whose
+   `renderer`, session model — never a model override; no shell among
+   its tools, POS.2220) whose
    prompt names the project, the recipe path, the output path and the
    render date, and instructs it to read the recipe and its declared
    inputs, follow the Instructions and Template exactly, and write the
@@ -40,9 +41,10 @@ is mechanical.
    first and then each translation as a file of its own, scene for
    scene and line for line, its provenance naming the primary
    render it was made from; nothing is re-cut.
-   Where the recipe's Format names `png`, the subagent draws the
-   picture itself with Pillow, its drawing code written into `tmp/` and
-   left there, and writes the picture to `renders/$0.png`; the Markdown
+   Where the recipe's Format names `png`, the subagent writes the
+   drawing code, with Pillow, into `tmp/` and returns its path; the
+   session runs it, `python tmp/<file>.py`, and it writes the picture to
+   `renders/$0.png`, the code left in `tmp/`; the Markdown
    render then carries the provenance of step 5 and a link to the
    picture, nothing else (SOL.0940).
    Content only, always Markdown: the render carries no instructions

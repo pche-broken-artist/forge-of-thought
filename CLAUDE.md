@@ -112,7 +112,12 @@ its mechanisms, and the forge is what they are told.
     words is the command: what he asks for runs through its
     definition as if he had typed it; what runs only on his word
     still does. A command that needs another's mechanism cites it by
-    path. A procedure stated in two places is a defect.
+    path. A procedure stated in two places is a defect. Files are read
+    with Read, Glob and Grep and written with Write and Edit, by Claude
+    and by every agent alike; a shell runs a script of the forge or
+    reads git, never reads, searches or writes a file in their place:
+    the harness's limits hold for its own tools, not for a shell
+    (POS.2220).
 
 ## Working methods
 The named ways a working conversation runs — the forge's vocabulary

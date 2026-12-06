@@ -108,8 +108,8 @@ when asked.
    alone. Then, in parallel and with the model and the size said
    first:
    - the session model: one isolated subagent per card
-     (`general-purpose`, web access), its prompt the packet's text
-     and the path of its folder; the agents never speak to each
+     (`researcher`, web access, no shell, POS.2220), its prompt the
+     packet's text and the path of its folder; the agents never speak to each
      other;
    - the second engine, only with `--engine`: per card
      `python scripts/forge-engine.py <name> --packet tmp/research/<run>/<card> --out research/YYYY-MM-DD-<topic>/<card>.<name>.md --allow-all --sandbox`,
@@ -184,7 +184,9 @@ agent's rules (POS.1070):
 > or after it. Answer the card as put; the question is the
 > principal's, not yours to widen or narrow, and a find that
 > reconfigures it goes under Unexpected in plain words while the
-> card is still answered.
+> card is still answered. You run no command and install nothing; a
+> source your tools cannot read, a PDF among them, is listed as not
+> opened and looked for as a page of its first publisher.
 >
 > Start wide, then narrow: short broad queries first, read the
 > result list before opening anything, then open. Open the page or
