@@ -44,6 +44,13 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/scripts/hook-scripts.py"
             ]
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/hook-shell.py"
+            ]
           }
         ]
       }

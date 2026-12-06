@@ -116,8 +116,8 @@ its mechanisms, and the forge is what they are told.
     with Read, Glob and Grep and written with Write and Edit, by Claude
     and by every agent alike; a shell runs a script of the forge or
     reads git, never reads, searches or writes a file in their place:
-    the harness's limits hold for its own tools, not for a shell
-    (POS.2220).
+    the harness's limits hold for its own tools, not for a shell, and
+    the hook `scripts/hook-shell.py` refuses the rest (POS.2220).
 
 ## Working methods
 The named ways a working conversation runs — the forge's vocabulary

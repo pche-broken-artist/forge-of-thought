@@ -33,10 +33,12 @@ synopsis and what it does, is printed by
 | `forge-statusline.py` | print the forge's status line for Claude Code, or switch it on or off in a user's own settings (POS.2090) |
 | `hook-git.py` | PreToolUse hook of the engine on the Bash and the PowerShell tool: the wall between reading git and writing it, and git kept to the Bash tool (POS.0550, POS.1200, SOL.0520) |
 | `hook-scripts.py` | PreToolUse hook of the engine on the Bash and the PowerShell tool: the scripts that run without asking are the ones git has as committed |
+| `hook-shell.py` | PreToolUse hook of the engine on the Bash and the PowerShell tool: a shell runs a script of the forge or reads git, and never reads, searches or writes a file (POS.2220, THR.0400) |
 | `hook-walkthrough.py` | UserPromptSubmit hook of the engine: repeats the one-item walkthrough rule at every prompt (POS.1170) |
 | `md2docx.py` | convert a Markdown render into a Word document: the plain document with pandoc, or the designed one through headless Claude Code |
 | `md2pptx.py` | generate a PowerPoint deck from a Markdown deck definition: the designed deck through headless Claude Code, or a plain deck through pandoc |
 | `md2video.py` | make the format file of a screenplay render: a video, or the timed events its player plays in the browser |
 
 Modules the commands share, imported and never run: `docs_map.py`,
-`forge_check.py`, `forge_docs.py`, `forge_repos.py`, `forge_tools.py`.
+`forge_check.py`, `forge_docs.py`, `forge_repos.py`, `forge_shell.py`,
+`forge_tools.py`.
