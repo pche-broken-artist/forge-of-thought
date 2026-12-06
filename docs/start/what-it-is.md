@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: derived
-inputs-hash: c341f971362ab585
+inputs-hash: 626f2463f4c4e65f
 inputs:
   - CLAUDE.md#What this workspace is
   - CLAUDE.md#Roles
@@ -16,79 +16,83 @@ inputs:
 
 # What Forge of Thought is
 
-Forge of Thought is a workshop where a thought is tempered and shaped
-into a chain of versioned documents, under review by agents that never
-saw the conversation. This page says what it is in a few plain
-paragraphs. It is for anyone meeting it for the first time, whether you
-want to use it or to judge it, before you install anything.
+Forge of Thought is a workshop in which a thought is worked into a
+chain of versioned documents, under review by agents that never saw
+the conversation. This page says what it is in plain words, for
+anyone who wants to know before installing anything and for anyone
+weighing whether it is worth a look.
 
 ## What it is
 
-Forge of Thought is a place for forging thoughts. Any idea can travel
-through it: a process redesign, a platform initiative, an
-organisational topic, anything. The idea travels a chain of versioned
-documents, from the idea put together onward, under isolated
-adversarial review.
+Forge of Thought is a place for forging thoughts: a workshop where
+thought is tempered and shaped. Any idea can go into it, such as a
+process redesign, a platform initiative or an organisational topic.
+The idea travels a chain of versioned documents, from the idea put
+together onward, under isolated adversarial review.
 
-The person who uses it is the principal. The principal is whoever's
-thinking is being forged. The principal supplies the ideas, the answers
-and the decisions, and has the final word on all content. Anyone can be
-the principal.
+The person who uses it is the **principal**, that is, whoever's
+thinking is being forged. The principal supplies the ideas, the
+answers and the decisions. The principal is the final authority on
+all content. Anyone can be the principal.
 
-The forge runs in Claude Code, Anthropic's agent for the command line.
-The slash commands, the skills, the agents and the hooks of Claude Code
-are the forge's mechanisms. Claude is the agent the forge runs in. It
-acts as the principal's cognitive extension. It owns structure, order
-and process discipline. Every decision about content stays the
-principal's.
+The forge runs in Claude Code, Anthropic's agent for the command
+line. The slash commands, the skills, the agents and the hooks of
+Claude Code are the forge's mechanisms. Claude is the agent the forge
+runs in. It acts as the principal's cognitive extension. It owns
+structure, order and process discipline. Every decision about content
+stays the principal's: Claude proposes, it never decides.
 
-The reviewers are isolated AI reviewers. They are deliberately blind to
-the working conversation, and they put pressure on the work from
+The reviewers are isolated AI reviewers. They are deliberately blind
+to the working conversation. They put pressure on the work from
 different angles.
+
+Technically, Forge of Thought is a git repository of slash commands,
+isolated agents, templates, scripts and the conventions that bind
+them. It is bound to no domain.
+
+The teaching videos are on the course page,
+https://pche-broken-artist.github.io/forge-of-thought/videos/, and
+they are the place to see the forge at work before reading on. Each
+video is a real session of the forge (one sitting of work in it), cut
+to a few minutes, made from screenplay renders and played on a page
+in the browser. What the videos are made of is said in
+[The screenplay and its player](../about/the-screenplay-and-its-player.md).
 
 ## How it works
 
-One person works a thought through the forge like this:
+One person works one thought through these steps:
 
-1. The principal starts from a rough brief: the idea put together.
-   Every term of this kind is in the [Glossary](../reference/glossary.md).
-2. An interview of questions works the brief into an intent.
-3. The project takes the further layers it needs below the intent.
-   Many projects end at the intent, because the chain ends where the
-   project needs it to.
-4. Blind reviewers attack the thinking.
-5. Outputs for every audience are generated from the documents.
+- starts from a rough **brief** (the idea put together in a first
+  written form);
+- works it into an **intent** (the trunk of the chain) by an
+  interview, in which Claude draws out by questions what the
+  principal has not yet put into words;
+- takes the further layers of the chain that the project needs, and
+  no more;
+- has the thinking attacked by the blind reviewers;
+- gets outputs for every audience, such as a pitch, a deck or a
+  summary, generated from the documents rather than written by hand.
 
-```mermaid
-flowchart LR
-    B["rough brief"] --> I["intent, by interview"] --> L["the layers the project needs"]
-    R(["blind reviewers"]) -.-> I
-    R -.-> L
-    I --> O(["outputs for every audience"])
-    L --> O
-```
-
-Technically, Forge of Thought is a git repository of slash commands,
-isolated agents, templates, scripts and conventions, bound to no domain.
-
-To see the forge at work before reading on, open the course page of the
-teaching videos: https://pche-broken-artist.github.io/forge-of-thought/videos/.
-Each video is a real session of the forge, cut to a few minutes. It is
-made from screenplay renders and played on a page in the browser.
+The chain ends where the project needs it to. Many projects end at
+the intent. Every term used here is given in one line in the
+[Glossary](../reference/glossary.md), and the longer account is
+[What the forge is and is not](../about/what-it-is-and-is-not.md).
 
 ## Why
 
-The name says thought, because thoughts are the raw material. Nothing
-is presumed about what kind of thought they are. The forged documents
-are the product.
+A run of the forge ends where its owner is satisfied. The outcome is
+a document the principal stands behind, and nothing further.
 
-A run ends where the principal is satisfied. The outcome is a document
-the principal stands behind, and nothing further. The same machinery
-that forges a platform initiative would forge a campaign for a
-role-playing game. This holds because the mechanics of the chain are
-bound to no domain.
+The forge is a general tool for forging thoughts. The same machinery
+that forges a platform assignment would forge a role-playing
+campaign: an intent of the story, then materials made from it for
+the game master.
 
-The reason the forge runs in Claude Code is not recorded.
+The name says what the forge works on. Thoughts of any kind are the
+raw material, and the forged documents are the product.
+
+The reason the reviewers are kept blind to the conversation is not
+recorded.
 
 ## See also
 
@@ -98,8 +102,8 @@ The reason the forge runs in Claude Code is not recorded.
   the longer explanation of what the forge is, is not, and why.
 - [The screenplay and its player](../about/the-screenplay-and-its-player.md):
   what the teaching videos are made of and where they are played.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-06 for version 7.34 from the files the
 front-matter names; never edited by hand.

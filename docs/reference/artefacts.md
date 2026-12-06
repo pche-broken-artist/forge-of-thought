@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-06
+version: 7.34
 made: mirrored
-inputs-hash: 1abc4e5c97f112db
+inputs-hash: 0096fa8efbface21
 inputs:
   - .claude/skills/forge/states/brief.md
   - .claude/skills/forge/states/intent.md
@@ -16,87 +16,132 @@ inputs:
 
 # Artefacts
 
-This page lists the artefacts of today's chain, one row per definition, with the file of each, its template, its inputs, the prefixes of its items and the command that works it. It is for the user, the extender and the evaluator who need to look up one artefact. An artefact is a versioned document of the chain, and a definition is the state file that says how it is found. The listing of the directory `.claude/skills/forge/states/` is the one list of the artefacts; why that is so is explained in [The document chain](../about/the-document-chain.md).
+This page lists the artefacts of today's chain, one row per
+definition: the file each is kept in, its template, what it is made
+from, the prefixes of its items and the command that works it. It is
+for the user, the extender and the evaluator who look up an artefact.
+The principal (the person whose thinking is forged) works each one
+through its command.
 
-Every artefact is worked with `/forge <state>`, where `<state>` is the name in the first column. The principal is the one whose thinking is being forged.
+The listing of `.claude/skills/forge/states/` is the one list of the
+artefacts, one definition each. The order below is the order of the
+file numbers. How the chain is built is explained in
+[The document chain](../about/the-document-chain.md).
 
-| Artefact | File | Template | Prefixes of its items | Command |
+## Overview
+
+| Artefact | File | Description | Template | Command |
 |---|---|---|---|---|
-| brief | `00-brief.md` or `00-brief-<name>.md` | `templates/brief.md` | none | `/forge brief` |
-| intent | `10-intent.md` | `templates/intent.md` | POS, FCT, THR, REJ | `/forge intent` |
-| assignment | `20-assignment.md` | `templates/assignment.md` | REQ, OOS, CON, ASM, DEL, TBC, SCR | `/forge assignment` |
-| BRD | `30-brd.md` | `templates/brd.md` | BR, UC, DEP, NFR, OOS, ASM, TBC, SCR | `/forge brd` |
-| user stories | `35-user-stories.md` | `templates/user-stories.md` | US, TBC | `/forge user-stories` |
-| solution design | `40-solution-design.md` | `templates/solution-design.md` | SOL, TBC | `/forge solution-design` |
+| Brief | `00-brief.md` or `00-brief-<name>.md` | Compose or finish a brief: the principal's idea put together, found with Claude or handed over, approved when done | `templates/brief.md` | `/forge brief` |
+| Intent | `10-intent.md` | Iterate 10-intent.md: the briefs chiselled into what the principal holds | `templates/intent.md` | `/forge intent` |
+| Assignment | `20-assignment.md` | Iterate 20-assignment.md: the intent's in-scope substance carried to the recipients in a joint pass | `templates/assignment.md` | `/forge assignment` |
+| BRD | `30-brd.md` | Iterate 30-brd.md: the business requirements: the assignment or the intent broken into rules, behaviour and qualities the stakeholders can review and the delivery can estimate; a source put in yields a draft BRD as a work product | `templates/brd.md` | `/forge brd` |
+| User stories | `35-user-stories.md` | Iterate 35-user-stories.md: the requirements broken into stories of behaviour that the stakeholders approve as a whole, the delivery builds from and the testers test from | `templates/user-stories.md` | `/forge user-stories` |
+| Solution design | `40-solution-design.md` | Iterate 40-solution-design.md: how the things wanted are realised, part by part, with the choices they rest on | `templates/solution-design.md` | `/forge solution-design` |
 
-The prefixes are defined in [ID scheme](id-scheme.md). The terms of this page are in the [Glossary](glossary.md).
+A layer a project does not have is not missing.
 
-## brief
+## Brief
 
-- Description: compose or finish a brief, the principal's idea put together, found with Claude or handed over, approved when done.
-- File: `00-brief.md`, or `00-brief-<name>.md` for a later whole of thinking born during the project's life.
-- Template: `templates/brief.md`, a YAML header and then free form. The brief is kept in whatever language it is written in, the one artefact that is not bound to the project's language.
-- Inputs: the principal's thought, however it arrives. Around it, gathered during the elicitation, the research notes in `research/`, the sources in `sources/` and Claude's own proposals. The existing intent and the ledger are read only to know what already stands.
-- Prefixes: none. A brief carries no IDs.
-- Command: `/forge brief`.
+- File: `00-brief.md` (bare) or `00-brief-<name>.md` (with a name, for
+  a later whole of thinking born during the project's life).
+- Description: Compose or finish a brief: the principal's idea put
+  together, found with Claude or handed over, approved when done.
+- Template: `templates/brief.md`.
+- Inputs: the principal's thought, however it arrives. Around it,
+  gathered during the elicitation: research notes (`research/`),
+  sources (`sources/`) and Claude's own proposals. The existing intent
+  and the ledger are read only to know what already stands.
+- Prefixes: none.
+- Command: `/forge brief [name] [slug]`.
 
-## intent
+## Intent
 
-- Description: iterate `10-intent.md`, the briefs chiselled into what the principal holds.
-- File: `10-intent.md`, with its threads in `threads/`.
+- File: `10-intent.md`.
+- Description: Iterate 10-intent.md: the briefs chiselled into what
+  the principal holds.
 - Template: `templates/intent.md`.
-- Inputs: the briefs the principal says to mine (`00-brief.md` and any `00-brief-<name>.md`, approved or not), `decisions.md` and the ledger. Sources are used only as the principal directs. The intent as it stands is read with the project's threads.
-- Prefixes: POS (position), FCT (fact), THR (thread), REJ (rejected direction).
-- Command: `/forge intent`.
+- Inputs: the briefs the principal says to mine (`00-brief.md` and
+  any `00-brief-<name>.md`, approved or not), `decisions.md`, the
+  ledger; sources only as the principal directs. The intent as it
+  stands is read with the project's threads, `threads/`.
+- Prefixes: POS, FCT, THR, REJ.
+- Command: `/forge intent [slug]`.
 
-## assignment
+## Assignment
 
-- Description: iterate `20-assignment.md`, the intent's in-scope substance carried to the recipients in a joint pass.
 - File: `20-assignment.md`.
+- Description: Iterate 20-assignment.md: the intent's in-scope
+  substance carried to the recipients in a joint pass.
 - Template: `templates/assignment.md`.
-- Inputs: `10-intent.md`, `decisions.md` and the ledger. The intent is read with the project's threads.
-- Prefixes: REQ (requirement), OOS (out of scope), CON (constraint), ASM (assumption), DEL (deliverable), TBC (open question), SCR (success criterion).
-- Command: `/forge assignment`.
+- Inputs: `10-intent.md`, `decisions.md`, the ledger. The intent is
+  read with the project's threads, `threads/`.
+- Prefixes: REQ, OOS, CON, ASM, DEL, TBC, SCR.
+- Command: `/forge assignment [slug]`.
 
 ## BRD
 
-- Description: iterate `30-brd.md`, the business requirements, that is the assignment or the intent broken into rules, behaviour and qualities that the stakeholders can review and the delivery can estimate. A source put in yields a draft BRD as a work product.
-- File: `30-brd.md`.
+- File: `30-brd.md`. A draft made from a file someone else wrote is
+  a work product in `work/`, never `30-brd.md`.
+- Description: Iterate 30-brd.md: the business requirements: the
+  assignment or the intent broken into rules, behaviour and qualities
+  the stakeholders can review and the delivery can estimate; a source
+  put in yields a draft BRD as a work product.
 - Template: `templates/brd.md`.
-- Inputs: one parent, named by the principal when he asks for the BRD.
-  - `20-assignment.md`, read with `10-intent.md` and `threads/`. The parent of an item is a REQ.
-  - `10-intent.md` with `threads/`, where the project has no assignment. The parent of an item is a POS.
-  - A file the principal puts in is a third way in, not a parent. Registered through `/ingest` and cited by path, it yields a draft BRD that is a work product in `work/`, never `30-brd.md`.
-- Around the parent: `decisions.md`, the ledger, the DEL items of an assignment, the indexes of the project's resources and of every library it depends on, and sources and research as the principal directs.
-- The roster of areas: the areas of the enterprise a BRD must consider, and which of them are mandatory, are a library document of the instance, cited by path. A project with no enterprise around it has no roster and says `Roster: none`. The group's standard, where the instance has one, is a library document likewise.
-- Prefixes: BR, UC, DEP and NFR are the BRD's own. OOS, ASM, TBC and SCR are shared with other layers.
-- Command: `/forge brd`.
-- What the BRD holds and why: [The BRD](../about/the-brd.md).
+- Inputs: one parent, named by the principal when he asks for the
+  BRD.
+  - `20-assignment.md`, read with `10-intent.md` and `threads/`.
+  - `10-intent.md` with `threads/`, where the project has no
+    assignment.
+  - Around the parent: `decisions.md`, the ledger, the DEL items of
+    an assignment, the roster of areas of the instance (the areas of
+    the enterprise a BRD must consider and which of them are
+    mandatory; a library document of the instance, cited by path; a
+    project with no enterprise around it says `Roster: none`), the
+    group's standard where the instance has one (a library document
+    likewise), the indexes of the project's resources and of every
+    library it depends on, and sources and research as the principal
+    directs.
+- Prefixes: BR, UC, DEP, NFR, OOS, ASM, TBC, SCR. BR, UC, DEP and NFR
+  are the BRD's own.
+- Command: `/forge brd [slug]`.
+- Read more: [The BRD](../about/the-brd.md).
 
-## user stories
+## User stories
 
-- Description: iterate `35-user-stories.md`, the requirements broken into stories of behaviour that the stakeholders approve as a whole, the delivery builds from and the testers test from.
-- File: `35-user-stories.md`.
+- File: `35-user-stories.md`. Stories made from a requirements
+  document of someone else are a work product in `work/`, never
+  `35-user-stories.md`.
+- Description: Iterate 35-user-stories.md: the requirements broken
+  into stories of behaviour that the stakeholders approve as a whole,
+  the delivery builds from and the testers test from.
 - Template: `templates/user-stories.md`.
-- Inputs: one parent, named by the principal when he asks for the stories.
-  - `30-brd.md`, read with the layers above it. A story cites the BR, NFR, UC or DEP it serves.
-  - `10-intent.md` with `threads/`, for a small change on the principal's word, where the ask is precise and without further impact. A story cites the POS it serves.
-  - A requirements document of someone else, put in through `/ingest` and cited by path, yields stories that are a work product in `work/`, never `35-user-stories.md`.
-- Around the parent: `decisions.md`, the ledger, and the indexes of the project's resources, sources and research as the principal directs.
-- Prefixes: US, the layer's own, and TBC for a story's questions.
-- Command: `/forge user-stories`.
-- What the stories hold and why: [The user stories](../about/the-user-stories.md).
+- Inputs: one parent, named by the principal when he asks for the
+  stories.
+  - `30-brd.md`, read with the layers above it.
+  - `10-intent.md` with `threads/`, for a small change when the
+    principal says so.
+  - Around the parent: `decisions.md`, the ledger, the indexes of the
+    project's resources, sources and research as the principal
+    directs.
+- Prefixes: US, TBC. US is the layer's own.
+- Command: `/forge user-stories [slug]`.
+- Read more: [The user stories](../about/the-user-stories.md).
 
-## solution design
+## Solution design
 
-- Description: iterate `40-solution-design.md`, how the things wanted are realised, part by part, with the choices they rest on.
 - File: `40-solution-design.md`.
+- Description: Iterate 40-solution-design.md: how the things wanted
+  are realised, part by part, with the choices they rest on.
 - Template: `templates/solution-design.md`.
-- Inputs: the lowest layer the project has above it (the intent alone, the assignment, the BRD or the user stories) and whatever stands above that, `decisions.md` and the ledger. The intent is read with the project's threads. Where the thing already exists, what realises it is read as it stands. Research and sources as the principal directs.
-- Prefixes: SOL (part of the solution) and TBC.
-- Command: `/forge solution-design`.
-
-A layer a project does not have is not missing.
+- Inputs: the lowest layer the project has above it (the intent
+  alone, the assignment, the BRD or the user stories, and whatever
+  stands above that), `decisions.md`, the ledger. The intent is read
+  with the project's threads, `threads/`. Where the thing already
+  exists, what realises it is read as it stands. Research and sources
+  as the principal directs.
+- Prefixes: SOL, TBC.
+- Command: `/forge solution-design [slug]`.
 
 ## See also
 
@@ -106,4 +151,4 @@ A layer a project does not have is not missing.
 - [ID scheme](id-scheme.md): the table of prefixes, each with what it means and where its items live.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-11-29 for version 7.26 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

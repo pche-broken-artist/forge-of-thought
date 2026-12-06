@@ -7,7 +7,7 @@ inputs:
   - projects/forge/10-intent.history.md
   - projects/forge/10-intent.history.archive.md
   - projects/forge/40-solution-design.history.md
-  - projects/forge/10-intent.md v7.33
+  - projects/forge/10-intent.md v7.34
   - projects/forge/decisions.md
   - RELEASE-NOTES.md
 ---
@@ -18,6 +18,54 @@ One section per release of the engine, newest first, for the user who
 takes upgrades through `forge-pull`; Action required comes first in
 every section; the fine-grained log with the reasons lives in
 `projects/forge/10-intent.history.md`.
+
+## 7.34 - 2026-12-06
+
+### Added
+- The forge's own scripts run without a prompt of the harness where
+  they lie in the engine's `scripts/` folder as the last commit has
+  them, and a script that is new, changed or outside the folder is put
+  to you first, held by a third hook, `scripts/hook-scripts.py`, beside
+  the git hook, while a test holds `.claude/` to text and settings alone
+  (POS.2140, SOL.1080, SOL.0620, SOL.0900). For you: a release run
+  through and the other commands of the forge no longer stop for
+  permission on their own scripts, and a skill or agent slipped in from
+  outside that brings code or new permissions makes a test fail.
+
+### Changed
+- Every release is tagged `v<version>`, a major alike; `/release
+  --auto` asks at the start, stops once before the save and then runs
+  alone to the release on GitHub, the stop at the tag of a major gone,
+  and `forge-pull` fetches the tags as well (POS.1100, SOL.0530,
+  SOL.1000, SOL.0510). For you: every version you pull has its tag, and
+  a release with `--auto` needs your word at the start and once before
+  the save.
+- The release of the engine is posted on GitHub with its summary and
+  announcement through the same door that answers a visitor, the text
+  posted joined rather than wrapped (POS.2060, SOL.1000). For you:
+  nothing to do; calling GitHub alone belongs to developing the forge.
+- Git runs through the Bash tool alone: the git hook hangs on the
+  PowerShell tool as well and its refusal there names the way to go
+  (POS.1200, SOL.0520, SOL.0030). For you: a git command tried in
+  PowerShell is refused with a pointer to the right way instead of a
+  bare denial.
+- The documentation run keeps the agents' reports as files, counts
+  its writers by model and writes a failing page's failure into its
+  task, and a long field of a record can be read from a file (SOL.0460,
+  SOL.0950). For you: `/document` and the records need fewer steps by
+  hand.
+
+### Fixed
+- The settings entry of `.claude/reference/repository-layout.md` names
+  the three hooks, the allow rules of `python scripts/*`, the two
+  denies and the attribution, as `.claude/settings.json` has them
+  (FND.5580). For you: the layout describes the settings truly.
+- The `/github` skill says it reads and posts one comment and that the
+  release of the engine on GitHub is `/release`'s (FND.5590). For you:
+  `/man github` describes the command truly.
+- The README recipe names the hooks without a count in its portability
+  line, the README taking it at this release (FND.5600). For you:
+  nothing to do.
 
 ## 7.33 - 2026-12-05
 

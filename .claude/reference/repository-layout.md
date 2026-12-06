@@ -75,11 +75,13 @@ tmp/                       # CLAUDE.md, Repository layout
                            # the index of the scripts, this layout,
                            # the layout of a project and what holds
                            # while the forge itself is developed),
-                           # settings (settings.json: the two
-                           # hooks, the deny rule of the other
-                           # shell, the two denies of the user's
-                           # sensitive paths and the attribution
-                           # switched off, POS.1200, POS.1090;
+                           # settings (settings.json: the three
+                           # hooks, of the walkthrough, of git and
+                           # of the scripts, the allow rules of
+                           # python scripts/*, the two denies of
+                           # the user's sensitive paths and the
+                           # attribution switched off, POS.1200,
+                           # POS.2140, POS.1090;
                            # settings.local.json: the session
                            # model — gitignored)
 templates/                 # CLAUDE.md, Repository layout

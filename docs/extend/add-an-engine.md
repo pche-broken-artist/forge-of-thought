@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: derived
-inputs-hash: 80aaa818d5fe79c3
+inputs-hash: dc1783441d8d03dc
 inputs:
   - scripts/forge-engine.py
   - .claude/skills/research/SKILL.md
@@ -12,211 +12,217 @@ inputs:
 
 # Add an engine
 
-An engine is a model of another family that the forge reaches
-through that model's own command-line tool, so that a research can
-hear a second voice beside Claude. This page is for the extender who
-wants to add one. It shows how an engine becomes one row of the
-engine table, and how you prove that the row works before anyone
-relies on it. What the link to another engine is, and why it is a
-command-line tool, is explained in
+An engine is a model of another family that Claude can send a piece
+of work to through that model's own command-line tool. In the forge
+an engine is one row of the engine table of `scripts/forge-engine.py`
+and one pair of functions beside it. This page is for the extender
+who wants to add a new engine. It covers what goes into the row and
+the pair, and how to prove that the new engine works before a
+research rests on it. What the link to another engine is and why it
+is a command-line tool is explained in
 [Another model family](../about/another-model-family.md).
 
 ## Before you start
 
-Adding an engine is a change to the forge like any other. It is
-proved, recorded and released as
+Adding an engine is a change to the forge's engine. It is proved,
+recorded and released like any other change of the forge, as
 [Make a change to the forge](how-a-change-is-made.md) describes.
 
-You need the engine's command-line tool installed and on PATH, with
-your login made once in that tool. The forge carries no key, no
-account and no configuration of who connects. The login is yours,
-made outside the forge. How the tool is installed and signed in is
-described in the tool's own documentation, not in the forge. The
-forge asks only that the tool is on PATH.
+You need the engine's command-line tool installed, on PATH, and
+signed in with your own login. How the tool is installed and signed
+in is covered by the tool's own documentation, not by the forge. The
+forge only asks that the tool is on PATH. The forge carries no key,
+no account and no configuration of who connects. The login is made
+once, outside the forge, in the engine's own tool.
 
-The tool must have a one-shot, non-interactive shape. That means it
-takes one prompt, runs once without asking anything, and prints its
-answer as a JSON envelope (the structured block of output that
-carries the answer and the facts of the run).
+The forge names engines and tiers, never models or versions. Because
+of this, a name always means the newest of its kind. The version is
+the tool's, resolved when the tool is called. When a new version
+arrives nothing in the forge changes, and everything that ran on
+that name runs on the new version.
 
 ## The files
 
-Everything an engine needs lives in one file,
-`scripts/forge-engine.py`. The script runs one packet (a folder
-holding `packet.md`, the whole context of the run) on an engine of
-its table and brings the answer back as a note. Its flags and exit
-codes are listed in [Scripts](../reference/scripts.md).
+- `scripts/forge-engine.py`: the one script that runs a packet on an
+  engine and brings the answer back as a note. A packet is a folder
+  holding `packet.md`, the whole context of one run (see the
+  [Glossary](../reference/glossary.md)). Everything you add lives in
+  this script:
+  - `ENGINES`: the engine table, one row per engine;
+  - `COMMANDS`: the pair of functions for each row;
+  - the header's ENGINES section, which lists each row with its
+    command line and its envelope;
+  - the part that writes the per-run profile.
 
-An engine is two things in that file:
-
-- a row of the engine table, `ENGINES`;
-- its pair in `COMMANDS`: one function that builds the engine's
-  command line, and one that reads its envelope.
-
-The script's header lists the engines in the same shape as the
-table. Today it shows one row:
-
-| Row | Tool | What the envelope gives | Version floor |
-|---|---|---|---|
-| `antigravity` | `agy` | status, response, usage, duration in seconds, number of turns; the model is not in the envelope, so the `--model` word is recorded | 1.1.1, because a bug is known below it |
+The header of the script is its full description: what it does, the
+version floor, the profile, the flags and the exit codes. Its
+entries are listed in [Scripts](../reference/scripts.md).
 
 ## Steps
 
-1. **Add the row.** Give the engine a name and write its row in the
-   engine table. The row holds:
-   - the engine's command-line tool, in its one-shot,
+1. **Add the row to `ENGINES`.** The row's name is the engine's name
+   in the forge. It is the name that `/research --deep --engine
+   <name>` takes, and the script accepts as its engine any name of
+   the table. The row holds:
+   - the engine's command-line tool, called in its one-shot,
      non-interactive shape;
-   - the fields of its envelope the script reads, and whether the
-     model is among them;
-   - a version floor, where a bug in an older version of the tool is
-     known.
+   - how the tool reports its version;
+   - the tool's flag that approves every tool call, which the
+     script's `--allow-all` passes;
+   - the tool's sandbox flag, where it has one, which the script's
+     `--sandbox` passes;
+   - a version floor, where a bug of the tool is known.
 
-   The script refuses to run a tool below its floor.
+   The one row the table has today is `antigravity`, with the tool
+   `agy` and the floor 1.1.1. The script refuses a tool below the
+   floor.
 
-   Add the same entry to the script's header, under ENGINES, so that
-   the header and the table agree.
+2. **Add the pair to `COMMANDS`.** The pair is two functions under
+   the row's name:
+   - one that builds the engine's command line: the tool run once,
+     non-interactively, with the packet folder as its workspace, its
+     JSON envelope (the structured answer the tool prints at the end
+     of a run) asked for and a time limit set;
+   - one that reads the envelope: whether the status says success,
+     the response, the usage and, where the envelope carries it, the
+     model.
 
-2. **Write the pair.** Add two functions and name them in
-   `COMMANDS` under the row's name:
-   - the first builds the command line: the prompt, the packet
-     folder as the workspace, the JSON envelope asked for, the time
-     limit, and the tool's own forms of the script's flags where the
-     tool has them (a model word, an effort, a schema, the sandbox,
-     "approve every tool call");
-   - the second reads the envelope and says whether the run
-     succeeded, what the answer is, the model where the envelope
-     names it, and the usage.
+   The script treats an exit with an empty answer as a failure. Where
+   the envelope does not name the model, the note records the word
+   given with `--model`, else "engine default". For `antigravity`
+   the envelope holds `status`, `response`, `usage`,
+   `duration_seconds` and `num_turns`, and the model is not in it.
 
-   A run counts as a success only when the status says so and the
-   answer is not empty. An exit without error and an empty answer is
-   a failure.
-
-3. **Give the profile its settings path.** For every run except a
-   trial, the script writes a profile of the engine's own (a set of
-   settings made for this run alone). It is a copy of your settings
-   file for that engine, in the engine's own settings shape, with
+3. **Give the engine its profile.** For every run the script writes a
+   profile of the engine's own, in the engine's own settings shape.
+   The profile is a copy of your settings for the engine with
    permissions added:
-   - the web is allowed;
-   - the shell is denied;
-   - every write is denied;
-   - reading is denied for every entry of the forge's tree except
-     `tmp/`, and for the run's `hold/` folder, where the first
-     engine's notes wait.
+   - the web allowed;
+   - the shell denied;
+   - every write denied;
+   - the reading of every entry of the engine root but `tmp/`
+     denied, and the reading of the run's `hold/` folder (where the
+     first engine's notes wait).
 
-   The engine is started with its home pointing at that profile.
-   Your own settings are not touched. The profile stays in the run
-   folder as the record of what the engine was given.
+   The script starts the engine with its home pointing at that
+   profile. Your own settings are not touched, and the profile stays
+   in the run folder as the run's record. The settings path of the
+   profile is written for the first engine. When a second engine
+   comes, that path moves into its row. The reason it moves into the
+   row is not recorded.
 
-   The settings path of the profile is written for the first engine.
-   When a second engine comes, that path moves into each engine's
-   row, because each engine keeps its settings in its own place. The
-   price of the profile is one settings shape to know per engine.
+4. **List the row in the header.** The header's ENGINES section gives
+   each row its command line, the fields of its envelope and whether
+   the model is in it. Add the new row there in the same shape.
 
-4. **Name an engine, never a model.** The row's name is the name of
-   the engine, never of a model or a version. A name then always
-   means the newest of its kind: the version is the tool's, resolved
-   at the call. When a new version arrives, nothing in the forge
-   changes, and everything that ran on that name runs on the new
-   one.
+### Why the profile
 
-   The row's name is what the research command takes:
+The engine never works in the forge's root, because it must not see
+or run the root's hooks and instance file. The place of the run
+alone locks nothing. With every tool allowed, an engine reads any
+path on the disk. The engine also reads its permission rules only
+from its own user-level settings file, which the forge never writes.
+So the script gives the engine a profile of its own for the run, in
+which the deny rules hold.
 
-   ```
-   /research --deep --engine <name> <topic>
-   ```
+Every tool call is allowed because a headless run (one with nobody
+to answer) denies any tool call it cannot ask about, and then
+returns nothing. The engine's sandbox contains what it then does.
+
+The price of the profile is one settings shape to know per engine.
 
 ## Prove it
 
-Prove the row in three runs, each on more than the one before.
+Prove the row in three runs, each on a wider scope than the one
+before.
 
-**1. A trial of the engine alone.** Make a scratch packet under
-`tmp/research/`: a folder `tmp/research/<run>/<card>/` holding a
-`packet.md` with a small question. Run the engine on it without the
-profile:
+1. **A trial of the engine alone.** Run the script with the flag
+   `--no-profile` on a scratch packet under `tmp/research/`. The
+   engine then runs under your own settings, without the per-run
+   profile. This is a trial and never a research.
 
-```
-python scripts/forge-engine.py <name> --packet tmp/research/<run>/<card> --out tmp/research/<run>/<card>/<name>.trial.md --allow-all --sandbox --no-profile
-```
+   You should now see a note written at the path you gave to
+   `--out`, and the envelope saved as `envelope.json` in the packet
+   folder.
 
-`--no-profile` runs the engine under your own settings. It is a
-trial and never a research. You should now see the note at the path
-given by `--out`, and the envelope saved as `envelope.json` in the
-packet folder.
+2. **A run with the profile.** Run the script as the research
+   command runs it, on a scratch packet:
 
-**2. A run with the profile.** Run the same scratch packet with the
-profile, as a research runs it. The note goes to a name of its own,
-because a note is immutable and the script refuses to overwrite one:
+   ```
+   python scripts/forge-engine.py <name> --packet tmp/research/<run>/<card> --out tmp/research/<run>/<card>/<name>.md --allow-all --sandbox
+   ```
 
-```
-python scripts/forge-engine.py <name> --packet tmp/research/<run>/<card> --out tmp/research/<run>/<card>/<name>.md --allow-all --sandbox
-```
+   Then check that the profile's deny rules hold: the shell is
+   refused, nothing of the engine root outside `tmp/` is read, the
+   engine's own web tools work and the login is found. The envelope
+   in `envelope.json` and the profile in the run folder are there
+   for this inspection.
 
-`--allow-all` passes the engine's "approve every tool call" flag.
-It is needed because a headless run (one with nobody to answer)
-denies a tool call it cannot ask about and returns nothing.
-`--sandbox` passes the engine's sandbox flag, which contains the
-engine while every call is allowed.
+   You should now see the note written, and a run that the script
+   did not refuse for changing its workspace.
 
-Then check that the profile's deny rules hold. Ask the engine, in the
-scratch packet, to read an entry of the forge's tree outside `tmp/`,
-to run a shell command and to write a file, and to fetch a web page.
-The first three should be refused and the web should work. Where the
-answer comes back empty, the script names the denied tool calls. The
-script itself refuses any run that changed or added a file in the
-packet folder, and files nothing.
+3. **A real research.** Run `/research --deep --engine <name>
+   <topic>` on a real question.
 
-**3. A research on a real question.**
+   You should now see the engine's review beside the draft plan,
+   marked as the engine's, and one note per card from the engine
+   beside Claude's.
 
-```
-/research --deep --engine <name> <topic>
-```
+No check of the forge verifies a row of the engine table, so these
+runs are the proof.
 
-The engine reviews the draft plan and takes every card beside
-Claude. An engine that cannot be used (not on PATH, no login, quota
-spent, an envelope that cannot be read) is said in one sentence with
-the script's reason. The research then goes on without it, and its
-record notes the deviation.
+### If a run fails
 
-The script stops with exit code 1 and a reason when:
+The script exits 1 with the reason on stderr. The reasons it gives:
 
-- the tool is missing from PATH;
-- the tool's version is below the floor;
-- the packet has no `packet.md`;
-- the run changed the folder;
-- the envelope cannot be read, or the answer is empty.
+- `<tool> not found on PATH - install the engine's CLI and log in
+  once, outside the forge.`
+- `<tool> did not report a version.`
+- the version below the floor, with `update it.`
+- `no packet.md in <folder>.`
+- `<file> exists; a note is immutable, choose another name.`
+- `the run changed its workspace (...); nothing filed.` The output
+  is kept in `envelope.rejected.json`. Read-only is verified, never
+  trusted, so such a run is refused.
+- the envelope unreadable, its status not success, or
+  `empty response with status SUCCESS`. Where tool calls were
+  denied, the message names them and points to `--allow-all` with
+  `--sandbox`.
+- the engine's own non-zero exit, reported with its stderr.
 
-The engine's own non-zero exit is reported with what the engine
-printed.
+In a research, an engine that cannot be used is said in one
+sentence with the script's reason. The research then goes on
+without that engine, and the bundle records the deviation.
 
 ## Record and release
 
-The new row is recorded and released as any change of the forge, as
-[Make a change to the forge](how-a-change-is-made.md) describes.
+The new row is recorded and released as any change of the forge,
+as [Make a change to the forge](how-a-change-is-made.md) describes.
 
 ## A worked example
 
-You add an engine named `<name>`, whose tool you have installed and
-signed in to once.
+You add an engine named `<name>`:
 
-1. In `scripts/forge-engine.py` you add the row `<name>` to
-   `ENGINES`: its tool, the envelope fields it reads and whether the
-   model is among them, and a floor if a bug is known. You add the
-   same entry under ENGINES in the header.
-2. You write the function that builds `<name>`'s command line and
-   the one that reads its envelope, and enter both in `COMMANDS`
-   under `<name>`.
-3. Because `<name>` is the second engine beside `antigravity`, you
-   move the settings path of the profile into each row.
-4. You make `tmp/research/<run>/<card>/packet.md` with a small
-   question and run the trial with `--no-profile`. The trial note
-   comes back.
-5. You run the same packet with the profile and ask for a read of
-   the forge's tree, a shell command and a write. All three are
-   refused, and the web works.
-6. You run `/research --deep --engine <name> <topic>` on a real
-   question. Each card comes back with a note from `<name>` beside
-   Claude's.
-7. You record and release the change.
+1. In `ENGINES` you add the row `<name>`: its tool in the one-shot,
+   non-interactive shape, how it reports its version, its flag that
+   approves every tool call, its sandbox flag and a floor if a bug
+   is known.
+2. In `COMMANDS` you add `<name>` with its two functions: one
+   building the command line, one reading the envelope.
+3. You give the profile the engine's own settings shape. Since
+   `<name>` is a second engine, the settings path of the profile
+   moves into the rows.
+4. You list `<name>` in the header's ENGINES section with its
+   envelope's fields and whether the model is in it.
+5. You run the script with `--no-profile` on a scratch packet under
+   `tmp/research/`, as a trial.
+6. You run
+   `python scripts/forge-engine.py <name> --packet tmp/research/<run>/<card> --out tmp/research/<run>/<card>/<name>.md --allow-all --sandbox`
+   and check that the shell was refused and the forge's tree outside
+   `tmp/` was not read.
+7. You run `/research --deep --engine <name> <topic>` on a real
+   question.
+8. You record and release the change.
 
 ## See also
 
@@ -229,5 +235,5 @@ signed in to once.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-06 for version 7.34 from the files the
 front-matter names; never edited by hand.

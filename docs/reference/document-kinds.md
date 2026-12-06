@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: b1ab455daa5549d7
+inputs-hash: b97547cfce0b6b25
 inputs:
   - CLAUDE.md#Document kinds
   - .claude/reference/document-kinds.md
@@ -11,20 +11,14 @@ inputs:
 # Document kinds
 
 This page lists the kinds of document the forge knows, each with what
-it is, who writes it, whether it is versioned and how it behaves, and
-the files that have no kind. It is for anyone who needs to look up
-what kind a file is.
+it is, who writes it, whether it is versioned and how it behaves. It
+is for the user, the extender and the evaluator who need to look up
+the kind of a file.
 
 ## Document and artefact
 
 "Document" is the word for every file of a project. "Artefact" is
-reserved for the documents of the chain, the versioned documents that
-travel from the idea onward. Every document has one kind. The kind
-says what the document is, who writes it, whether it is versioned and
-how it behaves.
-
-The principal is the person whose thinking is being forged. Claude is
-the agent that works with the principal.
+reserved for the documents of the chain. Every document has one kind.
 
 ## The kinds
 
@@ -50,20 +44,19 @@ the agent that works with the principal.
 
 The forge reads none of these as a document.
 
-- A file of `tmp/`: the engine's working folder.
+- A file of `tmp/`.
 - The player page of `docs/videos/`.
 - An article in `docs/articles/`.
 - The principal's own file in `renders/` or `published/`.
 
-## Wrapping
+## The wrapping rule
 
-Prose in every document is hard-wrapped at about 72 columns so that
-git diffs stay legible. Tables, code blocks and front-matter are never
-wrapped.
+Prose in every document is hard-wrapped at about 72 columns. Tables,
+code blocks and front-matter are never wrapped.
 
 ## See also
 
 - [Documents and records](../about/documents-and-records.md): why the kinds exist.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

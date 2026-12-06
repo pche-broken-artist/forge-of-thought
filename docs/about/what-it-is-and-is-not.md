@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: derived
-inputs-hash: af4cef67de56e968
+inputs-hash: f9cb6cc1afaa175a
 inputs:
   - CLAUDE.md#What this workspace is
   - projects/forge/10-intent.md#Essence
@@ -19,156 +19,162 @@ inputs:
 
 # What the forge is and is not
 
-Forge of Thought is a workshop where a thought is tempered and shaped:
-an engine in which any idea travels a chain of versioned documents
-under isolated review until the person whose thought it is stands
-behind the result. This page explains what the forge is, what it is
-not, and why it is built that way. It is for anyone meeting the forge
-for the first time: someone who will use it, someone who will extend
-it, or someone weighing whether it fits.
+Forge of Thought is a workshop for forging thoughts: an engine in
+which any idea is worked into a chain of versioned documents under
+review. This page explains what the forge is, what it is not, and
+why it is so. It is written for anyone who meets the forge for the
+first time: someone who will use it, someone who will extend it, or
+someone who is judging whether it fits.
 
 ## What it is
 
-The forge is a general engine for forging thoughts. It is bound to no
-one person and to no management relationship.
+The forge is a general engine for forging any thought. The owners
+describe it as "a place for forging thoughts", "a workshop where
+thought is tempered and shaped". In plain words, an idea is worked
+step by step into documents that say precisely what is wanted.
 
-Two words name who takes part:
+The forge is bound to no person and to no management relationship.
+It began as one person's tool. That origin is now an instance fact
+(a fact of one installation), not a property of the system.
 
-- **principal**: whoever's thinking is being forged. Anyone can be
-  the principal.
-- **recipients**: whoever receives an assignment (the document the
-  chain hands on to others). Recipients may be teams, colleagues or
-  the principal's own future self.
+Two roles meet in it:
 
-The subject matter is deliberately unconstrained. A process redesign,
-a platform initiative or an organisational topic are all thoughts the
-forge can take, and so is anything else.
+- **The principal:** whoever's thinking is being forged. The
+  principal supplies ideas, answers and decisions, and has the final
+  word on all content.
+- **Claude:** the principal's cognitive extension. Claude owns
+  structure, order, process discipline and the hygiene of the
+  documents. It criticises, challenges, inspires and lays out
+  options. It proposes and never decides.
 
-Claude is the principal's cognitive extension, not a supplier. Claude
-owns structure, order, process discipline and the hygiene of the
-documents. The principal owns the content and every decision.
+"Cognitive extension" means an amplifier of the principal's
+thinking, never its substitute. Nothing enters the content because
+Claude proposed it. It enters only because the principal took it
+up. The page [The principal and Claude](the-principal-and-claude.md)
+explains the two roles and the rule between them.
 
-Claude's contribution to the content is to criticise, to challenge,
-to inspire and to lay out options. The composition is the
-principal's: he assembles what the forge offers into his own
-positions and decisions. Nothing enters the content because Claude
-proposed it. It enters only because the principal took it up. In
-short, Claude is an amplifier of the principal's thinking, never its
-substitute: it proposes and never decides. The two roles and the rule
-between them are described on
-[The principal and Claude](the-principal-and-claude.md).
+The subject matter is deliberately unconstrained. Process redesign,
+platform initiatives and organisational topics are examples, and so
+is anything else. The recipients of an assignment (the document that
+hands the substance of a thought to whoever acts on it) may be
+teams, colleagues, or the principal's own future self. Every term of
+the forge has its line in the [Glossary](../reference/glossary.md).
 
-Beside Claude stand isolated reviewers. These are AI reviewers that
-run apart from the working conversation and are deliberately blind to
-it, so that they press on the work from different angles.
+The forge is not:
 
-The forge runs in Claude Code (an agent for the command line). Its
-commands, skills, agents and hooks are the mechanisms of Claude Code,
-and the forge is what those mechanisms are told to do.
-
-The forge began as one person's tool. That origin is now an instance
-fact (a fact of one installation), not a property of the system. Who
-the principal of an installation is lives in a local file of that
-installation, never in the engine.
-
-## What it is not
-
-- **Not a program.** Nothing is implemented in the forge. The engine
-  specifies: what it produces are documents, and building what they
-  describe happens elsewhere.
-- **Not a delivery tool.** A run of the forge ends where its owner is
-  satisfied. The outcome is an artefact the principal stands behind,
-  and nothing further. An intent (the document of what the principal
-  wants and why) may be immaterial and carry no delivery at all.
-  Sponsorship, funding, adoption and the outcomes of delivery are
-  outside the forge's scope and outside its sight.
-- **Not a chat.** State lives in files, never only in the
-  conversation. What is in a file survives the session (one working
-  conversation with Claude). What lives only in the conversation does
-  not.
-- **Not tied to one domain.** The mechanics of the chain are
-  domain-agnostic. The same machinery that forges an assignment for a
-  platform would forge a tabletop role-playing campaign: an intent of
-  the story, then materials made from it for the game master.
-
-The door to delivery is left open, not closed. The forge may one day
-feed a delivery chain, and what is learned from use comes back the
-ordinary way: through the principal, as input to the intent like any
-other. Whether a delivery side would be further layers of the forge or
-a separate framework is deliberately left undecided. The direction the
-forge is developed in is described on
-[Where the forge is going](where-it-is-going.md).
+- **A program that builds what it describes.** Nothing is
+  implemented in the forge. The engine specifies.
+- **A delivery tool.** A run of the forge ends where its owner is
+  satisfied. The outcome is an artefact (a document of the chain)
+  that the principal stands behind, and nothing further. An intent
+  may be immaterial and carry no delivery at all. Sponsorship,
+  funding, adoption and the outcomes of delivery lie outside the
+  forge's scope and outside its sight.
+- **A chat.** State lives in files, never only in the conversation.
+  What is in a file survives the session (one sitting of work with
+  Claude). What lives only in the conversation does not.
+- **Tied to one domain.** The mechanics of the chain are the same
+  whatever the subject. The machinery that forges an assignment for
+  a platform would forge a tabletop role-playing campaign just as
+  well: an intent of the story, then materials made from it for the
+  game master.
 
 ## How it works
 
-A thought starts as an idea put together and travels a chain of
-versioned documents. The trunk of the chain is the intent. The
-ambition is the full chain: from a raw idea to a deck ready for
-realisation, growing layer by layer through an assignment, a BRD,
-user stories and a solution design, up to a specification ready for
-implementation.
+An idea travels a chain of versioned documents. The trunk of the
+chain is the intent: the document that says what the principal wants
+and why. Below the intent, a project takes the layers it needs. The
+full chain the forge is built towards runs from a raw idea to a deck
+ready for realisation:
 
-The chain ends where the project needs it to. Below the intent a
-project takes the layers it needs, and many projects end at the
-intent. The chain grows by adding the definition of a new layer,
-without reworking anything that already exists. The course of one
-thought through these documents is described on
-[How a thought travels through the forge](how-a-thought-travels.md).
+```
+raw idea
+  -> intent
+     -> assignment
+        -> business requirements
+           -> user stories
+              -> solution design
+                 -> specification ready for implementation
+```
+
+The chain ends where the project needs it to. Many projects end at
+the intent. The chain grows by adding the definition of a layer,
+without reworking anything that exists. Isolated reviewers (agents
+that run apart from the working conversation and see nothing of it)
+put adversarial pressure on the documents from different angles. The
+page [How a thought travels through the forge](how-a-thought-travels.md)
+follows one thought through that course.
+
+The forge does not close the door to delivery. It may one day feed a
+delivery chain. Experience from use flows back through the principal,
+as input like any other. Whether a delivery side would be grown as
+layers of the forge or as a separate framework is deliberately left
+undecided. The page [Where the forge is going](where-it-is-going.md)
+describes the direction the forge is developed in.
 
 ## Why
 
-**Why a general engine.** An earlier framing made the forge's
-identity that of its first installation. That framing was dropped,
-because it describes the first installation, not the engine.
+**Why a general engine.** The first framing of the forge named the
+one person and the one relationship it was first made for. That
+framing was dropped because it describes the first instance, not the
+engine.
 
-**Why the name.** Thoughts are the raw material, of whatever kind, and
-nothing is presumed about them. Forged artefacts are the product, an
-assignment among them. The name was chosen with the full chain in
-mind. In daily speech the short form "Forge" is expected. Other names
-were considered and set aside:
-
-- "Cascade": it literally names the waterfall.
-- "Foundry": rejected for collisions with existing product names.
-- "Continuum", "Strata" and "Idea Forge": considered; Forge of Thought
-  was chosen over them. The reason for preferring it to these is not
-  recorded beyond the meaning given above.
+**Why the name.** Thoughts are the raw material, of whatever kind,
+and nothing is presumed about them. Forged artefacts are the product,
+and an assignment is one of them. The name was chosen with the whole
+chain in mind, from the assignment down to a deck for full
+realisation. The short form "Forge" is expected in daily speech.
 
 **Why "thought" and not "assignment".** An assignment is one place a
-chain may end, not its goal. The name says thought because every
-design decision is made with the growth of the chain in mind. For the
-same reason the forge is presented as a place where thoughts are
-forged: its subtitle is "*A workshop where thought is tempered and
-shaped.*", and no description of it names the assignment as the goal.
+chain may end, not the goal. For that reason no subtitle or one-line
+description of the forge names the assignment as the goal. Each
+presents the forge as a place where thoughts are forged. Every design
+decision is made with the growth of the chain in mind, and that
+growth is why the name says thought.
 
-**Why the chain ends where the project needs it to.** The outcome of a
-run is an artefact the principal stands behind, and what the principal
-needs differs from thought to thought. A layer a project does not take
-is therefore not missing. Because the chain is built to grow, files
-and IDs are numbered with gaps, so that a layer can be added without
-renaming or renumbering what exists.
+**Why the chain ends where the project needs it to.** A run ends
+where its owner is satisfied. The outcome the forge aims at is an
+artefact the principal stands behind, not a delivery. So a project
+takes only the layers it needs. Files and identifiers are numbered
+with gaps so that a layer can be added later without renaming
+anything.
+
+**Why the other names were not chosen.**
+
+- "Cascade" was rejected because it literally names the waterfall.
+- "Foundry" was rejected because the name collides with existing
+  products.
+- "Continuum", "Strata", "Idea Forge" and a name in a language other
+  than English were considered. Why each was not chosen, the reason
+  is not recorded.
+
+**Why sponsorship, funding, adoption and delivery lie outside.** The
+reason is not recorded. What is recorded is the boundary itself: a
+run ends with the artefact the principal stands behind.
+
+**Why state lives in files.** What is in a file survives the session.
+What lives only in the conversation does not.
 
 ## A worked example
 
-A principal wants to rethink how a small team runs its weekly
-planning. The project is opened under a placeholder slug,
-`example-planning`.
+A principal has one thought: the weekly planning meeting of a team
+should become a written, asynchronous exchange. The thought becomes a
+project under a placeholder slug such as `weekly-planning`.
 
-1. The idea is put together and worked into an intent: what should
-   change in the planning, why, and what must stay as it is. Claude
-   asks questions, lays out options and points at gaps. The principal
-   decides every position.
-2. Isolated reviewers read the intent apart from the conversation and
-   raise what they find. The principal settles each point.
-3. The principal reads the intent and stands behind it. The team can
-   now plan by it, and he needs nothing more from the forge.
+1. The principal and Claude work the thought into an intent. Claude
+   asks, challenges and lays out options. The principal decides what
+   the intent says.
+2. Isolated reviewers read the intent apart from the conversation.
+   The principal judges what they raise.
+3. The intent now says plainly what the principal wants and why.
+   The principal stands behind it and needs nothing more.
 
-The run ends here, at the intent. No assignment, BRD or solution
-design is made, and none is missing. Had the principal wanted to hand
-the change to another team, the same project could later grow an
-assignment below the intent, without reworking the intent itself.
-
-Every term used here is given in one line in the
-[Glossary](../reference/glossary.md).
+The run ends there, at the intent. No assignment is written, no
+further layer is added, and nothing is delivered by the forge.
+Whether the team adopts the change lies outside the forge. Had the
+principal wanted to hand the thought to others, the same project
+could later grow an assignment below the intent, without reworking
+the intent.
 
 ## See also
 
@@ -178,8 +184,8 @@ Every term used here is given in one line in the
   roles and the rule between them.
 - [Where the forge is going](where-it-is-going.md): the direction the
   forge is developed in.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-06 for version 7.34 from the files the
 front-matter names; never edited by hand.

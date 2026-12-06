@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: derived
-inputs-hash: ad7f617758638202
+inputs-hash: 17f218fff872de42
 inputs:
   - projects/forge/10-intent.md#POS.1970
   - projects/forge/10-intent.md#POS.2060
@@ -11,188 +11,202 @@ inputs:
   - projects/forge/40-solution-design.md#SOL.1000
   - projects/forge/40-solution-design.md#SOL.1010
   - scripts/forge-status.py
+  - .claude/reference/development.md#GitHub
+  - .claude/skills/release/SKILL.md
 ---
 
 # What the forge reads on GitHub, and what it posts
 
 The forge reads from GitHub what git does not carry: what waits on a
 repository there, and how the runs GitHub started on a commit ended.
-This page explains what is read, when it is said, what the forge
-posts back and why it posts nothing else. It is written for anyone
-who uses the forge, extends it or weighs whether to adopt it.
+It posts only two things there: a reply to an issue or a discussion,
+and the release of the engine. This page explains what is read, when,
+what is posted, and why it is so. It is for anyone who uses the
+forge, extends it or weighs it up.
 
 ## What it is
 
-A repository may have an origin on GitHub (the remote copy it is
-pushed to and pulled from). Beside the state of the branch against
-that origin (see [Persistence in git](persistence-in-git.md)), the
-forge reads two more things from GitHub:
+Where a repository has an origin on GitHub, the forge reads two
+things beside the state of the branch against that origin (described
+in [Persistence in git](persistence-in-git.md)):
 
-- What waits there outside git: open pull requests, open issues and
-  unanswered discussions.
-- How what GitHub ran on a commit ended: the tests in CI (see
-  [The tests](the-tests.md)), a deployment, or whatever else a
-  repository has set up.
+- what waits: the open pull requests, the open issues and the open
+  discussions nobody of the repository has answered;
+- what GitHub ran: how the jobs GitHub started on a commit ended,
+  such as the tests in CI (see [The tests](the-tests.md)).
 
-It reads both and says them as facts. On GitHub it posts one thing
-only: a reply to an issue or a discussion, on the word of the
-principal (the person whose thinking is forged and who decides).
+Reading changes nothing on GitHub. Posting is narrower still: one
+door posts a reply to an issue or a discussion, and the release of
+the engine. Nothing else leaves the forge for GitHub.
+
+The forge talks to GitHub through `gh`, GitHub's own command-line
+tool. What calls `gh` serves GitHub alone and belongs to the forge's
+development, not to the framework. Git, by contrast, serves any
+remote.
 
 ## How it works
 
 ### What waits
 
-The forge reads, for each repository with an origin on GitHub:
+The `/forge` map (the overview of where a project stands, see
+[See where a project stands](../use/see-where-a-project-stands.md))
+and `/pull` (see [Pull from the remote](../use/pull-from-the-remote.md))
+read what waits on GitHub and print it as a `github:` line under the
+`remote:` line. Each item comes with:
 
-- the open pull requests, each with its number, title, author, date,
-  the count of files it changes and the state of what ran on its
-  last commit;
-- the open issues, each with its number, title, author and date;
-- the open discussions nobody of the repository has answered, each
-  with its number, title, author and date.
+- its number;
+- its title;
+- its author;
+- its date.
 
-The counts of the pull requests and of the issues are GitHub's own,
-so they are the true ones. Where there are more of anything than the
-forge lists or reads, it says how much it leaves out. An unanswered
-discussion with more comments than were read says so on its line.
-An issue stays listed for as long as it is open, answered or not. It
-leaves the list when it is closed, and closing it is done by hand on
+A pull request also carries the count of files it changes and the
+state of what GitHub ran on its last commit.
+
+The counts of the pull requests and of the issues are the true ones.
+Where there is more of anything than the line lists or reads, it says
+how much it leaves out. An issue stays listed while it is open,
+answered or not. It leaves the list only when it is closed by hand on
 GitHub.
 
-The [`/forge` map](../use/see-where-a-project-stands.md) (the
-overview of where a project stands) and the
-[pull](../use/pull-from-the-remote.md) say this as a fact beside the
-state of the branch. They make one offer with it: look at what waits
-before anything is written into the project. The reading is done by
-`scripts/forge-status.py` with its `--remote` flag, which prints it
-as a `github:` line under the `remote:` line. Without that flag
-nothing is asked of GitHub.
+The `/forge` map and `/pull` say all this as a fact, with one offer:
+look at it before anything is written into the project. The forge
+reads it only. It merges nothing and closes nothing there.
 
 ### What GitHub ran
 
 After every push, a save's and a release's alike, the forge waits for
-what runs on the pushed commit. It then says passing or failing. For
-each failed job it says:
+what GitHub runs on the pushed commit and says how it ended: passing
+or failing. A failed job is named with:
 
-- the workflow the job belongs to;
+- its workflow;
 - the step it stopped at;
 - what says why it failed.
 
-What says why is the note GitHub made at the job, where that note
-says more than the exit code of a command. Otherwise it is the part
-of the job's log that says it, or else the note of the exit code. A
-job that was cancelled, skipped or neutral is not counted as a
-failure. The waiting after a push is done by `scripts/forge-ci.py`.
-It reads again until no job runs. After a time limit it says that
-jobs still run, and ends.
+The `/forge` map and `/pull` say the same of the commit the origin's
+branch stands at, as a `ci:` line under the `github:` line, and of
+each open pull request. A save does this after its push (see
+[Save your work](../use/save-your-work.md)).
 
-The `/forge` map and the pull say the same of the commit the origin's
-branch stands at, as a `ci:` line under the `github:` line. Each open
-pull request's line ends with the state of its own last commit. A
-repository GitHub runs nothing on gets no such line.
+A failing run is said again at every map and after every push, until
+it is green. A failing run refuses no save. Nothing is fixed unasked:
+the fix is a round of its own (a working conversation written once at
+its end; every such term is in the [Glossary](../reference/glossary.md)).
+A release does not start from a failing head of the origin, unless
+the principal (the person whose thinking is being forged) says so
+(see [Release a version](../use/release-a-version.md)).
 
-A failing run has these consequences:
+### What it posts: a reply
 
-- It is said again at every map and after every push until it is
-  green.
-- It refuses no save.
-- Nothing is fixed without being asked; the fix is a round of its
-  own (a round is one working conversation, written once at its
-  end).
-- A [release](../use/release-a-version.md) does not start from a
-  failing head, unless the principal says so.
+One issue or discussion is taken up through one command, `/github`
+with its number (see
+[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)).
+Claude reads the item with its comments and says what it asks. Then,
+each on the principal's word:
 
-The [save](../use/save-your-work.md) relays what the reading after
-its push printed.
+1. the item is registered as a source (an external input of the
+   project, kept unchanged once registered);
+2. a thread (an open question of the project's intent) is opened from
+   it;
+3. a reply is posted.
 
-### What it posts
+A reply is the principal's act. Claude drafts it, and the principal
+sees the text whole before it goes out. One reply needs one word of
+his. The reply is posted under the GitHub login he is signed in with.
+The forge keeps no credential of its own.
 
-One issue or discussion is taken up through one command,
-[`/github`](../use/take-up-what-a-visitor-wrote.md). It reads the
-item with its comments and says what it asks. Then, each on the
-principal's word:
+On GitHub the forge edits nothing, closes nothing, deletes nothing
+and merges nothing. Closing an issue stays the principal's own act on
+GitHub, and a pull request is merged with git. The door reaches no
+repository but one cloned on this machine.
 
-- it is registered as a source (an external input kept as it
-  arrived) of the project the repository belongs to;
-- a thread (one matter set aside to be taken up later) is opened
-  from it;
-- a reply is posted.
+### What it posts: the release of the engine
 
-A reply is the principal's act. Claude drafts it and the principal
-sees the text whole first. It goes out on his word, one reply for one
-word. It is posted under the login he is signed in with on GitHub's
-own command-line tool, `gh`, and the forge keeps no credential.
+The same door posts one other thing. At every release of the engine,
+after the push and after the run GitHub started on it has passed, it
+makes a release on GitHub on the release's tag. Its body has two
+parts:
 
-On GitHub the forge reads, and posts that one comment, and nothing
-else. It edits, closes, deletes and merges nothing. Closing an issue
-stays the principal's own act on GitHub, and a pull request is merged
-with git. It reaches no repository but one cloned on this machine,
-because the posting takes no address as an argument. Reading and
-posting are done by `scripts/forge-github.py`, which has exactly two
-operations: read and reply.
+- above, a summary in plain speech for the people who use the forge,
+  which the principal saw in the one proposition the release puts to
+  him before its save;
+- below, the sections of the release notes since the release before.
+
+The release is announced in the Discussions. A failed run on GitHub
+stops the release before this step. The release on GitHub is then
+made on the principal's word once the run is mended. A project's
+release has no release on GitHub.
+
+### Lines joined before posting
+
+Text posted to GitHub is not hard-wrapped. The forge's own prose is
+wrapped at about 72 columns, and GitHub keeps every line break inside
+a paragraph. So the door joins the lines of every paragraph it posts,
+a reply and a release alike. Code, tables and headings stay as they
+are.
 
 ### When it cannot read
 
-Whatever keeps the forge from reading prints one line saying that it
-could not read, and why. The causes are such as no `gh`, an origin
-that is not on GitHub, no login, or no network. Nothing is blocked
-and the rest of the report goes on. A project whose origin is on
-another host gets that one line.
+Whatever keeps the forge from reading GitHub, one line says so and
+why, and nothing is blocked. Such causes are:
+
+- no `gh` installed;
+- an origin that is not on GitHub;
+- no login;
+- no network.
+
+A project on another host gets that one line. A repository GitHub
+runs nothing on gets no `ci:` line.
 
 ## Why
 
-Each part has its reason:
-
-- **What waits is read at every map.** A contribution seen on the
-  morning it arrives costs nothing. The same contribution seen after a
-  week of one's own rounds costs renumbered items, re-dated versions
-  and a conflict at the merge.
-- **What GitHub ran is read, never assumed.** A run nobody reads tests
-  nothing. A run left red hides the next real failure. The `/forge`
-  map says it so that a red run is seen by whoever opens the map,
-  whoever caused it.
-- **A failing run refuses no save.** The fix is a round of its own.
-  Beyond that, the reason is not recorded.
-- **The waiting has a script of its own.** The work of a save ends
-  when the commit is safe on the origin.
-- **One command takes up an issue.** Before it, an issue was read,
+- **What waits is read early.** A contribution seen on the morning it
+  arrives costs nothing. The same contribution seen after a week of
+  one's own rounds costs renumbered items, re-dated versions and a
+  conflict at the merge.
+- **What GitHub ran is read, never assumed.** A run nobody reads
+  tests nothing. A run left red hides the next real failure.
+- **A failing run refuses no save.** The reason is not recorded.
+- **One door for what is posted.** An issue used to be read,
   registered and answered by hand each time, the way composed anew.
   A way composed anew each time is a second description of one
-  mechanism, which the forge does not allow.
-- **The posting is a script of two operations.** An act that leaves
-  the forge is safe to run without the principal watching each
-  command only through a door that can do nothing else. A permission
-  rule for `gh` would not do, because it cannot tell a reading from a
-  deletion. The price is one more script, and `gh` is needed for it.
-- **Closing is left out.** The price is that an issue is closed by
-  hand on GitHub.
-- **The reading goes through GitHub's own tool.** The login and the
-  token are `gh`'s own, so the forge keeps no credential.
+  mechanism, which the forge forbids.
+- **The release of the engine is posted by the door.** A release
+  left no trace on GitHub but its commit. The releases made there by
+  hand were made seldom and went up broken into short lines.
+- **A door that can do nothing else.** An act that leaves the forge
+  is safe to run without the principal watching each command only
+  through a door that can do nothing else.
+- **The lines joined in the door.** The rule against wrapping lives in
+  the one thing that posts, so that no post hangs on its being
+  remembered.
+- **Through GitHub's own tool.** The login and the token are `gh`'s,
+  so the forge keeps no credential.
 
 ## A worked example
 
-A generic `/forge` map, for a repository with an origin on GitHub,
-shows lines of this shape. The placeholders in angle brackets stand
-for what GitHub returns; the exact wording of each item line is the
-script's.
+A generic `/forge` map of one repository on GitHub, with a failing
+run at the origin's head, shows the lines in this order. The parts in
+angle brackets stand for what the repository and GitHub return.
 
 ```
 == <slug>
    clean - nothing to save
    branch:      main
-   last commit: <commit> <message>
-   origin:      <origin>
+   last commit: <commit> <subject>
+   origin:      <the GitHub address of the origin>
    remote:      up to date
-   github:      <counts of the pull requests, issues and discussions>
-                <pull request: number, title, author, date, files changed, state of its run>
-                <issue: number, title, author, date>
-                <discussion: number, title, author, date>
-   ci:          failing <commit>, <count of jobs>
-                <failed job: its workflow, the step it stopped at, what says why>
+   github:      <the counts of the pull requests, issues and discussions>
+                <one line per pull request: number, title, author, date, files changed, state of its run>
+                <one line per issue: number, title, author, date>
+                <one line per unanswered discussion: number, title, author, date>
+   ci:          failing <the commit and the count of jobs>
+                <the failed job with its workflow, the step it stopped at and what says why>
 ```
 
-Where `gh` is missing, the `github:` line says instead that it could
-not read and why, and no `ci:` line follows.
+Read top down: the branch is up to date with its origin, contributions
+wait on GitHub, and the last run there failed. The `/forge` map offers
+to look at what waits before anything is written. It says the failing
+run again at every map until a round of its own mends it.
 
 ## See also
 
@@ -205,4 +219,4 @@ not read and why, and no `ci:` line follows.
 - [Persistence in git](persistence-in-git.md): the state of a branch against its origin.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

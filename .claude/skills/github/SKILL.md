@@ -8,9 +8,10 @@ SOL.1000). Reading and posting go through `scripts/forge-github.py`
 and nothing else, never a raw `gh` (CLAUDE.md, prime directive 10);
 what the script does, refuses and needs is its header's. The
 repository is the engine's, or with a slug that project's. On GitHub
-the forge reads and posts one comment: it edits, closes, deletes and
-merges nothing, and a pull request is the integrator's with git
-(CLAUDE.md, Persistence).
+this command reads and posts one comment: it edits, closes, deletes
+and merges nothing, and a pull request is the integrator's with git
+(CLAUDE.md, Persistence); the release of the engine there is
+`/release`'s (POS.2060).
 
 **Bare.** Say what waits: `python scripts/forge-status.py [slug]
 --remote`, the `github:` lines as the script prints them. Nothing is

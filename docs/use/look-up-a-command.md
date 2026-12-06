@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: 0f16fe1f8f8003cf
+inputs-hash: d51bac2c0b4b9f55
 inputs:
   - .claude/skills/man/SKILL.md
   - .claude/skills/manual/SKILL.md
@@ -11,14 +11,24 @@ inputs:
 
 # Look up a command, or ask how to do something
 
-`/man` is the forge's manual: it prints what a command or a working method is for, and it answers a need you say in your own words. This page is for the principal (the person whose thinking is being forged) who wants to know what a command does before running it, or does not know which command fits.
+`/man` is the forge's manual: it prints the page of a command or of a
+working method, and it answers a need that you say in your own words.
+This page is for the principal (the person whose thinking is forged)
+who wants to know what a command does before running it, or who knows
+what is wanted and not which command serves it. The alias `/manual`
+does the same with the same arguments.
 
 ## When to use it
 
-- You want the list of commands and working methods.
-- You want to know what one command is for and what it takes.
-- You want to know what one working method is.
-- You have a need and no command in mind, for example "how do I keep my work safe".
+- You want the list of what the forge can do.
+- You know a command and want its purpose, its arguments and what it
+  dispatches over before you run it.
+- You want to read how a working method runs.
+- You have a need and do not know the way, for instance "how do I
+  bring an existing repository in?".
+
+The word `help` is Claude Code's own command, so the forge's manual
+has the Unix name `man`. The forge has no second help command.
 
 ## The command
 
@@ -26,73 +36,143 @@ inputs:
 /man [command | method | [--deep] question]
 ```
 
-`/manual` is an alias and does the same. The word `help` is not used, because it is Claude Code's own command (Claude Code is the program the forge runs in).
+Typed bare, `/man` lists everything. With a command name such as
+`/man critique`, it prints that command's page. With a method name
+such as `/man walkthrough`, it prints that method's page. With
+anything else it takes your words as a need.
 
-`/man` is read at the moment of the call from the files that own the commands, the methods and the documentation. It runs nothing, writes nothing and decides nothing. What it shows is a way; whether to take it is yours.
+`/man` runs nothing, writes nothing and decides nothing. Everything it
+prints is read at the moment of the call from the files that own it,
+so the manual never says more or less than the forge does.
 
 ## What happens
 
-1. **Bare `/man`.** Claude lists the commands, each with its arguments and its purpose in one line, `/man` and `/manual` among them. Then it lists the working methods, each with the first sentence of its description. It closes with one line naming the three uses and `--deep`.
+1. **Bare.** Claude prints the commands, each with its arguments and
+   its purpose cut to one line, then the working methods, each with
+   the first sentence of its paragraph. It closes with one line that
+   names the three uses and `--deep`.
 
-   You should now see the two lists and the closing line.
+   You should now see the list of commands and methods, and the
+   closing line.
 
-2. **`/man <command>`.** Claude prints the command's purpose, its arguments and its row of the commands table in full. Where the command works over a roster (checks, lenses, personas, genres), it also prints each entry with what that entry looks for, so you know before running it. It closes with the path of the command's skill file, for the case that you want the whole procedure.
+2. **With a command.** Claude prints the command's purpose, its
+   arguments, the roster the command dispatches over where it has one,
+   and the path of its skill file. A roster is the set of members the
+   command chooses from, such as the lenses of a critic. Each member
+   is shown with what it looks for, so that you know what a check, a
+   lens, a persona or a genre examines before you run it. The last
+   line names the skill file, for the reader who wants the whole
+   procedure.
 
-   You should now see the purpose, the arguments, the roster if there is one, and a last line naming the skill file. A name that is no command gets one line saying so and the list of commands.
+   You should now see the command's purpose and arguments, its roster
+   if it has one, and the skill file named at the end.
 
-3. **`/man <method>`.** Claude prints the method's paragraph in full and, where a skill holds the method's shape, the path of that skill. Case and hyphens against spaces do not matter. A name that is neither a method nor a question gets one line saying so and the list of methods.
+3. **With a method.** Claude prints the method's paragraph in full
+   and, where the paragraph names a skill that holds the method's
+   shape, that skill's path.
 
-   You should now see the paragraph and, where there is one, the skill path.
+   You should now see the paragraph of the method and, where there is
+   one, the path of its skill.
 
-4. **`/man <question>`.** Anything that is neither a command nor a method is taken as a need. Claude reads the documentation's index, where every page carries the one question it answers, and chooses the pages that meet your need. Where your words can be read two ways that lead to different pages, it asks once, in one sentence, and waits. Then it reads the chosen pages, and the skill they name where the detail matters, and answers in plain sentences:
-   - the way the forge has first, with what you type;
-   - then what matters on that way;
-   - where several ways fit, one recommended, with its reason;
-   - plainly, where the way leaves the forge (a repository to initialise, a program to install), because the forge does not do that for you.
+4. **With a question.** Anything that is neither a command nor a
+   method is read as a need. Claude does this:
+   - It reads the index of the documentation, where every page
+     carries the one question it answers, and chooses the pages whose
+     question meets your need. The index must exist: the run that
+     makes it is described in
+     [Generate the documentation](generate-the-documentation.md).
+   - Where your need can be read two ways that lead to different
+     pages, it asks once, in one sentence, and waits.
+   - It reads the chosen pages, and the skill they name where the
+     detail matters.
+   - It answers in plain sentences. The way the forge has comes
+     first, with what you type. Then comes what matters on that way.
+     Where several ways fit, it recommends one and gives its reason.
+     Where the way leaves the forge (a repository to initialise, a
+     program to install), it says so plainly, since the forge does not
+     do that for you.
+   - It names the pages it read by path at the end.
 
-   The pages it read are named by path at the end.
+   You should now see an answer that starts with the way, and a list
+   of the pages read at its end.
 
-   You should now see an answer that starts with the forge's way and ends with the paths of the pages read.
+5. **The close of a question.** Without `--deep`, the answer ends with
+   one line that offers `--deep`. With `--deep` before the question,
+   the answer gets a second part under a line of its own: how the
+   thing works in general. That part is read from the article on how
+   the forge works behind the scenes, in the engine's folder of
+   articles (see
+   [The public folders of the engine](../about/the-public-folders.md)),
+   and from nowhere else. Claude reads the article's headings first and
+   then only the part that answers. Every claim keeps the reservation
+   the article gives it. A part that only stands near the subject is
+   not taken.
 
-5. **The closing line of a question.** Without `--deep`, the answer closes with one line offering `--deep`. With `--deep` before the question, the answer gets a second part under a line of its own: how the thing works in general. Claude reads it from the article on how the forge works behind the scenes, in the engine's folder of articles ([The public folders of the engine](../about/the-public-folders.md)), and from nowhere else. It reads the headings first and then only the part that answers. Every claim keeps the reservation the article gives it. A part that only stands near the subject is not taken. Where no part is about the subject, the second part is one line saying so. `--deep` before a command or a method changes nothing, and the page says so in one line.
+   You should now see, with `--deep`, a second part that is separate
+   from the way.
 
-   You should now see a second part, or the one line saying the article has nothing on the subject.
+`--deep` before a command or a method changes nothing, and the page
+says so in one line.
 
-6. **Where the forge has nothing.** Claude says so. It names an open thread of the forge's own project if one carries the need, and it marks as its own what it would do without a mechanism.
+Everything prints in the conversation language. The notation stays
+English: command names, file paths and front-matter keys.
 
 ## What you have afterwards
 
-Text in the conversation, and nothing else: no file is written and nothing is run. It is printed in the conversation language; the notation stays English (command names, file paths, front-matter keys, the names of the methods).
+You have read a page or an answer, and nothing else has changed. No
+file was written and no command ran. If you want a way the answer
+showed, you type its command yourself.
+
+For the table of the commands as a page of its own, see
+[Commands](../reference/commands.md).
 
 ## If something goes wrong
 
-- The name you typed matches no command and no method: it is taken as a question. If it was meant as a command, check the spelling against the bare list.
-- The answer to a question is thin or off: the index it reads is made by the documentation run, so an index that is out of date answers from old pages. See [Generate the documentation](generate-the-documentation.md).
-- Claude asks a one-sentence question before answering: your need could be read two ways that lead to different pages. Answer it and the rest follows.
+- The word is no command: Claude says so and lists the commands.
+- The word is no method and not a question: Claude says so and lists
+  the methods.
+- The forge has nothing for your need: Claude says so. It names an open
+  thread of the forge's own project if one carries the need, and marks
+  what it would do without a mechanism as its own.
+- With `--deep`, no part of the article is about the subject: the
+  second part is one line saying so, and nothing is applied to the
+  question that the article does not apply itself.
 
 ## A worked example
 
 A command page. You type:
 
 ```
-/man save
+/man critique
 ```
 
-Claude prints the purpose of `/save`, its arguments, its row of the commands table in full, and a last line with the path `.claude/skills/save/SKILL.md`. Where a command has a roster, the entries come between the row and that last line.
+Claude prints the critic's purpose and its arguments, then each lens
+of the roster with what that lens looks for, and closes with the path
+of the skill file that holds the whole procedure.
 
 A question. You type:
 
 ```
-/man how do I keep my work safe between sessions?
+/man how do I bring in a repository that already exists?
 ```
 
-Claude reads the index, chooses the pages that answer that question, reads them and answers: first the command the forge has for it and what you type, then what matters about it, then, where more than one way fits, the one it recommends and why. It names the pages it read by path. The answer closes with the line offering `/man --deep <question>`. If you had typed `/man --deep how do I keep my work safe between sessions?`, the second part would follow, drawn from the article and nothing else.
+Claude reads the index of the documentation, chooses the pages whose
+question meets the need, and answers: first the command the forge has
+for it, with the line you type; then what matters on that way; then,
+if several ways fit, the one it recommends and why. If part of the
+way happens outside the forge, it says so. The pages read are named
+by path at the end, and the last line offers
+`/man --deep how do I bring in a repository that already exists?`.
 
 ## See also
 
-- [Commands](../reference/commands.md): the same table of commands, as a page.
-- [Generate the documentation](generate-the-documentation.md): the run that makes the index the manual reads to answer a question.
-- [The public folders of the engine](../about/the-public-folders.md): the folder of articles, the article `--deep` reads among them.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Commands](../reference/commands.md): the same table of commands, as
+  a page.
+- [Generate the documentation](generate-the-documentation.md): the run
+  that makes the index the manual reads to answer a question.
+- [The public folders of the engine](../about/the-public-folders.md):
+  the folder of articles, the article `--deep` reads among them.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

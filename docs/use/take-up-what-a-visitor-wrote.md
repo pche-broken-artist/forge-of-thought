@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: 2407a924d65dc77a
+inputs-hash: e622565db80bb233
 inputs:
   - .claude/skills/github/SKILL.md
   - scripts/forge-github.py
@@ -11,12 +11,19 @@ inputs:
 
 # Take up what a visitor wrote on GitHub
 
-This page is for the principal (the person whose thinking is forged) and for anyone who extends the forge. It shows how `/github` reads one issue or discussion of a repository on GitHub, registers it as a source, opens a thread from it and answers it. The repository is the engine's, or, with a slug, that of one project.
+`/github` takes up one issue or one discussion that a visitor wrote in
+a repository on GitHub: it reads the item, registers it as a source,
+opens a thread from it and posts an answer, each step on the word of
+the principal (the person whose thinking is forged). This page is for
+the principal and for whoever extends the forge, and it shows how to
+run those steps.
 
 ## When to use it
 
-- A visitor has written an issue or a discussion on the repository, and you want to read it, keep it and answer it without leaving the forge.
-- You want to see what waits on GitHub before you decide what to take up.
+Use it when someone has written an issue or a discussion in the
+repository of the engine or of one of your projects, and you want to
+read it, keep it, work on it or answer it. Use it bare when you only
+want to know what is waiting.
 
 ## The command
 
@@ -24,9 +31,12 @@ This page is for the principal (the person whose thinking is forged) and for any
 /github [number] [slug]
 ```
 
-Bare, `/github` says what waits, as the status script prints it (the `github:` lines of `python scripts/forge-status.py [slug] --remote`). Nothing is written.
+- Without a number, the command says what waits and writes nothing.
+- With a number, it takes up that one item.
+- Without a slug, the repository is the engine's. With a slug, it is
+  the repository of that project.
 
-With a number, `/github <number>` takes up that one item. Add a project slug to take up an item of that project's repository instead of the engine's.
+A line that can be typed as it stands:
 
 ```
 /github <number> <slug>
@@ -34,61 +44,109 @@ With a number, `/github <number>` takes up that one item. Add a project slug to 
 
 ## What happens
 
-Each step after the reading runs on your word alone. Claude proposes the step and waits.
+**Bare.** Claude says what waits, as the status script prints it on
+the lines that begin with `github:`. The same lines appear in the map
+of a project; see [See where a project stands](see-where-a-project-stands.md).
+Nothing is written.
 
-1. Claude reads the item with all its comments: `python scripts/forge-github.py read <number> [--project <slug>]`. It says in a few sentences what the item asks and who wrote it, and it raises what does not fit. Nothing is written.
+You should now see the `github:` lines for the repository, and no file
+changed.
 
-   You should now see a short summary of the item and its author, and nothing changed on disk.
+**With a number.** The steps run in order. After the reading, each
+step runs on your word alone.
 
-2. When you say so, the script makes the source file. The file is named by the kind (issue or discussion), the number and a short slug. It lands in the growing bundle `sources/github-issues/` of the project the repository belongs to. For the engine's own repository that project is the forge's own project, which must therefore be cloned beside the engine. The file is registered there as `/ingest` registers a file of a growing bundle. It holds the item as it stood that day: what is said later is read from GitHub again, never written into the file.
+1. Reading. Claude reads the item with its comments through
+   `python scripts/forge-github.py read <number> [--project <slug>]`.
+   It says in a few sentences what the item asks and who wrote it, and
+   it raises anything that does not fit. Nothing is written.
 
-   You should now see the new file in the bundle and its entry in the bundle's index.
+   You should now see a short statement of what the item asks, and
+   no file changed.
 
-3. When you say so, Claude opens a thread through `/thread`. The origin of the thread is the path of that file.
+2. A source, when you say so. The script makes a file named by the
+   kind of the item, its number and a short slug. The file lies in the
+   growing bundle `sources/github-issues/` of the project the
+   repository belongs to. For the engine that is the forge's own
+   project, which therefore has to be cloned beside the engine. The
+   file is registered there as `/ingest` registers a file of a growing
+   bundle; see [Register a source](register-a-source.md). The file
+   holds the item as it stood that day. What is said later is read
+   from GitHub again and never written into it.
 
-   You should now see a new open thread that names the file as its origin.
+   You should now see the new file in the bundle and its entry in the
+   bundle's index.
 
-4. When you say so, Claude drafts a reply in the language of the item and shows it whole. On your word the text is written to a file in the engine's `tmp/` and posted: `python scripts/forge-github.py reply <number> -F <file> [--project <slug>]`. Claude says the address of the comment that the script prints. One reply takes one word. A reply that says what the forge did (a thread opened, a fix on main) is posted after that is done and saved.
+3. A thread, when you say so. Claude opens a thread through
+   `/thread`, and the origin of the thread is the path of the file
+   from step 2; see [Set a matter aside as a thread](set-a-matter-aside.md).
+
+   You should now see a new thread whose origin is that file.
+
+4. A reply, when you say so. Claude drafts it in the language of the
+   item and shows it to you whole. On your word it posts the reply
+   through
+   `python scripts/forge-github.py reply <number> -F <file> [--project <slug>]`
+   and says the address of the comment that the script prints. One
+   reply takes one word. A reply that says what the forge did, such
+   as a thread opened or a fix on `main`, is posted after that is done
+   and saved.
 
    You should now see the address of your comment on GitHub.
 
-Before posting you can ask for a dry run, `--dry-run`, which prints where the text would go, under which login, and the text, and posts nothing.
+The reply goes out as one comment under the login that GitHub's tool is
+signed in with. GitHub keeps every line break of a comment, so the
+script joins the lines of each paragraph before the reply goes out.
+The file you approve may therefore stay wrapped.
 
 ## What you have afterwards
 
-- A source file in `sources/github-issues/`, registered, if you took step 2.
-- A thread opened from it, if you took step 3.
-- One comment on the item, if you took step 4.
+- After step 2, a source file in the growing bundle and its entry in
+  the index.
+- After step 3, a thread of the project that points to the source.
+- After step 4, one comment on the item on GitHub.
 
-The reply is posted under the login that GitHub's command-line tool is signed in with. The forge keeps no credential of its own.
-
-## What it never does on GitHub
-
-It reads, and it posts one comment. It edits, closes, deletes and merges nothing. Closing an issue is yours, on GitHub. A pull request is merged with git. The script reaches no repository but one cloned here.
+On GitHub the command reads and posts that one comment and nothing
+else. It edits, closes, deletes and merges nothing. Closing an issue
+is yours to do on GitHub, and a pull request is merged with git. The
+release of the engine on GitHub is posted by the same script but made
+by `/release`, not by this command; see
+[Release a version](release-a-version.md).
 
 ## If something goes wrong
 
-The script stops with exit code 1, prints `forge-github:` and the reason, and writes or posts nothing. It refuses:
+The script writes nothing and posts nothing, prints `forge-github:`
+with the reason and ends with exit 1, in these cases:
 
-- a project that does not exist;
-- an origin that is not on GitHub;
-- a number that is neither an issue nor a discussion there, a pull request among them;
-- whatever kept GitHub's tool from answering, in the tool's own words;
-- a file for `-o` that already exists or whose directory does not exist;
-- a file for `-F` that does not exist, is not UTF-8 or is empty;
-- a comment that carries more replies than one request returns, since the file would be cut.
+- The project does not exist.
+- The origin of the repository is not on GitHub.
+- The number is neither an issue nor a discussion there. A pull
+  request is among those the script does not read.
+- GitHub's tool could not answer. The script gives its words.
+- The file of the source already exists, or its directory does not.
+  An existing file is never overwritten.
+- A comment carries more replies than one request returns. The script
+  writes no file rather than a file that is cut.
+- The reply file does not exist, is not UTF-8 or is empty.
 
-The script needs Python 3.8 or newer, git, and GitHub's command-line tool (`gh`) on the path and logged in.
+What the script needs is Python 3.8 or newer, git and GitHub's
+command-line tool on the path and logged in. The full list is under
+`forge-github.py` in [Scripts](../reference/scripts.md).
 
 ## A worked example
 
-You type:
+You want to answer issue `<number>` in the project `<slug>`.
 
-```
-/github <number>
-```
-
-Claude reads the item and says: "This is a discussion by its author, asking whether ... ; two comments follow." You answer that it should be registered. The script writes `sources/github-issues/discussion-<number>-<short-slug>.md` in the forge's own project and Claude registers it. You ask for a thread, and Claude opens one with that file as its origin. You ask for a reply. Claude shows the draft whole, you accept it, and the script posts it. Claude says the address of the comment. Closing the item, if it is to be closed, is left to you on GitHub.
+1. You type `/github <number> <slug>`. Claude reads the item and says
+   that someone asks for a change and who wrote it.
+2. You say to register it. The file
+   `projects/<slug>/sources/github-issues/issue-<number>-<short-slug>.md`
+   appears and is entered in the bundle's index.
+3. You say to open a thread. A thread appears with that file as its
+   origin.
+4. You say to reply. Claude shows the draft, in the language of the
+   issue. You say to post it, and Claude prints the address of the
+   comment.
+5. Closing the issue, if it is to be closed, you do on GitHub.
 
 ## See also
 
@@ -96,7 +154,8 @@ Claude reads the item and says: "This is a discussion by its author, asking whet
 - [See where a project stands](see-where-a-project-stands.md): the map, which lists what waits.
 - [Register a source](register-a-source.md): the ingest, whose growing bundle the file enters.
 - [Set a matter aside as a thread](set-a-matter-aside.md): the thread opened from the file.
-- [Scripts](../reference/scripts.md): `forge-github.py`, its two operations and what it refuses.
+- [Release a version](release-a-version.md): the release, which posts the engine's release on GitHub through the same script.
+- [Scripts](../reference/scripts.md): `forge-github.py`, its three operations and what it refuses.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

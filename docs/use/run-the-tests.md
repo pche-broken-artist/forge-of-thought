@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: f6dfbddbf98c99b4
+inputs-hash: 8c27fabcc08f3f52
 inputs:
   - .claude/skills/test/SKILL.md
   - .claude/skills/release/SKILL.md
@@ -13,22 +13,19 @@ inputs:
 
 # Run the tests
 
-`/test` runs the tests of the engine, the part of the forge that holds
-its scripts and definitions (see the [Glossary](../reference/glossary.md)
-for the terms of the forge). This page is for an extender who has
-changed a script and for a user who wants to know that the engine
-still works. What the tests cover is explained in
-[The tests](../about/the-tests.md).
+`/test` runs the engine's tests and reports the result. This page is for
+the extender who has changed a script and for the user who wants to know
+that the engine still works. The tests are the engine's own, kept in
+`tests/` beside the scripts they test (see [The tests](../about/the-tests.md)
+for what is tested and why); a project has none, so the command takes no
+slug. Terms of the forge are explained in the [Glossary](../reference/glossary.md).
 
 ## When to use it
 
-- After you change a script, to see that it and its test still agree.
-- Before you hand a change on, to see the whole suite pass.
-- When you want to try one part of the suite: one file, or the tests
-  whose name carries a word.
-
-The tests belong to the engine and stand beside the scripts they
-test. A project has none, so the command takes no project slug.
+- After you have changed a script or its test, to see that both still agree.
+- Before you hand a change on, to see the sum for yourself.
+- When a release stopped on a red test and you want to run it again after
+  the fix.
 
 ## The command
 
@@ -36,78 +33,81 @@ test. A project has none, so the command takes no project slug.
 /test [pytest arguments]
 ```
 
-Claude runs `python -m pytest -q` from the engine root, over `tests/`.
-Whatever you give is passed to pytest as it stands:
+Claude runs `python -m pytest -q` from the engine root, over `tests/`, and
+passes whatever you give to pytest as it stands.
 
-- `/test` runs the whole suite.
-- `/test -k conflict` runs the tests whose name carries the word
-  "conflict".
-- `/test tests/test_git_scripts.py` runs one file.
-- `/test -x` stops at the first red test.
+| You type | What runs |
+| --- | --- |
+| `/test` | the whole suite |
+| `/test -k conflict` | the tests whose name carries the word `conflict` |
+| `/test tests/test_git_scripts.py` | that one file |
+| `/test -x` | the suite, stopping at the first red test |
 
 ## What happens
 
-1. Claude runs pytest from the engine root. The tests work on copies
-   of the fixture `tests/fixture` in a temporary directory and on no
-   repository of the forge. You should now see that nothing of the
-   engine or of a project has changed.
-2. Claude reports the sum as pytest prints it. You should now see a
-   line of the shape "N passed in M s".
-3. If a test is red, Claude reports it word for word as pytest printed
-   it, the failing assertion included. You should now see the test
-   name and the assertion that failed.
+1. Claude runs pytest from the engine root. The tests run on copies of the
+   fixture `tests/fixture` in a temporary directory and on no repository of
+   the forge, so nothing of the engine or of a project changes.
+   You should now see pytest's output scroll past, without any file of the
+   engine changed.
+2. Claude reports the sum as pytest prints it, a line of the shape
+   "N passed in M s".
+   You should now see that line, with the numbers of your run.
+3. If a test is red, Claude reports it word for word as pytest printed it,
+   the failing assertion included. It fixes nothing on this command's word.
+   You should now see the red test and its assertion, unchanged.
 
 ## What you have afterwards
 
-The sum, and for a red test pytest's own report. Nothing is fixed on
-this command's word: the fix is a round of its own, in which the script
-is changed together with its test (see [Add a script](../extend/add-a-script.md)).
+The sum, or the red tests as pytest printed them. Nothing is written and
+nothing is fixed. A fix is a round of its own: the script is changed
+together with its test (see [Add a script](../extend/add-a-script.md)).
 
 ## If something goes wrong
 
-- pytest is not installed. The message is `No module named pytest`.
-  Claude says that the tests did not run. The one thing a contributor
-  installs beyond `python` is pytest:
+- pytest is not installed. The output says `No module named pytest`, and
+  Claude says that the tests did not run. Install the one thing a
+  contributor needs beyond `python`:
 
   ```
   python -m pip install pytest
   ```
 
+  Then run `/test` again.
+- A test is red. This is the result, not a failure of the command: read the
+  assertion, then change the script with its test in a round of its own.
+
 ## Where else the tests run
 
-- In CI, at every push and pull request, on Linux and Windows, with
-  Python 3.8 and the newest Python.
-- In a release of the engine. The release runs the tests before
-  anything else, and a red test stops it (see
-  [Release a version](release-a-version.md)). A project's release runs
-  none.
-- Never in a save (see [Save your work](save-your-work.md)).
+- The same suite runs in continuous integration at every push and pull
+  request, on Linux and Windows, with Python 3.8 and the newest Python.
+- A release of the engine runs the tests before anything else, and a red
+  test stops it. Where pytest is missing, the release goes on only on the
+  principal's word (the principal is whoever's thinking is being forged).
+  See [Release a version](release-a-version.md).
+- A save never runs them. See [Save your work](save-your-work.md).
 
 ## A worked example
 
-You have changed a script and run the whole suite:
-
 ```
-/test
+/test -x
 ```
 
-Claude reports the sum, with placeholder numbers:
+All green, the sum has the shape:
 
 ```
 N passed in M s
 ```
 
-Now a run with one red test. The shape pytest prints is this, with
-placeholder names:
+One red test shows as pytest prints it, here with placeholder names:
 
 ```
-FAILED tests/test_<file>.py::test_<name> - assert <got> == <expected>
+FAILED tests/test_example.py::test_something - assert 1 == 2
 1 failed, N passed in M s
 ```
 
-Claude gives the failure as pytest printed it, with the assertion, and
-stops there. You change the script and its test in a round of their own,
-then run `/test` again.
+Claude reports this as it stands and stops there. You then fix the script
+with its test, and run `/test` again.
 
 ## See also
 
@@ -117,4 +117,4 @@ then run `/test` again.
 - [Add a script](../extend/add-a-script.md): changing a script with its test.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

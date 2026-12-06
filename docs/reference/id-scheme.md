@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: f25070e6d7f81b6b
+inputs-hash: 7a0b852a1485ee0a
 inputs:
   - CLAUDE.md#ID scheme
   - .claude/reference/id-prefixes.md
@@ -11,34 +11,35 @@ inputs:
 
 # ID scheme
 
-The ID scheme is the format of the identifiers that name every item of the forge, the rules by which they are numbered and the table of the prefixes. This page is for the user, the extender and the evaluator who need the format and the prefixes exactly.
+The ID scheme is the format of the identifiers that name every item of the forge, with the rules for numbering them and the table of prefixes. It is for anyone who reads or writes items and needs the exact form. Terms of the forge are in the [Glossary](glossary.md).
 
 ## Format
 
 - An ID has the form `PREFIX.NNNN`.
-- The prefix has two or three letters.
-- `NNNN` stands for the number: four digits as long as the number fits.
-- A fifth digit comes only beyond 9999.
+- A prefix has two or three letters.
+- `NNNN` stands for the number: four digits as long as the number fits, a fifth only beyond 9999 (`POS.10000`).
 - No zero is added to an existing ID.
 - Every sorting of IDs is numeric, by prefix and then by number.
 
 ## Stability
 
-- IDs are global and stable: they are never renumbered.
-- The one exception: when two items carry one number, the younger is renumbered, with a record.
+- IDs are global and stable: never renumbered.
+- The one exception: two items with one number. The younger is renumbered, with a record.
 - Items may move between groups without a change of ID.
+
+The reasons are on the page [Stable IDs](../about/stable-ids.md).
 
 ## Numbering
 
-- Items are numbered in tens (`PREFIX.0010`, `PREFIX.0020`).
-- Each new group starts at the next hundred (`PREFIX.0100`, `PREFIX.0110`).
+- Items are numbered in tens (`REQ.0010`, `REQ.0020`).
+- Each new group starts at the next hundred (`REQ.0100`, `REQ.0110`).
 - Overflow takes the next free number anywhere.
 - Groups are plain headings: no IDs, no metadata, no lifecycle.
-- Groups go two levels deep at most.
+- Depth is two levels at most.
 
 ## The prefixes
 
-The table has one row per prefix: what it means and where its items live. `/new-artefact` writes the row of a new prefix into the table of `.claude/reference/id-prefixes.md`.
+Each prefix, with what it means and where its items live.
 
 | Prefix | Meaning | Lives in |
 |---|---|---|
@@ -63,9 +64,11 @@ The table has one row per prefix: what it means and where its items live. `/new-
 | CHL | peer-review challenge (substance) | ledger, challenges |
 | DEC | decision, incl. rejected findings and challenges | decisions.md |
 
+The command `/new-artefact` writes the row of a new prefix into this table, in `.claude/reference/id-prefixes.md`.
+
 ## See also
 
 - [Stable IDs](../about/stable-ids.md): why IDs are never renumbered, and how the one exception is settled.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

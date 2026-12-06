@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: aaffbaa60ea77c70
+inputs-hash: 87fa872277a104b5
 inputs:
   - .claude/reference/commands.md
   - .claude/skills/setup/SKILL.md
@@ -38,248 +38,253 @@ inputs:
 
 # Commands
 
-This page lists every command of the forge with its signature, its purpose and its arguments, for the user, the extender and the evaluator. A command is typed in Claude Code (Anthropic's agent for the command line) as a slash and a name, and its definition is a skill file in `.claude/skills/<command>/SKILL.md`. In the signatures, `<x>` is an argument that must be given, `[x]` one that may be left out, and `|` separates alternatives. A project is named by its slug. The principal is whoever's thinking is being forged.
-
-## The commands
-
-| Command | Purpose | The skill file |
-|---|---|---|
-| `/setup` | First run after cloning the engine: prepare the instance | `.claude/skills/setup/SKILL.md` |
-| `/new-project` | Scaffold a project by kind | `.claude/skills/new-project/SKILL.md` |
-| `/new-artefact` | Add a new kind of artefact to the forge | `.claude/skills/new-artefact/SKILL.md` |
-| `/new-reviewer` | Add a new reviewer to the forge | `.claude/skills/new-reviewer/SKILL.md` |
-| `/import-project` | Bring an existing project into `projects/` | `.claude/skills/import-project/SKILL.md` |
-| `/forge` | The state map of a project, or iterate one artefact | `.claude/skills/forge/SKILL.md` |
-| `/ingest` | Store, register and index external input in sources/ | `.claude/skills/ingest/SKILL.md` |
-| `/render` | Regenerate a render from its recipe | `.claude/skills/render/SKILL.md` |
-| `/publish` | Make the designed file from a render, through a model | `.claude/skills/publish/SKILL.md` |
-| `/document` | Generate the documentation into docs/ | `.claude/skills/document/SKILL.md` |
-| `/recipe` | Compose or iterate a render recipe by genre | `.claude/skills/recipe/SKILL.md` |
-| `/thread` | Work the threads of a project | `.claude/skills/thread/SKILL.md` |
-| `/work` | Work a work product | `.claude/skills/work/SKILL.md` |
-| `/critique` | Run a critic lens on the quality of the documents | `.claude/skills/critique/SKILL.md` |
-| `/challenge` | Run a challenger persona against the substance | `.claude/skills/challenge/SKILL.md` |
-| `/research` | Research a topic from a plan the principal confirms first | `.claude/skills/research/SKILL.md` |
-| `/ledger` | State report from the ledger | `.claude/skills/ledger/SKILL.md` |
-| `/history` | The history of one item | `.claude/skills/history/SKILL.md` |
-| `/check` | Run a check on a project or on the engine | `.claude/skills/check/SKILL.md` |
-| `/test` | Run the engine's tests | `.claude/skills/test/SKILL.md` |
-| `/save` | Save one repository, or every one with changes | `.claude/skills/save/SKILL.md` |
-| `/release` | Release one repository from `main` | `.claude/skills/release/SKILL.md` |
-| `/pull` | Look at the remote and pull | `.claude/skills/pull/SKILL.md` |
-| `/github` | Take up what a visitor wrote on GitHub | `.claude/skills/github/SKILL.md` |
-| `/end` | End a session | `.claude/skills/end/SKILL.md` |
-| `/spinoff` | Split a group into its own project | `.claude/skills/spinoff/SKILL.md` |
-| `/migrate` | Bring a project to the shape of a release that changed the shape of files | `.claude/skills/migrate/SKILL.md` |
-| `/man` | The forge's manual, read from its own definitions | `.claude/skills/man/SKILL.md` |
-| `/manual` | Alias of `/man` | `.claude/skills/manual/SKILL.md` |
+This page lists every command of the forge with its signature, its purpose and its arguments, for the user, the extender and the evaluator. A command is typed in a session (one conversation with Claude) by the principal, the person whose thinking is forged. The same facts are printed in the session by `/man`, as [Look up a command, or ask how to do something](../use/look-up-a-command.md) says.
 
 A command that writes starts on the principal's word, as every command's page says.
 
-## Each command
+In a signature, text in square brackets is optional, text in angle brackets is a placeholder, and a bar separates alternatives. `<ID>` stands for the ID of one item.
+
+## Overview
+
+| Command | Purpose | Skill file |
+|---|---|---|
+| `/setup` | first run after cloning the engine: prepare the instance | `.claude/skills/setup/SKILL.md` |
+| `/new-project` | scaffold a project by kind: a thought project or a library | `.claude/skills/new-project/SKILL.md` |
+| `/new-artefact` | add a new kind of artefact to the forge | `.claude/skills/new-artefact/SKILL.md` |
+| `/new-reviewer` | add a new reviewer to the forge: a lens of the critic, a persona of the challenger or a check | `.claude/skills/new-reviewer/SKILL.md` |
+| `/import-project` | bring an existing project into `projects/` | `.claude/skills/import-project/SKILL.md` |
+| `/forge` | the state map of a project | `.claude/skills/forge/SKILL.md` |
+| `/forge <state>` | iterate the target artefact through its definition | `.claude/skills/forge/SKILL.md` |
+| `/ingest` | store, register and index external input, a file, pasted text or a web page, in sources/; bare = sweep sources/ | `.claude/skills/ingest/SKILL.md` |
+| `/render` | regenerate a render from its recipe | `.claude/skills/render/SKILL.md` |
+| `/publish` | make the designed file from a render, through a model | `.claude/skills/publish/SKILL.md` |
+| `/document` | generate the documentation of the engine or of a project into docs/ | `.claude/skills/document/SKILL.md` |
+| `/recipe` | compose or iterate a render recipe by genre; bare = the genre roster | `.claude/skills/recipe/SKILL.md` |
+| `/thread` | work the threads of a project: bare = the open threads, a text = the birth of a thread, an ID = that thread taken up | `.claude/skills/thread/SKILL.md` |
+| `/work` | work a work product: its specification and its file; bare = the project's work products | `.claude/skills/work/SKILL.md` |
+| `/critique` | run a critic lens on the quality of the documents; bare = the lens roster | `.claude/skills/critique/SKILL.md` |
+| `/challenge` | run a challenger persona against the substance; bare = the persona roster | `.claude/skills/challenge/SKILL.md` |
+| `/research` | research a topic from a plan the principal confirms first, quick or deep; indexed | `.claude/skills/research/SKILL.md` |
+| `/ledger` | state report from the ledger | `.claude/skills/ledger/SKILL.md` |
+| `/history` | the history of one item: its wording today, its records, the archive rows and the citations, by a script; Claude adds a few sentences | `.claude/skills/history/SKILL.md` |
+| `/check` | run a check on a project or on the engine; bare = the check roster | `.claude/skills/check/SKILL.md` |
+| `/test` | run the engine's tests; the sum back, a red test as pytest printed it | `.claude/skills/test/SKILL.md` |
+| `/save` | save one repository, or every one with changes; `--quick` without the check | `.claude/skills/save/SKILL.md` |
+| `/release` | release one repository from `main`, tagged with its version, the engine's also on GitHub; `--auto` asks at the start, stops once before the save and otherwise only at a serious thing | `.claude/skills/release/SKILL.md` |
+| `/pull` | look at the remote and, clean and behind, pull one repository or every one with an origin | `.claude/skills/pull/SKILL.md` |
+| `/github` | take up what a visitor wrote on GitHub: bare = what waits, a number = that issue or discussion read, then registered, threaded and answered on the principal's word | `.claude/skills/github/SKILL.md` |
+| `/end` | end a session: what lives only in the conversation, what is unsaved, what a shutdown would lose | `.claude/skills/end/SKILL.md` |
+| `/spinoff` | split a group into its own project | `.claude/skills/spinoff/SKILL.md` |
+| `/migrate` | bring a project to the shape of a release that changed the shape of files; `--comments` replaces the skeletons' comments by the line that names the skeleton; `--blocker` brings a TBC's mark of blocking to the one wording | `.claude/skills/migrate/SKILL.md` |
+| `/man` | the forge's manual, read from its own definitions; a need in free words gets the way the forge has for it, with `--deep` also how the thing works in general | `.claude/skills/man/SKILL.md` |
+| `/manual` | alias of `/man` | `.claude/skills/manual/SKILL.md` |
+
+## Entries
 
 ### /setup
 
 - Signature: `/setup`
 - Purpose: first run after cloning the engine: prepare the instance.
-- Description: first run after cloning the engine. It creates and fills `CLAUDE.local.md` by interview, sets the session model to the forge's default, and offers the forge's status line, the git identity per host, the global guard and the registration of the merge driver `ours`, written through `scripts/forge-config.py`. It never overwrites.
-- Argument hint: none.
+- Description: First run after cloning the engine - create and fill CLAUDE.local.md by interview, set the session model to the forge's default, offer the forge's status line, the git identity per host, the global guard and the registration of the merge driver `ours`, written through `scripts/forge-config.py`; never overwrites
+- Argument hint: none
 
 ### /new-project
 
 - Signature: `/new-project <slug>`
 - Purpose: scaffold a project by kind: a thought project or a library.
-- Description: scaffold a new project from templates, a thought project (the chain) or a library (material only). Files only, never git.
-- Argument hint: `<slug>`
+- Description: Scaffold a new project from templates - a thought project (the chain) or a library (material only); files only, never git
+- Argument hint: `"<slug>"`
 
 ### /new-artefact
 
 - Signature: `/new-artefact <name>`
 - Purpose: add a new kind of artefact to the forge.
-- Description: add a new kind of artefact to the forge: its position in the forge intent, its definition and template, its prefixes and its reviewers.
-- Argument hint: `<name>`
+- Description: Add a new kind of artefact to the forge - its position in the forge intent, its definition and template, its prefixes, its reviewers
+- Argument hint: `"<name>"`
 
 ### /new-reviewer
 
 - Signature: `/new-reviewer <critic | challenger | check> <name>`
 - Purpose: add a new reviewer to the forge: a lens of the critic, a persona of the challenger or a check.
-- Description: add a new reviewer to the forge, with its decision in the forge intent and its agent file from the skeleton.
-- Argument hint: `<critic|challenger|check> <name>`
+- Description: Add a new reviewer to the forge - a lens of the critic, a persona of the challenger or a check, with its decision in the forge intent and its agent file from the skeleton
+- Argument hint: `"<critic|challenger|check> <name>"`
 
 ### /import-project
 
 - Signature: `/import-project <git-url>`
 - Purpose: bring an existing project into `projects/`.
-- Description: bring an existing project into projects/ by cloning through `scripts/forge-clone.py`, which reports the commit identity git resolves.
-- Argument hint: `<git-url>`
+- Description: Bring an existing project into projects/ - clone through scripts/forge-clone.py, which reports the commit identity git resolves
+- Argument hint: `"<git-url>"`
 
 ### /forge
 
-- Signature: `/forge [slug]` and `/forge <state> [slug]`
-- Purpose: with no state, the state map of a project; with a state, iterate the target artefact through its definition.
-- Description: work the document chain. Bare, it gives the state map; with a target, it iterates that artefact.
-- Argument hint: `[target-state] [project-slug]`
+- Signature: `/forge [slug]`
+- Purpose: the state map of a project.
+- Signature: `/forge <state> [slug]`
+- Purpose: iterate the target artefact through its definition.
+- Description: Work the document chain - bare = state map, with a target = iterate that artefact
+- Argument hint: `"[target-state] [project-slug]"`
 
 ### /ingest
 
 - Signature: `/ingest [file | address] [slug] [--bundle name]`
-- Purpose: store, register and index external input (a file, pasted text or a web page) in sources/; bare, it sweeps sources/.
-- Description: register external input (a file, a web page by its address, or text pasted into the conversation) in sources/: store, ask what it is for, catalogue, nothing more.
-- Argument hint: `[file | address] [project-slug] [--bundle name]`
+- Purpose: store, register and index external input, a file, pasted text or a web page, in sources/; bare = sweep sources/.
+- Description: Register external input (a file, a web page by its address, or text pasted into the conversation) in sources/ - store, ask what it is for, catalogue, nothing more
+- Argument hint: `"[file | address] [project-slug] [--bundle name]"`
 
 ### /render
 
 - Signature: `/render <recipe> [slug]`
 - Purpose: regenerate a render from its recipe.
-- Description: regenerate a render from its recipe in recipes/.
-- Argument hint: `<recipe> [project-slug]`
+- Description: Regenerate a render from its recipe in recipes/
+- Argument hint: `"<recipe> [project-slug]"`
 
 ### /publish
 
 - Signature: `/publish <recipe> [slug]`
 - Purpose: make the designed file from a render, through a model.
-- Description: make the designed .pptx or .docx from the render of a recipe, through a model. Started by the principal only.
-- Argument hint: `<recipe> [project-slug]`
+- Description: Make the designed .pptx or .docx from the render of a recipe, through a model - started by the principal only
+- Argument hint: `"<recipe> [project-slug]"`
 
 ### /document
 
 - Signature: `/document [slug]`
 - Purpose: generate the documentation of the engine or of a project into docs/.
-- Description: generate the documentation of the engine or of a project into docs/: pages of one topic each and their index, from a map.
-- Argument hint: `[project-slug]`
+- Description: Generate the documentation of the engine or of a project into docs/ - pages of one topic each and their index, from a map
+- Argument hint: `"[project-slug]"`
 
 ### /recipe
 
 - Signature: `/recipe [genre | recipe] [slug]`
-- Purpose: compose or iterate a render recipe by genre; bare, it gives the genre roster.
-- Description: compose a render recipe by genre. Bare, it gives the genre roster; with a genre, a guided composition.
-- Argument hint: `[genre-or-recipe] [project-slug]`
+- Purpose: compose or iterate a render recipe by genre; bare = the genre roster.
+- Description: Compose a render recipe by genre - bare = genre roster, with a genre = guided composition
+- Argument hint: `"[genre-or-recipe] [project-slug]"`
 
 ### /thread
 
 - Signature: `/thread [text | <ID>] [slug]`
-- Purpose: work the threads of a project. Bare, it gives the open threads; a text is the birth of a thread; an ID takes that thread up.
-- Description: work the threads of a project. Bare, the open threads; with a text, the birth of a thread; with an ID, that thread taken up.
-- Argument hint: `[text | <ID>] [project-slug]`
+- Purpose: work the threads of a project: bare = the open threads, a text = the birth of a thread, an ID = that thread taken up.
+- Description: Work the threads of a project - bare = the open threads, with a text = the birth of a thread, with an ID = that thread taken up
+- Argument hint: `"[text | <ID>] [project-slug]"`
 
 ### /work
 
 - Signature: `/work [name] [slug]`
-- Purpose: work a work product: its specification and its file; bare, it gives the project's work products.
-- Description: work a work product. Bare, the roster of the project's work products; with a name, it iterates the specification and makes the file.
-- Argument hint: `[name] [project-slug]`
+- Purpose: work a work product: its specification and its file; bare = the project's work products.
+- Description: Work a work product - bare = the roster of the project's work products, with a name = iterate its specification and make its file
+- Argument hint: `"[name] [project-slug]"`
 
 ### /critique
 
 - Signature: `/critique [lens] [artefact | path] [slug]`
-- Purpose: run a critic lens on the quality of the documents; bare, it gives the lens roster.
-- Description: run a critic lens on the quality of a project's documents. Bare, the lens roster.
-- Argument hint: `[lens] [artefact|path] [project-slug]`
+- Purpose: run a critic lens on the quality of the documents; bare = the lens roster.
+- Description: Run a critic lens on the quality of a project's documents - bare = lens roster
+- Argument hint: `"[lens] [artefact|path] [project-slug]"`
 
 ### /challenge
 
 - Signature: `/challenge [persona] [artefact | path] [slug]`
-- Purpose: run a challenger persona against the substance; bare, it gives the persona roster.
-- Description: run a challenger persona against the substance of any chain artefact. Bare, the persona roster.
-- Argument hint: `[persona] [artefact|path] [project-slug]`
+- Purpose: run a challenger persona against the substance; bare = the persona roster.
+- Description: Run a challenger persona against the substance of any chain artefact - bare = persona roster
+- Argument hint: `"[persona] [artefact|path] [project-slug]"`
 
 ### /research
 
 - Signature: `/research [--quick | --deep [--engine <name>]] <topic> [slug]`
-- Purpose: research a topic from a plan the principal confirms first, quick or deep; the result is indexed.
-- Description: research a topic from a plan the principal confirms first, quick or deep: one note, or a bundle of notes with a synthesis; a second model family where `--engine` names one.
-- Argument hint: `[--quick | --deep [--engine <name>]] <topic> [project-slug]`
+- Purpose: research a topic from a plan the principal confirms first, quick or deep; indexed.
+- Description: Research a topic from a plan the principal confirms first, quick or deep - one note, or a bundle of notes with a synthesis; a second model family where `--engine` names one
+- Argument hint: `"[--quick | --deep [--engine <name>]] <topic> [project-slug]"`
 
 ### /ledger
 
 - Signature: `/ledger [slug]`
 - Purpose: state report from the ledger.
-- Description: report project state from the ledger.
-- Argument hint: `[project-slug]`
+- Description: Report project state from the ledger
+- Argument hint: `"[project-slug]"`
 
 ### /history
 
 - Signature: `/history <ID> [slug]`
 - Purpose: the history of one item: its wording today, its records, the archive rows and the citations, by a script; Claude adds a few sentences.
-- Description: the history of one item by its ID: its wording today, its records, the archive rows that mention it and every citation, gathered by a script. Claude adds a few sentences of its own.
-- Argument hint: `<ID> [project-slug]`
+- Description: The history of one item by its ID - its wording today, its records, the archive rows that mention it and every citation, gathered by a script; Claude adds a few sentences of its own
+- Argument hint: `"<ID> [project-slug]"`
 
 ### /check
 
 - Signature: `/check [check] [slug]`
-- Purpose: run a check on a project or on the engine; bare, it gives the check roster.
-- Description: run a check on the conformance of a project or the engine with the conventions. Bare, the check roster.
-- Argument hint: `[check] [project-slug]`
+- Purpose: run a check on a project or on the engine; bare = the check roster.
+- Description: Run a check on the conformance of a project or the engine with the conventions - bare = check roster
+- Argument hint: `"[check] [project-slug]"`
 
 ### /test
 
 - Signature: `/test [pytest arguments]`
 - Purpose: run the engine's tests; the sum back, a red test as pytest printed it.
-- Description: run the engine's tests with pytest over tests/. It gives the sum back and a red test as pytest printed it; nothing is fixed, nothing written.
-- Argument hint: `[pytest arguments]`
+- Description: Run the engine's tests - pytest over tests/, the sum back, a red test as pytest printed it; nothing fixed, nothing written
+- Argument hint: `"[pytest arguments]"`
 
 ### /save
 
 - Signature: `/save [slug] [-m "message"] [-F file] [--tag name] [--quick]`
-- Purpose: save one repository, or every one with changes; `--quick` leaves out the check.
-- Description: save the forge to git: the light check, then commit and push, then how the runs on the remote ended; no renders. `--quick` leaves the light check out.
-- Argument hint: `[project-slug] [-m "message"] [-F file] [--tag name] [--quick]`
+- Purpose: save one repository, or every one with changes; `--quick` without the check.
+- Description: Save the forge to git - the light check, then commit and push, then how the runs on the remote ended; no renders; --quick leaves the light check out
+- Argument hint: `'[project-slug] [-m "message"] [-F file] [--tag name] [--quick]'`
 
 ### /release
 
 - Signature: `/release [slug] [-m "message"] [--tag name] [--auto]`
-- Purpose: release one repository from `main`; `--auto` runs through and stops only at a serious thing.
-- Description: release one repository from main: its tests, its checks with walkthrough, the documentation, README and release notes, then `/save` with the release message and the tag at an approved major. `--auto` runs through and stops only at a serious thing.
-- Argument hint: `[project-slug] [-m "message"] [--tag name] [--auto]`
+- Purpose: release one repository from `main`, tagged with its version, the engine's also on GitHub; `--auto` asks at the start, stops once before the save and otherwise only at a serious thing.
+- Description: Release one repository from main - its tests, its checks with walkthrough, the documentation, README and release notes, then /save with the release message and the tag of the version, and for the engine its release on GitHub; --auto asks at the start, stops once before the save and only at a serious thing besides
+- Argument hint: `'[project-slug] [-m "message"] [--tag name] [--auto]'`
 
 ### /pull
 
 - Signature: `/pull [slug]`
-- Purpose: look at the remote and, when the repository is clean and behind, pull one repository or every one with an origin.
-- Description: look at the remote and pull a clean repository that is behind; after a pull of the engine, the Action required lines are crossed and the checks are offered.
-- Argument hint: `[project-slug]`
+- Purpose: look at the remote and, clean and behind, pull one repository or every one with an origin.
+- Description: Look at the remote and pull a clean repository that is behind; after a pull of the engine, the Action required lines crossed and the offer of the checks
+- Argument hint: `"[project-slug]"`
 
 ### /github
 
 - Signature: `/github [number] [slug]`
-- Purpose: take up what a visitor wrote on GitHub. Bare, it gives what waits; a number reads that issue or discussion, which is then registered, threaded and answered on the principal's word.
-- Description: take up what a visitor wrote on GitHub. Bare, what waits; with a number, that issue or discussion read, and on the principal's word registered, threaded and answered.
-- Argument hint: `[number] [project-slug]`
+- Purpose: take up what a visitor wrote on GitHub: bare = what waits, a number = that issue or discussion read, then registered, threaded and answered on the principal's word.
+- Description: Take up what a visitor wrote on GitHub - bare = what waits, with a number = that issue or discussion read, and on the principal's word registered, threaded and answered
+- Argument hint: `"[number] [project-slug]"`
 
 ### /end
 
 - Signature: `/end`
 - Purpose: end a session: what lives only in the conversation, what is unsaved, what a shutdown would lose.
-- Description: end a session: what lives only in the conversation, what is unsaved, what a shutdown would lose.
-- Argument hint: none.
+- Description: End a session - what lives only in the conversation, what is unsaved, what a shutdown would lose
+- Argument hint: none
 
 ### /spinoff
 
 - Signature: `/spinoff <project> <group> <slug>`
 - Purpose: split a group into its own project.
-- Description: spin a requirement group off into its own project, on the principal's explicit decision only.
-- Argument hint: `<source-project> <group-name> <new-slug>`
+- Description: Spin a requirement group off into its own project (principal's explicit decision only)
+- Argument hint: `"<source-project> <group-name> <new-slug>"`
 
 ### /migrate
 
 - Signature: `/migrate [slug] [--comments | --blocker]`
-- Purpose: bring a project to the shape of a release that changed the shape of files. `--comments` replaces the skeletons' comments by the line that names the skeleton; `--blocker` brings a TBC's mark of blocking to the one wording.
-- Description: bring a project to the shape of a release that changed the shape of files: a dry run first, the migration on the principal's word, the threads' origins judged, then `/save`.
-- Argument hint: `[project-slug] [--comments | --blocker]`
+- Purpose: bring a project to the shape of a release that changed the shape of files; `--comments` replaces the skeletons' comments by the line that names the skeleton; `--blocker` brings a TBC's mark of blocking to the one wording.
+- Description: Bring a project to the shape of a release that changed the shape of files - a dry run first, the migration on the principal's word, the threads' origins judged, then /save
+- Argument hint: `"[project-slug] [--comments | --blocker]"`
 
 ### /man
 
 - Signature: `/man [command | method | [--deep] question]`
-- Purpose: the forge's manual, read from its own definitions. A need in free words gets the way the forge has for it; with `--deep` before the question, also how the thing works in general.
-- Description: the forge's manual, read from its own definitions. Bare, the commands and the working methods; with a command, its purpose, arguments and roster; with a method, its paragraph and skill; with a need in free words, the way the forge has for it; with `--deep` before it, also how the thing works in general.
-- Argument hint: `[command | method | [--deep] question]`
+- Purpose: the forge's manual, read from its own definitions; a need in free words gets the way the forge has for it, with `--deep` also how the thing works in general.
+- Description: The forge's manual, read from its own definitions - bare = the commands and the working methods, with a command = its purpose, arguments and roster, with a method = its paragraph and skill, with a need in free words = the way the forge has for it, with --deep before it also how the thing works in general
+- Argument hint: `"[command | method | [--deep] question]"`
 
 ### /manual
 
 - Signature: `/manual …`
-- Purpose: alias of `/man`; it takes the same arguments.
-- Description: alias of `/man`, the forge's manual, read from its own definitions.
-- Argument hint: `[command | method | [--deep] question]`
+- Purpose: alias of `/man`.
+- Description: Alias of /man - the forge's manual, read from its own definitions
+- Argument hint: `"[command | method | [--deep] question]"`
 
 ## See also
 
@@ -287,4 +292,4 @@ A command that writes starts on the principal's word, as every command's page sa
 - [Add a command](../extend/add-a-command.md): adding a command of one's own, and how a command that writes waits for the principal's word.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

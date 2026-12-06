@@ -1,19 +1,21 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: mirrored
-inputs-hash: 25ea57eb1d5df4b8
+inputs-hash: faa8c637864dca3e
 inputs:
   - .claude/skills/release/SKILL.md
+  - scripts/forge-github.py
+  - .claude/reference/development.md#GitHub
 ---
 
 # Release a version
 
-`/release` releases one repository from `main`: it runs the checks, regenerates the README and the release notes, writes the state render and ends with a save, and at an approved major version it offers the tag. This page is for you as the principal (the person whose thinking is being forged) when a repository is ready to go out.
+`/release` releases one repository: it runs the checks, regenerates the README and the release notes, saves the result with a release message and a tag, and for the engine ends with a release on GitHub. This page is for you, the one who decides when a version goes out. You are the principal, the person whose thinking the forge is there to forge and who has the last word on every release.
 
 ## When to use it
 
-Use it when a repository stands on `main` and the work in it is ready to be published. A release is always one repository and never a sweep. Merging a branch into `main` is not part of it: that is done with git, by hand or by merge request.
+Use it when the sources of a repository are settled and you want them published as one version. A release is always one repository, never a sweep over several. It is a heavier step than [a save](save-your-work.md), which it ends with.
 
 ## The command
 
@@ -21,90 +23,111 @@ Use it when a repository stands on `main` and the work in it is ready to be publ
 /release [slug] [-m "message"] [--tag name] [--auto]
 ```
 
-- `slug` names the repository. Without it, Claude asks which one. The slug `forge` means the whole: the engine and the forge's own project cloned beside it, saved as two commits (see [Projects and the engine](../about/projects-and-the-engine.md)).
-- `-m "message"` supplies the commit message. Without it Claude drafts one.
-- `--tag name` asks for a tag other than the major tag the release proposes.
+A typed example for the engine and the forge's own project together:
+
+```
+/release forge
+```
+
+A typed example for one project:
+
+```
+/release <project-slug>
+```
+
+- `slug` names the repository. Without it Claude asks which one. `forge` means the whole: the engine and the forge's own project cloned beside it, saved as two commits (see [Projects and the engine](../about/projects-and-the-engine.md)).
+- `-m "message"` supplies the commit message in place of the drafted one.
+- `--tag name` asks for another tag than the release's own. It is your request, as it is for a save.
 - `--auto` runs the release through and stops only at a serious thing (see below).
-
-A line that can be typed as it stands:
-
-```
-/release my-project
-```
 
 ## What happens
 
-1. **The state is read.** The release runs on `main` only. On any other branch it stops and tells you which branch the repository is on and how to get back to `main`, after you have saved. A repository behind its origin or diverged from it is refused with the offer of `/pull`. A repository whose origin could not be reached is refused too, because a release cannot finish without the origin. The same read shows how GitHub's run on the origin's head ended: a failing run stops the release, which goes on only on your word, and a run still going is waited for (see [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md) and [Persistence in git](../about/persistence-in-git.md)). You should now see the repository on `main`, in step with its origin, with a head that is not failing.
+The order is the same for every release.
 
-2. **The tests, for the engine only.** When the repository is the engine, the tests run first through `/test`, before any check or agent, so that a broken script stops the release before it costs anything. A red test stops the release, with the failures as `/test` reports them. When pytest is not installed, Claude says the tests did not run and goes on only on your word. A project's release runs no tests (see [Run the tests](run-the-tests.md)). You should now see the tests passed, or the failures listed.
+1. **Claude reads the state of the repository.** A release runs from `main` only. On any other branch Claude stops and tells you which branch the repository is on and how to get back to `main`. A repository behind its origin or diverged from it is refused with the offer of `/pull`. A repository whose origin could not be reached is refused as well, because a release cannot finish without the origin. The same read reports how the run of GitHub's on the origin's head ended. A failing run stops the release, which goes on only on your word. A running one is waited for. See [Persistence in git](../about/persistence-in-git.md) for why a release is made on `main` only, and [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md) for why a failing head matters. You should now see the branch and the state of the origin said, or the reason the release stops.
 
-3. **The checks.** For a project the checks `light` and `project` run on it. For the engine, `engine` runs on the engine root and `light` and `project` on the forge's own project. They are launched at once and awaited together, and the result is reported even when clean. Findings are settled by walkthrough, that is, one item per message, each closed with a verdict (see [Check conformance](check-conformance.md)). A finding you have not settled when you order the release to go on is parked by that word. You should now see either a statement that the checks passed or the findings, settled one by one.
+2. **For the engine, the tests run first.** They run through `/test` (see [Run the tests](run-the-tests.md)), before any check or agent runs. A red test stops the release, with the failures as `/test` reports them. Where pytest is missing, Claude says that the tests did not run, and the release goes on only on your word. A project's release runs no tests. You should now see the tests passed, or the failures.
 
-4. **A critique of the essence, offered once.** Claude offers `critique essence` in one sentence. On your word it runs and its findings are settled by walkthrough. On your no, or silence, nothing runs. You should now see the offer, and a run only if you said yes.
+3. **The checks run and are settled by walkthrough.** For a project they are `light` and `project`. For the engine they are `engine` on the engine root, and `light` and `project` on the forge's own project. The result is reported even when clean. Findings are settled one by one as [Check conformance](check-conformance.md) describes. A finding you have not settled when you order the release to go on is parked by that word, because the check is advisory. You should now see either "the checks passed" or the findings put to you.
 
-5. **The age of the documentation.** Claude reports the version in the front-matter of `docs/README.md` against the intent's version. A repository without `docs/` has none, and that is no finding. Claude then offers `/document` in one sentence. On your word it runs before the renders, so that the README reads the current index. On your no, or silence, nothing runs: a release you start by hand never regenerates the documentation on its own judgement (see [Generate the documentation](generate-the-documentation.md)). You should now see the age reported and the documentation current if you said yes.
+4. **Claude offers `/critique essence` once.** It is the review lens that guards what a release publishes. It runs on your word. On your no, or silence, nothing runs. You should now see one sentence offering it.
 
-6. **The README and the release notes.** Both are regenerated through `/render`, launched at once and awaited together, with no test of staleness. Claude reports a short summary of what materially changed in them, and you rule on that change before the commit. Other renders are never regenerated here (see [Renders and recipes](../about/renders-and-recipes.md)). A project whose recipe is missing is reported and released without that render. You should now see the two files regenerated and a summary of what changed.
+5. **Claude reports the age of the documentation and offers `/document`.** The age is the version of the documentation against the version of the intent. A repository without documentation has no age, and that is no finding. If you agree, the documentation is generated before the renders, so that the README reads the current index (see [Generate the documentation](generate-the-documentation.md)). On your no, or silence, nothing runs. A release never regenerates the documentation on its own judgement. You should now see the age reported and the offer made.
 
-7. **The state render.** The ledger (the file that holds the state of a project, built from its documents when read) is written as the tracked file `renders/state.md`, so that the state is on the remote. You should now see `renders/state.md` written.
+6. **The README and the release notes are regenerated.** Both go through `/render`, launched together, with a summary of what materially changed in them (see [Renders and recipes](../about/renders-and-recipes.md)). You rule on that summary before the commit. Other renders are never regenerated here. You should now see the summary of the changes.
 
-8. **The save.** Claude runs `/save --quick`: the same save as [Save your work](save-your-work.md), without a second light check, because step 3 ran one and nothing since changes what it reads. The commit message has a fixed subject, `release <intent version>: <what the release brings>`, and a body that lists the rounds since the last release. A library's subject carries no version, and says what changed. At an integer version, an approved major, the tag `v<major>` is proposed and taken on your word. For a major of the forge's own intent, Claude first names what that intent asks a major to pass. This is a reminder and never a gate (see [Versioning and history](../about/versioning-and-history.md) and [The commit message](../about/the-commit-message.md)). You should now see the commit made, and the tag if you agreed to it.
+7. **The state render is written.** The ledger, the table of state the forge makes from its documents, is written as the tracked file `renders/state.md` of the project. You should now see that file made.
 
-## What `--auto` decides on its own
+8. **One proposition is put to you, then the save runs.** Claude runs `/save --quick` (see [Save your work](save-your-work.md)), without a second `light` check, since step 3 ran it. The proposition carries:
+   - the commit message, whose subject is `release <intent version>: <what the release brings>` and whose body is the rounds since the last release (see [The commit message](../about/the-commit-message.md));
+   - the tag `v<intent version>`, at every release, a major alike. A major is told by its zero after the dot (`v8.0`). See [Versioning and history](../about/versioning-and-history.md) for what a major approves and why every release has a tag;
+   - for the engine, a summary of the release for the people who use the forge, drafted by Claude in a few plain sentences: what the release brings them and what they have to do.
 
-With `--auto` the release runs through and stops only at a serious thing.
+   A library's release carries no version and no tag. Before a major of the forge's own intent, Claude names what that intent asks a major to pass. It is a reminder, never a gate. You should now see the proposition and, after your word, the commit, the tag and the push.
 
-- **One question first.** Before anything runs it asks once whether the documentation runs. The default is yes. The models and the number of pages are said before the writers are launched.
-- **Runs without asking.** The checks and every run of agents (subagents, that is, isolated Claude runs that see nothing of your conversation) go on without asking. The model and the size are said as information.
-- **Findings.** A finding whose fix lies in the operating layer or in bookkeeping and changes no position and no rule's meaning is fixed and recorded by Claude. A finding of high severity, one that would change a position or a rule's meaning, or one the report calls a decision stops the release and is put to you. Nothing is parked on your behalf.
-- **No critique.** `critique essence` is neither offered nor run.
-- **The renders.** The one stop is a hit of the instance-fact scan that the released version did not already carry. A hit the released version carried stands as before.
-- **Stops that stay.** It stops at a failing head, at a red test and at a missing pytest alike, and on a branch other than `main`, on a repository behind or diverged, and on an origin it could not reach.
-- **One proposition before the save.** It stops once and puts one proposition: what it fixed on its own, one line each; what materially changed in the regenerated files; and the drafted message. The push waits for your word.
-- **The tag.** The tag of a major is never taken by `--auto`. The release stops before it and asks.
+9. **For the engine, the release on GitHub is made.** Once the save has pushed and the run GitHub started on the pushed commit has passed, Claude runs:
+
+   ```
+   python scripts/forge-github.py release v<version> -F <file> --announce
+   ```
+
+   It makes the release on GitHub. Its body is the summary above the sections of the release notes since the last release. With `--announce` its announcement is opened in the Discussions. The script prints the two addresses, and Claude tells you both. A failed run on GitHub stops the release before this step, and the step waits for your word. A project's release has no step on GitHub. You should now see the two addresses.
+
+## With `--auto`
+
+`--auto` runs the whole release through and stops only at a serious thing.
+
+- **At the start**, before anything runs, Claude asks in one message:
+  - whether the documentation runs, the default being yes;
+  - where the intent's version is an integer, that the release is a major, with what a major is asked to pass.
+- **It stops** at a failing head, at a red test and at a missing pytest alike.
+- **The checks and every run of agents** go ahead without asking. The model and the size are said as information.
+- **A finding** whose fix lies in the operating layer or in bookkeeping, and changes no position and no rule's meaning, is fixed and recorded by Claude. A finding of severity high, one that would change a position or a rule's meaning, or one the report calls a decision stops the release. Nothing is parked on your behalf.
+- **`critique essence`** is neither offered nor run.
+- **At the renders** the one stop is a hit of the instance-fact scan that the released version did not already carry.
+- **Before the save** it stops once, with one proposition carrying what it fixed on its own, what materially changed in the regenerated files, the drafted message, the tag and, for the engine, the summary.
+- **After your word** it runs to its end alone: the tag, the push, the wait for the run on GitHub and the release there.
 
 ## What you have afterwards
 
-- The README and the release notes regenerated from the settled sources.
-- The state render `renders/state.md`, tracked.
-- One commit of the release for the repository, two for `forge`, with the message described above, and the tag if you agreed to it.
-- Documentation current, if you let it run.
+- The README, the release notes and the state render are regenerated and committed.
+- The commit carries the release subject and the tag of the version (a library's release has neither a version nor a tag).
+- For the engine, the release on GitHub and its announcement stand, and you have both addresses.
 
 ## If something goes wrong
 
-- On a branch other than `main`: the release stops and names the way back. Save first, then return to `main`.
-- Behind or diverged from the origin: the release is refused with the offer of `/pull`.
-- Origin not reachable: the release is refused with the offer for that state.
-- A failing run on the origin's head: the release stops with the state as the script printed it. It goes on only on your word. A run still going is waited for.
-- A red test: the release stops with the failures as `/test` reports them. Fix them, then release again.
-- pytest missing: Claude says the tests did not run. The release goes on only on your word.
-- Findings you do not settle: ordering the release to go on parks them, because the check is advisory.
+- **Another branch than `main`:** the release stops and names the branch and the way back.
+- **Behind or diverged from the origin:** the release is refused and `/pull` is offered.
+- **Origin unreachable:** the release is refused, since it cannot finish without the origin.
+- **A failing run on the origin's head:** the release stops, as the script printed it, and goes on only on your word. A running one is waited for.
+- **A red test:** the release stops with the failures, and you go back to the fix.
+- **Pytest missing:** Claude says the tests did not run. The release goes on only on your word.
+- **A hit of the instance-fact scan under `--auto`:** the release stops at the renders.
+- **A failed run on GitHub after the push:** the release on GitHub waits until the run is mended and you give your word.
+- **The script refuses** (a tag that is not `v<version>`, a tag that already has a release, a version without a section in the release notes): it posts nothing and says the reason.
 
 ## A worked example
 
-You have finished a round of work in a project named `my-project` and want to release it.
+You have settled the sources of a project and type:
 
-1. You type `/release my-project`.
-2. Claude reads the state: `main`, in step with the origin, the head not failing. You should now see no refusal.
-3. The project's `light` and `project` checks run together and come back with one finding. You settle it by walkthrough, accepting the proposed fix.
-4. Claude offers `critique essence`. You answer no, and nothing runs.
-5. Claude reports that the documentation is older than the intent and offers `/document`. You say yes, and the pages are regenerated.
-6. The README and the release notes are regenerated, with a summary of what changed. You accept it.
-7. The ledger is written to `renders/state.md`.
-8. Claude drafts the message with the subject `release <intent version>: <what the release brings>` and the rounds since the last release in the body, runs the save and pushes. The version is an integer, so Claude proposes the tag `v<major>`, and you accept it. You should now see the commit and the tag.
+```
+/release <project-slug>
+```
+
+Claude reads the state: the project is on `main`, level with its origin. It reports that the checks passed, with one finding put to you, which you accept. It offers `/critique essence`, and you decline. It reports that the documentation is older than the intent and offers `/document`, and you agree. The README and the release notes are regenerated, and Claude gives the summary of what changed in them. The state render is written. Claude then puts one proposition: the message `release <intent version>: <what the release brings>`, the body of rounds since the last release, and the tag `v<intent version>`. You give your word. The save commits, tags and pushes. A project's release ends there.
 
 ## See also
 
 - [Save your work](save-your-work.md): the save the release ends with.
 - [Run the tests](run-the-tests.md): the tests a release of the engine runs first.
 - [The commit message](../about/the-commit-message.md): what the subject and the body of a commit hold, and why a release's subject has its fixed opening.
-- [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md): why a release does not start from a failing head.
+- [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md): why a release does not start from a failing head, and why the engine's release is posted on GitHub.
 - [Check conformance](check-conformance.md): the checks and how their findings are settled.
 - [Renders and recipes](../about/renders-and-recipes.md): why the README and the release notes are renders.
 - [Generate the documentation](generate-the-documentation.md): the command the release offers and, with `--auto`, asks about once.
-- [Versioning and history](../about/versioning-and-history.md): what a major approves.
+- [Versioning and history](../about/versioning-and-history.md): what a major approves and why every release carries a tag.
 - [Persistence in git](../about/persistence-in-git.md): why there are two doors and two speeds, and why a release is made on `main` only.
 - [Projects and the engine](../about/projects-and-the-engine.md): why a release of the engine lands in two commits.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.

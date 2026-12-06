@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-06
-version: 7.33
+version: 7.34
 made: derived
-inputs-hash: 0f2215692059bdf5
+inputs-hash: cb407992145f9a97
 inputs:
   - .claude/skills/new-project/SKILL.md
   - .claude/skills/ingest/SKILL.md
@@ -17,26 +17,27 @@ inputs:
 
 # Share material through a library
 
-A library is a project that holds material shared across projects
-and has no chain of artefacts. This page is for the principal (the
-person whose thinking is forged) and shows how to make a library,
-put documents into it, keep them up to date and cite them from
-another project. Why a library is a kind of project of its own is
-explained in [Projects and the engine](../about/projects-and-the-engine.md).
+A library is a project that holds material shared across projects:
+documents, templates and research that several projects use, kept
+in one place and cited from each. It has no chain of artefacts of
+its own. This page is for the principal (the person whose thinking
+is forged) who wants to keep such material in a library and cite it
+from a project.
 
 ## When to use it
 
-Use a library when the same document serves more than one project.
-Typical examples:
+Use a library when one document serves more than one project.
+Typical cases are these:
 
-- a deck template or a Word reference document that gives renders
-  their look;
-- the roster of areas of the enterprise that a BRD walks;
-- a standard, a regulation or a report that several projects cite.
+- a deck template or a Word reference document that every render of
+  a certain format starts from;
+- the roster of areas of the enterprise a BRD must consider;
+- any document that several projects read and that has one owner
+  who maintains it.
 
-A library has the kind `library` in its project file, and its slug
-starts with `lib-`. It has no brief, no intent and no other
-artefact of the chain.
+A document that belongs to one project only stays in that project's
+`sources/`. Why a library is a kind of project is explained in
+[Projects and the engine](../about/projects-and-the-engine.md).
 
 ## The command
 
@@ -44,145 +45,166 @@ artefact of the chain.
 /new-project lib-<name>
 ```
 
+The slug starts with `lib-`. Claude infers the kind `library` from
+that prefix or from your words, and asks when it is unclear.
+
 ## What happens
 
-1. **Claude creates the library.** The `lib-` prefix tells Claude
-   that the project is a library. Where your words leave the kind
-   unclear, it asks. Where they leave the language open, it asks
-   too; English is the default. The command writes files only and
-   never touches git.
-   You should now see these files under `projects/lib-<name>/`:
-   - `project.md`: the project file, with slug, kind `library` and
-     language;
-   - `.gitattributes`: the ways of merging by path;
-   - `.gitignore`: what never enters git, the ledger among it;
-   - `sources/00-INDEX.md` and `research/00-INDEX.md`: the two
-     resource indexes, with no entries yet;
+1. **The library is born.** `/new-project lib-<name>` creates
+   `projects/lib-<name>/` with only these files:
+   - `project.md` (the project file: slug, kind `library`, language);
+   - `.gitattributes` (the ways of merging by path);
+   - `.gitignore` (what never enters git: the ledger, the lock files
+     of an open Office document, the noise of the operating systems);
+   - `sources/00-INDEX.md` and `research/00-INDEX.md` (the indexes
+     of the library's resources);
    - `recipes/readme.md` and its history companion
-     `recipes/readme.history.md`: the recipe of the library's
-     README, whose render is the catalogue of the library.
+     `recipes/readme.history.md` (the recipe whose render, the
+     library's README, is its catalogue).
 
-2. **You put the library under git, if you want to.** A library is
-   a repository of its own, like every project. Initialising it is
-   your own one-off act, for example
-   `git -C projects/lib-<name> init -b main`, then a remote if you
-   want one. A library that is not under git is a property, not a
-   defect.
-   You should now see Claude say once that the library is not under
-   git until you initialise it.
+   A library gets no brief, no decisions, no reviews or challenges
+   and no release notes. The command writes files only and never
+   touches git. Making the library a repository, and adding a remote
+   if you want one, is your own one-off act. A library that is not
+   under git yet is a property, not a defect.
 
-3. **You put the first documents in with `/ingest`.** Claude
-   proposes this as the next step. Registering a document in a
-   library works as in any project: see
-   [Register a source](register-a-source.md). A binary you keep as
-   it is, such as a deck template, is stored, registered and indexed
-   as it stands, with no extract.
-   You should now see each document in `sources/` and its entry in
-   `sources/00-INDEX.md`.
+   You should now see the folder with those files, and Claude
+   proposing `/ingest` for the first documents.
 
-4. **The ledger is made by the script.** The ledger is the file
-   that holds a project's state, made from its documents at read
-   time and never kept in git. A library's ledger is made like every
-   project's, by `python scripts/forge-ledger.py lib-<name>`.
-   You should now see `projects/lib-<name>/ledger.md`.
+2. **Documents enter the library.** Each document is registered with
+   `/ingest`, exactly as in any project: it is stored in `sources/`,
+   you are asked what it is for, and it gets an entry in
+   `sources/00-INDEX.md`. A binary file you choose not to convert
+   (a deck template, a graphic, a logo) is the source as it is, in a
+   library as in a project. How a registration runs is described in
+   [Register a source](register-a-source.md).
 
-5. **You cite a library document from a project.** When you point a
-   project at a document of a library, nothing is copied into that
-   project's `sources/`. `/ingest` adds an index entry that names
-   the path, such as `projects/lib-<name>/…`, and says what the
-   document is for. What cites a file inside a bundle cites the file
-   by its path.
-   You should now see the project's ledger list the citation in its
-   Dependencies table. The ledger finds it by itself.
+   You should now see the document in `projects/lib-<name>/sources/`
+   and its entry in the library's index.
 
-6. **You name a template or a reference document in a recipe.** A
-   recipe's Format section names, each by path:
-   - the reference document for the plain file that `/render` makes;
-   - the template for the published file that `/publish` makes.
+3. **The library is looked at.** Run `/forge` with the library's
+   slug. The ledger (the state of a project, made at read time by
+   `python scripts/forge-ledger.py <slug>` like every project's) is
+   made, and the map reports the library's kind and language, its
+   sources and research, and whether it is under git. It stops
+   there: a library has no chain, no target states and no next step
+   beyond `/ingest`. `/forge <state>` on a library says that it has
+   no chain and stops.
 
-   Such a file is typically a document of a library project. The
-   conversion scripts receive it as the path they are given.
-   You should now see the path of the library document in the
-   recipe's Format section.
+   You should now see the library's sources listed and no artefact
+   offered to work on.
+
+4. **A project cites a library document.** Point the project at the
+   document and run `/ingest` in the project. A document that lives
+   in another project is cited, not copied. Nothing is stored in the
+   project's `sources/`. Instead `/ingest` adds an index entry that
+   names the path (`projects/lib-<name>/…`) and says what it is for.
+   The ledger's Dependencies table finds the citation by itself. A
+   file inside a bundle (a set of related files kept as one source)
+   is cited by its own path.
+
+   You should now see the new entry in the project's
+   `sources/00-INDEX.md`, and the library listed in the Dependencies
+   table of the project's ledger.
+
+5. **A recipe names a template or a reference document.** A deck
+   template or a Word reference document is typically a document of
+   a library project. It is named by path in the `## Format` section
+   of a recipe (a render's versioned file of inputs, audience,
+   instructions and template):
+   - the plain file's line, `reference <path | none>`, names the
+     reference document;
+   - the published file's line, `template <path | none>`, names the
+     template.
+
+   The conversion scripts receive that file as the path they are
+   given.
+
+   You should now see the path of the library's file in the recipe's
+   Format section.
+
+6. **The project's dependencies are checked.** The bare `/forge` map
+   of the project says which libraries the project needs, from the
+   ledger's Dependencies table, and whether each is cloned
+   alongside. The light check of a project verifies that every path
+   in the Dependencies table exists on disk. A missing library is the
+   advisory finding "library `<name>` not cloned alongside:
+   `/import-project <its remote>`".
+
+   You should now see each needed library named in the map with
+   whether it is present.
 
 ## What you have afterwards
 
-- A library under `projects/lib-<name>/` with its project file,
-  attributes, ignore file, the two indexes and the readme recipe.
-- Documents registered in its `sources/` and `research/`.
-- Projects that cite those documents by path, each citation listed
-  in their ledger's Dependencies table.
-- The `/forge` state map of a project says which libraries the
-  project needs and whether each is cloned alongside.
+- A library `projects/lib-<name>/` with its own indexes, ledger and
+  catalogue README.
+- Projects that cite its documents by path in their own indexes,
+  with the library listed in each project's Dependencies table.
+- Recipes that name a library's template or reference document by
+  path.
 
-The BRD also draws on a library: the roster of areas of the
-enterprise it walks is a library document of the instance, cited
-by path. See [Write a BRD](write-a-brd.md).
+The roster of areas a BRD walks is such a library document too,
+cited by path; see [Write a BRD](write-a-brd.md).
 
-**Keeping a document up to date.** A changed document in a library
-is the owner's ordinary maintenance. Run `/ingest` with no
-arguments. Claude reports the files changed since registration and
-asks what to do with each. In a library it updates the index entry,
-its Date included, and nothing else. It never re-registers a file
-silently.
+A changed document in a library is its owner's ordinary
+maintenance. When `/ingest` runs without arguments (its sweep over
+`sources/`), it reports files changed since their registration. In a
+library the answer is to update the index entry, its Date included,
+and nothing else. This differs from a thought project. There a
+changed source is a breach of immutability to resolve.
 
-**Moving a document into a library.** Ingest it in the library,
-then replace the project's index entry with the citation of its
-path.
+Moving a document out of a project into a library is the reverse of
+citing it: ingest it in the library, then replace the project's
+entry with the citation.
 
 ## If something goes wrong
 
-- **The folder already exists.** If `projects/lib-<name>/` exists,
-  the command stops and reports. It never overwrites.
-- **You run `/forge <state>` on a library.** Claude says that a
-  library has no chain and stops. No state is worked there.
-- **You run `/forge` on a library.** Claude reports its sources and
-  research and the git line, and stops. It offers no next step
-  beyond `/ingest`.
-- **A library a project cites is missing.** The light check reports
-  "library `<name>` not cloned alongside: `/import-project <its
-  remote>`". The finding is advisory. Bring the library in with
-  `/import-project`, as
-  [Bring in an existing project](bring-in-an-existing-project.md)
-  shows.
-- **A document carries personal matter.** `/ingest` stops before
-  storing anything and asks whether to store it as it is, redact it
-  first or drop it.
+- **`/forge <state>` stops on the library.** A library has no chain,
+  so no state is worked there.
+- **The map or the light check says a library is not cloned
+  alongside.** The finding reads "library `<name>` not cloned
+  alongside: `/import-project <its remote>`". Bring the library in
+  with `/import-project` and its remote, as described in
+  [Bring in an existing project](bring-in-an-existing-project.md).
+- **`/new-project` stops because the folder exists.** The command
+  never overwrites an existing project.
 
 ## A worked example
 
-You want a Word reference document shared by several projects.
+You keep a deck template shared by several projects.
 
-1. `/new-project lib-<name>`. Claude creates the library's files and
-   says it is not under git.
-2. `/ingest <file>.docx lib-<name>`. Claude asks whether to convert
-   it to Markdown. You answer no, because the binary is the thing
-   itself. Claude asks what it is for, and you answer "the styles of
-   our Word documents". The file is stored as
-   `projects/lib-<name>/sources/<file>.docx` and indexed.
-3. In the project `<slug>`, you point it at that document with
-   `/ingest`. Claude adds an index entry naming
-   `projects/lib-<name>/sources/<file>.docx` and what it is for. The
-   ledger of `<slug>` lists it under Dependencies.
-4. In a recipe of `<slug>`, the Format section names the reference:
+1. `/new-project lib-<name>` creates `projects/lib-<name>/` with its
+   project file, `.gitattributes`, `.gitignore`, the two indexes and
+   the readme recipe.
+2. In the library, `/ingest <file>.potx lib-<name>` stores the
+   template. Asked whether to convert it to Markdown, you say no: the
+   template is the source as a functional thing. Asked what it is
+   for, you answer "the deck template of every presentation".
+3. In the project `<slug>`, you point at
+   `projects/lib-<name>/sources/<file>.potx` and run `/ingest`. The
+   project's `sources/00-INDEX.md` gets an entry that names that path
+   and says what it is for. Nothing is copied.
+4. The project's recipe for a deck names the same path in its
+   `## Format` section, on the published file's `template` line.
+5. Bare `/forge <slug>` lists `lib-<name>` among the libraries the
+   project needs and says it is cloned alongside.
 
-   ```
-   - Format: docx
-   - Plain file, made by `/render` through pandoc: reference
-     projects/lib-<name>/sources/<file>.docx, page size A4.
-   ```
-
-5. A colleague clones `<slug>` without the library. `/forge` shows
-   that `lib-<name>` is needed and not cloned alongside, and the
-   light check names `/import-project`. The colleague brings the
-   library in, and the citation resolves.
+On a machine where `lib-<name>` is missing, the map and the light
+check say so, and `/import-project` with the library's remote brings
+it in.
 
 ## See also
 
-- [Projects and the engine](../about/projects-and-the-engine.md): why a library is a kind of project.
-- [Register a source](register-a-source.md): the ingest the library shares with every project.
-- [Bring in an existing project](bring-in-an-existing-project.md): cloning a library that is missing alongside.
-- [Write a BRD](write-a-brd.md): the BRD that walks the instance's roster of areas, a library document.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [Projects and the engine](../about/projects-and-the-engine.md): why
+  a library is a kind of project.
+- [Register a source](register-a-source.md): the ingest the library
+  shares with every project.
+- [Bring in an existing project](bring-in-an-existing-project.md):
+  cloning a library that is missing alongside.
+- [Write a BRD](write-a-brd.md): the BRD that walks the instance's
+  roster of areas, a library document.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-06 for version 7.34 from the files the
+front-matter names; never edited by hand.
