@@ -1,5 +1,5 @@
 ---
-description: Compose a render recipe by genre — bare = genre roster, with a genre = guided composition
+description: Compose or iterate a render recipe by genre — bare = genre roster, with a genre = guided composition, with a recipe = that recipe iterated
 argument-hint: "[genre-or-recipe] [project-slug]"
 ---
 
