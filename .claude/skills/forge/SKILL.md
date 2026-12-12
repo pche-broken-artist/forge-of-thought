@@ -49,9 +49,8 @@ is CLAUDE.md, Document chain's. This dispatcher never changes.
    methods).
 5. End with the state of the engine and of the project against the
    origin, from `python scripts/forge-status.py --remote`, as the map's
-   last word (POS.1710): said as a fact with the words of POS.1490 (up
-   to date, behind, ahead, diverged, no upstream, unreachable, no
-   origin) and with that state's
+   last word (POS.1710): said as a fact with the words of POS.1490,
+   as the script prints them, and with that state's
    one offer, as `/pull` step 1 has it, and, from the same run, what
    waits on GitHub outside git (POS.1970) and how what GitHub ran on
    the origin's head ended (POS.2070), relayed as the script prints

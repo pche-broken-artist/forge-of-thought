@@ -21,8 +21,8 @@ paths composed with `pathlib`, external tools (`git`, `markitdown`,
 `pandoc`, `claude`) resolved from PATH, usage examples in the scripts'
 help free of Windows-specific paths and invocations (POS.0830). Each
 script carries its help in its module docstring; what several scripts
-share lives in a module beside them (`forge_repos.py`, `forge_tools.py`,
-`forge_docs.py`, `docs_map.py`, `forge_check.py`), never twice.
+share lives in a module beside them, never twice: the modules are
+named in `.claude/reference/scripts.md`.
 
 ## GitHub
 What calls `git` serves any remote and belongs to the framework; what
@@ -35,13 +35,9 @@ of the engine),
 waits there).
 
 Every release of the engine gets a release on GitHub, made by
-`/release` step 7 through `forge-github.py release`: its tag the
-release's, its body a summary written for the release and the
-sections of `RELEASE-NOTES.md` since the last release, and an
-announcement in the Discussions, category Announcements. Text posted
-to GitHub is not hard-wrapped, since GitHub keeps a line break of a
-paragraph: `forge-github.py` (`joined`) joins the lines of every
-paragraph it posts, and the rule lives there alone.
+`/release` step 7 (`.claude/skills/release/SKILL.md`) through
+`forge-github.py release`. Text posted to GitHub is not hard-wrapped:
+`forge-github.py`, its header.
 
 Git runs through the Bash tool alone: `hook-git.py` hangs on the Bash
 and the PowerShell tool (`.claude/settings.json`) and refuses git in

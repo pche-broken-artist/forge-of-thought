@@ -22,7 +22,8 @@ specification is `templates/work.md`.
 2. Remake the ledger, `python scripts/forge-ledger.py <slug>`, read
    its Work table and list each work product: its file,
    the specification with its version, the inputs, when it was made
-   and its state (`current` | `stale` | `by hand`).
+   and its state, as the ledger's Work table has it
+   (`templates/ledger.md`).
 3. Recommend a next step only where the conversation suggests one.
 
 **`/work <name>` — work the specification and make the file.**
@@ -31,8 +32,7 @@ specification is `templates/work.md`.
    methods, Step by step): the specification from `templates/work.md`
    as v0.1, its companion `work/<name>.spec.history.md` from
    `templates/history.md`; the ledger's Work table reads the
-   specification and its history (Made `—`, state `stale` until a
-   record says otherwise).
+   specification and its history (`templates/ledger.md`, Work).
 2. Read the inputs the specification names, by ID and by path, as they
    stand; the intent with the project's threads where it is among them.
 3. Work the specification with the principal, the way he chooses,

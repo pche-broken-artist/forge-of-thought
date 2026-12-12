@@ -33,8 +33,12 @@ projects/<slug>/           # kind: thought — the chain
   00-brief-<name>.md                  # later briefs, one per whole
   <file>.history.md                   # history companion
                                       # (CLAUDE.md, Versioning & status)
-  <file>.history.archive.md           # a history table before the
-                                      # log, immutable
+  <file>.history.archive.md           # a history written before the
+                                      # log: its table as it stood,
+                                      # immutable, the log beginning
+                                      # with the next version, the
+                                      # history of an item a search of
+                                      # both (POS.0310)
   decisions.md  ledger.md             # decisions; the ledger
                                       # (CLAUDE.md, Ledger)
   ledger.archive.md                   # the hand-kept ledger at the

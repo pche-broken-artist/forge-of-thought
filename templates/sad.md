@@ -11,21 +11,17 @@ audience: the supplier, the analysts and operations; approved by an architect or
 
 <!-- What one solution is built from and what the change does to the
 architecture as it stands; the rules: its definition
-`.claude/skills/forge/states/sad.md`, the shape of an element above
-all; CLAUDE.md, prime directive 6 (its language), Versioning & status
-(its history companion, templates/history.md). Every element stands
-once, in the section of its domain; the impact is a render. What
-a layer above holds is cited by ID, never restated. No sign-off
-section: the approval is the instance's act, in decisions.md. -->
+`.claude/skills/forge/states/sad.md`, the Aim and the shape of an
+element above all; CLAUDE.md, prime directive 6 (its language),
+Versioning & status (its history companion, templates/history.md).
+No sign-off section. -->
 
 ## Baseline and target
 <!-- Short prose: the architecture as it stands where the change
 touches it, what it is after the change, and what the SAD draws on
 (the layers above, the solution design where present, the sources of
-the baseline by path). The impact — every element by kind, domain
-and category — is a render of the project's recipe of the genre
-`sad-impact`, made from the elements below, never kept here
-(POS.2180). -->
+the baseline by path). The impact is not kept here (the definition,
+Instruments). -->
 
 ## Business
 <!-- BB items for the processes, capabilities and actors the change
@@ -82,12 +78,9 @@ monitoring, runbooks named by path, support. Cited where the solution
 design holds it. -->
 
 ## Decisions
-<!-- One line per architecture decision the solution rests on, cited
-where it was made, with the elements it bears on. No decision of the
-SAD's own (POS.2190). -->
+<!-- One line per decision, as the definition has it (The shape of an
+element): the ID alone, never the decision's wording. -->
 - POS.NNNN | DEC.NNNN | SOL.NNNN — bears on BB.NNNN, INT.NNNN.
-<!-- The ID alone, never the decision's wording; a render for a reader
-who needs the wording brings it from where it stands. -->
 
 ## Open
 <!-- TBC.NNNN: owner, what would close it, whether it blocks the

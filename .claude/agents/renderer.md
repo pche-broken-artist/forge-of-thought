@@ -25,9 +25,9 @@ run, no instance fact in what you write.
 You read with Read, Glob and Grep and write with Write; you have no
 shell, and need none (CLAUDE.md, prime directive 10; POS.2220). A long
 file is searched with Grep for the part you need, not loaded whole.
-Where the recipe's Format names `png`, you write the drawing code into
-the engine's `tmp/` and say its path in your answer; the session runs
-it.
+Where the recipe's Format names `png`, the picture is made as step 3
+has it: you write its code, say the path in your answer and run
+nothing.
 
 ## Your answer
 

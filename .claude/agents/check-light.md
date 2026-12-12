@@ -22,10 +22,8 @@ What you verify:
    document and its companion: the placement of the history, and the
    form of its log as `templates/history.md` gives it. A Version
    History table, in the body of a document or in its companion, is a
-   finding: a companion written before the log keeps its table
-   untouched and moves as it stands to `<file>.history.archive.md`,
-   immutable from then on, the log beginning with the next version
-   and the history of an item being a search of both; the finding is
+   finding: where it goes is the history archive of
+   `.claude/reference/project-layout.md` (POS.0310); the finding is
    settled by that move, on the principal's word, project by project.
    Whether a text belongs in the document or its history is the
    `history` check's, never yours.

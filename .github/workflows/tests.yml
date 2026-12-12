@@ -1,6 +1,7 @@
 # The forge's tests on every push and pull request, on Linux and
 # Windows, Python 3.8 and the newest: the portability rule of
-# CLAUDE.md, Persistence, as a run (projects/forge/00-brief-tests.md).
+# .claude/reference/development.md, Portability (POS.0830), as a run
+# (projects/forge/00-brief-tests.md).
 # The same suite runs locally with `python -m pytest`.
 name: tests
 

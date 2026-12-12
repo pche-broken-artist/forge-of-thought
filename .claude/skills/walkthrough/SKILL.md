@@ -35,8 +35,8 @@ an explanation:
 
 A heading with a one-sentence reason is a label, not an item. Items
 are worked in order of weight. `park` is a legitimate verdict, not a
-failure; a declined recommendation is not re-argued without new
-facts (CLAUDE.md, Working methods).
+failure; a declined recommendation: CLAUDE.md, Working methods,
+Recommend, do not push.
 
 ## The verdict
 

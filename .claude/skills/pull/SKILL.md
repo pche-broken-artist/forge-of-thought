@@ -12,9 +12,8 @@ it, POS.1980; a slug = that project); bare = the
 engine and every project with an origin.
 
 1. Run `python scripts/forge-status.py --remote` and report the state of
-   each repository in scope in the words of POS.1490: up to date,
-   behind, ahead, diverged, no upstream, unreachable, no origin, not
-   under git. A repository with
+   each repository in scope in the words of POS.1490, as the script
+   prints them. A repository with
    unsaved changes or with a diverged history stops here, with its one
    offer: `/save` first, or a merge by hand or by `/save` (which rebases
    the user's commits onto the remote). Nothing is pulled from it. One

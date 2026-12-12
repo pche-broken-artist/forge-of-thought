@@ -42,8 +42,10 @@ When it returns:
    `reviews/YYYY-MM-DD-check-<name>.md`: a front-matter of `date`,
    `project`, `check`, `target` and `reviewer: check <name> (isolated
    context)`, then the agent's text word for word — nothing added,
-   dropped or reworded but the ID, the next free `FND.NNNN` of the
-   project's sequence, in tens, set at the head of each new finding;
+   dropped or reworded but the ID: the next free `FND.NNNN` of the
+   project's sequence, in tens, set at the head of each new finding,
+   and at the head of a finding the report names as known the ID it
+   has, so that the ledger reads a reopening;
    then `python scripts/forge-report.py <path>`; the printed name is
    the one the ledger cites. Then `python scripts/forge-ledger.py
    <slug>`: how the report becomes rows is `templates/ledger.md`'s
@@ -62,6 +64,3 @@ When it returns:
    `resolved`; a rule worth changing goes to the intent. The other
    verdicts are the walkthrough's. Nothing blocks (POS.0430): a
    release may proceed with a finding parked.
-
-Do not judge substance or document quality — that is `/critique` and
-`/challenge` territory. A check verifies conformance only.

@@ -23,11 +23,9 @@ written.
    what does not fit is raised as CLAUDE.md, prime directive 1, has
    it. Nothing is written, and each step below runs on the
    principal's word alone (CLAUDE.md, Working methods, Step by step).
-   Of a pull request the script also fetches the head, into a ref
-   that is no branch, and says how it stands against the base here;
-   the change itself is then read with git, by the two commands the
-   script prints. A pull request of another repository that the text
-   names is said with the command that reads it, and is read too
+   Of a pull request the script also fetches the head and prints how
+   to read the change with git (its header); the change is read, and
+   so is a pull request of another repository that the text names,
    before anything is said of either.
 2. A source, when he says so. The script makes the file, `read
    <number> -o <bundle>/<kind>-<number>-<short-slug>.md`, the kind of

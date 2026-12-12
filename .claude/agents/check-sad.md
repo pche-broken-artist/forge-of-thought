@@ -23,11 +23,9 @@ What you verify:
 
 1. **The shape of an element** — every BB and INT carries the fields
    of `.claude/skills/forge/states/sad.md`, The shape of an element,
-   in its order; `Category:` is one of its four words; a `used`
-   element's `Effect:` is `none`; an INT carries `Domain:` with one
-   of its three words, `Provider:`, `Users:` and `Crosses:` before
-   `Category:`. A missing `Owner:` or `Model:` is a fact, not a
-   finding: they stand only where somebody gave them.
+   in its order and with its words; every breach is a finding. A
+   missing `Owner:` or `Model:` is a fact, not a finding: they stand
+   only where somebody gave them.
 2. **The ends of an interface** — the `Provider:` and every one of
    the `Users:` of an INT is a BB of the same SAD (POS.2160).
 3. **Citations** — every ID in a `Held by:`, in Decisions, in Open
@@ -38,17 +36,14 @@ What you verify:
 4. **Decisions** — every line cites only items of the kinds the
    definition counts as decisions (The shape of an element) and
    bears only on elements of the same SAD (POS.2190).
-5. **Replacement** — an element whose `Effect:` says it replaces or
-   is replaced by another names it by ID, and that element's
-   `Effect:` names it back (The shape of an element).
-6. **Open** — every TBC of the SAD carries an owner, what would
-   close it, and its mark, `blocker: yes` or `blocker: no` in the
-   owner's brackets (`templates/sad.md`, Open; POS.2040).
-7. **Principles** — every line of the Principles section is met,
-   naming elements of the same SAD, traded off, citing a decision
-   that exists, or open, citing a TBC of the same SAD or one it holds
-   above in its Open; met and open may stand together
-   (`templates/sad.md`, Principles; POS.2190).
+5. **Replacement** — an element whose `Effect:` names a replacement
+   is named back by the other, as The shape of an element has it.
+6. **Open** — every TBC of the SAD is in the shape The shape of an
+   element gives a TBC (POS.2040).
+7. **Principles** — every line of the Principles section is in the
+   shape of `templates/sad.md`, Principles, and what it cites exists:
+   the elements in the same SAD, the decision where it was made, the
+   TBC in the same SAD or in its Open (POS.2190).
 8. **Skeleton residue** — no template comment but the line that
    names the template (CLAUDE.md, Templates), no `…`, no
    `<placeholder>`, no `NNNN` left in the file.

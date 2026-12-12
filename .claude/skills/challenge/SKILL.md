@@ -24,12 +24,11 @@ project's subject. A recommendation, never a gate.
 **`/challenge <persona> [artefact|path] [slug]` — run it.** The target
 is optional: an artefact named as `/forge` names it, by its state file,
 or any file of the project by its path; without one, the whole chain.
-How it narrows the run is the contract's and the persona file's. Remake the project's ledger
-first, `python scripts/forge-ledger.py <slug>`, so that the agent
-reads a current file (SOL.0680); then invoke the `challenger-<persona>`
-subagent on the project (infer it from context; if ambiguous, ask),
-naming the target artefact. Pass only the project path and the target,
-nothing else (CLAUDE.md, Isolated reviewers).
+How it narrows the run is the contract's and the persona file's. The
+`challenger-<persona>` subagent is launched as `/check` launches a
+check (`.claude/skills/check/SKILL.md`), on the project (infer it from
+context; if ambiguous, ask), with the project path and the target
+artefact.
 
 Best used **before the next layer is first derived from the target** —
 for the intent, before the first layer below it — while an

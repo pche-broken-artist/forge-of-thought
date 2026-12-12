@@ -68,20 +68,21 @@ tmp/                       # CLAUDE.md, Repository layout
                            # the reviewers and of the documentation
                            # agents, and the walkthrough method),
                            # agents (the reviewers, the
-                           # documentation's planner and writer),
+                           # documentation's planner and writer,
+                           # the renderer and the researcher),
                            # reference (what is read on demand:
                            # the table of commands, the table of
                            # prefixes, the table of document kinds,
                            # the index of the scripts, this layout,
                            # the layout of a project and what holds
                            # while the forge itself is developed),
-                           # settings (settings.json: the three
-                           # hooks, of the walkthrough, of git and
-                           # of the scripts, the allow rules of
+                           # settings (settings.json: the hooks, of
+                           # the walkthrough, of git, of the scripts
+                           # and of the shell, the allow rules of
                            # python scripts/*, the two denies of
                            # the user's sensitive paths and the
                            # attribution switched off, POS.1200,
-                           # POS.2140, POS.1090;
+                           # POS.2140, POS.2220, POS.1090;
                            # settings.local.json: the session
                            # model — gitignored)
 templates/                 # CLAUDE.md, Repository layout

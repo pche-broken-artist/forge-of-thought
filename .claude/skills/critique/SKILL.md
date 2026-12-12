@@ -27,12 +27,11 @@ is the principal's word.
 **`/critique <lens> [artefact|path] [slug]` — run it.** The target is
 optional: an artefact named as `/forge` names it, by its state file, or
 any file of the project by its path; without one, the whole chain. How
-it narrows the run is the lens file's. Remake the project's ledger first, `python
-scripts/forge-ledger.py <slug>`, so that the agent reads a current
-file (SOL.0680); then invoke the `critic-<lens>`
-subagent on the project (infer it from context; if ambiguous, ask),
-naming the target if given. Pass only the project path and the
-target, nothing else (CLAUDE.md, Isolated reviewers).
+it narrows the run is the lens file's. The `critic-<lens>` subagent
+is launched as `/check` launches a check
+(`.claude/skills/check/SKILL.md`), on the project (infer it from
+context; if ambiguous, ask), with the project path and the target if
+given.
 
 When it returns:
 1. File the report as `/check` step 1 files one

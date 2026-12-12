@@ -12,26 +12,14 @@ tag of the version, and for the engine its release on GitHub. The
 repository is named by its slug, `forge`
 meaning the whole, the engine and the forge's own project cloned
 beside it, saved as two commits (POS.1980); without a slug, ask which
-repository — a release is always one repository, never a sweep. The
-order is the position's:
-checks, documentation, README and release notes, state render, save,
-the release on GitHub; the README reads the documentation's index, so the documentation
-comes first.
+repository — a release is always one repository, never a sweep.
 
-`--auto` runs the whole release through (POS.1100): the checks and their
-agents, the documentation, the renders, the save with the drafted
-message and the tag, and the release on GitHub. What can be asked at
-the start is asked there, before anything runs, in one message: whether
-the documentation runs (step 4) and, where the intent's version is an
-integer, that the release is a major, with what POS.0300 of the forge
-intent asks a major to pass where the forge is released (step 6). Then
-no step is put to the principal but the one proposition before the save
-(step 6); after his word the release runs to its end alone, the tag, the
-push, the wait for the run on GitHub and the release there (step 7). The
-model and the size of every run of agents are said as information. It
-stops only where a thing is serious, as each step below says. Nothing is
-parked on the principal's behalf: what `--auto` cannot settle stays
-open, and the release waits for his word.
+`--auto` runs the whole release through (POS.1100), and each step
+below says what it does under it. What can be asked at the start is
+asked there, before anything runs, in one message: whether the
+documentation runs (step 4) and, where the intent's version is an
+integer, that the release is a major (step 6). The model and the
+size of every run of agents are said as information.
 
 1. Determine the state from `python scripts/forge-status.py --remote`
    (the forge reads state by its script). A
@@ -174,7 +162,3 @@ open, and the release waits for his word.
    release before this step and is said as the script printed it; the
    release on GitHub is made on the principal's word once the run is
    mended. A project's release has no release on GitHub.
-
-The check is advisory (POS.0430): the principal may order the release
-at any moment regardless of findings, and the findings he has not
-settled are parked by that word (step 2).
