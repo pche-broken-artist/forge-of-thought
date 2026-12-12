@@ -57,8 +57,8 @@ CODE_OF_CONDUCT.md         # the code of conduct — the Contributor
 
 An output in the engine's `docs/videos/` is
 in a public folder, served by GitHub Pages and left alone by
-`/document`; so is the file a work specification sends into
-`docs/articles/` by the `output:` of its `## Making` (POS.1540).
+`/document`; so is the file a recipe or a work specification sends
+into `docs/articles/` by its `output:` (POS.1540).
 
 ## The system's own project
 `projects/forge/` is Forge of Thought itself run through its own

@@ -44,7 +44,8 @@ is mechanical.
    Where the recipe's Format names `png`, the subagent writes the
    drawing code, with Pillow, into `tmp/` and returns its path; the
    session runs it, `python tmp/<file>.py`, and it writes the picture to
-   `renders/$0.png`, the code left in `tmp/`; the Markdown
+   `renders/$0.png`, or to the recipe's `output:` where it declares
+   one, the code left in `tmp/`; the Markdown
    render then carries the provenance of step 5 and a link to the
    picture, nothing else (SOL.0940).
    Content only, always Markdown: the render carries no instructions
@@ -54,9 +55,10 @@ is mechanical.
    declares languages, to `renders/$0.<lang>.md` per language, or
    to the recipe's `output:` path if it declares one (e.g. the
    repository README). An `output:` path may lie outside the
-   project, in the engine's `docs/videos/` (POS.1540): that is the
-   place of the format file of step 7 only, and the Markdown render
-   always stays in the project's `renders/`. Overwrite freely;
+   project, in the engine's `docs/videos/` or `docs/articles/`
+   (POS.1540): that is the place of the format file of step 7 or of
+   the picture of step 3 only, and the Markdown render always stays
+   in the project's `renders/`. Overwrite freely;
    history lives in git.
 5. The render opens with YAML front-matter provenance, written by the
    subagent:

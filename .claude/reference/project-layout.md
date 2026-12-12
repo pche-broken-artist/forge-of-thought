@@ -68,7 +68,9 @@ projects/<slug>/           # kind: thought — the chain
   renders/<recipe>.<lang>.html-player.js  # by md2video; or in the
                                       # engine's docs/videos/ by output:
   renders/<recipe>.png                # a picture its renderer drew,
-                                      # the format png (SOL.0940)
+                                      # the format png (SOL.0940); or
+                                      # in the engine's docs/articles/
+                                      # by output:
   renders/state.md                    # the ledger as a render, written
                                       # by /release on main (POS.1650)
   published/<recipe>.pptx             # the designed file, made by
