@@ -4,8 +4,8 @@ description: Iterate 50-sad.md — what one solution is built from, its building
 
 The definition of the SAD's elicitation, in the seven blocks of
 POS.1310 of the forge intent; what it is to achieve and why is
-POS.2140 to POS.2200. Shared mechanism is cited and never repeated
-here: the form of the conversation and one write per round
+POS.2230 and POS.2150 to POS.2200. Shared mechanism is cited and never
+repeated here: the form of the conversation and one write per round
 (CLAUDE.md, Working methods and prime directive 9), versioning with
 history (CLAUDE.md, Versioning & status), the language (CLAUDE.md,
 prime directive 6).
@@ -36,7 +36,7 @@ unchanged, stands in it once, as a building block or an interface,
 with one category, its role in the change (POS.2150). It restates
 nothing of the layers it draws on: an element, a decision, a quality
 or a part of the design held there is cited by its ID, and the SAD
-adds only its own, the category and the effect (POS.2140, POS.2190).
+adds only its own, the category and the effect (POS.2230, POS.2190).
 It is complete for now when every element the layers above require
 is in the inventory or knowingly left out, every interface names its
 provider and its users among the elements, every element held above
@@ -48,7 +48,7 @@ never finished.
 (CLAUDE.md, Working methods, Handing over). Either way Claude
 proposes the inventory, the category of each element and the
 grouping, and the principal judges them: the classification is a
-judgement of the author (POS.2140), so a category Claude proposed
+judgement of the author (POS.2230), so a category Claude proposed
 and the principal has not judged says so at the element. Claude
 invents no element of the architecture as it stands: what the
 principal and the sources do not say is a TBC with its owner; where

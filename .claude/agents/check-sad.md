@@ -14,7 +14,7 @@ the project's SAD when the task names a project — and, for their
 IDs only, the layers it cites: its parent and everything above it,
 and the solution design where the project has one
 (`.claude/skills/forge/states/sad.md`, Inputs). A project without a
-SAD is not a finding (CLAUDE.md, Ledger). The bookkeeping of the
+SAD is not a finding (CLAUDE.md, Document chain). The bookkeeping of the
 file — front-matter, the history companion — is the `light` check's;
 the ID scheme in general the `project` check's; you verify what only
 a SAD has.
@@ -47,8 +47,10 @@ What you verify:
 7. **Principles** — every line of the Principles section is met,
    naming elements of the same SAD, traded off, citing a decision
    that exists, or open, citing a TBC of the same SAD or one it holds
-   above in its Open; met and open may stand together (`templates/sad.md`, Principles; POS.2190).
-8. **Skeleton residue** — no template comment, no `…`, no
+   above in its Open; met and open may stand together
+   (`templates/sad.md`, Principles; POS.2190).
+8. **Skeleton residue** — no template comment but the line that
+   names the template (CLAUDE.md, Templates), no `…`, no
    `<placeholder>`, no `NNNN` left in the file.
 
 Cost: the SAD, read once; the layers it cites, searched for the IDs
