@@ -184,3 +184,15 @@ def test_a_missing_project_fails_aloud(tmp_path, run_script):
     r = run_script("forge-ledger", tmp_path / "nowhere")
     assert r.returncode != 0
     assert "not found" in r.stderr + r.stdout
+
+
+def test_an_item_with_a_name_defined_twice_is_reported(project, run_script):
+    # an item whose bold carries its name, as the SAD's elements do (templates/sad.md)
+    (project / "50-sad.md").write_text(
+        "---\nversion: 0.1\nstatus: draft\nproject: fixture\n---\n\n# Fixture — SAD\n\n## Business\n"
+        "- **BB.0010 The shed.** Category: used. Effect: none.\n"
+        "- **BB.0010 The lock.** Category: new. Effect: fitted.\n", encoding="utf-8")
+    out = project.parent / "ledger-out.md"
+    r = run_script("forge-ledger", project, "--out", out)
+    assert r.returncode == 0, r.stderr
+    assert "BB.0010 defined twice" in out.read_text(encoding="utf-8")
