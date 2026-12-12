@@ -56,7 +56,8 @@ is CLAUDE.md, Document chain's. This dispatcher never changes.
    waits on GitHub outside git (POS.1970) and how what GitHub ran on
    the origin's head ended (POS.2070), relayed as the script prints
    them; the offer is to look at it before anything is written into the
-   project, an issue or a discussion through `/github <number>`, a
+   project, an issue, a discussion or a pull request through `/github
+   <number>`, a
    failing run through a round that fixes it. The
    map says it looked at the remote and runs none of it.
 

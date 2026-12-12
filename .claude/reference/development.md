@@ -29,7 +29,8 @@ What calls `git` serves any remote and belongs to the framework; what
 calls `gh` serves GitHub alone and belongs here. The requests to
 GitHub go through `gh` from one module, `forge_repos.py` (`gh_graphql`,
 `gh_rest`, `gh_rest_send`), and are made by `forge-github.py` (the
-issues and discussions read and answered, the release of the engine),
+issues, discussions and pull requests read and answered, the release
+of the engine),
 `forge-ci.py` and `forge-status.py` (how a run on GitHub ended, what
 waits there).
 

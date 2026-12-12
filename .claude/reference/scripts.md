@@ -20,7 +20,7 @@ synopsis and what it does, is printed by
 | `forge-clone.py` | bring an existing project into the Forge - clone its repository into projects/ |
 | `forge-config.py` | show or set the global git configuration the forge needs, through git alone: the registration of the merge driver ours, the guard against a guessed identity, and the identity per host |
 | `forge-engine.py` | run one packet on a model of another family and bring its answer back as a note |
-| `forge-github.py` | read one issue or discussion of a repository on GitHub with its comments, post one reply to it, or make the GitHub release of a tag with its announcement; nothing else on GitHub |
+| `forge-github.py` | read one issue, discussion or pull request of a repository on GitHub with its comments, post one reply to it, or make the GitHub release of a tag with its announcement; nothing else on GitHub |
 | `forge-history.py` | the history of one item of a project, by its ID, gathered from the history logs, their archives and the places that cite it, printed as one timeline |
 | `forge-ledger.py` | make the ledger of a project at read time from its documents (SOL.0680 of the forge solution design; POS.1600 to POS.1640) |
 | `forge-migrate.py` | bring one project to the shape today's engine reads, a dry run unless --apply and taken back by --undo; --comments and --blocker are two later steps of the same kind, for the templates' comments and for the blocking mark of a TBC |

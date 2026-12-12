@@ -24,8 +24,8 @@ engine and every project with an origin.
    same run says what waits on GitHub outside git (POS.1970) and how
    what GitHub ran on the origin's head ended (POS.2070), relayed as
    the script prints them; nothing of it is pulled, merged, answered or
-   fixed here, and an issue or a discussion is taken up by `/github
-   <number>`.
+   fixed here, and an issue, a discussion or a pull request is taken
+   up by `/github <number>`.
 2. For what is clean and behind, run `python scripts/forge-pull.py
    $ARGUMENTS` and relay its report: where each repository moved from
    and to, and the subjects of the commits between.

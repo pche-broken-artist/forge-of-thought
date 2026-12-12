@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-forge-github.py - read one issue or discussion of a repository on
-GitHub with its comments, post one reply to it, or make the GitHub
-release of a tag with its announcement; nothing else on GitHub.
+forge-github.py - read one issue, discussion or pull request of a
+repository on GitHub with its comments, post one reply to it, or make
+the GitHub release of a tag with its announcement; nothing else on
+GitHub.
 
 SYNOPSIS
     python scripts/forge-github.py read <number> [--project <slug | path>]
@@ -14,13 +15,16 @@ SYNOPSIS
         [--project <slug | path>] [--dry-run]
 
 WHAT IT DOES
-    Writes: with `read -o` one new file; with `reply` one comment on
-    GitHub; with `release` one release on GitHub, with --announce its
-    discussion too, and with --target the tag it hangs on. Nothing
-    with `read` alone or with --dry-run.
+    Writes: with `read -o` one new file; with `read` of a pull
+    request the commits of its head and the ref `refs/pull/<number>/
+    head` in the repository here, no branch and nothing in the working
+    tree; with `reply` one comment on GitHub; with `release` one
+    release on GitHub, with --announce its discussion too, and with
+    --target the tag it hangs on. Nothing with `read` of an issue or a
+    discussion alone, or with --dry-run.
 
-    No model; of git it reads only, the log and the tags of the
-    origin. The repository is the one the origin of the
+    No model; of git it reads the log and the tags of the origin, and
+    fetches the head of a pull request. The repository is the one the origin of the
     engine names, or with --project the origin of that project, a slug
     or the path of its directory (forge_repos.project_path). The
     script carries no address and takes none, so it reaches no
@@ -37,7 +41,8 @@ WHAT IT DOES
     file a text is read from may stay wrapped. This is the one place
     the rule lives, for `reply` and `release` alike.
 
-    read finds what carries the number, a discussion or an issue, and
+    read finds what carries the number, a discussion, an issue or a
+    pull request, and
     prints it as Markdown in the shape of a file of the bundle
     `sources/github-issues/`: a heading with the kind, the number and
     the title; Source, Author, Opened, for a discussion its Category,
@@ -50,9 +55,40 @@ WHAT IT DOES
     carries more replies than one request returns, the script refuses
     and writes nothing, never a file that is cut.
 
+    A pull request is printed in the same shape with what it changes:
+    under Opened its Branch, `<owner>:<branch> into <base>`, its Head,
+    its Changes, the counts of the commits, the files and the lines,
+    and On GitHub, whether GitHub can merge it and how its checks
+    ended; after the text `## Commits` and `## Files`, the first
+    hundred of each and a line saying how many are not listed, git
+    having them all; then the reviews and the comments in the order
+    they were written, a review under `## Review by <login>, <day>
+    <time> UTC: <state>` and what it says at a line under `### On
+    <path>:<line> by ...`. More reviews, or more comments of one
+    review, than one request returns are refused like the replies. The
+    change itself is read with git: read fetches the head from the
+    origin into `refs/pull/<number>/head`, which GitHub offers for
+    every pull request, a fork's too, and prints below the item, never
+    into the file of -o, the ref and its commit, how many commits the
+    pull request has of its own and how many of the base it lacks,
+    whether a merge into the base as it stands here would be clean or
+    which files would conflict, tried in memory by `git merge-tree`
+    with nothing checked out, and the two commands that read it, `git
+    log <base>..pull/<number>/head` and `git diff <base>...pull/
+    <number>/head`. The base is the branch of that name here, else
+    the origin's as last fetched. A head that could not be fetched,
+    or a git too old to try a merge in memory, is said in a line and
+    the item is printed all the same. Where the text names a pull
+    request or an issue of another repository, `<owner>/<name>#
+    <number>` or its address, a line names it with the command that
+    reads it where that repository is cloned here, and says so where
+    it is not. The merge itself is git's and the integrator's
+    (CLAUDE.md, Persistence): the script merges nothing.
+
     reply posts the text of the file -F names, its lines joined as
     said above and nothing else changed, as one
-    comment on that issue or discussion, under the login gh carries,
+    comment on that issue, discussion or pull request, under the login
+    gh carries,
     and prints the address of the comment. A reply cannot be taken
     back in silence: the session posts one on the principal's word
     (CLAUDE.md, Working methods, Step by step). --dry-run prints where
@@ -79,13 +115,13 @@ WHAT IT DOES
     announcement. --dry-run prints what would be made and the text,
     and makes nothing.
 
-    It edits nothing, closes nothing and deletes nothing: a reading,
-    one comment and one release are all it can do.
+    It edits nothing, closes nothing, deletes nothing and merges
+    nothing: a reading, one comment and one release are all it can do.
 
     It refuses, exit 1 with the reason and nothing written or posted:
     a project that does not exist; an origin that is not on GitHub; a
-    number that is neither an issue nor a discussion there, a pull
-    request among them; whatever kept gh from answering, in gh's own
+    number that is no issue, discussion or pull request there;
+    whatever kept gh from answering, in gh's own
     words; a file of -o that exists or whose directory does not; a
     file of -F that does not exist, is not UTF-8 or is empty; for a
     release, a tag that is not `v<version>`, a tag that has a release
@@ -103,6 +139,7 @@ EXAMPLES
     python scripts/forge-github.py read 19
     python scripts/forge-github.py read 19 -o projects/forge/sources/github-issues/discussion-19-overview.md
     python scripts/forge-github.py read 4 --project <slug>
+    python scripts/forge-github.py read 25                         # a pull request: the item, then its head fetched
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md --dry-run
     python scripts/forge-github.py reply 19 -F tmp/reply-19.md
     python scripts/forge-github.py release v7.34 -F tmp/release-summary.md --announce --dry-run
@@ -156,20 +193,46 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
   }
 }
 """),
+    ("pull request", """
+query($owner: String!, $name: String!, $number: Int!, $after: String) {
+  viewer { login }
+  repository(owner: $owner, name: $name) {
+    item: pullRequest(number: $number) {
+      id number title url body createdAt closed merged isDraft
+      author { login }
+      baseRefName headRefName headRefOid
+      headRepositoryOwner { login }
+      mergeable mergeStateStatus additions deletions changedFiles
+      checks: commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+      commits(first: 100) { totalCount nodes { commit { oid messageHeadline committedDate } } }
+      files(first: 100) { totalCount nodes { path additions deletions changeType } }
+      reviews(first: 100) { totalCount nodes { body state createdAt author { login }
+        comments(first: 100) { totalCount nodes { body path line createdAt author { login } } } } }
+      comments(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { body createdAt author { login } }
+      }
+    }
+  }
+}
+"""),
 )
 
 # The one write: a comment, with the way to its address in the answer.
+# A pull request takes a comment the way an issue does.
+_COMMENT = ("""
+mutation($id: ID!, $body: String!) {
+  addComment(input: {subjectId: $id, body: $body}) { commentEdge { node { url } } }
+}
+""", ("addComment", "commentEdge", "node", "url"))
 MUTATIONS = {
     "discussion": ("""
 mutation($id: ID!, $body: String!) {
   addDiscussionComment(input: {discussionId: $id, body: $body}) { comment { url } }
 }
 """, ("addDiscussionComment", "comment", "url")),
-    "issue": ("""
-mutation($id: ID!, $body: String!) {
-  addComment(input: {subjectId: $id, body: $body}) { commentEdge { node { url } } }
-}
-""", ("addComment", "commentEdge", "node", "url")),
+    "issue": _COMMENT,
+    "pull request": _COMMENT,
 }
 
 
@@ -202,15 +265,15 @@ def page(query, owner, name, number, after, cwd):
 def find(owner, name, number, cwd):
     """What carries the number: (kind, item, query, login), the item
     with the first page of its comments. A number is one thing in a
-    repository; a discussion is asked for first, then an issue."""
+    repository; a discussion is asked for first, then an issue, then
+    a pull request."""
     if number < 1:
-        raise Refusal(f"#{number} is no number of an issue or a discussion")
+        raise Refusal(f"#{number} is no number of an issue, a discussion or a pull request")
     for kind, query in QUERIES:
         item, login = page(query, owner, name, number, None, cwd)
         if item is not None:
             return kind, item, query, login
-    raise Refusal(f"#{number} is neither an issue nor a discussion of {owner}/{name}"
-                  " (a pull request is not read)")
+    raise Refusal(f"#{number} is no issue, discussion or pull request of {owner}/{name}")
 
 
 def whole(item, query, owner, name, cwd):
@@ -232,6 +295,19 @@ def whole(item, query, owner, name, cwd):
         if replies.get("totalCount", got) > got:
             raise Refusal(f"a comment of #{number} carries {replies['totalCount']} replies and one"
                           f" request returned {got}: nothing is written, the text would be cut")
+    reviews = item.get("reviews")
+    if reviews is not None:
+        got = reviews.get("nodes") or []
+        if reviews.get("totalCount", len(got)) > len(got):
+            raise Refusal(f"#{number} carries {reviews['totalCount']} reviews and one request"
+                          f" returned {len(got)}: nothing is written, the text would be cut")
+        for r in got:
+            said = r.get("comments") or {}
+            had = len(said.get("nodes") or [])
+            if said.get("totalCount", had) > had:
+                raise Refusal(f"a review of #{number} carries {said['totalCount']} comments and one"
+                              f" request returned {had}: nothing is written, the text would be cut")
+        item["reviews"] = got
     item["comments"] = nodes
     return item
 
@@ -271,13 +347,166 @@ def render(kind, item, today):
             f"Opened: {item['createdAt'][:10]}  "]
     if kind == "discussion" and item.get("category"):
         head.append(f"Category: {item['category']['name']}  ")
+    reviews = item.get("reviews") or []
+    if kind == "pull request":
+        if item.get("merged"):
+            state = "merged"
+        elif state == "open" and item.get("isDraft"):
+            state = "open as a draft"
+        count += f" and {len(reviews)} review" + ("" if len(reviews) == 1 else "s")
+        head += changes(item)
     head.append(f"State at download: {state}, {count}, downloaded {today}")
     parts = ["\n".join(head), text_of(item.get("body"))]
-    for c in comments:
-        parts += ["---", f"## Comment by {login_of(c)}, {stamp(c['createdAt'])}", text_of(c.get("body"))]
-        for r in (c.get("replies") or {}).get("nodes") or []:
-            parts += [f"### Reply by {login_of(r)}, {stamp(r['createdAt'])}", text_of(r.get("body"))]
+    if kind == "pull request":
+        parts += listed(item)
+    said = [(c["createdAt"], comment_parts(c)) for c in comments]
+    said += [(r["createdAt"], review_parts(r)) for r in reviews]
+    for _, lines in sorted(said, key=lambda pair: pair[0]):   # stable: a tie keeps the comment first
+        parts += ["---"] + lines
     return "\n\n".join(p for p in parts if p) + "\n"
+
+
+def comment_parts(c):
+    parts = [f"## Comment by {login_of(c)}, {stamp(c['createdAt'])}", text_of(c.get("body"))]
+    for r in (c.get("replies") or {}).get("nodes") or []:
+        parts += [f"### Reply by {login_of(r)}, {stamp(r['createdAt'])}", text_of(r.get("body"))]
+    return parts
+
+
+def review_parts(r):
+    """A review of a pull request: its state, what it says, and what
+    it says at a line of the change."""
+    state = (r.get("state") or "commented").replace("_", " ").lower()
+    parts = [f"## Review by {login_of(r)}, {stamp(r['createdAt'])}: {state}", text_of(r.get("body"))]
+    for c in (r.get("comments") or {}).get("nodes") or []:
+        where = c.get("path") or "?"
+        if c.get("line"):
+            where += f":{c['line']}"
+        parts += [f"### On {where} by {login_of(c)}, {stamp(c['createdAt'])}", text_of(c.get("body"))]
+    return parts
+
+
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def changes(item):
+    """The lines of a pull request's header that say what it changes
+    and what GitHub says of merging it."""
+    owner = (item.get("headRepositoryOwner") or {}).get("login") or "ghost"
+    commits = (item.get("commits") or {}).get("totalCount", 0)
+    can = {"MERGEABLE": "can be merged", "CONFLICTING": "in conflict with the base"}.get(
+        item.get("mergeable"), "whether it can be merged not computed")
+    how = (item.get("mergeStateStatus") or "").replace("_", " ").lower()
+    last = ((item.get("checks") or {}).get("nodes") or [{}])[-1]
+    rollup = ((last.get("commit") or {}).get("statusCheckRollup") or {}).get("state")
+    checks = f"checks {rollup.lower()}" if rollup else "no checks"
+    return [f"Branch: {owner}:{item.get('headRefName')} into {item.get('baseRefName')}  ",
+            f"Head: {item.get('headRefOid')}  ",
+            f"Changes: {plural(commits, 'commit')}, {plural(item.get('changedFiles', 0), 'file')},"
+            f" +{item.get('additions', 0)} -{item.get('deletions', 0)}  ",
+            f"On GitHub: {can}" + (f" ({how})" if how and how != "unknown" else "") + f", {checks}  "]
+
+
+def listed(item):
+    """The commits and the files of a pull request as two lists, with
+    a line for what one request did not return."""
+    parts = []
+    commits = item.get("commits") or {}
+    nodes = [n.get("commit") or {} for n in commits.get("nodes") or []]
+    lines = [f"- {(c.get('oid') or '')[:7]} {(c.get('committedDate') or '')[:10]} {c.get('messageHeadline') or ''}"
+             for c in nodes]
+    rest = commits.get("totalCount", len(nodes)) - len(nodes)
+    if rest > 0:
+        lines.append(f"- and {rest} more, not listed: git has them")
+    if lines:
+        parts += ["## Commits", "\n".join(lines)]
+    files = item.get("files") or {}
+    nodes = files.get("nodes") or []
+    lines = [f"- {f.get('path')} ({(f.get('changeType') or 'changed').lower()},"
+             f" +{f.get('additions', 0)} -{f.get('deletions', 0)})" for f in nodes]
+    rest = files.get("totalCount", len(nodes)) - len(nodes)
+    if rest > 0:
+        lines.append(f"- and {rest} more, not listed: git has them")
+    if lines:
+        parts += ["## Files", "\n".join(lines)]
+    return parts
+
+
+def first_line(text):
+    return next((l.strip() for l in (text or "").splitlines() if l.strip()), "git gave no reason")
+
+
+def head_fetched(number, base, root):
+    """The head of a pull request brought here, as lines to print: the
+    fetch into `refs/pull/<number>/head`, the counts against the base
+    as it stands here, a merge tried in memory, and the commands that
+    read the change. No branch is made and nothing is checked out."""
+    ref = f"refs/pull/{number}/head"
+    short = f"pull/{number}/head"
+    r = fr.git(["fetch", "--quiet", "--no-tags", "origin", f"+{ref}:{ref}"], root)
+    if r.returncode != 0:
+        return [f"The head was not fetched: {first_line(r.stdout)}"]
+    lines = [f"Fetched: {ref} at {fr.git_out(['rev-parse', '--short', ref], root)}, no branch made"]
+    onto = next(((full, name) for full, name in ((f"refs/heads/{base}", base),
+                                                 (f"refs/remotes/origin/{base}", f"origin/{base}"))
+                 if fr.git_out(["rev-parse", "--verify", "--quiet", full], root)), None)
+    if onto is None:
+        return lines + [f"No {base} here to set it against"]
+    full, name = onto
+    own = fr.git_out(["rev-list", "--count", f"{full}..{ref}"], root) or "?"
+    lacks = fr.git_out(["rev-list", "--count", f"{ref}..{full}"], root) or "?"
+    m = fr.git(["merge-tree", "--write-tree", "--name-only", "--no-messages", full, ref], root)
+    if m.returncode == 0:
+        merge = "a merge would be clean"
+    elif m.returncode == 1:
+        files = [l.strip() for l in (m.stdout or "").splitlines()[1:] if l.strip()]
+        merge = f"a merge would conflict in {plural(len(files), 'file')}: " + ", ".join(files)
+    else:
+        merge = f"a merge was not tried: {first_line(m.stdout)}"
+    at = fr.git_out(["rev-parse", "--short", full], root)
+    lines.append(f"Against {name} at {at}: {own} of its own commits, {lacks} of {name} it lacks; {merge}")
+    lines.append(f"Read it with git: git log {name}..{short}, git diff {name}...{short}")
+    return lines
+
+
+_ADDRESS = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)/(?:pull|issues)/(\d+)")
+_SHORT = re.compile(r"(?<![\w/.-])([\w.-]+)/([\w.-]+)#(\d+)\b")
+
+
+def cloned_here(owner, name):
+    """The word that names the clone of a repository of GitHub in this
+    forge: '' for the engine, a slug for a project, None where none
+    has that origin."""
+    places = [("", fr.ENGINE_ROOT)]
+    projects = fr.ENGINE_ROOT / "projects"
+    if projects.is_dir():
+        places += [(p.name, p) for p in sorted(projects.iterdir()) if p.is_dir() and fr.own_repo(p)]
+    for slug, path in places:
+        o, n, _ = fr.github_origin(path)
+        if o and (o.lower(), n.lower()) == (owner.lower(), name.lower()):
+            return slug
+    return None
+
+
+def named(item, owner, name):
+    """What the text of a pull request names in another repository, as
+    lines: each with the command that reads it, where it is cloned
+    here."""
+    seen, lines = [], []
+    body = item.get("body") or ""
+    for m in list(_ADDRESS.finditer(body)) + list(_SHORT.finditer(body)):
+        o, n, number = m.group(1), m.group(2), m.group(3)
+        if (o.lower(), n.lower()) == (owner.lower(), name.lower()) or (o.lower(), n.lower(), number) in seen:
+            continue
+        seen.append((o.lower(), n.lower(), number))
+        slug = cloned_here(o, n)
+        if slug is None:
+            lines.append(f"Names {o}/{n}#{number}: not cloned here")
+        else:
+            lines.append(f"Names {o}/{n}#{number}: python scripts/forge-github.py read {number}"
+                         + (f" --project {slug}" if slug else ""))
+    return lines
 
 
 def read(args, owner, name, root):
@@ -289,13 +518,17 @@ def read(args, owner, name, root):
             raise Refusal(f"no directory {out.parent}")
     kind, item, query, _ = find(owner, name, args.number, root)
     text = render(kind, whole(item, query, owner, name, root), datetime.date.today().isoformat())
+    beside = ""
+    if kind == "pull request":
+        beside = "\n\n" + "\n".join(head_fetched(item["number"], item.get("baseRefName") or "main", root)
+                                    + named(item, owner, name))
     if out is None:
-        return text.rstrip("\n")
+        return text.rstrip("\n") + beside
     with open(out, "x", encoding="utf-8", newline="\n") as f:
         f.write(text)
     count = len(item["comments"])
     return (f"written to {out}: {kind} #{item['number']} of {owner}/{name}, "
-            f"{count} comment" + ("" if count == 1 else "s"))
+            f"{count} comment" + ("" if count == 1 else "s")) + beside
 
 
 _FENCE = re.compile(r"^\s{0,3}(```|~~~)")
@@ -548,7 +781,7 @@ def main(argv=None):
     ft.utf8_console()
     p = ft.parser(__doc__, prog="forge-github.py")
     sub = p.add_subparsers(dest="what", required=True)
-    r = sub.add_parser("read", help="print one issue or discussion with its comments")
+    r = sub.add_parser("read", help="print one issue, discussion or pull request with its comments")
     r.add_argument("number", type=int)
     r.add_argument("-o", "--output", type=Path, help="write to this new file instead of printing")
     w = sub.add_parser("reply", help="post the text of a file as one comment")

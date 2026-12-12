@@ -63,7 +63,7 @@ def issue(comments):
 
 class GitHub:
     """What stands in for gh: `answers` maps a word of the request,
-    `discussion`, `issue` or `mutation`, to the answer, or to a list of
+    `discussion`, `issue`, `pull` or `mutation`, to the answer, or to a list of
     answers given one per call; every call is kept."""
 
     def __init__(self, **answers):
@@ -73,6 +73,8 @@ class GitHub:
     def __call__(self, query, variables, cwd):
         if "mutation" in query:
             word = "mutation"
+        elif "item: pullRequest(" in query:
+            word = "pull"
         else:
             word = "discussion" if "item: discussion(" in query else "issue"
         self.calls.append((word, dict(variables)))
@@ -171,10 +173,186 @@ def test_read_writes_a_new_file_and_never_over_one_that_exists(script, tmp_path,
     assert len(gh.calls) == 1                     # the second run asked GitHub nothing
 
 
-def test_a_number_that_is_neither_is_refused(script, capsys):
-    script.github(discussion=not_found("a Discussion"), issue=not_found("an Issue"))
+def test_a_number_that_is_none_of_the_three_is_refused(script, capsys):
+    gh = script.github(discussion=not_found("a Discussion"), issue=not_found("an Issue"),
+                       pull=not_found("a PullRequest"))
     assert script.main(["read", "7"]) == 1
-    assert "neither an issue nor a discussion of acme/widgets" in capsys.readouterr().out
+    assert "#7 is no issue, discussion or pull request of acme/widgets" in capsys.readouterr().out
+    assert gh.words() == ["discussion", "issue", "pull"]
+
+
+# --- a pull request -------------------------------------------------------
+
+def pull(comments=(), reviews=(), **over):
+    item = {"id": "PR_21", "number": 21, "title": "A light in the shed",
+            "url": "https://github.com/acme/widgets/pull/21",
+            "body": "It adds a light.\r\n\r\nGoes with acme/gadgets#4.", "createdAt": "2026-11-27T08:00:00Z",
+            "closed": False, "merged": False, "isDraft": False, "author": {"login": "visitor"},
+            "baseRefName": "main", "headRefName": "light", "headRefOid": "a" * 40,
+            "headRepositoryOwner": {"login": "visitor"},
+            "mergeable": "MERGEABLE", "mergeStateStatus": "UNSTABLE",
+            "additions": 12, "deletions": 3, "changedFiles": 2,
+            "checks": {"nodes": [{"commit": {"statusCheckRollup": {"state": "FAILURE"}}}]},
+            "commits": {"totalCount": 101, "nodes": [{"commit": {
+                "oid": "b" * 40, "messageHeadline": "hang the light", "committedDate": "2026-11-27T07:50:00Z"}}]},
+            "files": {"totalCount": 2, "nodes": [
+                {"path": "shed/light.md", "additions": 10, "deletions": 0, "changeType": "ADDED"},
+                {"path": "shed/door.md", "additions": 2, "deletions": 3, "changeType": "MODIFIED"}]},
+            "reviews": {"totalCount": len(reviews), "nodes": list(reviews)},
+            "comments": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": list(comments)}}
+    item.update(over)
+    return item
+
+
+def review(body, state="CHANGES_REQUESTED", at="2026-11-27T09:00:00Z", comments=(), total=None):
+    return {"body": body, "state": state, "createdAt": at, "author": {"login": "owner"},
+            "comments": {"totalCount": len(comments) if total is None else total, "nodes": list(comments)}}
+
+
+def a_pull(script, monkeypatch, item):
+    """A pull request stood in for, its head said to be fetched and
+    the other repository said to be cloned as the project `gadgets`."""
+    monkeypatch.setattr(script, "head_fetched", lambda number, base, root: [f"Fetched: #{number} onto {base}"])
+    monkeypatch.setattr(script, "cloned_here", lambda owner, name: "gadgets" if name == "gadgets" else None)
+    return script.github(discussion=not_found("a Discussion"), issue=not_found("an Issue"), pull=found(item))
+
+
+def test_a_pull_request_is_read_with_what_it_changes(script, monkeypatch, capsys):
+    at_line = {"body": "Why here?", "path": "shed/door.md", "line": 4,
+               "createdAt": "2026-11-27T09:00:00Z", "author": {"login": "owner"}}
+    gh = a_pull(script, monkeypatch, pull(
+        comments=[comment("Thank you.", at="2026-11-27T10:00:00Z")],
+        reviews=[review("Two things.", comments=[at_line])]))
+    assert script.main(["read", "21"]) == 0
+    assert gh.words() == ["discussion", "issue", "pull"]
+    two = "  "
+    assert capsys.readouterr().out == "\n".join([
+        "# GitHub pull request #21: A light in the shed",
+        "",
+        "Source: https://github.com/acme/widgets/pull/21" + two,
+        "Author: visitor" + two,
+        "Opened: 2026-11-27" + two,
+        "Branch: visitor:light into main" + two,
+        "Head: " + "a" * 40 + two,
+        "Changes: 101 commits, 2 files, +12 -3" + two,
+        "On GitHub: can be merged (unstable), checks failure" + two,
+        f"State at download: open, 1 comment and 1 review, downloaded {TODAY}",
+        "",
+        "It adds a light.",
+        "",
+        "Goes with acme/gadgets#4.",
+        "",
+        "## Commits",
+        "",
+        "- bbbbbbb 2026-11-27 hang the light",
+        "- and 100 more, not listed: git has them",
+        "",
+        "## Files",
+        "",
+        "- shed/light.md (added, +10 -0)",
+        "- shed/door.md (modified, +2 -3)",
+        "",
+        "---",
+        "",
+        "## Review by owner, 2026-11-27 09:00 UTC: changes requested",
+        "",
+        "Two things.",
+        "",
+        "### On shed/door.md:4 by owner, 2026-11-27 09:00 UTC",
+        "",
+        "Why here?",
+        "",
+        "---",
+        "",
+        "## Comment by owner, 2026-11-27 10:00 UTC",
+        "",
+        "Thank you.",
+        "",
+        "Fetched: #21 onto main",
+        "Names acme/gadgets#4: python scripts/forge-github.py read 4 --project gadgets",
+        "",
+    ])
+
+
+def test_what_is_said_of_the_head_stays_out_of_the_file(script, monkeypatch, tmp_path, capsys):
+    a_pull(script, monkeypatch, pull(merged=True, closed=True))
+    target = tmp_path / "pull-request-21.md"
+    assert script.main(["read", "21", "-o", str(target)]) == 0
+    written = target.read_text(encoding="utf-8")
+    assert "State at download: merged, 0 comments and 0 reviews" in written
+    assert "Fetched" not in written and "Names" not in written
+    out = capsys.readouterr().out
+    assert "pull request #21 of acme/widgets" in out and "Fetched: #21 onto main" in out
+
+
+def test_reviews_that_would_be_cut_refuse(script, monkeypatch, capsys):
+    a_pull(script, monkeypatch, pull(reviews=[review("one", comments=[], total=101)]))
+    assert script.main(["read", "21"]) == 1
+    assert "would be cut" in capsys.readouterr().out
+    many = pull()
+    many["reviews"] = {"totalCount": 101, "nodes": []}
+    a_pull(script, monkeypatch, many)
+    assert script.main(["read", "21"]) == 1
+    assert "carries 101 reviews" in capsys.readouterr().out
+
+
+def test_a_reply_to_a_pull_request_is_one_comment(script, monkeypatch, tmp_path, capsys):
+    url = "https://github.com/acme/widgets/pull/21#issuecomment-1"
+    gh = a_pull(script, monkeypatch, pull())
+    gh.answers["mutation"] = ({"data": {"addComment": {"commentEdge": {"node": {"url": url}}}}}, None)
+    text = tmp_path / "reply.md"
+    text.write_text("Thank you.", encoding="utf-8")
+    assert script.main(["reply", "21", "-F", str(text)]) == 0
+    assert gh.calls[-1] == ("mutation", {"id": "PR_21", "body": "Thank you."})
+    out = capsys.readouterr().out
+    assert 'posted to pull request #21 of acme/widgets, "A light in the shed", as owner' in out
+    assert out.rstrip().endswith(url)
+
+
+def test_the_head_is_fetched_and_a_merge_tried_in_memory(load_script, repo, git_env, monkeypatch):
+    module = load_script("forge-github")
+    for name, value in git_env.items():
+        monkeypatch.setenv(name, value)
+    shed = repo / "shed.txt"
+    shed.write_text("a shed\n", encoding="utf-8")
+    git(["add", "-A"], repo, git_env)
+    git(["commit", "-q", "-m", "a shed"], repo, git_env)
+    git(["push", "-q"], repo, git_env)
+    # the pull request, as GitHub offers it: a ref of the origin no branch names
+    git(["checkout", "-q", "-b", "light"], repo, git_env)
+    shed.write_text("a shed with a light\n", encoding="utf-8")
+    git(["commit", "-q", "-am", "hang the light"], repo, git_env)
+    git(["push", "-q", "origin", "light:refs/pull/21/head"], repo, git_env)
+    head = git(["rev-parse", "--short", "HEAD"], repo, git_env)
+    git(["checkout", "-q", "main"], repo, git_env)
+    git(["branch", "-q", "-D", "light"], repo, git_env)
+    at = git(["rev-parse", "--short", "main"], repo, git_env)
+    assert module.head_fetched(21, "main", repo) == [
+        f"Fetched: refs/pull/21/head at {head}, no branch made",
+        f"Against main at {at}: 1 of its own commits, 0 of main it lacks; a merge would be clean",
+        "Read it with git: git log main..pull/21/head, git diff main...pull/21/head",
+    ]
+    assert git(["branch", "--format=%(refname:short)"], repo, git_env) == "main"
+    assert git(["status", "--porcelain"], repo, git_env) == ""
+    shed.write_text("a shed with a lock\n", encoding="utf-8")
+    git(["commit", "-q", "-am", "lock the shed"], repo, git_env)
+    lines = module.head_fetched(21, "main", repo)
+    assert lines[1].endswith("1 of its own commits, 1 of main it lacks;"
+                             " a merge would conflict in 1 file: shed.txt")
+    assert git(["status", "--porcelain"], repo, git_env) == ""
+    assert module.head_fetched(22, "main", repo)[0].startswith("The head was not fetched: ")
+    assert module.head_fetched(21, "release", repo)[-1] == "No release here to set it against"
+
+
+def test_what_a_pull_request_names_elsewhere_is_said_once(script, monkeypatch):
+    monkeypatch.setattr(script, "cloned_here", lambda owner, name: {"gadgets": "gadgets", "engine": ""}.get(name))
+    item = {"body": "With acme/gadgets#4 and https://github.com/acme/gadgets/pull/4, on acme/engine#9;"
+                    " not acme/widgets#3 itself, and other/thing#1."}
+    assert script.named(item, "acme", "widgets") == [
+        "Names acme/gadgets#4: python scripts/forge-github.py read 4 --project gadgets",
+        "Names acme/engine#9: python scripts/forge-github.py read 9",
+        "Names other/thing#1: not cloned here",
+    ]
 
 
 def test_what_gh_could_not_do_is_said_in_its_words(script, capsys):

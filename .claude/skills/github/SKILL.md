@@ -1,17 +1,17 @@
 ---
-description: Take up what a visitor wrote on GitHub — bare = what waits, with a number = that issue or discussion read, and on the principal's word registered, threaded and answered
+description: Take up what a visitor wrote on GitHub — bare = what waits, with a number = that issue, discussion or pull request read, and on the principal's word registered, threaded and answered
 argument-hint: "[number] [project-slug]"
 ---
 
-One issue or discussion of a repository on GitHub taken up (POS.2060,
-SOL.1000). Reading and posting go through `scripts/forge-github.py`
-and nothing else, never a raw `gh` (CLAUDE.md, prime directive 10);
-what the script does, refuses and needs is its header's. The
-repository is the engine's, or with a slug that project's. On GitHub
-this command reads and posts one comment: it edits, closes, deletes
-and merges nothing, and a pull request is the integrator's with git
-(CLAUDE.md, Persistence); the release of the engine there is
-`/release`'s (POS.2060).
+One issue, discussion or pull request of a repository on GitHub taken
+up (POS.2060, SOL.1000). Reading and posting go through
+`scripts/forge-github.py` and nothing else, never a raw `gh`
+(CLAUDE.md, prime directive 10); what the script does, refuses and
+needs is its header's. The repository is the engine's, or with a slug
+that project's. On GitHub this command reads and posts one comment:
+it edits, closes, deletes and merges nothing, and the merge of a pull
+request is the integrator's with git (CLAUDE.md, Persistence); the
+release of the engine there is `/release`'s (POS.2060).
 
 **Bare.** Say what waits: `python scripts/forge-status.py [slug]
 --remote`, the `github:` lines as the script prints them. Nothing is
@@ -23,8 +23,15 @@ written.
    what does not fit is raised as CLAUDE.md, prime directive 1, has
    it. Nothing is written, and each step below runs on the
    principal's word alone (CLAUDE.md, Working methods, Step by step).
+   Of a pull request the script also fetches the head, into a ref
+   that is no branch, and says how it stands against the base here;
+   the change itself is then read with git, by the two commands the
+   script prints. A pull request of another repository that the text
+   names is said with the command that reads it, and is read too
+   before anything is said of either.
 2. A source, when he says so. The script makes the file, `read
-   <number> -o <bundle>/<kind>-<number>-<short-slug>.md`, in the
+   <number> -o <bundle>/<kind>-<number>-<short-slug>.md`, the kind of
+   a pull request written `pull-request`, in the
    growing bundle `sources/github-issues/` of the project the
    repository belongs to, the engine's in `projects/forge`; it is
    registered there as `/ingest` registers a file of a growing bundle
