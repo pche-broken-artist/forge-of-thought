@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 08dd17c399ca668d
+inputs-hash: 2a668643cb0e12aa
 inputs:
   - .claude/skills/forge/states/intent.md
   - templates/intent.md
@@ -14,209 +14,186 @@ inputs:
 
 # The intent
 
-The intent is the document that holds what the principal (the person
-whose thinking is being forged) wants and why, as it stands today.
+The intent is the document of a project that says what the principal
+holds now: what is wanted, why, what is the case and what was
+dropped. The principal is the person whose thinking is being forged.
 This page explains what the intent holds, why it is rewritten every
-round instead of growing as a log, and why it does not say how
-anything is realised. It is written for the user who works an intent
-with Claude and for the evaluator who wants to judge the idea behind
-it.
+round instead of growing as a log, and why it never says how a thing
+is built. It is written for anyone who works with the intent and for
+anyone weighing how the forge keeps its thinking.
 
 ## What it is
 
-The intent is an artefact of the chain, the file `10-intent.md` of a
-project. It is the trunk of the chain: a chain starts at a brief, and
-below the intent a project takes only the layers it needs. Many
-projects end at the intent.
+The intent is the file `10-intent.md` of a project. It is the working
+document: the consolidated current state of what the principal
+holds. It is not a log that only grows. It is rewritten for coherence
+every round, and what changed is recorded in its history companion
+(the file beside it that keeps the record of every change, described
+in [Versioning and history](versioning-and-history.md)).
 
-The intent is the consolidated current state of what the principal
-holds. It is not an append-only log. Each round of work rewrites it
-so that it reads as one coherent whole, with nothing said twice. What
-changed, and why, is recorded in its history companion
-(`10-intent.history.md`), never in the body. How that companion works
-is explained in
-[Versioning and history](versioning-and-history.md).
-
-An intent says what is wanted and why, and it does not solve. What
-the principal wants, what he does not want, what is the case, what is
-open and what he dropped belong to it. How the things he wants are
-realised belongs to [the solution design](the-solution-design.md).
-
-The test of a sentence is one question: would it still hold if the
-thing were realised in a wholly different way? If it would, it is
-intent. If not, it is solution. A few cases follow from the test:
-
-- A principle the principal sets for the solution, which the
-  realisation must respect whatever its shape: intent.
-- The mechanism that honours that principle: solution.
-- What the principal wants the user to be able to do, and what must
-  be true when it is done, a command he asks for by name among it:
-  intent.
-- How that command does it, what it is built of, its steps, their
-  order and the checks it runs: solution.
-
-The division is by kind of content, never by who said it. An idea of
-the principal's about how to build something is solution too.
+A chain of documents starts at a brief and its trunk is the intent.
+The intent chisels the briefs into what the principal holds: from the
+briefs, the sources and the conversation it keeps only what matters,
+coherent and said once.
 
 ## Who writes and reads it
 
-The principal writes the intent with Claude. The principal composes
-the substance and has the final word on it. Claude composes the
-wording, keeps the structure, and proposes without deciding.
+Claude and the principal write it together. Claude composes the
+wording; the principal decides the substance. Its header names its
+audience as the principal and Claude only: it is a working document,
+not one handed to recipients.
 
-The template marks its audience as the principal and Claude only.
-The intent is the working document: the one to read when returning
-to a project after weeks, instead of digging through old
-conversations. It is read together with the project's threads.
+It is read whenever someone returns to the project, and it is the
+input of every layer that is derived below it.
 
 ## Made from
 
-The intent is made from the briefs the principal says to mine (the
-main brief and any further named brief, approved or not), from the
-project's decisions and from the ledger (the single source of truth
-for a project's state, built from the documents whenever it is
-read). Sources enter only as the principal directs. The conversation
-itself is the remaining input: what the principal says in a round of
-work.
+- the briefs the principal says to mine, approved or not;
+- the project's decisions file;
+- the ledger (the state of the project, built from its documents by a
+  script and never written by hand);
+- sources, only as the principal directs;
+- the conversation with the principal.
 
-The intent "chisels" the briefs into what the principal holds. In
-plain words: from the briefs, the sources and the conversation, it
-keeps only what matters, sorted by what kind of statement it is.
+The intent as it stands is always read together with the project's
+threads.
 
 ## What it holds
 
-The template gives the intent these sections:
+The template gives the intent these parts:
 
-- **Essence:** a few sentences on what the principal wants and why,
+- **Essence:** a few sentences of what the principal wants and why,
   as of today.
-- **Positions** (prefix `POS`): what the principal currently holds
-  or wants.
-- **Facts** (prefix `FCT`): what is the case, stated by the
-  principal on his word or by a source cited to its file.
-  Verification is never demanded.
-- **Rejected directions** (prefix `REJ`): what was considered and
+- **Positions** (prefix POS): what the principal currently holds or
+  wants.
+- **Facts** (prefix FCT): what is the case, on the principal's word or
+  on a source cited to its file.
+- **Rejected directions** (prefix REJ): what was considered and
   dropped, and why.
-- **Candidate structure for the layer below:** an optional staging
-  area for what the next layer will need, such as the recipients,
-  the objective and the success criteria, as positions with IDs.
+- **Candidate structure for the layer below:** an optional place for
+  what the next layer will need (the recipients, the objective, the
+  success criteria) as soon as the principal sees it.
 
-Every item carries a stable ID from birth. A fact has a prefix of its
-own because without it a fact would pass for a position. Making a
-source's fact the principal's own stance is a new position.
+Every item carries an ID from birth, and the history records it by
+that ID.
 
-Rejected directions stay in the intent. They prevent old ground from
-being argued again and keep the reasoning for a later return to the
-project.
+A position says what the principal holds and why it holds. It takes
+as many words as it needs to be understood without loss of meaning.
+It names what it comes from, a brief or a source. It carries one
+date: the day it took its present shape.
 
-Where the principal sees a horizon, ideas are placed on it: a proof
-of concept, the first version, a later one, or good but far away.
-
-### What a position carries
-
-A position says what the principal holds and why he holds it. It
-takes as many words as it needs to be understood without loss of
-meaning. It names what it comes from (a brief or a source). It
-carries one date: the day the position took its present shape.
-
-A position says what is to be achieved and why. Where the project has
-a solution design, what realises the position is named there. Where it
-has none, the position names the file that realises it.
-
-What does not belong in a position is the way to it:
+What does not belong in a position is the way to it. That way covers:
 
 - why it was changed;
 - what was said on the way;
 - trials, measurements and counts;
-- findings that were settled;
+- findings settled;
 - what others do;
 - which research turned it.
 
 All of that goes into the history, in the same step that writes the
-position, while the whole context is at hand. Earlier shapes of a
-position are found by searching the history for its ID. A number
-stays in a position only where it is the rule or a threshold, never
-as a measurement.
+position. A number stays in a position only where it is the rule or a
+threshold, never as a measurement. Text leaves a position only into
+the history, word for word.
+
+Where the principal sees a horizon, ideas are placed on it: a proof of
+concept, the first version, a later one, or good but far away. What
+was deferred is not dropped.
 
 ### What is being worked: the threads
 
-Threads (prefix `THR`) are files of their own beside the intent, one
-thread per file, and they are read with it: the intent says what
-holds, the threads say what is being worked. What a thread is and
-why it lives in its own file is explained in [Threads](threads.md).
-When a thread is settled, its outcome moves into the intent as a
-position or a rejected direction.
+What is still undecided lives in threads. Each is a file of its own
+beside the intent, and they are read with it. The intent says what
+holds, and the threads say what is being worked; what a thread is
+and why it is a file of its own is described in [Threads](threads.md).
+
+### What it does not hold: the solution
+
+An intent says what the principal wants and why, and it does not
+solve. How the things wanted are realised belongs to the solution
+design, described in [The solution design](the-solution-design.md).
+
+The test of a sentence is one question: would it still hold if the
+thing were realised in a wholly different way? If it would, it is
+intent. If not, it is solution.
+
+- A principle the principal sets for the solution is intent. The
+  mechanism that honours it is solution.
+- What the principal wants a user to be able to do, and what must be
+  true when it is done, is intent. How it is done, what it is built
+  of, its steps and their order, is solution.
+- The division is by kind of content, never by who said it. An idea
+  of the principal's about how to build something is solution too.
+
+An item says what is to be achieved and why. What realises it is
+named in the solution design where the project has one. Where the
+project has none, the item names what realises it.
+
+### A worked example
+
+A generic position, in the shape the template gives, with its reason
+and its provenance:
+
+```
+- **POS.0010** Every request a team receives is answered within one
+  working day, at least with an acknowledgement. Reason: a request
+  left unanswered is asked again through other channels, and the
+  team loses more time than the answer would have cost. From the
+  brief.
+```
+
+It says what is wanted and why. It would still hold whether the
+answer came from a person on duty, an automatic reply or a shared
+queue: that choice belongs to the solution. The discussions that led
+to "one working day" rather than another figure stay out of it: they
+are in its history, under its ID. The one day stays because it is the
+threshold, not a measurement.
 
 ## Complete when
 
 The intent is complete for now when no thread blocks the next layer.
-It is never finished: the next round may change it substantially.
-
-Before a lower layer is derived, the whole intent passes through a
-final reality check: what of it is feasible, and where the wheel
-already exists. When completion is reached, Claude names the layers
-that can follow, or offers the approval where the principal takes
-none. This is a recommendation, never a gate.
+It is never finished. Before a lower layer is derived, the whole is
+passed through a final reality check with the principal. Many
+projects end at the intent.
 
 ## How it is found
 
-The intent is found by elicitation: Claude draws out by questions
-what the principal holds, including what he has not yet put into
-words. How that works is explained in
-[Elicitation](elicitation.md). How to run a round of it is the job
+The intent is found in conversation, by elicitation: Claude draws out
+by questions what the principal has not yet put into words, as
+[Elicitation](elicitation.md) describes. Claude mines the briefs with
+the principal one brief at a time. It probes contradictions, gaps and
+unstated assumptions. It challenges an idea on two questions kept
+apart: whether it is good, and whether it is feasible.
+
+A round runs one theme at a time and ends with one write, on the
+principal's word. On that write, settled threads move into positions
+or rejected directions, the version is raised and the changes are
+recorded. How to run a round is the subject of
 [Forge the intent](../use/forge-the-intent.md).
-
-In a round, Claude mines the briefs with the principal one whole at a
-time. It probes contradictions, gaps and unstated assumptions. It
-challenges an idea on two questions kept apart: whether it is good,
-and whether it is feasible. It reflects a brain-dump back as
-structure before anything is written, and offers options with their
-trade-offs. Where an open matter needs outside grounding, it proposes
-research. An independent reality check by a challenger can be offered
-once the joint check is done.
-
-The rewriting happens once per round, on the principal's word. One
-version bump covers the whole round, and its changes go into the
-history.
 
 ## Why
 
 The intent exists because the context of a conversation dies, and
-anything of value must live in a file. The intent is that file.
+anything of value must live in a file. It is the document to read
+when returning to a project after weeks, instead of digging through
+old conversations.
 
-It is the current state, not a log, because a log scatters the answer.
-An earlier design kept an append-only log of questions and answers.
-It was rejected because it left the current state spread across the
-brief, the log and the assignment, with no single place answering
-"what do I want now". The intent replaced it. Rewriting the intent
-for coherence every round keeps that single place true.
+It is one consolidated document because an append-only log of
+questions and answers was tried and rejected. That log left the
+current state scattered across brief, log and assignment, with no
+single place answering "what do I want now".
 
-The way to a position goes into the history so that the position
-stays readable as what holds, while nothing of the path is lost. The
-history is written in the same step because the whole context is at
-hand then.
+The way to a position is written into the history in the same step
+as the position, because then the whole context is at hand. Why the
+way is kept out of the position itself is not recorded beyond that
+split.
+
+Facts have a prefix of their own. Without it, a fact would pass for a
+position.
 
 The intent does not solve because an intent that carries the solution
 cannot be read as what is wanted. Nobody could then be asked for a
 proposal of the whole solution over it.
-
-## A worked example
-
-A generic position in the shape the template gives, taken from no
-project:
-
-```
-- **POS.NNNN** Every team sees the same figures for the same week,
-  whoever prepared them. Reason: two versions of one number cost a
-  meeting each time they meet. From: the main brief.
-```
-
-The sentence passes the test: it would still hold whether the figures
-came from a shared spreadsheet, a database or a report sent by mail.
-"The figures are kept in one shared spreadsheet" would fail the test.
-It is solution, and it belongs in the solution design. That the first
-draft of this position said "every department" and the principal
-narrowed it after a meeting is not in the position. It goes into the
-history.
 
 ## See also
 
@@ -228,8 +205,8 @@ history.
   companion a position's past lives in.
 - [The solution design](the-solution-design.md): where the solution
   goes instead.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

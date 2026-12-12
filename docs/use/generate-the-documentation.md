@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: d814219e78077df2
+inputs-hash: 8fb997fe5adcc9f8
 inputs:
   - .claude/skills/document/SKILL.md
   - .claude/agents/docs-planner.md#What you read
@@ -16,110 +16,158 @@ inputs:
 
 # Generate the documentation
 
-`/document` is the command that generates the documentation of the engine or of a project: pages of one topic each and an index, made in one run that asks you nothing. This page is for the user who wants to generate the documentation of a project and for the extender who regenerates the engine's own. What the documentation is and why it is generated is on [The documentation](../about/the-documentation.md).
+`/document` is the command that generates the documentation of the
+engine or of a project: pages of one topic each, in a folder `docs/`,
+and an index over them. This page is for you if you use the forge and
+want the pages made, or if you extend the forge and want to know what
+the run does with a change you made. The principal (whoever's
+thinking is being forged) types the command; the run asks nothing.
+What the documentation is and why it is generated is on
+[The documentation](../about/the-documentation.md).
 
 ## When to use it
 
-Use it when the documentation is missing or older than the intent it describes. A release reports that age and offers the command (see below), so you can also wait for the offer.
-
-A page is never edited by hand. Where a page is wrong, the matter is mended in the file that owns it and the page is regenerated; how that goes is on [Change a documentation page](../extend/change-a-documentation-page.md).
+Use it when the owners of the pages have changed (the intent, the
+definitions, the scripts, the templates) and the pages should follow.
+A page is never edited by hand: a wrong page is mended in the file
+that owns the matter, and the page is made again. How that is done
+is on [Change a documentation page](../extend/change-a-documentation-page.md).
 
 ## The command
 
 ```
-/document
+/document [slug]
 ```
 
-Bare, the target is the engine. The pages land in `docs/` at the engine root, and the map the pages are made from lies beside the ledger of `projects/forge`, the forge's own project. The ledger is the file that holds the state of every document of a project. That project must therefore be cloned beside the engine, as it is on the machine of whoever develops the engine and on no user's. Why it is a repository of its own is on [Projects and the engine](../about/projects-and-the-engine.md).
+- Bare, the target is the engine. The pages land in `docs/` at the
+  engine root. The map (the documentation map, the file the pages are
+  made from) lies beside the ledger of `projects/forge`, the forge's
+  own project. That project must therefore be cloned beside the
+  engine. Whoever develops the engine has it so; a user who only
+  uses the engine does not, and nothing a user runs reads it. Why it
+  is a repository of its own is on
+  [Projects and the engine](../about/projects-and-the-engine.md).
+- With a slug, the target is that project. The pages land in
+  `projects/<slug>/docs/`, and the map lies beside the project's
+  ledger. The planner reads what its definition names for a project,
+  and nothing a project would set for itself.
 
-```
-/document my-project
-```
+The pages are written in the project's language, as its artefacts
+are.
 
-With a slug, the target is that project. The pages land in `projects/my-project/docs/` and the map lies beside that project's ledger. The planner (the agent that writes the map) reads what its definition names for a project: the project's briefs, intent, threads, the layers below the intent, its ledger, the indexes of its sources and research, its recipes and whatever its documents point to on disk. It reads nothing a project would set for itself.
-
-The pages are written in the project's language, as its artefacts are.
-
-The command runs on `main` only. It refuses a repository that is behind or diverged from its origin, and one whose origin could not be reached. The folders `docs/videos/` and `docs/articles/` of the engine are not the documentation's and the run leaves them alone; the index lists the articles. Both are described on [The public folders of the engine](../about/the-public-folders.md).
+The command runs on `main` only. It refuses a repository that is
+behind its origin or has diverged from it, and one whose origin could
+not be reached.
 
 ## What happens
 
-Claude is the machine that runs the steps. A writer is a subagent, an agent that Claude launches and that sees nothing of the conversation.
+1. The previous map is taken from git into the engine's working
+   folder `tmp/`. You should now see the path of that file printed,
+   or `none` where the map was never committed.
+2. A planner (a subagent, an isolated agent that sees nothing of the
+   conversation) reads the target on disk and writes the map. Its
+   task names the open findings of the last documentation report that
+   concern the map, and the file it writes its report to. You should
+   now see the map beside the ledger and the planner's report in the
+   working folder.
+3. A script computes the state of every page from the content of its
+   inputs and of the rule the pages are made by. The states are:
+   - `new`: no page exists at the path.
+   - `regenerate`: the page exists, and an input or the rule changed.
+   - `keep`: the page exists and nothing changed.
+   - `remove`: the page lost its entry in the map.
 
-1. **The previous map is taken.** The map as git last committed it is written into the engine's working folder `tmp/`, so that the planner can bring its entries forward.
-   You should now see the path of that file, or `none` where the map was never committed.
-2. **The planner writes the map.** A planner reads the target on disk and writes the map. Its task names the open findings of the last documentation report that concern the map, so that it brings those entries to their owners' wording instead of carrying them over. It writes its report to a file of the run.
-   You should now see the map beside the ledger and the planner's report.
-3. **A script computes the state of every page.** It reads the content of each page's inputs and of the rule the pages are made by, and sets one of four states.
-   - new: no page exists at the path
-   - regenerate: the page exists and its inputs or the rule changed
-   - keep: the page exists and nothing changed
-   - remove: the page lost its entry
-   It writes one task per page to be made and counts the mirrored and the derived pages. A mirrored page restates what its inputs say. A derived page puts together what no single file says.
-   You should now see the counts of the pages to make and of the two kinds.
-4. **Pages that lost their entry are deleted.** Claude says which.
-   You should now see those files gone.
-5. **The writers are launched.** Before it launches them, Claude says how many pages it is about to make and on which models. Then one writer per page makes the page from its entry and its inputs alone and writes its report to the file its task names.
-   You should now see the pages in the documentation folder.
-6. **A script derives the index.** It makes `README.md` of the documentation folder from the map, one line per page and the articles listed.
-   You should now see the index.
-7. **A script checks every page.** It writes the failures of a failing page into that page's task. The page is regenerated once from that task. A page that fails twice is left out of the documentation and said aloud; it is never mended by hand.
-   You should now see the check's result.
-8. **The run is recorded and reported.** Claude remakes the ledger of the owning project, so that its Renders table carries the index. It reports the counts and the check's result. Then it files what the run could not place.
-   You should now see the closing report.
+   The script writes one task per page that is new or to be
+   regenerated, and counts the mirrored and the derived pages. You
+   should now see these counts in the script's summary.
+4. Pages that lost their entry are deleted. Claude says which. You
+   should now see the list of the removed pages.
+5. Claude says how many pages it is about to make and on which models
+   before it launches the writers. You should now see that line, and
+   the writers start at once, without a question.
+6. One writer per page makes the page from its entry and its inputs
+   alone and writes its report to the file its task names. You should
+   now see the pages in the target's `docs/`.
+7. A script derives the index from the map. You should now see
+   `README.md` in `docs/`, one line per page, grouped by section.
+8. A script checks every page against the map and the rules of a
+   page, and writes the failures of a failing page into that page's
+   task. The page is regenerated once from that task. A page that
+   fails twice is left out of the documentation and said aloud; it is
+   never mended by hand. You should now see the check's result.
+9. The owning project's ledger is remade, so that its Renders table
+   carries the index. Claude reports the counts and the check's
+   result, and files what the run could not place. You should now see
+   the closing report.
+
+`docs/videos/` and `docs/articles/` of the engine are not the
+documentation's, and the run leaves them alone. The index lists the
+articles. What these two folders are is on
+[The public folders of the engine](../about/the-public-folders.md).
 
 ## What you have afterwards
 
-- The pages and the index in the documentation folder, minus the pages left out.
-- The counts: pages new, regenerated, kept and removed.
+- The counts of pages new, regenerated, kept and removed.
 - The check's result.
 - The ledger remade, its Renders table carrying the index.
-- Where the run could not place something, a report of the run in `reviews/`, named `YYYY-MM-DD-check-documentation.md` as a check's report is. It is made from the agents' reports as `python scripts/docs-state.py --reports tmp/docs-tasks` prints them. It holds one finding per matter:
-  - a fact no file owns
-  - a matter on which the map and an owner disagree
-  - a claim the map asked for and no input carried
-  - every place where a writer wanted a reason and none is recorded
+- A report of the run in `reviews/`, named
+  `YYYY-MM-DD-check-documentation.md` after a check, for what the run
+  could not place. It is made from the agents' reports, as
+  `python scripts/docs-state.py --reports tmp/docs-tasks` prints
+  them, with one finding per matter:
+  - a fact that no file owns;
+  - a matter on which the map and an owner disagree;
+  - a claim the map asked for and no input carried;
+  - every place where a writer wanted a reason and none is recorded.
 
-A run that leaves nothing files nothing.
+  A run that leaves nothing files nothing.
 
-The findings are settled by walkthrough as a check's findings are, which is described on [Check conformance](check-conformance.md). A mend lands in the file that owns the matter and never on a page. Nothing is invented to fill a gap: a fact without an owner waits for the principal to give it a home. The principal is whoever's thinking is being forged.
+The findings of that report are settled by walkthrough, one item at a
+time, as a check's are (see
+[Check conformance](check-conformance.md)). A mend lands in the file
+that owns the matter, never on a page.
 
 ## How a release uses it
 
-A release never runs the command on its own judgement. Run by hand, it reports the age of the documentation, the version in the front-matter of `docs/README.md` against the intent's version, and offers `/document` in one sentence. On your word it runs the command before the renders, and on your no or silence it runs nothing. A repository without `docs/` has no age, and that is no finding.
-
-With `--auto`, the release asks once before anything runs whether the documentation runs, and the default is yes. On yes it runs the command as a part of the release and says the models and the number of pages before the writers are launched. The release itself is on [Release a version](release-a-version.md).
+A release never runs the documentation on its own judgement. Released
+by hand, it reports the age of the index against the version of the
+intent and offers the command in one sentence; on your word it runs,
+on your no or silence nothing runs. With `--auto` the release asks
+once before anything runs whether the documentation is made, the
+default being yes. See [Release a version](release-a-version.md).
 
 ## If something goes wrong
 
-- The repository is not on `main`: the command stops. Get back to `main` after saving.
-- The repository is behind or diverged from its origin, or the origin could not be reached: the command refuses. Pull first, then run it again.
-- The bare command finds no `projects/forge`: the forge's own project is not cloned beside the engine. It is cloned by whoever develops the engine, so a user runs the command with the slug of his own project.
-- A page fails the check twice: it is left out of the documentation and said aloud, never mended by hand. Mend the file that owns the matter, then run the command again.
+- The repository is not on `main`, is behind or diverged from its
+  origin, or its origin could not be reached: the run refuses and
+  makes nothing. Bring the repository level first.
+- A page fails the check twice: it is deleted from the documentation,
+  its entry is marked `remove` in the map by hand, and Claude says so.
+  The cause is mended in the owner of the page, and the next run makes
+  the page again.
+- An input that the map names is missing on disk: the page is
+  regenerated and its writer reports the gap, which reaches the run's
+  report as a finding.
 
 ## A worked example
 
-You run `/document my-project` on `main`, with the repository level with its origin.
-
-1. Claude prints `none`: the project's map was never committed.
-2. The planner writes `projects/my-project/docs-map.md` beside the ledger.
-3. The state script reports every page as new. Claude says that it is about to make the pages, how many of them are mirrored and how many derived, and on which models, and launches the writers.
-4. The index is derived and the check passes.
-5. Claude remakes the ledger and closes with a report of this shape:
+A closing report, with placeholders for what a run counts:
 
 ```
-Documentation of my-project
-  pages: 12 new, 0 regenerated, 0 kept, 0 removed
-  check: passed
-  ledger: remade, Renders table carries docs/README.md
-  filed: reviews/<date>-check-documentation.md, 2 findings
-    1. medium: the deadline of the review cycle is named by the map
-       and no file owns it
-    2. low: a writer wanted a reason for the order of two phases
-       and none is recorded
+Documentation of <slug>: pages new <n>, regenerated <n>, kept <n>,
+removed <n>.
+Check: all pages pass.
+Ledger remade; its Renders table carries docs/README.md.
+Filed: reviews/<date>-check-documentation.md, <n> findings
+  (1 fact no file owns, 1 reason not recorded).
 ```
 
-The two findings are settled by walkthrough. The first is mended by giving the fact a home in the file that should own it, the second by recording the reason there, and a later run regenerates the pages those files feed.
+You would then work the filed findings by walkthrough. A run with
+nothing to place ends the same way without the last line.
+
+The scripts that do the computing, the index and the check, with
+their options, are on [Scripts](../reference/scripts.md). Terms of the
+forge are in the [Glossary](../reference/glossary.md).
 
 ## See also
 
@@ -132,4 +180,4 @@ The two findings are settled by walkthrough. The first is mended by giving the f
 - [Scripts](../reference/scripts.md): the three documentation scripts with their options.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

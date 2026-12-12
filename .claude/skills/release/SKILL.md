@@ -97,8 +97,11 @@ size of every run of agents are said as information.
    regenerate the repository's README and release notes from their
    recipes — unconditionally, no staleness test, always through the
    `/render` procedure (`.claude/skills/render/SKILL.md`), never through
-   an ad-hoc subagent prompt (POS.1070). The two renders are launched at
-   once, each through the `/render` procedure, and awaited together.
+   an ad-hoc subagent prompt (POS.1070). The release notes are rendered
+   first and the README after them, each through the `/render`
+   procedure: the README's recipe reads `RELEASE-NOTES.md`, and a
+   render launched beside the one it reads derives from the previous
+   edition.
    Report the steps, including a short summary of what materially
    changed in the regenerated files (POS.0810, POS.1000): the principal
    rules on the delta before the commit. A render made from the settled

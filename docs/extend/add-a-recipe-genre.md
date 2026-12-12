@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 70fe79b41b41fe9a
+inputs-hash: 883e941918604b35
 inputs:
   - .claude/skills/recipe/SKILL.md
   - .claude/skills/recipe/genres/presentation.md
@@ -13,181 +13,171 @@ inputs:
 
 # Add a recipe genre
 
-A recipe genre is one kind of render that `/recipe` can compose a
-recipe for, defined by two files. A recipe is the versioned file
-that says how a render is made: its inputs, its audience, its
-instructions and the template of the output (see
-[Renders and recipes](../about/renders-and-recipes.md)). This page
-is for the extender who wants `/recipe` to offer a new genre. It
-says which two files you add, what each holds, and how you prove
-that the genre works.
+A recipe genre is one kind of render that `/recipe` knows how to
+compose, such as a presentation. This page is for the extender who
+wants to add a new genre. It shows the two files a genre consists of,
+how to prove the genre works and how the addition is recorded.
+
+A recipe is the versioned file a render is made from. It holds the
+inputs, the audience, the instructions and the output template in one
+place ([Renders and recipes](../about/renders-and-recipes.md)). A
+genre guides the composition of one kind of recipe. Other terms of
+the forge are explained in one line each in the
+[Glossary](../reference/glossary.md).
 
 ## Before you start
 
-- Read [Make a change to the forge](how-a-change-is-made.md): it
-  says how a change is proved, recorded and released.
-- A new genre is recorded and released as any change of the forge.
-- See [Recipe genres](../reference/recipe-genres.md) for the genres
-  that exist, so that the new one does not repeat one of them.
-- Terms of the forge are each explained in one line in the
-  [Glossary](../reference/glossary.md).
-
-The principal (the person whose thinking is forged, who makes every
-decision) answers the questions of a genre when a recipe is
-composed. Claude asks them.
+- A genre is a change to the forge like any other. How a change is
+  proved, recorded and released is described in
+  [Make a change to the forge](how-a-change-is-made.md).
+- The genres that already exist are listed in
+  [Recipe genres](../reference/recipe-genres.md). Check there first
+  that the kind of render you have in mind is not covered.
+- The addition is recorded and released as any change of the forge.
 
 ## The files
 
-A genre is two files and nothing else:
+A genre is two files. Adding a genre means adding these two files and
+nothing else.
 
-- `.claude/skills/recipe/genres/<genre>.md`: the genre's
-  definition, which says what Claude asks and which skeleton the
-  recipe is made from.
-- `templates/recipe-<genre>.md`: the skeleton of a recipe of this
-  genre.
+| File | What it is |
+|---|---|
+| `.claude/skills/recipe/genres/<genre>.md` | The genre definition: what Claude asks the principal and which skeleton it composes from. |
+| `templates/recipe-<genre>.md` | The skeleton of the genre's recipes, extending the base recipe shape of `templates/recipe.md`. |
 
-The dispatcher, `.claude/skills/recipe/SKILL.md`, never changes. You
-do not register the genre anywhere. Bare `/recipe` lists the
-directory `.claude/skills/recipe/genres/` and shows each genre with
-its one-line description. `/man recipe` prints each genre's
-description and its elicitation checklist in full.
+The `/recipe` command itself (its dispatcher,
+`.claude/skills/recipe/SKILL.md`) never changes. Bare `/recipe` lists
+the directory `.claude/skills/recipe/genres/`, so a new file there
+appears in the roster on its own.
 
-### The definition
+### The genre definition
 
-The presentation genre (`.claude/skills/recipe/genres/presentation.md`)
-is the model. The definition holds, in this order:
+The model is `.claude/skills/recipe/genres/presentation.md`. A genre
+definition carries, in this order:
 
-- A front-matter `description`: one line saying what the genre
-  composes. It is what bare `/recipe` and `/man recipe` show.
-- One line naming the genre and its skeleton, such as
-  `Genre: <genre>. Skeleton: templates/recipe-<genre>.md.`
-- What the product is: what the render of a recipe of this genre
-  is, and what files are made from it.
-- A role: what Claude is during the composition (the presentation
-  genre's role is interviewer, offering options and trade-offs while
-  the decisions stay the principal's).
-- A numbered elicitation checklist: the questions Claude asks the
-  principal, one per item, each with a bold name and what it covers.
-  Where the render has a file beside the Markdown, one item asks
-  for its format.
-- A closing line saying that the language question and the
+- **A one-line description** in its front-matter, under
+  `description`. Bare `/recipe` shows this line beside the genre's
+  name.
+- **The genre and its skeleton** in one line: `Genre: <genre>.
+  Skeleton: templates/recipe-<genre>.md.`
+- **The product and its output**: what the render is, and which files
+  are made from it, where the render has a file beside its Markdown.
+- **A role**: for the presentation, "interviewer". Claude draws the
+  answers out of the principal (the person whose thinking is being
+  forged), offers options and trade-offs, and leaves the decisions to
+  him.
+- **A numbered elicitation checklist**: the questions Claude works
+  through with the principal before composing the recipe, one subject
+  per item.
+- **The closing line** that the language question and the
   composition from the skeleton close every genre.
 
-Do not add a language question to the checklist. Every genre runs in
-the same frame, set by the dispatcher:
-
-1. The checklist of the genre is worked.
-2. The checklist closes with the language question. Claude proposes
-   the project's language from its project file (`project.md`) and
-   asks.
-3. The recipe is composed from the genre's skeleton. Unused
-   placeholders and the skeleton's comments are deleted, but the
-   line that names the skeleton stays.
-4. The recipe is written on the principal's confirmation, with its
-   history file beside it.
-5. Claude offers `/render <recipe>` as the next step.
+Do not put the language question into your checklist. Every genre
+runs in the same frame, and `/recipe` adds it. The checklist closes
+with the question of the render's language, and the recipe is then
+composed from the genre's skeleton. Claude proposes the project's
+language from its project file (`project.md`) and asks. It never
+assumes the language.
 
 ### The skeleton
 
-The skeleton extends the base recipe shape, `templates/recipe.md`.
-The presentation skeleton (`templates/recipe-presentation.md`) is
-the model. It holds:
+The model is `templates/recipe-presentation.md`. It extends the base
+shape of `templates/recipe.md`, which has:
 
-- The front-matter of the base shape: `project`, `purpose`,
-  `audience`, `version: 0.1`, and the optional `output:` as a
-  comment.
-- `languages:` in the front-matter, where the genre allows
-  translations. In the base shape it is optional: the first language
-  is the primary, the rest are its translations, one render per
-  language.
-- A title line, `# Recipe — <name>`, as the base shape has it.
-- The line that names the skeleton:
-  `<!-- Shape: templates/recipe-<genre>.md -->`.
-- A comment saying what the genre is and which command composes it.
-- `## Inputs`: the artefacts the render is generated from, one per
-  line (the base shape starts with `10-intent.md`).
-- `## Instructions`: everything the renderer must know, written with
-  placeholders the checklist's answers fill.
-- `## Format`, where the render has a file beside it, such as a
-  PowerPoint file. It names the format, how the plain file is made
-  by `/render` and how the published file is made by `/publish`. A
-  recipe without this section ends at the Markdown.
-- `## Template`: the literal skeleton of the render, always Markdown,
-  with placeholders.
+- the front-matter keys `project`, `purpose`, `audience` and
+  `version`, with an optional `output` and an optional `languages`;
+- the line that names the skeleton, `<!-- Shape:
+  templates/recipe-<genre>.md -->`;
+- the sections `## Inputs`, `## Instructions`, `## Format` (optional)
+  and `## Template`.
+
+Fill these for your genre:
+
+- **`## Inputs`**: the default artefacts the render is generated
+  from, by path, one per line.
+- **`## Instructions`**: what the renderer must know for this kind of
+  render, with placeholders for what the checklist asks.
+- **`## Format`**: only where the render has a file beside it. The
+  base shape names the formats `pptx`, `docx`, `video`,
+  `html-player` and `png`. It has a line for the plain file made by
+  `/render` and a line for the published file made by `/publish`
+  through a model. A recipe without this section ends at the
+  Markdown.
+- **`languages:`** in the front-matter: only where the genre allows
+  translations. The first language listed is the primary one. The
+  rest are its translations, one render per language.
+- **`## Template`**: the literal skeleton of the render, with
+  placeholders, always Markdown.
 
 ## Steps
 
-1. Choose the genre's name, a slug such as `<genre>`.
-   You should now see that no file
-   `.claude/skills/recipe/genres/<genre>.md` exists yet.
-2. Write `templates/recipe-<genre>.md` from the base shape, with the
-   sections above.
-   You should now see a skeleton whose `## Instructions` carry a
-   placeholder for every answer the checklist will give.
-3. Write `.claude/skills/recipe/genres/<genre>.md`, naming that
-   skeleton.
-   You should now see a definition whose checklist asks for every
-   placeholder of the skeleton, and nothing about the language.
-4. Run bare `/recipe`.
-   You should now see `<genre>` in the list of genres, with its
-   one-line description.
-5. Run `/man recipe`.
-   You should now see the genre's description and its elicitation
-   checklist printed in full.
+1. Choose the genre's name. It is the file name in both places and
+   the word typed after `/recipe`.
+2. Write `.claude/skills/recipe/genres/<genre>.md` in the shape
+   described above, using the presentation definition as the model.
+3. Write `templates/recipe-<genre>.md`, starting from
+   `templates/recipe.md`, using the presentation skeleton as the
+   model. Add `## Format` and `languages:` only where your genre needs
+   them.
+4. Type `/recipe` with no argument.
+   You should now see your genre in the roster with its one-line
+   description.
+5. Type `/man recipe`.
+   You should now see your genre listed with its description and its
+   elicitation checklist printed in full. This is what a principal
+   reads to know what the genre asks before running it.
 
 ## Prove it
 
-The proof is a composition on a project, then a render of what it
-composed. Type, with a project of your own in place of
-`<project-slug>`:
+The proof is a real composition through the new genre, followed by a
+render of the recipe it composed. How a composition runs is described
+in [Compose a recipe](../use/compose-a-recipe.md). On a project, type:
 
 ```
-/recipe <genre> <project-slug>
+/recipe <genre> example-project
 ```
 
-Answer the checklist and the language question, and confirm the
-write. You should now see `recipes/<recipe>.md` and
-`recipes/<recipe>.history.md` in the project. The composition is
-described step by step in [Compose a recipe](../use/compose-a-recipe.md).
-
-Then type the command Claude offers:
+Work through the checklist and the language question with Claude, and
+confirm the write. After writing, `/recipe` offers the render as the
+natural next step. Accept it, or type:
 
 ```
 /render <recipe>
 ```
 
-You should now see the render made from the recipe, in the shape of
-its `## Template`.
-
-If `/recipe <genre>` finds no genre file and no recipe of that name,
-it lists the genres that exist and stops. Check the file name in
-`.claude/skills/recipe/genres/`.
+Here `<recipe>` is the name of the recipe the composition wrote into
+`recipes/`. The genre is proved when the recipe was composed from
+your skeleton and the render was made from that recipe. No check of
+the forge verifies a genre file, so a run of the checks does not
+prove the genre.
 
 ## Record and release
 
-The two files are recorded and released as any change of the forge,
-as [Make a change to the forge](how-a-change-is-made.md) describes.
+The two new files are recorded and released as any change of the
+forge, as described in [Make a change to the forge](how-a-change-is-made.md).
 
 ## A worked example
 
-You add a genre `<genre>` whose render is a Markdown document only,
-with no file beside it, and in two languages.
+Say you add a genre named `<genre>`.
 
-- `templates/recipe-<genre>.md` carries the base front-matter with
-  `languages: <primary, translation>`, the line
-  `<!-- Shape: templates/recipe-<genre>.md -->`, `## Inputs` with
-  `10-intent.md`, `## Instructions` with placeholders, and
-  `## Template`. It has no `## Format` section.
-- `.claude/skills/recipe/genres/<genre>.md` carries its
-  `description`, the line
-  `Genre: <genre>. Skeleton: templates/recipe-<genre>.md.`, what the
-  product is, the role of interviewer, a numbered checklist with no
-  format item and no language item, and the closing line on the
-  language question and the composition.
-
-Bare `/recipe` now lists `<genre>`. `/recipe <genre> <project-slug>`
-composes `recipes/<recipe>.md` in the project, and `/render <recipe>`
-makes one render per language.
+1. You write `.claude/skills/recipe/genres/<genre>.md` with a
+   one-line `description`, the line `Genre: <genre>. Skeleton:
+   templates/recipe-<genre>.md.`, a paragraph on what the render is,
+   the role of interviewer and a numbered checklist of your own
+   questions, closed by the line on the language question and the
+   skeleton.
+2. You write `templates/recipe-<genre>.md` from `templates/recipe.md`,
+   with the line `<!-- Shape: templates/recipe-<genre>.md -->`, your
+   default Inputs, your Instructions and your Template. Your render is
+   Markdown only, so you leave out `## Format`.
+3. Bare `/recipe` now lists `<genre>`, and `/man recipe` prints its
+   checklist.
+4. You type `/recipe <genre> example-project`. Claude asks your
+   checklist, then the language. On your confirmation it writes
+   `recipes/<recipe>.md` with its history companion
+   `recipes/<recipe>.history.md`.
+5. Claude offers `/render <recipe>`, and the render is made.
+6. You record and release the two genre files as any change.
 
 ## See also
 
@@ -202,5 +192,5 @@ makes one render per language.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

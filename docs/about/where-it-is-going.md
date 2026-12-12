@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 099f053c61e66741
+inputs-hash: ee5a8013d74a6380
 inputs:
   - projects/forge/10-intent.md#POS.0700
   - projects/forge/10-intent.md#POS.0780
@@ -10,144 +10,175 @@ inputs:
   - projects/forge/10-intent.md#POS.1430
   - projects/forge/10-intent.md#POS.1440
   - projects/forge/10-intent.md#POS.1990
+  - projects/forge/10-intent.md#POS.2230
   - projects/forge/10-intent.md#POS.2080
 ---
 
 # Where the forge is going
 
-The forge has a direction of growth but no promised destination.
-This page is for anyone who uses the forge, extends it or weighs
-whether to adopt it. It says in which direction the forge is
-developed, what already stands, what is intended but not built, and
-what is deliberately left unpromised.
+The forge has a direction of growth but no destination. This page
+explains which way it is developed and what it deliberately does not
+promise. It is for anyone who uses the forge, extends it or weighs
+whether to adopt it. Terms of the forge used here are explained in
+one line each in the [Glossary](../reference/glossary.md).
 
 ## What it is
 
-The forge is a general tool for forging thoughts. A run of the forge
-ends where the principal (the person whose thinking is forged, with
-final authority on its content) is satisfied. The outcome is an
-artefact (a document of the chain) that the principal stands behind,
-and nothing further. The terms are each explained in one line in the
-[Glossary](../reference/glossary.md).
+The forge is a general tool for forging thoughts. A run ends where
+the principal is satisfied. The principal is the person whose
+thinking is forged, and the final authority on its content. The
+outcome of a run is an artefact the principal stands behind, and
+nothing further. An artefact is one document of the chain: the
+series of versioned documents a thought travels, from the intent
+downward.
 
-The way the forge grows follows from that. It grows where its owner
-needs a thought taken further, and a direction may be named. A
-destination and a deadline are not named.
+The direction of the forge can be named. Its destinations and its
+deadlines are not named. The forge is developed at its owner's
+discretion and pace, by his needs and by the feedback that comes
+back from its use.
 
 ## How it works
 
 ### The chain grows downward
 
-The chain of documents is extended downward, as far as the principal
-needs a thought taken. How a layer is added to the chain is described
-in [The document chain](the-document-chain.md).
+The chain is extended downward, layer by layer, as far as the
+principal needs a thought taken. These layers exist below the
+intent:
 
-What stands today and what is only a direction:
+- the BRD (the business requirements document);
+- the user stories (behaviour seen from the outside, below the BRD
+  and above the solution design);
+- the solution design;
+- the SAD (what one solution is built from, its building blocks and
+  interfaces, and what that does to the architecture as it stands).
 
-- The BRD layer exists.
-- The user stories exist: an artefact of the chain below the BRD and
-  above the solution design, the parent broken into behaviour seen
-  from the outside.
-- An integration layer is intended.
-- A strategy layer is possible, if it proves to make sense.
+Further growth is open:
 
-Which further layers are added, and in what order, is open. It may be
-all of these or none yet. Nothing further is approved for
-construction. The mechanics of a layer (its commands, its agents, the
-calibration of its reviewers) are designed when that layer is
-actually taken up, not in advance.
+- integration is intended;
+- a strategy layer is possible, if it proves to make sense.
 
-The layers below the assignment grow in the same project, by the same
-principal's hand, when he chooses to take his own thought further. A
-BRD is his next layer, not someone else's deliverable.
+Which further layers are added, and in what order, is open. It may
+be all of them, or none yet. Nothing further is approved for
+construction. The mechanics of a layer (its commands, its agents,
+the calibration of its reviewers) are designed when that layer is
+actually taken up, not in advance. How a layer is added to the chain
+is told in [The document chain](the-document-chain.md).
 
 ### The chain never spans two principals
 
-What a recipient does with an assignment in his own instance (his own
-installation of the forge) is his own run of the forge. The
-assignment becomes his brief. Today he makes it his brief by hand,
+The layers below the assignment grow in the same project, by the
+same principal's hand, when he chooses to take his own thought
+further. A BRD is his next layer, not someone else's deliverable.
+
+A recipient who receives an assignment works it in his own instance
+(his own installation of the forge). There the assignment becomes
+his brief, the start of his own chain. Today he does that by hand,
 and an assignment is self-contained for exactly that purpose. A
-command of its own for that step comes only when it is needed. One
-chain never spans two principals.
+command of its own for this step comes only when that day comes.
 
-### A delivery side is left open
+### New kinds of artefact and new reviewers
 
-Sponsorship, funding, adoption and delivery outcomes are outside the
-forge's scope and outside its sight. The forge may one day feed a
-delivery chain. Whether such a delivery side would be grown as layers
-of the forge or as a separate framework is deliberately undecided.
-Experience from use flows back the ordinary way: the principal brings
-it into the intent as input like any other.
+Two commands extend the forge itself:
 
-### New artefacts and new reviewers
+- `/new-artefact <name>` adds a new kind of artefact;
+- `/new-reviewer <kind> <name>` adds a new reviewer, where the kind
+  is the critic, the challenger or the check.
 
-A new kind of artefact is added to the forge by one command,
-`/new-artefact <name>`. A new reviewer (a critic lens, a challenger
-persona or a check) is added by another, `/new-reviewer <kind>
-<name>`, described in [Add a reviewer](../extend/add-a-reviewer.md).
+A reviewer is an isolated subagent that reads documents and reports
+what it finds. A subagent is a separate run of Claude that sees
+nothing of the conversation and reads its inputs from disk. The
+critic reads the quality of the documents through its lenses, and
+the challenger tries the substance of the thinking through its
+personas. How a reviewer is added is told in
+[Add a reviewer](../extend/add-a-reviewer.md).
 
-Each command leads to everything its addition needs and forgets none
-of it. Neither command decides anything. Each piece it leads to is
-born on the principal's word. The first artefact of a new kind, and
-the first run of a new reviewer, happen on real work through the
-ordinary commands.
+Each command leads to everything a new member needs and forgets none
+of it. Neither command decides anything. A new kind of artefact is
+composed by the principal's choice, and each of its parts is born on
+his word. A reviewer is born by the principal's decision, and only
+where what it finds genuinely differs from what other reviewers
+find. The first real artefact of a new kind, and the first run of a
+new reviewer, happen on real work through the ordinary commands.
 
-For now both commands add to the engine, for every user of it. A user
+Both commands add to the engine today, for every user of it. A user
 is to be able to add an artefact or a reviewer of his own as easily,
 kept at his own place. Where that place is remains open. How the
-engine and the projects are arranged today is described in
+engine and the projects are arranged today is told in
 [Projects and the engine](projects-and-the-engine.md).
 
-### Another model family
+### Reviewers on another model family
 
 A model of another family is reached today for research. Reviewers
-on that link are intended: a challenger persona and a critic lens
-sent to another engine, composed from the forge's own persona and
-contract, reading the project from disk as a subagent (an isolated
-agent that sees nothing of the conversation) does. Those reviewers
-are not built. The link as it stands is described in
+on that link are intended and not built:
+
+- a challenger persona sent to another engine;
+- a critic lens sent to another engine.
+
+The plan is that the forge's own persona and contract are composed
+and sent. The other engine reads the project from disk as a subagent
+does. Its report is scanned for instance values and checked for its
+shape. Only then does the command number and file it unchanged. The
+link as it stands is described in
 [Another model family](another-model-family.md).
 
-### Pace and contributions
+### What lies outside its sight
 
-The forge is developed at its owner's discretion and pace, by his
-needs and by the feedback that use returns.
+Sponsorship, funding, adoption and delivery outcomes are outside the
+scope of the forge and outside its sight. An intent may be
+immaterial and carry no delivery at all. The mechanics of the chain
+do not depend on the domain: the same machinery that forges a
+platform assignment would forge the story of a role-playing campaign
+and render materials for its game master.
 
-The forge is open to those who use it. What it wants of them most is
-feedback and ideas. A finished change is welcome too, on the forge's
-own rule:
+The door stays open. The forge may one day feed a delivery chain.
+Whether a delivery side would be grown as layers of the forge or as
+a separate framework is deliberately undecided. Experience from use
+flows back through the ordinary door: the principal brings it into
+the intent as input like any other.
 
-- A change of how the forge behaves goes through the chain before it
-  is built.
-- A document that is a render changes through its recipe.
-- Nobody sends a change he has not tried himself.
+### What is wanted from those who use it
+
+The forge is open to those who use it. What it wants from them most
+is feedback and ideas. A finished change is welcome too, on the
+forge's own rule:
+
+- a change of how the forge behaves goes through the chain before
+  it is built;
+- a document that is a render changes through its recipe;
+- nobody sends a change he has not tried himself.
 
 What enters the forge stays the principal's decision. How a change
-reaches the forge is described in
+reaches the forge is told in
 [Make a change to the forge](../extend/how-a-change-is-made.md).
 
 ## Why
 
-- A layer's mechanics wait until the layer is taken up. The reason
-  is not recorded beyond the rule itself.
-- Direction may be named, while destinations and deadlines are not.
-  The reason is not recorded.
-- The chain never spans two principals. The reason is not recorded;
-  what is recorded is that a recipient's work on an assignment is his
-  own run of the forge.
-- A new kind of artefact has its own command. Because a kind added by
-  hand took a search for everything it touches, and two of the things
-  it needs (a prefix of its own and a challenger) are easily
-  forgotten.
-- A new reviewer has its own command. Because a reviewer added by
-  hand rested on knowing the template, the contract and every place
-  that names its neighbours. No project worked with AI goes without
-  review, so whoever builds on the engine is to make the reviewer he
-  needs with ease.
-- Reviewers on another model family are intended so that a challenge
-  can bring in a lens with genuinely different priors.
-- The reason why a user's own artefact or reviewer must wait for its
-  place is not recorded.
+The mechanics of a layer are designed only when the layer is taken
+up. The reason is not recorded.
+
+A new kind of artefact has a command of its own because a kind added
+by hand took a search for everything it touches. Two of the things a
+kind needs, a prefix for its items and a challenger, are easily
+forgotten.
+
+A new reviewer has a command of its own because a reviewer added by
+hand rested on knowing its skeleton, its contract and every place
+that names its neighbours. No project worked with AI goes without
+review, so whoever builds on the engine is to make the reviewer he
+needs with ease. One command serves the critic, the challenger and
+the check because they are one mechanism and differ by the skeleton
+alone.
+
+Reviewers on another model family are wanted so that `/challenge`
+can send in a lens with genuinely different priors.
+
+The chain never spans two principals. The reason is not recorded
+beyond the rule that what a recipient does with an assignment is his
+own forge run.
+
+Destinations and deadlines are not named. The reason is not
+recorded beyond the rule that the forge is developed at its owner's
+discretion and pace.
 
 ## See also
 
@@ -163,5 +194,5 @@ reaches the forge is described in
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: 721318ab2e2bc2b7
+inputs-hash: da4041f1cee0e9fa
 inputs:
   - .claude/settings.json
   - .gitignore
@@ -16,6 +16,7 @@ inputs:
   - scripts/forge-config.py
   - scripts/forge-statusline.py
   - scripts/hook-scripts.py
+  - scripts/hook-shell.py
   - .claude/reference/development.md#GitHub
   - projects/forge/40-solution-design.md#SOL.1030
   - CLAUDE.md#What this workspace is
@@ -24,184 +25,212 @@ inputs:
 # Configuration
 
 This page lists the files that configure an instance of the forge and
-a project, and what each one holds, field by field. It is for the user
-who sets up an instance and for the extender who changes how one
-behaves. An instance is one installation of the engine; the principal
-is the person whose thinking is being forged.
+a project, and what each holds, field by field. It is for the user who
+wants to know what a file is for and for the extender who changes one.
+An instance is one installation of the forge. The principal is the
+person whose thinking is forged. Terms of the forge are in the
+[Glossary](glossary.md).
 
-## The files at a glance
+## Overview
 
-| File | Shared in git | Configures |
-| --- | --- | --- |
-| `.claude/settings.json` | yes | permissions and hooks of the engine |
-| `.claude/settings.local.json` | no | the session model and the status line |
-| `CLAUDE.local.md` | no | the instance facts |
-| `.gitignore` of the engine | yes | what the engine never tracks |
-| `.gitignore` of a project | yes, in the project | what a project never tracks |
-| `.gitattributes` of the engine | yes | how derived files merge |
-| `.gitattributes` of a project | yes, in the project | how a project's files merge |
-| `project.md` | yes, in the project | slug, kind, language of a project |
+| File | Shared | Holds |
+|------|--------|-------|
+| `.claude/settings.json` | yes | attribution, permission rules, hooks |
+| `.claude/settings.local.json` | no | the session model, the status line |
+| `CLAUDE.local.md` | no | the principal, the language, the author handle |
+| `.gitignore` of the engine | yes | what the engine's repository leaves out |
+| `.gitignore` of a project | yes | what a project's repository leaves out |
+| `.gitattributes` of the engine | yes | the ways of merging by path |
+| `.gitattributes` of a project | yes | the ways of merging by path |
+| `project.md` | yes | slug, kind, language, fixture flag |
 | `pytest.ini` | yes | how the tests run |
-| the global git configuration | outside the engine | identity, guard, merge driver |
+| the global git configuration | no | identity per host, guard, merge driver |
 
 [Set up the forge](../start/setup.md) is the command that fills the
-instance files. Why the permission rules and the hooks exist, and what
-may run without asking, is told in [How the rules are held](../about/how-the-rules-are-held.md).
+instance files and the global git configuration.
 
 ## `.claude/settings.json`
 
-The shared settings of Claude Code for the engine, the same for every
-instance.
+The shared settings of the engine, in git. Why these rules and hooks
+exist is told in [How the rules are held](../about/how-the-rules-are-held.md).
 
-- `attribution`
-  - `commit`: an empty string, so that a commit carries no trailer.
-  - `sessionUrl`: `false`. A session is one run of Claude Code.
-- `permissions.allow`
-  - `Bash(python scripts/*)`: lets the scripts run on the Bash tool.
-  - `PowerShell(python scripts/*)`: the same on the PowerShell tool.
-- `permissions.deny`
-  - `Read(~/.ssh/**)`: no read of the SSH folder.
-  - `Read(~/.aws/**)`: no read of the AWS folder.
-- `hooks.UserPromptSubmit`: runs `scripts/hook-walkthrough.py` through
-  `python` when the principal sends a message.
-- `hooks.PreToolUse`, one entry for the Bash and the PowerShell tool,
-  running these through `python` in this order:
-  - `scripts/hook-git.py`
-  - `scripts/hook-scripts.py`: puts a script to the principal that is
-    outside `scripts/`, untracked or changed since the last commit.
+`attribution`
+- `commit`: an empty string, so that a commit carries no trailer.
+- `sessionUrl`: `false`.
 
-A developer on Windows may deny the PowerShell tool on their own
-machine in `.claude/settings.local.json`; the shared settings never do.
+`permissions.allow`
+- `Bash(python scripts/*)`: a script of the forge runs on the Bash
+  tool without a prompt.
+- `PowerShell(python scripts/*)`: the same on the PowerShell tool.
+
+`permissions.deny`
+- `Read(~/.ssh/**)`
+- `Read(~/.aws/**)`
+
+`hooks`, each run through `python` with the script under
+`${CLAUDE_PROJECT_DIR}/scripts/`:
+
+| Event | Matcher | Script, in this order | What it does |
+|-------|---------|-----------------------|--------------|
+| `UserPromptSubmit` | none | `hook-walkthrough.py` | runs before each prompt of the principal |
+| `PreToolUse` | `Bash\|PowerShell` | `hook-git.py` | judges a call of git |
+| `PreToolUse` | `Bash\|PowerShell` | `hook-scripts.py` | asks for a script that is outside `scripts/` or not in git as committed |
+| `PreToolUse` | `Bash\|PowerShell` | `hook-shell.py` | lets a shell run a script of the forge or read git, and refuses the rest |
 
 ## `.claude/settings.local.json`
 
-Gitignored and created by `/setup`. A key of it that the engine uses:
+Local to one machine and gitignored, so it is never shared.
 
-- `model`: the session model. `/setup` writes the strongest model the
-  account lists.
-- `statusLine`: present where the forge's status line is switched on.
-  `python scripts/forge-statusline.py --on` writes it, `--off` removes
-  it, and a status line of the user's own is replaced only with
-  `--replace`. `--settings <file>` names another file.
-- `permissions.deny` with `"PowerShell"`: the place where a developer
-  may take the PowerShell tool away.
+- `model`: the session model. `/setup` creates the file with it.
+- `statusLine`: the forge's status line, present where it is switched
+  on. `python scripts/forge-statusline.py --on` writes it and
+  `--off` removes it. A status line of the user's own is left unless
+  `--replace` is given. The other keys of the file are never touched.
+- `permissions.deny`: a developer may add `"PowerShell"` here to take
+  the PowerShell tool away on their own machine. The shared settings
+  never do.
 
 ## `CLAUDE.local.md`
 
-Gitignored, made from `templates/CLAUDE.local.md` and filled by
-`/setup`. It holds three lines:
+Gitignored, at the engine root, made by `/setup` from
+`templates/CLAUDE.local.md`. It holds the facts of one instance and
+never reaches a page or a report.
 
-- `Principal`: the role, whose thinking is being forged.
-- `Conversation language`: the language the principal talks in.
-- `Author`: the principal's short handle, the author of every record
-  the principal decides.
+- `Principal`: the role of the principal, whose thinking is forged.
+- `Conversation language`: the language the working conversation runs
+  in. The language of the documents follows the project file.
+- `Author`: the principal's short handle, the author of every history
+  record he decides.
 
 ## `.gitignore` of the engine
 
-- The instance files: `.claude/settings.local.json` and
-  `/CLAUDE.local.md`.
-- `projects/*` whole, but for the directory's own `projects/README.md`.
-  Why: [Projects and the engine](../about/projects-and-the-engine.md).
-- The noise of the operating systems: macOS, Linux and Windows files.
-- The Office lock files: `~$*`.
-- The caches of Python's tools: `__pycache__/`, `*.py[cod]`,
+- `.claude/settings.local.json` and `/CLAUDE.local.md`: the instance
+  files.
+- `projects/*` whole, but for `!projects/README.md`: every project is
+  a repository of its own, so the engine tracks only the README of the
+  directory. Why is told in
+  [Projects and the engine](../about/projects-and-the-engine.md).
+- Noise of the operating systems: macOS, Linux and Windows files such
+  as `.DS_Store`, `*~` and `Thumbs.db`.
+- Office lock files: `~$*`.
+- Caches of Python's tools: `__pycache__/`, `*.py[cod]`,
   `.pytest_cache/`, `.venv/`, `venv/`, `.mypy_cache/`, `.ruff_cache/`,
   `.coverage`, `htmlcov/`.
 
 ## `.gitignore` of a project
 
-Copied from `templates/gitignore` when a project is created.
+Copied as it stands from `templates/gitignore` when a project is made.
 
-- `ledger.md`: the ledger, the file of a project's state, made at read
-  time and never in git.
-- The Office lock files and the noise of the operating systems, as in
-  the engine's.
+- `ledger.md`: the ledger is made at read time and never in git.
+- `~$*`: Office lock files.
+- Noise of the operating systems, the same list as the engine's.
 
-## `.gitattributes` of the engine
+## `.gitattributes`
 
-Its own list, not a copy of the template, since its derived files lie
-at its root. What the attributes do at a merge is told in
+What the attributes do at a merge is told in
 [Working together on one project](../about/working-together.md).
-
-- `* text=auto`: line endings are normalised.
-- `merge=ours`, the derived file taken as the branch's own at a merge
-  and made again:
-  - `/README.md`
-  - `/RELEASE-NOTES.md`
-  - `/CONTRIBUTING.md`
-  - `docs/**`
-
-## `.gitattributes` of a project
-
-Copied from `templates/gitattributes`.
-
-- `* text=auto`: line endings are normalised.
-- `merge=ours`:
-  - `renders/**`
-  - `/README.md`, `/RELEASE-NOTES.md`, `/CONTRIBUTING.md`
-  - `docs/**`
-  - `published/*.md`
-- `binary`, never merged: `published/*.pptx` and `published/*.docx`.
-
-What the merge driver `ours` is and what the git hook is for:
+The merge driver `ours` they name is told in
 [Persistence in git](../about/persistence-in-git.md).
+
+Engine, its own list of derived files at its root:
+
+| Pattern | Attribute |
+|---------|-----------|
+| `*` | `text=auto` |
+| `/README.md` | `merge=ours` |
+| `/RELEASE-NOTES.md` | `merge=ours` |
+| `/CONTRIBUTING.md` | `merge=ours` |
+| `docs/**` | `merge=ours` |
+
+Project, from `templates/gitattributes`:
+
+| Pattern | Attribute |
+|---------|-----------|
+| `*` | `text=auto` |
+| `renders/**` | `merge=ours` |
+| `/README.md` | `merge=ours` |
+| `/RELEASE-NOTES.md` | `merge=ours` |
+| `/CONTRIBUTING.md` | `merge=ours` |
+| `docs/**` | `merge=ours` |
+| `published/*.md` | `merge=ours` |
+| `published/*.pptx` | `binary` |
+| `published/*.docx` | `binary` |
+
+The three root files are anchored with a slash, so that the pattern
+does not match a file of the same name at another depth.
 
 ## `project.md`
 
 The project file, at the root of a project, written once when the
-project is created. Its front-matter:
+project is created. It is front-matter only.
 
-- `project`: the slug.
+- `project`: the slug of the project.
 - `kind`: `thought` or `library`.
-- `language`: the language of the chain's artefacts, as an ISO 639-1
-  code, `en` when the file is absent.
-- `fixture`: `true` on a test fixture, absent otherwise.
+- `language`: the language of the chain's artefacts, an ISO 639-1
+  code. English where the file is absent.
+- `fixture`: `true` in a project that is a test fixture, absent
+  otherwise.
 
 ## `pytest.ini`
 
-Section `[pytest]`; the tests run from the engine root with
-`python -m pytest`. What they serve: [The tests](../about/the-tests.md).
+What the tests serve is told in [The tests](../about/the-tests.md).
 
-- `testpaths = tests`: where the tests lie.
-- `pythonpath = scripts`: puts `scripts/` on the import path, so that
-  the shared modules import directly.
+- `testpaths = tests`: the tests lie in `tests/`.
+- `pythonpath = scripts`: the scripts are on the import path, so the
+  shared modules import directly. A script with a hyphen in its name
+  is loaded through the `load_script` fixture of `tests/conftest.py`.
+
+The tests run from the engine root with `python -m pytest`.
 
 ## Configuration outside the engine
 
-`/setup` writes it, on the user's word, only through
-`python scripts/forge-config.py`, which goes through
-`git config --global`, so the change lands in the global file git
-itself reads. Run bare, the script shows what is there and changes
-nothing. A key that already carries a value is reported and left.
+The global git configuration is git's own. `/setup` writes it only
+through `scripts/forge-config.py`, on the user's word, and every
+read and write goes through `git config --global`, so the change lands
+in the file git itself reads. Run bare, the script shows the state and
+changes nothing. A key that already carries the value is left. A key
+that carries another value is reported and left, unless `--replace`
+is given for an identity. Where git reads another global file in
+another place, the configuration is made once in each place.
 
-Identity per host, written by `--identity <host> <name> <email>`:
+### Identity per host
 
-- Two stanzas of the global file:
-  - `includeIf "hasconfig:remote.*.url:https://<host>/**"`
-  - `includeIf "hasconfig:remote.*.url:git@<host>:*/**"`
-- Each stanza carries `path = .gitconfig-<host>`, a path relative to the
-  global file.
-- An identity file `.gitconfig-<host>` beside the global file, with
-  `[user]` holding `name` and `email`.
-- `--replace` rewrites a stanza or an identity that differs.
+`python scripts/forge-config.py --identity <host> <name> <email>`
 
-The guard, written by `--guard`:
+Two stanzas per host, in the global file:
+
+- `includeIf "hasconfig:remote.*.url:https://<host>/**"`, with
+  `path = .gitconfig-<host>`
+- `includeIf "hasconfig:remote.*.url:git@<host>:*/**"`, with
+  `path = .gitconfig-<host>`
+
+The path is relative to the global file, so the identity file lies
+beside it. That file, `.gitconfig-<host>`, holds `[user]` with `name`
+and `email`, and is written where it is missing. It needs git 2.36 or
+newer. A stanza with another path and a file with another name or
+e-mail are reported and left until `--replace`.
+
+### The guard
+
+`python scripts/forge-config.py --guard`
 
 - `user.useConfigOnly = true`: a repository on a host with no stanza
   fails aloud instead of taking a default identity.
-- It bites only once no global `user.name` or `user.email` is left;
-  `--unset-identity` removes them.
 
-The registration of the merge driver `ours`, written by `--register`:
+The guard bites only once no global `user.name` or `user.email` is
+left. `--unset-identity` removes them.
+
+### The merge driver `ours`
+
+`python scripts/forge-config.py --register`
 
 - `merge.ours.driver = true`
 - `merge.renormalize = true`
-- `rebase.backend = merge`: the apply backend ignores drivers.
+- `rebase.backend = merge`: the apply backend ignores merge drivers.
 - `rerere.enabled = true`: a convenience.
-- `merge.conflictStyle = zdiff3`, only with `--zdiff3`.
 
-These keys hold for every repository the configuration serves. The
-script needs Python 3.8 or newer and git 2.36 or newer.
+`--zdiff3` adds `merge.conflictStyle = zdiff3`. These keys hold for
+every repository the configuration serves.
 
 ## See also
 
@@ -213,4 +242,4 @@ script needs Python 3.8 or newer and git 2.36 or newer.
 - [The tests](../about/the-tests.md): what the test configuration serves.
 - [Glossary](glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

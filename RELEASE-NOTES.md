@@ -1,23 +1,238 @@
 ---
 project: forge
 render: release-notes
-generated: 2026-12-06
+generated: 2026-12-12
 recipe: recipes/release-notes.md v0.15
 inputs:
   - projects/forge/10-intent.history.md
   - projects/forge/10-intent.history.archive.md
   - projects/forge/40-solution-design.history.md
-  - projects/forge/10-intent.md v7.34
+  - projects/forge/10-intent.md v7.41
   - projects/forge/decisions.md
   - RELEASE-NOTES.md
 ---
 
-# Forge of Thought - Release Notes
+# Forge of Thought — Release Notes
 
 One section per release of the engine, newest first, for the user who
 takes upgrades through `forge-pull`; Action required comes first in
 every section; the fine-grained log with the reasons lives in
 `projects/forge/10-intent.history.md`.
+
+## 7.41 — 2026-12-12
+
+### Changed
+- A recipe's `output:` line holds for every file the recipe makes, a
+  picture as well as a video's file: `/render` writes a `png` to the
+  recipe's `output:` where it declares one, the recipe skeleton says so
+  at its output line, the layouts and the development reference name
+  `docs/articles/` as a place a recipe sends a file to, and without an
+  `output:` the file stays in the project (POS.1540, SOL.0940, the
+  operating layer). For you: a recipe that draws a picture for the
+  engine's public folders sends it there by its `output:` line, and any
+  other picture stays in your project's `renders/`.
+
+### Fixed
+- `/publish` stops where a recipe's Format is `png`, `video` or
+  `html-player`, which have no designed file, and finds the Markdown
+  render in `renders/` or at an `output:` that names the Markdown file
+  itself (FND.6100). For you: `/publish` no longer tries to design a
+  picture or a video, and finds a render sent out of `renders/`.
+- A release renders the release notes first and the README after them,
+  since the README's recipe reads `RELEASE-NOTES.md` and the two
+  launched at once had left the README derived from the previous
+  edition (the operating layer). For you: the README of a release is
+  made from the release notes of that same release.
+- The recipes of the forge's own pictures carry their Format in the
+  three fields of the skeleton and no sentence under the link, and
+  their long lines are re-wrapped with the wording unchanged (FND.6110,
+  FND.6120, FND.6140). For you: nothing to do.
+
+## 7.40 — 2026-12-12
+
+### Changed
+- The positions and the parts of the solution design say their present
+  shape with one date, and the way to each, its trials, incidents and
+  earlier dates, is moved into its record, the stance unchanged
+  (POS.0850, POS.1990, POS.2010, POS.1100, POS.1710, POS.0940,
+  POS.1980, POS.1090, POS.1930, POS.1540, POS.2230, POS.2210,
+  POS.2220, POS.0220, POS.1780, SOL.0030, SOL.0330, SOL.0460,
+  SOL.0550, SOL.0700, SOL.0720, SOL.0730, SOL.0950, SOL.1000,
+  SOL.1010, SOL.1080, SOL.1090, SOL.1100, FND.5940 to FND.5980). For
+  you: nothing changes in how the engine behaves; why an item changed
+  is found through `/history <ID>`.
+- The scripts, flags and commands still named in five positions are cut
+  from them and stand in the solution design alone (POS.1490, POS.0550,
+  POS.1040, POS.1940, POS.1050, FND.5840, FND.5860 to FND.5890). For
+  you: nothing to do; a position carries the stance, and how it is
+  built is read in the solution design.
+- Two matters that stood only in the solution design are given their
+  position: a pull brings every tag of the origin to the clone and
+  moves no tag the clone has, and the forge's own project stands under
+  the engine's licence (POS.1100, POS.1980, FND.5830, FND.5850). For
+  you: `forge-pull` never moves a tag you already have.
+- More rules of the operating layer are stated once and cited from
+  their owners: the skills critique and challenge launch their agent as
+  the skill check does, five one-liners in the skills cite their owner,
+  the skill release says once what its steps say, the skill github
+  cites the script's header, the Lens of the check `sad` and the
+  critic's Calibration cite the template and the Aims, the comments of
+  the SAD template cite its definition, the recipe skeleton's Format
+  placeholder cites the skill render, the development reference names
+  the index of the scripts, and the rule of the history archive stands
+  at its file in the layout of a project (FND.5910, FND.6000 to
+  FND.6090). For you: nothing to do; a rule you look up stands in one
+  place.
+
+### Fixed
+- A check files its report with the ID a known finding already has, so
+  that a finding the check reopens is read as open by the ledger, which
+  had read a reopened finding as resolved (the operating layer). For
+  you: a finding reopened by a check stands open in the ledger.
+- The settings entry of the layout of the engine names the hooks
+  without a count, the hook of the shell among them, and the layout
+  names the renderer and the researcher among the agents (FND.5580,
+  FND.5900, POS.2220). For you: the layout describes the settings and
+  the agents truly.
+- The comment of the tests workflow cites the development reference
+  for portability, and four items that cited the brief `collaboration`
+  by its version alone name it (POS.1770, POS.1790, REJ.0340, REJ.0350,
+  FND.5920, FND.5990). For you: nothing to do.
+- Six prose lines past the hard wrap are re-wrapped with the wording
+  unchanged (FND.5930). For you: nothing to do.
+
+## 7.39 — 2026-12-12
+
+### Fixed
+- The prose lines past the hard wrap are re-wrapped at about 72
+  columns, the wording unchanged, in the intent, the solution design,
+  two recipes, the four work specifications and a thread, the parking
+  of the finding ended with the merge of pull request #2 (FND.5610,
+  FND.5640, FND.5820, DEC.0580). For you: nothing to do; a re-wrap with
+  the wording unchanged leaves a made work file as it was.
+- The description of the skill recipe says compose or iterate and
+  names the recipe as an argument, as its body and the table of
+  commands do (FND.5780). For you: the list of skills describes
+  `/recipe` truly.
+
+## 7.38 — 2026-12-12
+
+### Action required
+- in a SAD made before this, write `Blocks approval: yes` or `no` as
+  `blocker: yes` or `no` inside the owner's brackets of each TBC
+
+### Added
+- The SAD, `50-sad.md`, is an artefact of the chain, merged from pull
+  request #2: what one solution is built from, its building blocks and
+  interfaces each classified, and what that does to the architecture as
+  it stands, citing by ID whatever a layer above already holds and
+  carrying in full only what nothing above holds, its views for its
+  readers renders from recipes (POS.2230, POS.1310, SOL.1100). For you:
+  a project that needs one works its SAD with `/forge sad`, from the
+  definition `.claude/skills/forge/states/sad.md` and the template
+  `templates/sad.md`.
+- Every element of a SAD carries one category, its role in the change
+  at hand, new, used, changed or eliminated, and an interface is an
+  element of its own with its own category, naming the element that
+  provides it, the elements that use it and what crosses it (POS.2150,
+  POS.2160). For you: the lifecycle of an element beyond the change
+  stays in your organisation's own repository, and a render may show it
+  where a reader needs it.
+- The items of a SAD take two prefixes of their own, BB for a building
+  block and INT for an interface, beside TBC, and an open question of a
+  SAD carries `blocker: yes | no` in its owner's brackets as in the
+  other layers (POS.0230, POS.2040). For you: an element of a SAD is
+  cited by its ID like every item of the chain.
+- What the architects decide on the impact a SAD shows enters the layer
+  above as a position or a constraint, intent-first, and binds the
+  solution design from there; a SAD may be made before the solution
+  design so that the impact is judged first, yields to a layer it draws
+  on when that layer is born or changes, and after its approval goes
+  back to its approver when it yields (POS.2170, POS.2180). For you: a
+  SAD binds nothing by itself, and the solution design never reads it.
+- A SAD gathers the architecture decisions made along the chain and
+  makes none of its own, holds how the solution is deployed and
+  operated, and says of each principle the organisation holds, given to
+  the project as a source, how the solution meets it, which decision
+  trades it off or which open question keeps it undecided (POS.2190).
+  For you: give the project your organisation's architecture principles
+  as a source where it has them.
+- A SAD is worked by the principal of its project, approved by an
+  architect or an architecture board outside the forge, the approval
+  recorded in `decisions.md` where you want it kept, and read by the
+  supplier, the analysts and operations through renders made for them
+  (POS.2200). For you: the engine carries no board and no procedure of
+  one, and a SAD stands in the project whose chain it cites.
+- The reviewers of a SAD are `clarity` and `essence` with the critic's
+  contract calibrated, a challenger persona `architecture-board` that
+  challenges as the approving board would and approves nothing, and a
+  check `sad` for the mechanics, and the recipe genre `sad-impact`
+  renders every building block and interface with its category and
+  effect and marks what is missing (POS.2210, POS.0770, SOL.1100). For
+  you: run `/challenge architecture-board` and `/check sad` after a
+  pass of `/forge sad`, and compose the first view with `/recipe
+  sad-impact`.
+
+### Changed
+- Items of the SAD's round were renumbered at the merge of pull request
+  #2, the position on the SAD as POS.2230 from POS.2140, its part of the
+  design as SOL.1100 from SOL.1080 and its decision as DEC.0610 from
+  DEC.0580, the records of both sides keeping their numbers (POS.0220,
+  POS.1790, SOL.1100, DEC.0610). For you: cite the SAD by its numbers of
+  today; the records keep the old ones.
+
+### Rejected
+- The text of TOGAF 10 in a project's sources is dropped, since the
+  licence of its evaluation copy forbids use for training or developing
+  generative AI systems and the forge's sources are read by one
+  (REJ.0590). For you: what TOGAF says enters your project as your own
+  word from your own reading, never as its text.
+- A position of the forge on which content of a project is sensitive is
+  not taken, a SAD's system data being held as any repository holds
+  code (DEC.0610). For you: where a project is kept and who sees it is
+  your choice under your organisation's rules.
+
+## 7.37 — 2026-12-12
+
+### Changed
+- `/github <number>` reads a pull request as well as an issue or a
+  discussion: it prints its commits, files and reviews, fetches its
+  head under `refs/pull/<number>/head`, a ref that is no branch, tries
+  the merge in memory and posts a reply to it as to an issue, the merge
+  staying git's and the integrator's (POS.2060, SOL.1000). For you: the
+  map's offer to look at a waiting pull request now works, and you
+  merge it yourself with git once you have read it.
+
+## 7.36 — 2026-12-06
+
+### Added
+- A hook on the session's shell, `scripts/hook-shell.py`, holds it to
+  the forge's scripts, a reading of git and the tests: anything else is
+  refused with the tool or the script to use instead, and the removing,
+  moving and copying of a file and code run from the working folder,
+  the drawing code of a picture today, are put to you (POS.2220,
+  SOL.1090). For you: Claude reads and writes files through the
+  harness's own tools, and a command the forge has no tool for is yours
+  to run.
+
+## 7.35 — 2026-12-06
+
+### Added
+- Claude and every agent of the forge read and write files with the
+  harness's own tools, a shell running only a script of the forge or a
+  reading of git, and an agent the forge runs is given no shell: the
+  renderer writes the drawing code of a picture and the session runs
+  it, and a research runs through the agent
+  `.claude/agents/researcher.md` (POS.2220, SOL.0940, THR.1030). For
+  you: the limits the harness sets on what a session may read hold for
+  every agent, and a render or a research no longer stops for a prompt
+  on a command of its own.
+
+### Changed
+- Mermaid diagrams stay code in the plain Word file and a drawn picture
+  is a recipe's `png`, mermaid-cli not being taken (SOL.0440, TBC.0010,
+  THR.0370). For you: install no mermaid-cli, and name `png` in a recipe
+  where you want a picture drawn.
 
 ## 7.34 - 2026-12-06
 

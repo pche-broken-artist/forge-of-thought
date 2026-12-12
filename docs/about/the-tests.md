@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 90bc1990c93aa0b4
+inputs-hash: 6c017e0763771c34
 inputs:
   - projects/forge/10-intent.md#POS.1930
   - projects/forge/10-intent.md#POS.1940
@@ -22,238 +22,238 @@ inputs:
 
 # The tests
 
-The tests are the checks in code that the engine's scripts are held
-to. The engine is the forge's own repository: its scripts, skills,
-agents and templates. This page explains what the tests cover, the
-synthetic project they run on and why they are kept in proportion
-rather than complete. It is for the extender who changes a script and
-for the evaluator who wants to know how far the scripts can be
-trusted. Terms of the forge are explained in one line each in the
-[Glossary](../reference/glossary.md).
+The tests are the checks that run the engine's scripts and say whether
+a change of a script broke something. This page is for the extender
+who changes a script and for the evaluator who wants to know how far
+the engine is tested. It explains what the tests cover, the synthetic
+project they run on, where they run and why they are kept in
+proportion rather than complete.
 
 ## What it is
 
-The engine's scripts have tests. They lie in `tests/` at the engine
-root, beside the scripts they test. No script carries tests of its
-own: `tests/` is the one place for them.
+The engine's scripts have tests.
+The tests lie in `tests/` at the engine root, beside the scripts they
+test.
+No script carries tests of its own: `tests/` is the one place.
+They are run by pytest from the engine root.
+`pytest.ini` names `tests` as the place to look and puts `scripts` on
+the import path, so that the shared modules of the scripts import by
+name.
 
-They are run by pytest from the engine root. `pytest.ini` names
-`tests` as the place of the tests and puts `scripts` on the import
-path, so that the shared modules of the scripts import by their name.
+`/test` is the one door to the tests.
+It runs `python -m pytest`, with any arguments you give passed
+through.
+How to run it is on [Run the tests](../use/run-the-tests.md).
 
-`/test` is the one door to the tests. The command it runs is
-`python -m pytest`, with any arguments passed through. How you run it
-is the subject of [Run the tests](../use/run-the-tests.md).
-
-pytest is the one thing a contributor installs beyond `python`. A
-user of the engine never runs the tests and installs nothing for
+pytest is the one thing a contributor installs beyond `python`.
+A user of the engine never runs the tests and installs nothing for
 them.
 
-The tests are kept in proportion. They are enough to catch what a
-change of a script breaks. They are never a suite for its own sake,
-and a coverage figure is never their target. A script is changed
-together with its test, and a pull request on a script carries the
-test with it. How that is done is the subject of
-[Add a script](../extend/add-a-script.md).
+The tests are in proportion.
+They are enough to catch what a change of a script breaks.
+They are never a suite for its own sake.
+No coverage figure is a target: the rule says what kind of thing is
+tested, never how much.
+
+A script is changed together with its test, and a pull request on a
+script carries the test with it.
+How that is done is on [Add a script](../extend/add-a-script.md).
 
 ## How it works
 
-### What is tested
+### What is tested, and in what order
 
-What is tested comes in this order:
+The deterministic cores come first.
+These are the parts of the scripts whose answer depends only on what
+they are given:
 
-1. The deterministic cores, the parts of the scripts that give the
-   same result from the same input:
-   - the front-matter of a document;
-   - the records of a history;
-   - the reader of the documentation map;
-   - the git hook's judgement over a command;
-   - the ledger made from the documents (the ledger is the one
-     overview of a project's state, built at read time);
-   - the light check, run as a program.
-2. The git scripts, run on the fixture described below:
-   - status;
-   - save;
-   - branch;
-   - pull;
-   - the step of a conflict;
-   - the ways of merging.
-3. What calls pandoc, markitdown or the model. These are tested only
-   for their failure without the tool. Such a test checks that the
-   script fails and names the tool it lacks, and how that tool is
-   installed.
+- the front-matter of a document
+- the records of a history (the append-only companion file that keeps
+  why each item of a document changed)
+- the reader of the documentation map
+- the git hook's judgement over a command
+- the ledger made from the documents (the ledger is the table of
+  state, built from the documents at the moment it is read)
+- the light check as a program (the mechanical check of a project's
+  documents against the templates and conventions; the term is in the
+  [Glossary](../reference/glossary.md))
 
-What pandoc, markitdown and the model return is not tested. The
-skills, the agents, the text of `CLAUDE.md` and the run of the
-screenplay script (`md2video`) are not tested either. The reason
-these are left out is not recorded. One test does hold the folder
-`.claude/` to text and settings alone. It is a tripwire, not a test
-of what the skills and agents say; it is explained in
+Then come the git scripts, run on the fixture:
+
+- status
+- save
+- branch
+- pull
+- the step of a conflict
+- the ways of merging
+
+What calls pandoc, markitdown or the model is tested for its failure
+alone.
+Such a test runs the script without the tool and checks that the
+script fails naming the tool and how it is installed.
+What the tool itself returns is not tested.
+
+### What is not tested
+
+These are not tested:
+
+- the skills
+- the agents
+- the text of `CLAUDE.md`, the core of the forge
+- the run of the screenplay script
+
+One test does hold the folder of the skills, the agents and the
+settings to text and settings alone.
+It is a tripwire, not a test of what they say; it is described on
 [How the rules are held](how-the-rules-are-held.md).
-
-A test never runs on a live repository.
-
-### What the tests share
-
-What the tests share lives in one file beside them,
-`tests/conftest.py`. It holds, among other things:
-
-- a way to load a script with a hyphen in its name as a module,
-  without running its main part;
-- a way to run a script as the forge runs it, `python
-  scripts/<name>.py` from the engine root;
-- a copy of the fixture;
-- a git environment with an empty global configuration and no system
-  one;
-- the copy of the fixture made a repository with a bare origin beside
-  it, and a second clone of it as another person's.
-
-The scripts are run as separate processes rather than imported. That
-way what is tested is the command as the forge calls it.
 
 ### The fixture
 
-The fixture is `tests/fixture`. It is a synthetic thought project: a
-project of the current shape, with a made-up subject. It holds one of
-each kind of document the scripts read:
+The fixture is `tests/fixture`.
+It is a synthetic thought project of the current shape, with a
+made-up subject.
+It holds one of each kind of document the scripts read:
 
-- the project file, carrying `fixture: true`;
-- a brief, and an intent of two versions, each with its history;
-- a thread open and one closed;
-- a decision;
-- a critique and a challenge;
-- a source with its index;
-- a recipe and its render.
+- a brief
+- an intent of two versions
+- a thread open and one closed
+- a decision
+- a critique and a challenge
+- a source with its index
+- a recipe and its render
 
-It has no ledger, because a test makes one. Its README says that it
-is a test fixture and what it is for.
+Its project file carries `fixture: true`, which marks it as a
+fixture.
+Its README says that it is a test fixture and what it is for.
+It is never a copy of a real project.
+It never lies under `projects/`.
 
-The flag `fixture: true` is a field of the project file. The project
-file template names it as the mark of a fixture project.
+A test never changes the fixture.
+Each test works on a copy of it in a temporary directory.
+Where the test needs git, the copy is made a repository, with a bare
+origin beside it (a repository with no working files that stands in
+for the remote).
 
-The fixture is never a copy of a real project. It never lies under
-`projects/`.
+The fixture conforms to the light check.
+So a template the fixture no longer follows turns a test red.
+That red test is the signal wanted: the fixture is kept by hand, and
+the test says when it must be brought to the template.
 
-A test works on a copy of the fixture in a temporary directory. Where
-the test needs git, the copy is made a repository on `main`, with one
-commit and a bare origin beside it. The fixture itself is never
-changed by a test.
+What the tests share (the copy of the fixture, the repository and its
+origin, the way a script is loaded or run) lives in one file beside
+them, `tests/conftest.py`.
 
-The fixture conforms to the light check (the mechanical check of a
-project's conventions). A test runs that check over the fixture. When
-a template changes and the fixture no longer follows it, that test
-turns red. That red test is the signal wanted, because the fixture is
-kept to the templates by hand.
+### A project by its slug or by its path
 
-### A script takes a slug or a path
+A script takes a project by its slug or by the path of its directory.
+A bare word is a slug and means `projects/<slug>`.
+Anything with a path separator, or an absolute path, is the directory
+itself, taken as given.
+The commands of the forge still call a project by its slug.
+A test reaches its copy of the fixture by the path of the temporary
+directory, visible in the command.
 
-A script takes a project either by its slug or by the path of its
-directory. A bare word is a slug and means `projects/<slug>`.
-Anything with a separator, or an absolute path, is the directory
-itself, taken as given. The project's name is then the `project`
-field of its project file, or the directory's name where the field is
-missing. Every script works this way. The commands of the forge still
-call the scripts by slug.
+### In CI and on any machine
 
-A test reaches its copy of the fixture by that path. The path is
-visible in the command the test runs.
-
-### CI and the machine
-
-CI (the service that runs the tests on its own machines) runs the
-same suite at every push and every pull request of the engine. The
-workflow is `.github/workflows/tests.yml`. It runs on:
-
-- Linux with Python 3.8;
-- Linux with the newest stable Python;
-- Windows with Python 3.8;
-- Windows with the newest stable Python.
-
-Each run installs pytest and runs `python -m pytest`. macOS is left
-out until someone asks for it. The reason it is left out is not
-recorded.
-
-A test reads nothing of the git configuration of the machine it runs
-on. The git tests run with an empty global configuration and no
-system one. So a user's guard, his stanzas and his registration of
-the merge driver change nothing, and CI, which has none of them, sees
-the same. The registration of the merge driver is itself tested
-twice: once present and once absent.
-
-How the result of a CI run is read after every push is described in
+CI (the service that runs the suite on every change pushed to the
+public repository) runs the same suite at every push and every pull
+request.
+It runs on Linux and on Windows.
+It runs on Python 3.8 and on the newest Python.
+macOS is not in it until someone asks for it.
+The workflow is `.github/workflows/tests.yml`.
+How the result of such a run is read after every push is on
 [What the forge reads on GitHub, and what it posts](what-the-forge-reads-on-github.md).
 
-### The tests in a release and a save
+A test reads nothing of the git configuration of the machine it runs
+on.
+The git tests run with an empty global configuration and no system
+one.
+So the user's own guard, his stanzas and his registration of the merge
+driver change nothing.
+CI, which has none of them, sees the same as a contributor's machine.
 
-A release of the engine runs the tests first, through `/test`, before
-any check or agent. A red test stops the release. The failures are
-reported, and the release does not run. Where pytest is not
-installed, Claude says that the tests did not run. The release then
-goes on only on the principal's word (the principal is the person
-whose thinking is forged, and the final authority on it). A release
-of a project runs no tests, because the tests are the engine's. The
-release itself is the subject of
-[Release a version](../use/release-a-version.md).
+### When the tests run
 
-A save never runs the tests. Every push runs them in CI. The reason a
-save leaves them out is not recorded.
+A release of the engine runs the tests before any check or agent.
+A red test stops the release: the failures are reported, and the
+release does not run.
+Where pytest is not installed, the release says the tests did not run
+and goes on only on the principal's word (the principal is the person
+whose thinking is forged and who decides).
+A release of a project runs no tests, because the tests are the
+engine's.
+The release is described on [Release a version](../use/release-a-version.md).
+
+A save never runs the tests.
+Every push runs them in CI.
 
 ## Why
 
-A tree of scripts without one test is the first thing a contributor
-looks for. It is also the first thing a change breaks.
+The tests exist because a tree of scripts without one test is the
+first thing a contributor looks for.
+It is also the first thing a change breaks.
 
-The tests run before anything else in a release so that a script that
-broke stops the release before it costs anything.
-
-pytest was chosen over unittest. It is the convention of the language
-and the one install.
+A release runs them first so that a script that broke stops the
+release before the release costs anything.
 
 The fixture is synthetic because real content does not belong in the
-public engine. It lies in the engine's tree, not under `projects/`,
-because `projects/` is gitignored. A fixture there would reach
-neither a contributor nor CI.
+public engine.
+It does not lie under `projects/` because that directory is
+gitignored.
+A fixture there would reach neither a contributor nor CI.
+A copy of the fixture is used in a temporary directory because the git
+tests change what they run on.
 
-A test works on a copy because the git tests change what they run on.
-A copy in a temporary directory is needed wherever the fixture lies.
-Each test gets a copy of its own rather than one shared repository.
-That buys correctness with some time of a full run.
+The tests run in CI on two systems and two versions of Python because
+that turns the portability rule into a run instead of a writing rule.
+The portability rule is on [Persistence in git](persistence-in-git.md).
+A test reads nothing of the machine's git configuration because a test
+that depends on the machine it runs on tests the machine.
 
-A script takes a path because a copy in a temporary directory is
-reached by a path and by nothing else. A path is an argument like any
-other, visible in the command. Two other ways were weighed and
-dropped:
+A script takes a path because a path is an argument everyone sees in
+the command.
+Two other ways were weighed and dropped:
 
-- an environment variable naming the projects' root, read by the
-  scripts for the tests: a setting hidden from the command, where a
-  path is an argument everyone sees;
-- a branch in the scripts for a test project lying in `tests/`:
-  production code with a path only the tests take. The copy the tests
-  work on lies in a temporary directory anyway, so the branch would be
-  the variable in another coat.
+- An environment variable naming the projects' root: a setting hidden
+  from the command.
+- A branch in the scripts for a test project: production code with a
+  path only the tests take, and the variable in another coat, since
+  the copy the tests work on lies in a temporary directory anyway.
 
-The tests run in CI on Linux and Windows because the portability rule
-then becomes a run instead of a writing rule. That rule is explained
-in [Persistence in git](persistence-in-git.md).
+pytest was chosen over unittest because it is the convention of the
+language and one install.
+The scripts are run as the forge runs them, as separate processes, so
+that what is tested is the command as the forge calls it.
+Each test takes its own copy of the fixture rather than sharing one
+repository: correctness is bought with a slower full run.
 
-The tests read nothing of the machine because a test that depends on
-the machine it runs on tests the machine.
+Why the skills, the agents and the core are not tested: the reason is
+not recorded.
+Why a save runs no tests: the reason is not recorded.
+Why macOS is left out: the reason is not recorded.
 
 ## A worked example
 
-Take a test of the ledger script. The test asks for a copy of the
-fixture. The copy is made in pytest's temporary directory, so the
-fixture in `tests/fixture` stays as it is. The test then runs the
-ledger script as the forge would, from the engine root, and passes it
-the path of the copy instead of a slug. The script reads the copy's
-documents and writes its ledger. The test reads that ledger and
-compares what it says (the state of the thread that is open, the one
-that is closed, the findings of the critique) with what the fixture's
-documents hold. When the test ends, the temporary directory goes with
-it. A test of a git script takes the same copy one step further: it
-makes it a repository with a bare origin beside it, runs the script
-with the empty git configuration, and reads the result from the
-repository and its origin.
+A test of the save script, told in words.
+
+1. The test asks for a copy of the fixture.
+   The copy is made in pytest's temporary directory; the fixture in
+   `tests/fixture` stays as it is.
+2. The test makes the copy a repository on `main`, with one commit and
+   a bare origin beside it.
+   Git runs with an empty global configuration and no system one, so
+   nothing of the machine's own settings takes part.
+3. The test changes a document in the copy.
+4. The test runs the save script as the forge runs it, from the engine
+   root, giving the project as the path of the copy rather than a
+   slug (in the shape `python scripts/<script>.py <path-of-the-copy>`).
+5. The test reads the copy and its origin and checks that the script
+   did what a save is meant to do.
+
+The next test starts from a fresh copy of its own.
+The same test runs on Linux and Windows, on Python 3.8 and the newest,
+at every push.
 
 ## See also
 
@@ -265,12 +265,12 @@ repository and its origin.
 - [Release a version](../use/release-a-version.md): the release that
   runs the tests first.
 - [How the rules are held](how-the-rules-are-held.md): what runs
-  without asking, and the test that holds the folder of the skills
-  and agents to text.
+  without asking, and the test that holds the folder of the skills and
+  agents to text.
 - [What the forge reads on GitHub, and what it posts](what-the-forge-reads-on-github.md):
   how the result of a run is read after every push.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-06 for version 7.34 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

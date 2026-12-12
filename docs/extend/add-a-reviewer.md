@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: fadb3e874adef453
+inputs-hash: 8dfa67f33c3907fd
 inputs:
   - .claude/skills/new-reviewer/SKILL.md
   - projects/forge/10-intent.md#POS.1980
@@ -10,45 +10,39 @@ inputs:
 
 # Add a reviewer
 
-This page shows how to add a reviewer to the forge: a lens of the
-critic, a persona of the challenger or a check. It is for the extender
-who wants a new reviewer that its command can run. The command
-`/new-reviewer` leads to everything the reviewer needs and decides
-nothing: the principal (the person whose thinking is forged) decides.
+This page is for the extender who adds a critic lens, a challenger
+persona or a check to the forge with `/new-reviewer`. The command
+leads to everything a new reviewer needs and decides nothing: the
+principal (whoever's thinking is being forged, and the one who decides
+here) decides, and Claude proposes.
 
 ## Before you start
 
 - Read [Make a change to the forge](how-a-change-is-made.md). It
-  explains how the change is proved, recorded and released.
-- The decision for the new reviewer is written into the forge
-  intent, which lives in the forge's own project. Whoever develops
-  the engine clones that project beside the engine.
-- The addition is recorded and released as any change of the forge.
-- Know the three kinds: [The isolated reviewers](../about/isolated-reviewers.md)
-  names them and what they share.
+  describes how a change is proved, recorded and released, and an added
+  reviewer goes that way like any other change of the forge.
+- Clone the forge's own project beside the engine, as whoever develops
+  the forge does. The decision for a new reviewer is written into the
+  forge intent, which lives in that project.
+- Know the three kinds of reviewer and what they share:
+  [The isolated reviewers](../about/isolated-reviewers.md).
 
 ## The files
 
-The reviewer is one agent file:
+The command works with the following files.
 
-- `.claude/agents/<kind>-<name>.md`, where `<kind>` is `critic`,
-  `challenger` or `check`.
-- It starts from the template `templates/<kind>-definition.md`. See
-  [Templates](../reference/templates.md).
-- Only its front-matter and its Lens section are its own. What the
-  kind shares is not said again in the file.
+- `.claude/agents/<kind>-<name>.md`: the agent file of the reviewer. It
+  is made from the template `templates/<kind>-definition.md` and holds
+  its front-matter and its Lens section, nothing else. The templates
+  are listed on [Templates](../reference/templates.md).
+- The decision in the forge intent: it is written before the agent file
+  is born.
+- What was found around the reviewer: the Lens of a neighbouring
+  reviewer, the composition of a save or a release, the instruments of
+  the definition of the artefact it serves. Each is changed only on
+  your word.
 
-Beside it, Claude may find work in the files around the reviewer.
-Each of these is made on your word, one at a time:
-
-- the Lens of a neighbouring reviewer that must now name the new one
-- the composition of a save or a release, where the reviewer is
-  offered
-- the Instruments of the definition of the artefact the reviewer
-  serves
-
-What a lens, a persona and a check file each hold is on their own
-pages:
+What a Lens file holds is on the page of its kind:
 
 - [Add a critic lens](add-a-critic-lens.md)
 - [Add a challenger persona](add-a-challenger-persona.md)
@@ -56,51 +50,49 @@ pages:
 
 ## Steps
 
-The command, typed as it stands:
+The command is typed as `/new-reviewer <critic | challenger | check> <name>`.
 
-```
-/new-reviewer <critic | challenger | check> <name>
-```
+1. Claude reads every reviewer on disk, of all three kinds. A reviewer
+   is added only where what it finds differs from what the others
+   find, so Claude raises any overlap as a question to you. You should
+   now see the overlaps named, or none.
+2. The reviewer is found in one of two ways. With a few sentences of
+   what you want, Claude takes it as handed over and works the
+   reviewer out alone. Without them, Claude finds it with you by
+   interview. The interview goes through these matters:
+   - why the reviewer is wanted;
+   - what it reads and what it takes as given;
+   - what it finds that no other reviewer finds;
+   - what it leaves alone;
+   - the rules it rests on;
+   - its neighbours across the three kinds;
+   - its Lens, part by part;
+   - its name, description, roster line and tools;
+   - where it is offered (a save, a release, the definition of the
+     artefact it serves, or your word alone);
+   - where its decision stands.
 
-1. Claude reads every reviewer on disk, of all three kinds. It raises
-   an overlap with any of them as a question. A reviewer is born only
-   where what it finds genuinely differs.
-2. You choose the way in. With a few sentences of what you want, the
-   reviewer is handed over and Claude works from them. Without them,
-   Claude finds the reviewer by interview through these matters:
-   - why it is wanted
-   - what it reads and what it takes as given
-   - what it finds that no reviewer finds
-   - what it leaves alone
-   - the rules it rests on, cited where they are owned
-   - its neighbours across the three kinds
-   - its Lens, part by part, and what of its contract it makes
-     stricter
-   - its name, its description, its roster line and its tools
-   - where it is offered
-   - where its decision stands
-   An area may stay empty when it was considered and found not to
-   apply.
-3. The decision is written into the forge intent. This comes before
-   the file is born.
-4. The agent file is made from the template, with the template's
-   comments deleted. No Lens is copied from another reviewer: the
-   files on disk are models of the shape, never of the content.
-5. What was found around the reviewer is made on your word, each
-   item alone.
-6. Claude ends by naming what was born and what stays open. It offers
-   `/check engine` and proposes the first run through the command of
-   the kind.
+   You should now see a proposal for the reviewer, with what Claude
+   assumed and chose.
+3. The decision is written into the forge intent, before the file is
+   born. You should now see the decision in the intent.
+4. The agent file is written from the template, with the template's
+   comments deleted. No existing Lens is copied: the Lens is written
+   from what was found. You should now see the file
+   `.claude/agents/<kind>-<name>.md`.
+5. Each of the things found around the reviewer is offered one at a
+   time, and is changed only on your word. You should now see what
+   was born and what stays open named.
 
 The command stops in two cases:
 
-- The kind is none of the three. A new kind of reviewer is not a job
-  of this command.
-- The file `.claude/agents/<kind>-<name>.md` exists. A reviewer that
-  exists is changed in its own file, not added.
+- The kind is none of the three. A new kind of reviewer is not this
+  command's work, and Claude names the three kinds.
+- The file `.claude/agents/<kind>-<name>.md` already exists. A reviewer
+  that exists is changed in its own file.
 
-The rosters need nothing. `/critique`, `/challenge`, `/check`, `/man`
-and the README read the agent files from disk.
+The rosters need no change. `/critique`, `/challenge`, `/check`, `/man`
+and the README read the agent files.
 
 ## Prove it
 
@@ -108,47 +100,40 @@ and the README read the agent files from disk.
 /check engine
 ```
 
-Claude offers this once the file stands. It does not run on its own.
+Claude offers this once the file stands and runs it on your word.
 
 ```
 /check single-source-of-truth
 ```
 
-This check reads the reviewer's file for what its contract owns. It is
-long, so it runs on your word alone.
+This check reads the reviewer's file for what its contract owns. It
+is long, and it runs only on your word.
 
-Then run the new reviewer for the first time on real work, through
-the command of its kind: `/critique`, `/challenge` or `/check`. That
-run tells whether the Lens holds.
+Then run the reviewer for the first time on real work through the
+command of its kind (`/critique`, `/challenge` or `/check`). That run
+tells whether the Lens holds.
 
 ## Record and release
 
-The addition is recorded and released as any change of the forge:
-see [Make a change to the forge](how-a-change-is-made.md).
+The addition is recorded and released as any change of the forge, as
+[Make a change to the forge](how-a-change-is-made.md) describes.
 
 ## A worked example
 
-You type:
+You want a new check named `<name>`.
 
 ```
-/new-reviewer <kind> <name>
+/new-reviewer check <name>
 ```
 
-1. Claude reads the reviewers on disk and asks whether `<name>`
-   overlaps any of them. You answer that it finds what none of them
-   finds.
-2. You give two sentences of what you want. Claude hands the reviewer
-   over to itself and returns a proposal with its Lens, its roster
-   line and its tools.
-3. You accept. The decision is written into the forge intent, then
-   `.claude/agents/<kind>-<name>.md` is made from
-   `templates/<kind>-definition.md`, the template's comments deleted.
-4. Claude names what was born and what stays open, and offers
-   `/check engine`. You accept and run `/check engine`.
-5. You run the first review on real work through the command of
-   `<kind>`.
-
-For terms of the forge, see the [Glossary](../reference/glossary.md).
+Claude reads every reviewer on disk and asks whether the new check
+overlaps one of them. You answer and, in a few sentences, say what the
+check is to find. Claude proposes the reviewer, you accept, and it
+writes the decision into the forge intent. It then writes
+`.claude/agents/check-<name>.md` from `templates/check-definition.md`,
+with the template's comments deleted. It names what was born and what
+stays open, offers `/check engine` and proposes the first run through
+`/check`.
 
 ## See also
 
@@ -160,4 +145,4 @@ For terms of the forge, see the [Glossary](../reference/glossary.md).
 - [Templates](../reference/templates.md): the templates a reviewer's file starts from.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

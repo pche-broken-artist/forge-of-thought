@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: ffe17d70534e15f6
+inputs-hash: 100cd5d9b0338f0c
 inputs:
   - .claude/skills/recipe/genres/screenplay.md
   - templates/recipe-screenplay.md
@@ -13,237 +13,241 @@ inputs:
 
 # Make a teaching video from a recipe
 
-A teaching video is a cut of real terminal conversations with Claude,
-made from session records: a screenplay is rendered from a recipe,
-and a script turns the screenplay into a video file or into a file
-for the player page of the engine. This page is for the user who
-wants to make one, from the session records to the finished file. It
-follows the job in the order you do it: register the records, compose
-the recipe with `/recipe screenplay`, render it with `/render`, and
-read what goes out in public before the engine is saved. What a
-screenplay is, and why one script makes both formats, is explained in
-[The screenplay and its player](../about/the-screenplay-and-its-player.md).
+A teaching video of the forge is a cut of real work in the terminal:
+a screenplay made from the records of real sessions, and then turned
+by a script into a video or into a file the player page plays in the
+browser. This page takes you through the whole job, from the session
+records to the finished file. It is for anyone who wants to show how
+the forge is used, the principal (the person whose thinking is being
+forged) above all.
 
 ## When to use it
 
-Use it when real work done with Claude should be shown to others as a
-video: a series on using the forge, a tutorial, a short course. The
-video is made of the principal's real sessions. The principal is the
-person whose thinking is being forged and who decides every answer.
-Nothing is staged: the times are real and the lines are verbatim or
-shortened.
+- You have worked real sessions with Claude and want to show a part
+  of them to people who have not seen the forge at work.
+- You want one script of the video to give either a video file or a
+  file for the player page, in one or more languages.
 
-Use it also when a video stays inside the company. Such a video is
-made the same way and simply never leaves the project.
+What a screenplay is, and why one script serves both formats, is
+explained in
+[The screenplay and its player](../about/the-screenplay-and-its-player.md).
 
 ## The command
 
-The job runs through three commands, in this order:
-
 ```
-/ingest
 /recipe screenplay
-/render <recipe> <slug>
 ```
 
-`<recipe>` is the name of the recipe in the project's `recipes/`
-folder, and `<slug>` the short name of the project. `/publish` has no
-part in this job: a screenplay has no designed file.
+and then, once the recipe stands:
+
+```
+/render <recipe>
+```
+
+`<recipe>` is the name of the recipe you composed. A recipe is the
+versioned file in the project's `recipes/` that says what a render is
+made from, for whom and how. A render is the output generated from it
+and is never edited by hand.
 
 ## What happens
 
 1. **Register the session records as sources.** Run `/ingest` on the
-   transcript of the sessions the video is cut from, as described in
-   [Register a source](register-a-source.md). Every line the terminal
-   shows in the video comes from this source, found by its
-   timestamps. Beside it, the project needs the brief of the videos:
-   a document that says who the videos are for, what they are for and
-   which principles of the forge they show.
-   You should now see the transcript among the project's sources, and
-   the brief of the videos in the project.
+   records of the sessions you want to show, so that they lie in the
+   project's `sources/` as registered sources. How this runs is
+   described in [Register a source](register-a-source.md). Every line
+   the video's terminal shows comes from these records, found by
+   their timestamps.
+   You should now see the transcript in `sources/` with its entry in
+   the sources' index.
 
-2. **Compose the recipe.** Run `/recipe screenplay`. Claude asks you
-   the questions of the screenplay checklist, one at a time, with
-   options where there are any; every decision is yours. The general
-   shape of this interview is described in
-   [Compose a recipe](compose-a-recipe.md). The questions are:
-   - Audience and register: who watches, whether they have seen
-     Claude Code, and how the captions speak (plain, factual, no
-     praise of the tool).
-   - The one message: what the viewer leaves with, said on the end
-     card, and which principle of the forge the video shows.
-   - Inputs: the transcript source and its sessions, the brief of the
-     videos, and any document the video shows being born.
-   - The beats: the scenes, each pinned by the time of day of its
-     first line, and the lines that must appear. Pinned beats make
-     every render the same cut. You also say what is left out, such
-     as the hours of wording or the saves.
-   - The quotes: the principal's lines as typed, only gross errors
-     corrected; which of Claude's answers are shown in full and which
-     are cut to the sentences that carry the move.
-   - Length: the minutes of video, and that Claude's lines are
-     shortened first, never the principal's and never the captions.
-   - The title card: the disclosure that this is real work, how many
-     sessions and hours, the times real, the lines verbatim and
-     shortened.
-   - What must not appear: names, companies, hosts and paths outside
-     the forge.
-   - Languages: the language of the sessions first, as the primary,
-     then the translations.
-   - Pace and look: three reading rates in words a second (the
-     principal's lines, Claude's answers, lines that only report a
-     file; 4, 8 and 16 unless you want otherwise), the date shown in
-     the tab bar, and the labels of the captions by language.
-   - Format: `video` or `html-player`, one of them, never both. For
-     `html-player` you also decide whether the file goes out to the
-     engine's `docs/videos/` folder by an `output:` path, with a
-     number for its place in the course; the section of the course
-     the video belongs to; and its name per language, which says what
-     the viewer will learn.
+2. **Write the brief of the videos.** The brief says who the videos
+   are for, what they are for and which principles of the forge they
+   show. The recipe names it among its inputs.
+   You should now see the brief in the project, for example
+   `00-brief-<videos>.md`.
 
-   Claude then writes the recipe from the template
-   `templates/recipe-screenplay.md`. Its front-matter carries
-   `languages:` and, only where the player file goes out in public,
-   `output: docs/videos/<NN>-<recipe>.<lang>.html-player.js`. Its
-   `## Format` section carries the format, the pace, the date and,
-   for the player, the section and the name.
-   You should now see `recipes/<recipe>.md` in the project.
+3. **Compose the recipe.** Type `/recipe screenplay`. Claude
+   interviews you through the genre's checklist, offers options and
+   trade-offs, and leaves every decision to you. The interview every
+   recipe runs through is described in
+   [Compose a recipe](compose-a-recipe.md). The screenplay genre asks
+   about:
+   - the audience and the register: who watches, whether they have
+     seen Claude Code, how the captions speak;
+   - the one message: what the viewer leaves with, said on the end
+     card;
+   - the inputs: the transcript, the brief, and a document the video
+     shows being born, named by its path;
+   - the beats: the scenes, each pinned by the time of day of its
+     first line, and the lines that must appear, so that every render
+     is the same cut;
+   - the quotes: your lines as you typed them, with gross errors
+     only corrected, and which of Claude's answers are shown in full;
+   - the length in minutes, and what is shortened when there is too
+     much (Claude's lines, never yours and never the captions);
+   - the title card: that this is real work, how many sessions and
+     hours, that the times are real and the lines verbatim and
+     shortened;
+   - what must not appear: names, companies, hosts, paths outside the
+     forge;
+   - the languages: the language of the sessions first, as the
+     primary, then the translations;
+   - the pace and the look: three reading rates in words a second
+     (your lines, Claude's answers, lines that only report a file;
+     4, 8 and 16 unless you want otherwise), the date shown in the tab
+     bar and the labels of the captions;
+   - the format: `video` or `html-player`, one of them, never both.
 
-3. **Render the screenplay.** Run `/render <recipe> <slug>`. Claude
-   reads the recipe and its inputs and hands the writing to a
-   subagent, that is a separate Claude run that sees only the recipe
-   and its inputs and nothing of your conversation. The subagent
-   writes the primary language first and then each translation, scene
-   for scene and line for line, nothing re-cut. Each render is a
-   screenplay: a title card, a card of what the viewer will see,
-   scenes with the real time of day and a caption of two parts (Now:
-   what happens; Why: why the forge does it this way) over a block of
-   what the terminal shows, and an end card.
+   For `html-player` the interview also asks:
+   - whether the file goes out to the engine's `docs/videos/` through
+     an `output:` line in the recipe's front-matter, with a number in
+     its name for its place in the course, or stays in the project's
+     `renders/`;
+   - the section of the course on the player page the video belongs
+     to;
+   - its name on the player page in each language: what the viewer
+     will learn, listed in place of the title card's title.
+
+   You should now see `recipes/<recipe>.md` with its sections Inputs,
+   Instructions, Format and Template, and `languages:` in its
+   front-matter.
+
+4. **Render the screenplay.** Type `/render <recipe>`. Claude reads
+   the recipe and has a subagent (a separate Claude that sees only the
+   recipe and its inputs, never your conversation) write the
+   screenplay. It writes the primary language first. It then writes
+   each translation as a file of its own, scene for scene and line for
+   line, without re-cutting anything. How a render is made in general
+   is described in [Render an output](render-an-output.md).
    You should now see one render per language,
-   `renders/<recipe>.<lang>.md`, each opening with its provenance.
+   `renders/<recipe>.<lang>.md`. Each opens with its provenance and
+   holds a title card, a card of what the viewer will see, the scenes
+   with their time of day, a caption of two parts ("Now" and "Why")
+   and a block of what the terminal shows, and an end card.
 
-4. **Check the render for facts of your installation.** Claude scans
-   each written render with `python scripts/docs-check.py --file
-   <render>` and remakes the ledger (the project's table of state,
-   made from the documents whenever it is read) with `python
-   scripts/forge-ledger.py <slug>`.
-   You should now see Claude report what was rendered from what, and
-   any hit of the scan said aloud for you to judge.
+5. **The check of the render.** Claude scans each render for facts of
+   your installation, such as names or hosts, with
+   `python scripts/docs-check.py --file <render>`. A hit is said
+   aloud and you judge it. A fact that must go is regenerated out,
+   never edited by hand. Claude then remakes the ledger (the file of
+   the project's state, built from the documents).
+   You should now see Claude report what was rendered from what.
 
-5. **Make the format file.** Claude runs `python scripts/md2video.py`
-   on each language's render, with the format, the pace and the date
-   the recipe's Format section names and, for the player, the section
-   and that language's name. What it writes depends on the format:
-   - `video`: an MP4 of a simulated terminal, beside the render,
-     `renders/<recipe>.<lang>.mp4`. The same render gives the same
-     file every time.
-   - `html-player`: a file of timed events,
-     `<recipe>.<lang>.html-player.js`, beside the render, or at the
-     recipe's `output:` in `docs/videos/`. There the script also
-     renews the player page `docs/videos/index.html`, so that it
-     lists every player file of the folder in the order of the file
+6. **Make the format file.** For each language's render, Claude runs
+   `python scripts/md2video.py` with the format, the pace and the date
+   the recipe's Format section names. For `html-player` it also passes
+   the section of the course and that language's name. The script's
+   options and what it needs are listed in
+   [Scripts](../reference/scripts.md).
+   - With `video`, the script paints every frame as a simulated
+     terminal and writes an MP4 beside the render,
+     `renders/<recipe>.<lang>.mp4`.
+   - With `html-player`, it writes `<recipe>.<lang>.html-player.js`
+     beside the render, or at the recipe's `output:` in
+     `docs/videos/`. Where the file lands in `docs/videos/`, the script
+     also writes the player page `docs/videos/index.html` anew, with
+     every player file of the folder listed in the order of their
      names.
 
-   You should now see the script's line `written <file> (<size> kB)`
-   for each language and, for a file sent to `docs/videos/`, the
-   line `player page renewed with <n> file(s)`.
+   You should now see, for each language, the script's lines
+   `<N> parts, <N> events, <N> s, language <lang>` and
+   `written <file> (<N> kB)`. A video also shows
+   `<N> frames, <N> s`. A player file sent to `docs/videos/` also
+   shows `player page renewed with <N> file(s): ...index.html`.
 
-6. **Read what goes out in public.** A file sent to `docs/videos/`
-   is public once the engine is saved. Read it before you save the
-   engine: that reading is the one step that clears a public
-   version.
-   You should now have read every file that lands in `docs/videos/`.
+7. **Read a public file before the engine is saved.** A file sent to
+   `docs/videos/` becomes public once the engine is saved. Read the
+   file before you save the engine: that reading is the clearing of
+   the public version. Why the engine hosts what a project shows in
+   public is explained in
+   [The public folders of the engine](../about/the-public-folders.md).
+   You should now have read every file the run sent to `docs/videos/`.
+
+`/publish` has no part in this job: a screenplay has no designed file.
 
 ## What you have afterwards
 
-- The recipe `recipes/<recipe>.md`, versioned with its history, which
-  is what you iterate when the video should change.
-- One screenplay render per language in the project's `renders/`. The
-  Markdown render always stays in the project, even when its player
-  file goes out.
-- The format file: an MP4 beside the render, or a player file beside
-  the render or in the engine's `docs/videos/`.
-
-A file in `docs/videos/` is only the file. Its recipe, its render, its
-provenance and its history stay in the project, and whoever has the
-project can make it again. The engine hosts it because the engine is
-the one public place while the project stays where its sources
-require; this is explained in
-[The public folders of the engine](../about/the-public-folders.md).
-A video kept for the company names no `output:` and stays in the
-project's `renders/`. MP4 files never enter the engine's tree; they go
-out as assets of a release.
-
-Neither the render nor the format file is edited by hand. To change
-the video, change the recipe and run `/render` again; the render and
-its plain file are described in
-[Render an output](render-an-output.md).
+- `recipes/<recipe>.md`: the recipe, which you iterate and render
+  again whenever you want.
+- `renders/<recipe>.<lang>.md`: one screenplay per language, the
+  translations naming the primary render they were made from.
+- With `video`: `renders/<recipe>.<lang>.mp4` beside each render.
+- With `html-player` and no `output:`:
+  `renders/<recipe>.<lang>.html-player.js` beside each render, kept
+  in the project. A video kept for the company names no `output:` and
+  stays here.
+- With `html-player` and an `output:` into `docs/videos/`: the player
+  file in that folder and the renewed player page. The engine carries
+  the file only. The recipe, the render and their history stay in the
+  project.
 
 ## If something goes wrong
 
-- **The recipe does not exist.** `/render` offers to compose it
-  through `/recipe` and stops.
-- **The scan finds a fact of your installation.** Claude says the hit
-  aloud and you judge it. Such a fact is regenerated out of the render
-  through the recipe, never edited by hand.
 - **Pillow or ffmpeg is missing.** The render stands, the format file
-  is not made, and Claude says so. The script prints
+  is not made, and Claude says so. The script stops with
   ``Pillow not found - install it with `pip install pillow`.`` or
   `ffmpeg not found on PATH - install it from https://ffmpeg.org.`
-  Both are needed only for the `video` format and for a single frame.
-  What the script needs is listed in [Scripts](../reference/scripts.md).
-- **`ffmpeg failed.`** The video encoder stopped with an error; no
-  video was made.
+  Install the tool and run `/render <recipe>` again. The script
+  installs nothing itself.
+- **`ffmpeg failed.`** ffmpeg could not write the video.
 - **`--pace takes three numbers, e.g. 4,8,16.`** The pace in the
   recipe's Format section is not three numbers separated by commas.
-- **`<render> has no cards or scenes of a screenplay.`** The render
-  does not have the screenplay's shape of headed cards and scenes.
-  Render it again from the recipe.
-- **`the player's template <path> is missing.`** The player page
-  cannot be renewed, because the engine's
-  `templates/html-player.html` is not there.
-- **The look of the video is in doubt.** The script's `--frame
-  <seconds> <file.png>` paints one frame at the given second and
-  stops, a check of the look without making the whole video.
+  Correct the recipe and render again.
+- **`<render> has no cards or scenes of a screenplay.`** The render is
+  not in the screenplay's shape. Render it again from the recipe.
+  Never edit the render by hand.
+- **`the player's template ... is missing.`** The player page cannot
+  be renewed, because `templates/html-player.html` is not in the
+  engine.
+- **The look is wrong.** To check one frame without making the whole
+  video, the script paints a single picture with
+  `--frame <seconds> <file.png>`.
 
 ## A worked example
 
-A video in two languages, `<lang1>` the primary and `<lang2>` a
-translation, played on the engine's player page.
+A recipe named `<recipe>`, in a project `<slug>`, with the primary
+language `<primary>` and one translation `<other>`, in the format
+`html-player`, sent to the course.
 
-1. `/ingest` registers the transcript of the sessions in the project
-   `<slug>`.
+1. The session records are registered with `/ingest`, and the brief
+   of the videos is written.
 2. `/recipe screenplay` composes `recipes/<recipe>.md`. Its
-   front-matter names `languages: <lang1>, <lang2>` and
-   `output: docs/videos/<NN>-<recipe>.<lang>.html-player.js`; its
-   Format section names `html-player`, pace `4,8,16`, the date for the
-   tab bar, the section of the course and the name in each language.
-3. `/render <recipe> <slug>` writes `renders/<recipe>.<lang1>.md`
-   and then `renders/<recipe>.<lang2>.md`, translated from the first.
-4. For each language Claude runs a line of this shape:
+   front-matter carries:
 
    ```
-   python scripts/md2video.py renders/<recipe>.<lang1>.md --format html-player --pace 4,8,16 --date "<date>" --section "<section>" --name "<name>" -o docs/videos/<NN>-<recipe>.<lang1>.html-player.js
+   languages: <primary>, <other>
+   output: docs/videos/<NN>-<recipe>.<lang>.html-player.js
    ```
 
-   The script writes the player file and renews
-   `docs/videos/index.html`.
-5. You read both player files in `docs/videos/`, then save the
-   engine.
+   Its Format section names `html-player`, the pace `4,8,16`, the date
+   `<date>`, the section `<section>` and a name per language.
+3. `/render <recipe>` writes `renders/<recipe>.<primary>.md` and then
+   `renders/<recipe>.<other>.md`. For each one it runs a line such as:
 
-Had the recipe named `video` and no `output:`, step 4 would have
-written `renders/<recipe>.<lang1>.mp4` and
-`renders/<recipe>.<lang2>.mp4` in the project, and nothing would have
-left it.
+   ```
+   python scripts/md2video.py projects/<slug>/renders/<recipe>.<primary>.md --format html-player --pace 4,8,16 --date "<date>" --section "<section>" --name "<name>" -o docs/videos/<NN>-<recipe>.<primary>.html-player.js
+   ```
+
+4. The script reports each file written and the player page renewed.
+   You open the two files in `docs/videos/` and read them. Only then
+   do you save the engine.
 
 ## See also
 
-- [The screenplay and its player](../about/the-screenplay-and-its-player.md): what a screenplay is and why one script makes both formats.
-- [The public folders of the engine](../about/the-public-folders.md): why the engine hosts what a project shows in public.
-- [Compose a recipe](compose-a-recipe.md): the genre interview every recipe runs through.
-- [Render an output](render-an-output.md): the render and its plain file.
-- [Register a source](register-a-source.md): registering the session records.
-- [Scripts](../reference/scripts.md): `md2video.py`, its options and what it needs.
-- [Glossary](../reference/glossary.md): every term of the forge in one line.
+- [The screenplay and its player](../about/the-screenplay-and-its-player.md):
+  what a screenplay is and why one script makes both formats.
+- [The public folders of the engine](../about/the-public-folders.md):
+  why the engine hosts what a project shows in public.
+- [Compose a recipe](compose-a-recipe.md): the genre interview every
+  recipe runs through.
+- [Render an output](render-an-output.md): the render and its plain
+  file.
+- [Register a source](register-a-source.md): registering the session
+  records.
+- [Scripts](../reference/scripts.md): `md2video.py`, its options and
+  what it needs.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the
+front-matter names; never edited by hand.

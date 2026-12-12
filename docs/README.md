@@ -1,6 +1,6 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: derived
 inputs:
   - projects/forge/docs-map.md
@@ -12,7 +12,7 @@ This is the documentation of Forge of Thought: pages of one topic
 each, generated from the engine as it stands, for three readers.
 Every page stands on its own; start where your question is.
 
-Generated on 2026-12-06 for Forge of Thought at version 7.34
+Generated on 2026-12-12 for Forge of Thought at version 7.41
 (the version of the engine's intent; a release carries the same
 number).
 
@@ -41,6 +41,7 @@ number).
 - [Write a BRD](use/write-a-brd.md): How do you break an assignment, an intent or a document someone gave you into business requirements with `/forge brd`?
 - [Write user stories](use/write-user-stories.md): How do you break a BRD, or a small change of the intent, into user stories with `/forge user-stories`, and hand the stakeholders their export?
 - [Design the solution](use/design-the-solution.md): How do you iterate the solution design with `/forge solution-design`?
+- [Write a SAD](use/write-a-sad.md): How do you build a SAD with `/forge sad`, from the inventory to the approval, and give the architects a view of its impact?
 - [Work a work product](use/work-a-work-product.md): How do you make an output of the project with work of its own, a model, an analysis, a worked task, with `/work`?
 - [Register a source](use/register-a-source.md): How do you store, register and catalogue a file, a web page or pasted text with `/ingest`?
 - [Research a topic](use/research-a-topic.md): How do you get a planned, checked and indexed research with `/research`, quick or deep, on one model family or two?
@@ -66,7 +67,7 @@ number).
 - [Look up a command, or ask how to do something](use/look-up-a-command.md): How does `/man` print the manual of a command or a working method, and answer a need you say in your own words?
 - [Share material through a library](use/share-material-through-a-library.md): How do you keep material shared across projects in a library and cite it?
 - [Run the tests](use/run-the-tests.md): How do you run the engine's tests with `/test`, and what do you see when one is red?
-- [Take up what a visitor wrote on GitHub](use/take-up-what-a-visitor-wrote.md): How do you read an issue or a discussion with `/github`, register it, open a thread from it and answer it?
+- [Take up what a visitor wrote on GitHub](use/take-up-what-a-visitor-wrote.md): How do you read an issue, a discussion or a pull request with `/github`, register it, open a thread from it and answer it?
 - [Switch on the status line](use/switch-on-the-status-line.md): What does the forge's optional status line show, and how is it switched on and off?
 
 ## About
@@ -84,6 +85,7 @@ number).
 - [The BRD](about/the-brd.md): What does a BRD hold, how does it start, and why does the forge name what it cannot know instead of writing it?
 - [The user stories](about/the-user-stories.md): What are the user stories, what does one story hold, and why does the export the stakeholders get leave the intent out?
 - [The solution design](about/the-solution-design.md): What does a solution design hold, and why does it restate nothing above it?
+- [The SAD](about/the-sad.md): What does a SAD hold, why is it composed and not generated, and how does it stand beside the solution design?
 - [The work product](about/the-work-product.md): What is a work product, why is it two files, and why is it neither an artefact nor a render?
 - [Open questions](about/open-questions.md): How is an open question written in every document, and what is its mark of blocking for?
 - [Documents and records](about/documents-and-records.md): What kinds of document does a project hold, and why does state live in files?
@@ -107,7 +109,7 @@ number).
 - [The commit message](about/the-commit-message.md): What do the subject and the body of a commit hold, and why is nothing else in the first line?
 - [What the forge reads on GitHub, and what it posts](about/what-the-forge-reads-on-github.md): What waits on GitHub outside git, how did what GitHub ran end, and why does the forge read it and post nothing but a reply and the engine's release?
 - [Upgrades and migration](about/upgrades-and-migration.md): How does a project follow a new release of the engine, and why does a change of the shape of files come with a migration?
-- [How the rules are held](about/how-the-rules-are-held.md): How does the forge keep its rules in force across a long conversation and inside a subagent, and what may run without asking?
+- [How the rules are held](about/how-the-rules-are-held.md): How does the forge keep its rules in force across a long conversation and inside a subagent, what may run without asking, and what may a shell do?
 - [The core and what is read on demand](about/the-core-and-what-is-read-on-demand.md): What does the always-loaded core hold, what is read only when its moment comes, and why is the core sorted into parts?
 - [Languages](about/languages.md): Which language does each kind of document carry, and why only one output language per project?
 - [Where the forge is going](about/where-it-is-going.md): In which direction is the forge developed, and what is deliberately not promised?

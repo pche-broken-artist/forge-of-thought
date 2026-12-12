@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: f8351421604c10ef
+inputs-hash: 0a4e6546270f3b8d
 inputs:
   - .claude/skills/save/SKILL.md
   - scripts/forge-save.py
@@ -14,11 +14,11 @@ inputs:
 
 # Save your work
 
-`/save` commits and pushes the work of the engine and of its projects to git on whatever branch is checked out, and then tells you how what GitHub ran on the pushed commit ended. This page is for you, the principal (the person whose thinking is forged), when a round of work is agreed and written and you want it safe in git without a release.
+`/save` commits what you have changed and pushes it to the remote, on whatever branch is checked out, and then says how what GitHub ran on the pushed commit ended. This page is for you, the principal (the person whose thinking is being forged), when a round of work is done and must not be lost. Terms of the forge are in the [Glossary](../reference/glossary.md).
 
 ## When to use it
 
-Use it whenever written work should reach git and nothing needs releasing. A save makes no render. When the work is to be released from `main`, with the renders, the other door is [Release a version](release-a-version.md). Why there are two doors and two speeds is explained in [Persistence in git](../about/persistence-in-git.md). To see what is still unsaved at the end of a session, see [End a session](end-a-session.md).
+Use it at the end of a round, or whenever you want the work safe in git. It is the quick door: it makes no renders. The other door, from `main` and with the renders, is [Release a version](release-a-version.md). [Persistence in git](../about/persistence-in-git.md) says why there are two doors and two speeds. When a session ends, [End a session](end-a-session.md) names what is still unsaved.
 
 ## The command
 
@@ -26,7 +26,7 @@ Use it whenever written work should reach git and nothing needs releasing. A sav
 /save [slug] [-m "message"] [-F file] [--tag name] [--quick]
 ```
 
-A one-line example that can be typed as it stands:
+One line you can type as it stands, for a project:
 
 ```
 /save <slug>
@@ -34,86 +34,89 @@ A one-line example that can be typed as it stands:
 
 The arguments:
 
-- `slug`: the one repository to save. Without it every repository with changes is saved, so with two windows open the slug narrows the save to the one you work in. `forge` names the whole: the engine and, where it is cloned beside it, the forge's own project (see [Projects and the engine](../about/projects-and-the-engine.md)).
+- `slug`: saves that one repository only. Without it, every repository with changes is saved, so with two windows open the slug narrows the save to the one you work in. `forge` saves the whole: the engine and, where it is cloned beside it, the forge's own project. See [Projects and the engine](../about/projects-and-the-engine.md).
 - `-m "message"`: your own commit message, a subject alone.
-- `-F <file>`: a file holding your own message with a body.
-- `--tag name`: a tag, set only on your word and only with a slug.
-- `--quick`: leaves the light check out and nothing else.
+- `-F <file>`: your own commit message from a file, for one with a body.
+- `--tag name`: a tag on the commit. It needs a slug.
+- `--quick`: leaves the check out and nothing else.
 
 ## What happens
 
-1. Claude finds the scope. It reads the state of the engine and of each project through the status script and notes the branch each repository is on. A project that is not under git and has changes is named in the report and otherwise left alone.
+1. Claude reads the scope from the status script. It reports the engine and each project separately, each with the branch it is on. A project that is not under git and has changes is named in the report and otherwise left alone.
 
-   You should now see each repository in scope, with its branch.
+   You should now see each repository in scope with its branch.
 
-2. Claude runs the `light` check on every repository in scope, unless you gave `--quick`. It settles the report through `/check`. A save never waits on a finding you have not asked to fix. Where the ledger script (the one that builds the record of every document's state) cannot read a file, the check reads the ledger as it lies and the save goes on. Claude says so aloud, because the save is what does not lose work.
+2. Unless you gave `--quick`, Claude runs the `light` check on every repository in scope and settles its report through `/check`. A save never waits on a finding you have not asked to fix. Where the ledger script cannot read a file, the save goes on and says so aloud, because a save is what does not lose work.
 
-   You should now see the check's report, and a sentence saying that the save goes on where a file could not be read.
+   You should now see the check's report, or with `--quick` no check at all.
 
-3. Claude drafts the commit message, unless you gave `-m`. It writes in English a subject and a body from the records the round appended to the histories of the touched documents. You confirm it word for word. What each part holds, and why, is in [The commit message](../about/the-commit-message.md). Where more than one repository has changes, one message is drafted for each, or you save one slug at a time. With `forge` one message serves both commits. A message with a body goes to a file and reaches the script through `-F`; a subject alone goes through `-m`. The message the script makes from the file names is used only if you say so.
+3. Unless you gave `-m`, Claude drafts an English commit message from the records the round appended to the histories of the documents it touched. The message is a subject and a body, and you confirm it word for word. What each part holds, and why, is in [The commit message](../about/the-commit-message.md). Where more than one repository has changes, one message is drafted per repository. With `forge`, one message serves both commits. A message with a body is handed to the script through `-F <file>`; a subject alone goes through `-m`. The message the script makes from the files is used only if you say so.
 
-   You should now see the proposed subject and body, and your word settles them.
+   You should now see the proposed subject and body, and the commit uses the wording you confirmed.
 
-4. Claude sets a tag only on your word, given as `--tag` or asked for in words. A tag needs one repository, so a slug. Where you ask for a tag without naming it, Claude proposes `v<intent version>` of that repository's intent, and you take it or give your own name, any name git accepts. With `forge` the tag goes on both repositories under one name. A tag that already exists is refused and nothing is changed. The name `v<intent version>` at every release belongs to the release.
+4. A tag is set only on your word and needs a slug. Where you ask for a tag without naming it, Claude proposes `v<intent version>` of that repository's intent, and you take it or give your own name: any name git accepts. The fixed name `v<intent version>` at every release belongs to the release. With `forge` the tag goes on both repositories under one name. An existing tag is refused.
 
-   You should now see the tag named in the script's output after the commit.
+   You should now see the tag name you chose.
 
-5. Claude runs the save script, which stages everything, commits and pushes on the branch that is checked out. It makes no render. It prints the commit's file summary and the tag.
+5. Claude runs the save script. It commits and pushes on the branch that is checked out, with no render.
 
-   - Where the remote's branch has moved on as well, the histories have diverged, and the script integrates the remote changes first by rebasing your commits onto them.
-   - A branch that is merely ahead, including a merge you made by hand among its commits, is pushed as it stands. Why is explained in [Working together on one project](../about/working-together.md).
-   - A clean repository that is ahead of its origin is pushed, a branch with no upstream yet included.
+   - Where the remote's branch has moved on as well and the histories have diverged, the script first integrates the remote changes by rebasing your commits onto them.
+   - A branch that is merely ahead is pushed as it stands, and so is a merge you made by hand among its commits. See [Working together on one project](../about/working-together.md) for why.
+   - A clean repository that is ahead of its origin is pushed too, and so is a branch that has no upstream yet.
    - Without an origin the commit stays local, and the script says so.
+   - Where git resolves no identity, the script commits nothing and tells you how to set one.
 
-   You should now see a line per repository saying "saved and pushed", with the origin.
+   You should now see the commit's file summary, the tag if you asked for one, and a line saying the repository was saved and pushed.
 
-6. After a push, Claude says how what GitHub ran on the pushed commit ended. It waits for the result in the background through `python scripts/forge-ci.py <slug> --wait` and goes on with the report of the save meanwhile. Why the result is read after every push is explained in [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md).
+6. After a push, Claude waits in the background for what GitHub ran, through `python scripts/forge-ci.py <slug> --wait`, and goes on with the report of the save. When the script ends, Claude relays what it printed:
 
    - Passing is one line.
-   - A failed job is relayed as the script printed it: its workflow, its step and what says why. Nothing is fixed on the save's word. The fix is offered as a round of its own.
-   - A repository nothing ran on, and one whose runs could not be read, are said so.
+   - A failed job is given with its workflow, its step and what says why. Nothing is fixed unasked: the fix is offered as a round of its own.
+   - A repository nothing ran on, and one that could not be read, are said so.
 
-   You should now see one line for each repository: passing, failing with its job, or the reason nothing could be said. `--quick` leaves this step in.
+   [What the forge reads on GitHub, and what it posts](../about/what-the-forge-reads-on-github.md) gives the reason the result is read after every push. A save never runs the engine's tests.
+
+   You should now see one line per repository saying how the runs ended.
 
 ## What you have afterwards
 
-- One commit per repository that had changes, with the message you confirmed, pushed to the origin.
-- A tag, where you asked for one.
-- The result of what GitHub ran on the pushed commit.
-- A save never runs the engine's tests.
+Each repository with changes has a commit on its branch, pushed to its origin where there is one. A tag marks the commit if you asked for one. You also have a report of how what GitHub ran ended.
 
 ## If something goes wrong
 
-- A rebase that conflicts is left standing, the commit is made and nothing is lost. The script prints the files in conflict and the step that follows, and the session goes on with the step of a conflict and saves again. What to do is in [Settle a conflict](settle-a-conflict.md).
-- A repository with a rebase or a merge already in progress is refused before anything is staged, so that conflict markers are never committed. The refusal names the step to finish first.
-- Where git resolves no identity for the repository, nothing is committed. The script says so and points to `/setup` for the per-host identity.
-- Without an origin the commit stays local and the script says "not pushed".
-- A tag that already exists is refused, and nothing is changed.
-- `--tag` without a slug is refused: a tag needs one repository.
-- `-m` and `-F` together are refused, and so is an empty or missing message file.
-- A failed push is reported with the advice to check the network and the access to the remote, then save again.
+- A rebase or a merge is already in progress in a repository: the save refuses before anything is staged, so that conflict markers are never committed. The refusal names the step to finish first.
+- The remote's changes conflict with yours: the rebase is left standing, the commit is made and nothing is lost. The script prints the files in conflict and the step that follows. Claude goes on with the step of a conflict and you save again. See [Settle a conflict](settle-a-conflict.md).
+- The tag already exists: the script stops and changes nothing.
+- `--tag` without a slug: the script stops and asks for one repository.
+- `-m` and `-F` together, or a message file that is missing or empty: the script stops and changes nothing.
+- No origin is configured: the commit stays local, and the script says it was not pushed.
+- Git resolves no identity: nothing is committed. Set the identity as the message says, then save again.
+- The push fails: the script says so and asks you to check the network and the access to the remote. The commit is already made.
+- A project has no repository of its own: a slug for it is refused, with the command that creates the repository once. Saved without a slug, it is skipped with a note.
+- GitHub cannot be read, or the jobs still run after the limit of the wait: Claude says so, and the map of the forge says the rest later.
 
 ## A worked example
 
-You have finished a round on a project and want it saved with a tag before a large change. The slug is `<slug>`.
-
-Claude drafts this message from the round's history records and asks you to confirm it:
+You have finished a round on a project and want it saved.
 
 ```
-add success criteria to the intent
-
-The intent gained a section of success criteria after the round
-agreed that the recipients need a measure of done. The assignment
-carries them over unchanged.
+/save <slug>
 ```
 
-You confirm it. Claude writes it to a file and runs the save with the tag you named:
+Claude reads the scope, runs the `light` check and finds nothing you have to fix. It proposes this message:
 
 ```
-python scripts/forge-save.py <slug> -F tmp/commit-message.txt --tag <name>
+add success criteria to the intent and record the round
+
+The intent gains a group of success criteria, version 0.3, after the
+round on what done looks like. Two older items are reworded to match,
+with their records.
+
+The criteria come from the principal's answers of this round; no
+source was used.
 ```
 
-The script commits, tags and pushes, and prints the subject and the file summary. You see "saved and pushed (with tag <name>)". A minute later Claude adds one line: the run on the pushed commit passed.
+You confirm it. Claude writes it to a file and runs the save script with `-F`. The script commits, prints the subject and the file summary, and pushes. Claude then waits for GitHub in the background and, a little later, says that the runs on the pushed commit passed.
 
 ## See also
 
@@ -127,4 +130,4 @@ The script commits, tags and pushes, and prints the subject and the file summary
 - [Projects and the engine](../about/projects-and-the-engine.md): why `forge` names the engine and the forge's own project beside it.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 0f9ccc2c9502e6a0
+inputs-hash: 23baf8ff3d93c51e
 inputs:
   - .claude/skills/save/SKILL.md#The step of a conflict
   - CLAUDE.md#Persistence (git)
@@ -18,14 +18,12 @@ inputs:
 
 # Settle a conflict
 
-The step of a conflict is how you finish a git rebase or merge that
-has stopped on a conflict, with Claude laying out both sides and you
-deciding each one. This page is for the principal (the person whose
-thinking is forged in the project, and who decides everything in it).
-It covers what you see when `/save` stops on a conflict with the
-remote or when a merge leaves one, what you do, and how the repository
-ends up saved again. Terms of the forge used here are listed in the
-[Glossary](../reference/glossary.md).
+The step of a conflict is how a rebase or a merge that git left
+standing in conflict is finished: Claude lays out both sides, you
+decide, Claude writes what you chose, and git's finishing commands
+run on your yes. This page is for you as the principal (the person
+whose thinking is forged and who decides every change) when
+`/save` stops on a conflict with the remote, or a merge leaves one.
 
 ## When to use it
 
@@ -34,34 +32,27 @@ started it:
 
 - a save whose rebase of your commits onto the remote conflicts;
 - a merge made by hand;
-- a rebase or a merge that Claude finds already standing when it
-  starts work.
+- a session (one run of Claude Code) that found a conflict already
+  standing.
 
-The merge itself is done by git, not by the forge. The integrator (the
-person who merges branches) merges by hand on his own clone with git
-itself, outside the forge's scripts, or through a merge request. A
-merge request without conflict is merged on the server. What git
-leaves standing in conflict is settled in this step.
+The merge itself belongs to git, not to the forge. The integrator
+(the person who merges) merges by hand on his own clone, outside
+the forge's scripts, or by a merge request. A merge request without
+conflict is merged on the server. What git leaves standing on a
+clone is settled in this step.
 
-What can conflict differs by file, as
-[Working together on one project](../about/working-together.md)
-describes:
+Two kinds of file behave differently in a conflict:
 
-- a history, `decisions.md` or an index: two tails, settled by keeping
-  both;
-- an artefact (a document of the chain, such as the intent): the same
-  item or sentence changed on both sides, settled by you with Claude's
+- a history, `decisions.md` or an index: the conflict is two tails,
+  and both are kept;
+- an artefact (a document of the chain): the same item or sentence
+  was changed on both sides, and a person settles it with Claude's
   help.
 
 ## What you do
 
-When the conflict stands, ask Claude to settle it, then save again:
-
-```
-/save <slug>
-```
-
-To see the state of a repository at any time:
+You start nothing yourself: Claude takes up the step as soon as it
+meets the conflict. To see where a repository stands, you can type:
 
 ```
 python scripts/forge-status.py <slug>
@@ -69,170 +60,138 @@ python scripts/forge-status.py <slug>
 
 ## What happens
 
-1. **The save stops.** `/save` commits your changes first (see
-   [Save your work](save-your-work.md)). Where the remote's branch has
-   moved on as well, it rebases your commits onto it. When that rebase
-   conflicts, the script leaves the rebase standing and does not abort
-   it. It prints the files in conflict and the step that follows:
+1. **The save stops.** Where the remote's branch moved on as well,
+   the save script rebases your commits onto it. If that rebase
+   conflicts, the script has already made your commit and leaves the
+   rebase standing, so nothing is lost. It prints the files in
+   conflict and the step that follows: add each settled file,
+   `rebase --continue` again after each conflict until it ends, then
+   the save script once more.
+   You should now see "Remote changes in <slug> conflict with
+   yours. The rebase stands where it stopped, the commit is made and
+   nothing was lost.", followed by the list of files in conflict.
 
-   - settle each file, then `git -C '<path>' add <file>`;
-   - `git -C '<path>' rebase --continue`, again after each conflict,
-     until it ends (`--abort` gives it up);
-   - `python scripts/forge-save.py <slug>`, which pushes the clean
-     repository that is ahead.
+2. **The state is visible.** The status script reports the rebase or
+   the merge on the repository's own lines. A further save is refused
+   before anything is staged until the step is finished. This is so
+   that conflict markers are never committed.
+   You should now see "rebase in progress - N file(s) in conflict;
+   the step of a conflict (.claude/skills/save/SKILL.md), then
+   forge-save" (or "merge in progress") in the status report.
 
-   You should now see "Remote changes in <name> conflict with yours.
-   The rebase stands where it stopped, the commit is made and nothing
-   was lost." followed by the list of files in conflict.
+3. **Claude lays out the conflicts as a walkthrough.** A walkthrough
+   is a list worked one item per message, each item closing with
+   your verdict. The conflict is left standing, not aborted. Claude
+   reads both sides through the reading commands of git and puts one
+   conflict per message in front of you. Each message says what the
+   two sides say, what would change, and Claude's proposition with
+   the exact wording the file would receive. You answer with one
+   verdict: `a`, `m`, `q`, `r` or `p`.
+   You should now see one conflict with its proposition, closing
+   with the line `(a)ccept / (m)odify / (q)uestion / (r)eject /
+   (p)ark`.
 
-2. **The state is reported.** `python scripts/forge-status.py` says a
-   rebase or a merge is in progress and how many files are in
-   conflict. A further save is refused before anything is staged until
-   the step is finished. Because of this refusal, conflict markers are
-   never committed.
-
-   You should now see a line such as "rebase in progress - 2 file(s)
-   in conflict" under the repository. A save started now prints "A
-   rebase is in progress in <name> - nothing was staged or committed."
-
-3. **Claude lays out the conflicts as a walkthrough.** A walkthrough is
-   the forge's way of putting a list of decisions to you: one item per
-   message, each closing with a proposition and the verdict line
-   `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark` (see
-   [Walk through a list](walk-through-a-list.md)). Claude reads both
-   sides of each conflict and puts one conflict per message in front of
-   you. Each message says what each side holds, what would change, and
-   Claude's recommendation with the exact wording the file would
-   receive. You give the verdict.
-
-   You should now see one conflict in the message, with both sides and
-   the proposed wording, ending in the verdict line.
-
-4. **Claude writes the result.** Verdicts are carried in the
-   conversation and written once, at the round's end, on your `write`.
-   Claude writes the chosen wording into the file in place of the
-   conflict markers. For an artefact, it also appends a `changed`
-   record to the artefact's history (its companion file
-   `<file>.history.md`), as for any change. The record files merge as
+4. **Claude writes what you chose.** Your verdicts are carried in
+   the conversation and written once, at the round's end, on your
+   word `write`. Claude first reflects the whole round back. It then
+   writes the chosen wording into the file, the conflict markers
+   being plain text it replaces. For an artefact it also writes a
+   `changed` record into the artefact's history, as for any change.
+   A record file (a history, `decisions.md`, an index) merges as
    text: a conflict in one of them is two tails, and both are kept.
+   You should now see the files holding the wording you chose, with
+   no conflict markers left.
 
-   You should now see the files with no conflict markers left, and
-   Claude naming each file it wrote.
+5. **The finishing commands run on your yes.** The git hook
+   (`scripts/hook-git.py`, which Claude Code runs before every shell
+   command Claude sends) refuses every write of git but these, which
+   it puts to you instead:
+   - `git add <file>` without `--force` and without the interactive
+     flags (stages a settled file);
+   - `git rebase --continue` and `git rebase --abort` (finish or give
+     up a rebase);
+   - `git merge --continue` and `git merge --abort` (finish or give
+     up a merge);
+   - `git merge <branch>` with one name and no flag (a merge Claude
+     is asked to start);
+   - `git checkout --ours <file>` or `git checkout --theirs <file>`
+     (takes one side of a file in conflict).
 
-5. **The finishing commands run on your yes.** Only the commands that
-   the git hook names for this step are put to you. The git hook is the
-   check that Claude Code runs before every command Claude sends. The
-   commands are:
+   They run through the Bash tool (Claude's tool for running a shell
+   command). The hook refuses git in the PowerShell tool. A rebase
+   asks for `--continue` again after each conflict, until it ends.
+   You should now see each command put to you for a yes, and after
+   the last one the status report no longer naming a rebase or a
+   merge in progress.
 
-   - `git add <file>` without `--force`, to mark the settled file;
-   - `git rebase --continue` or `git rebase --abort`, to continue or
-     give up the rebase;
-   - `git merge --continue` or `git merge --abort`, to continue or
-     give up the merge;
-   - `git merge <branch>` with one branch name and no option, where
-     you ask Claude to start the merge of that branch;
-   - `git checkout --ours <file>` or `git checkout --theirs <file>`,
-     to take one side of a file whole.
+6. **Save again.** Type `/save` again; the save script prints it as
+   `python scripts/forge-save.py <slug>`. It pushes the clean
+   repository that is ahead of its origin.
+   You should now see "saved and pushed to" followed by the origin.
 
-   Claude Code asks you before each of them and runs it on your yes.
-   They run through the Bash tool, because the hook refuses git in the
-   PowerShell tool. In a rebase, `rebase --continue` may stop at the
-   next conflicting commit. Steps 3 to 5 then repeat until the rebase
-   ends.
+### A version or a number given twice
 
-   You should now see the rebase or the merge finished, and
-   `python scripts/forge-status.py` no longer reporting it in progress.
+Where both sides raised one document to the same version, git shows
+the clash at the end of the document's history. Both sides appended
+their records there, and that conflicts as text. The header's
+`version:` line conflicts only where the two numbers differ; where
+they are the same it merges silently. The merged document takes the
+next number, with one `changed` record naming the merge and what was
+joined. The records of both sides keep their numbers.
 
-6. **You save again.** `/save <slug>` finds a clean repository that is
-   ahead of its remote and pushes it.
-
-   You should now see "nothing to commit - N commit(s) ahead of
-   origin, pushing" and then "saved and pushed to ...".
+An item number taken twice on two branches is renumbered as
+[Stable IDs](../about/stable-ids.md) says.
 
 ## What you have afterwards
 
-- The repository is clean and pushed, with your commits and the
-  remote's together.
-- Every conflicted file holds the wording you chose.
-- Every artefact settled in the step carries a `changed` record of the
-  settlement in its history.
-- Every record file keeps the records of both sides.
+- A repository with no rebase or merge in progress, pushed to its
+  origin.
+- Each artefact in conflict holding the wording you chose, with a
+  `changed` record in its history.
+- Each record file in conflict holding both tails.
 
 ## If something goes wrong
 
-- **The save says "The pull with rebase failed in <name> and left no
-  rebase to finish".** The commit is made and nothing was lost. Check
-  the network or the access to the remote and save again.
-- **The save says "A rebase is in progress" or "A merge is in
-  progress" and stages nothing.** The step is not finished. Settle the
-  files it lists and mark each with `git add <file>`. Continue with
-  `rebase --continue` or `merge --continue`, or give it up with
-  `--abort`. Then save again.
-- **Claude's git command is refused when sent through PowerShell.**
-  The hook allows git only through the Bash tool. The same command
-  goes to the Bash tool instead.
-- **Any other git command that writes is refused.** The hook names the
-  forge script to use instead, or says to ask you. Writes of git go
-  through the scripts in `scripts/`. The commands listed in step 5 are
-  the only exception.
-- **Both sides raised one document to the same version.** Git shows
-  the clash at the end of the document's history, where both sides
-  appended their records. The header's `version:` line conflicts only
-  where the two numbers differ, and merges silently where they are the
-  same. The merged document takes the next version number, with one
-  `changed` record naming the merge and what was joined. The records of
-  both sides keep their numbers.
-- **One item number was taken on both sides.** The younger item is
-  renumbered with a record, in a walkthrough, as
-  [Stable IDs](../about/stable-ids.md) describes.
+- **"The pull with rebase failed in <slug> and left no rebase to
+  finish".** The rebase failed without leaving a conflict to settle.
+  The commit is made and nothing was lost. Check network and remote
+  access, then save again.
+- **"A rebase is in progress in <slug> - nothing was staged or
+  committed."** (or "A merge is in progress"). The save was refused
+  because the step is not finished. Settle the files it lists, run
+  the finishing commands on your yes, then save again.
+- **The hook refuses a git command in the PowerShell tool.** Git
+  runs through the Bash tool alone; the same command is sent there.
+- **The hook refuses a merge.** Only a merge of one named branch
+  without flags is put to you. A merge with flags or with several
+  names is refused.
+- **You want to give up the conflict.** `git rebase --abort` or
+  `git merge --abort` gives it up, on your yes.
+- **"Push failed in <slug>."** Check network and remote access and
+  save again.
 
 ## A worked example
 
-You run `/save <slug>`. Someone else has pushed a change to the same
-project. Both of you changed one sentence of the intent and raised it
-to the same version. The rebase stops, and the script lists:
+You save project `<slug>`. A colleague has meanwhile pushed a change
+to the same sentence of one item of the intent, and appended a
+record to the intent's history.
 
-```
-  10-intent.md
-  10-intent.md.history.md
-```
-
-In `10-intent.md`, git has left both sides of the sentence between
-its markers:
-
-```
-<<<<<<< <one side>
-- **<ID>** <the sentence as the remote has it>
-=======
-- **<ID>** <the sentence as you wrote it>
->>>>>>> <the other side>
-```
-
-In `10-intent.md.history.md`, each side appended its record at the
-end:
-
-```
-<<<<<<< <one side>
-<the record the remote appended>
-=======
-<the record you appended>
->>>>>>> <the other side>
-```
-
-Claude puts the sentence in front of you. It says what each side
-says, what would change, and its recommendation with the exact wording
-to keep, closing with the verdict line. You accept. The history needs
-no decision: it is two tails, and both are kept.
-
-You say `write`. Claude writes the chosen sentence into
-`10-intent.md` and raises it to the next version. It keeps both
-records in `10-intent.md.history.md` and appends one `changed` record
-naming the merge and what was joined.
-
-Claude Code then asks you to run `git add 10-intent.md`,
-`git add 10-intent.md.history.md` and `git rebase --continue`, one at
-a time. You say yes to each. The rebase ends. You run `/save <slug>`
-again, and the clean repository is pushed.
+1. The save script commits your change, tries the rebase and stops.
+   It prints "Remote changes in <slug> conflict with yours." and two
+   files: the intent and its history.
+2. Claude takes up the step. The history is a record file: its
+   conflict is two tails, one record from each side, and both are
+   kept. The intent is an artefact. Claude's message shows the
+   sentence as your colleague wrote it and as you wrote it, and
+   proposes a wording that joins both. It closes with
+   `(a)ccept / (m)odify / (q)uestion / (r)eject / (p)ark`.
+3. You answer `a`. Claude proposes the write, and you say `write`.
+   Claude writes the joined sentence into the intent and a `changed`
+   record into its history, and keeps both tails of the history.
+4. The hook puts `git add <file>` to you for each file, then
+   `git rebase --continue`. You say yes to each.
+5. You type `/save` again. The script pushes, and says "saved and
+   pushed to" followed by the origin.
 
 ## See also
 
@@ -240,13 +199,13 @@ again, and the clean repository is pushed.
   conflict and the save that follows it.
 - [Walk through a list](walk-through-a-list.md): the one-item-per-message
   shape the step runs in.
-- [Working together on one project](../about/working-together.md): what
-  the forge promises two people on one project and how each kind of
-  file merges.
+- [Working together on one project](../about/working-together.md):
+  what the forge promises two people on one project and how each kind
+  of file merges.
 - [Stable IDs](../about/stable-ids.md): how an item number taken twice
   is settled.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-12-06 for version 7.34 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

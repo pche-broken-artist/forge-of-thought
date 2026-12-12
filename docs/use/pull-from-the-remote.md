@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: 55d34f79f869df08
+inputs-hash: 049c2ce24cfe740d
 inputs:
   - .claude/skills/pull/SKILL.md
   - scripts/forge-pull.py
@@ -11,15 +11,22 @@ inputs:
 
 # Pull from the remote
 
-`/pull` looks at the remote of the engine and of your projects, says where each stands against it, and brings in what is clean and behind. This page is for you, the one who runs the forge (the principal, the person whose thinking is forged), when you want the latest engine or the latest of a project from its origin. Terms of the forge are explained in the [Glossary](../reference/glossary.md).
+`/pull` looks at the remote of the engine and of your projects, says
+what it sees, and brings in the changes of every repository that is
+clean and behind. This page is for you, who keep the engine or a
+project on GitHub and want to bring in what others have published.
 
 ## When to use it
 
-- You want the latest engine, for instance because a release was published.
-- You work on a project from more than one machine and want what the other machine saved.
-- You want to know where each repository stands against its origin, and what waits on GitHub.
+- You want to know where a repository stands against its origin (the
+  remote it was cloned from).
+- You want to see what waits on GitHub: open pull requests, open
+  issues and discussions nobody has answered.
+- You want to bring in a new release of the engine or the work of
+  others on a project.
 
-Claude never pulls or merges on its own. It looks and offers; the pull runs because you typed `/pull`.
+Claude never pulls or merges on its own. It looks and offers, and
+pulls only when you run `/pull`.
 
 ## The command
 
@@ -28,96 +35,138 @@ Claude never pulls or merges on its own. It looks and offers; the pull runs beca
 ```
 
 - Bare `/pull`: the engine and every project that has an origin.
-- `/pull forge`: the engine and the forge's own project cloned beside it.
-- `/pull <slug>`: that one project.
+- `/pull forge`: the engine and the forge's own project cloned beside
+  it.
+- `/pull my-project`: that one project.
 
 ## What happens
 
-1. Claude looks at each repository in scope. It reports the state against its origin as a fact, in one of these words:
+1. Claude looks at each repository in scope against its origin. It
+   reports one state per repository, as a fact:
    - up to date
    - behind
    - ahead
-   - diverged
+   - diverged (your history and the origin's have each moved on)
    - no upstream (the origin has no such branch)
    - unreachable
    - no origin
    - not under git
 
-   You should now see one state for every repository in scope.
+   You should now see one state line for each repository.
 
-2. Beside the state, Claude says what waits on GitHub outside the repository:
-   - the open pull requests
-   - the open issues
-   - the discussions nobody has answered
+2. Beside each state, Claude shows what waits on GitHub outside git:
+   the open pull requests, the open issues and the discussions nobody
+   has answered. It also shows how what GitHub ran on the origin's
+   head ended. Where it cannot read any of this, it says so in one
+   line with the reason. Nothing of it is pulled, merged, answered or
+   fixed here. To take up an issue, a discussion or a pull request,
+   you run `/github <number>` (see
+   [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md)).
 
-   It also says how what GitHub ran on the origin's head ended. Where it cannot read these, you see one line saying so and why. Nothing of this is pulled, merged, answered or fixed by `/pull`. An issue or a discussion is taken up with `/github <number>`, described in [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md). You should now see a "github" line, and a "ci" line where GitHub ran anything, under each repository that has an origin.
+   You should now see a GitHub line under the state, or one line
+   saying why it could not be read.
 
-3. A repository that cannot go on stops here, with one offer, and nothing is pulled from it:
-   - Unsaved changes: run `/save` first, described in [Save your work](save-your-work.md).
-   - A diverged history: merge by hand, or run `/save`, which rebases your commits onto the remote.
-   - An origin that could not be reached: Claude says git's reason and the offer is to mend git's way to the origin and look again. The other repositories go on.
+3. Claude stops at the repositories it must not pull into, and the
+   others go on:
+   - A repository with unsaved changes or a diverged history stops
+     with one offer and nothing pulled. The offer is `/save` first, or
+     a merge by hand, or `/save`, which rebases your commits onto the
+     remote. See [Save your work](save-your-work.md).
+   - A repository whose origin could not be reached is named with
+     git's own reason and left. Mend the way to the origin (network,
+     proxy, access) and look again.
 
-   You should now see the offer next to each repository that stopped.
+   You should now see, for each stopped repository, the reason and its
+   one offer.
 
-4. For what is clean and behind, the pull script brings the repository forward and only forward, never by a merge. It reports where each repository moved from and to, and the subjects of the commits between. You should now see "pulled" with the two hashes, a "before" and an "after" line, and the commits between.
+4. For each repository that is clean and behind, the pull script
+   fast-forwards it. It reports where the repository moved from and to,
+   and the commits between.
 
-5. Of every origin it reaches, the script also fetches every tag and names the new ones, so that a release tagged on GitHub reaches your clone. An existing tag is never moved. A tag the origin has elsewhere is said with git's reason and left. You should now see "tags fetched" with the names of any new tags.
+   You should now see "pulled" with the two positions, and the
+   subjects of the commits between them.
 
-6. After a pull of the engine, Claude reads the release notes and shows the Action required lines of every release the pull crossed. It then offers two checks on each project you keep:
-   - `/check light <slug>`
-   - `/check project <slug>`
+5. Of every origin it reaches, the script also fetches every tag and
+   names the new ones, so that a release tagged on GitHub reaches your
+   clone. An existing tag is never moved. A tag the origin has
+   elsewhere is said with git's reason and left.
 
-   Where an Action required line names a migration, Claude offers `/migrate <slug>` for each project of the old shape. The checks and the migration run only on your word. You should now see the Action required lines, and the offers. What to do next is in [Upgrade the engine](upgrade-the-engine.md) and [Migrate a project](migrate-a-project.md).
+   You should now see a "tags fetched" line where there were new tags.
 
-7. After a pull of a project, Claude reports what the script printed.
+6. After a pull of the engine, Claude shows the Action required lines
+   of the releases the pull crossed. It then offers two checks for each
+   of your projects, `/check light <slug>` and `/check project <slug>`,
+   and runs them only on your word. Where an Action required line names
+   a migration, it offers `/migrate <slug>` for each project of the old
+   shape. See [Upgrade the engine](upgrade-the-engine.md) and
+   [Migrate a project](migrate-a-project.md).
+
+   You should now see the Action required lines, followed by the
+   offers.
 
 ## What you have afterwards
 
-- Every repository that was clean and behind now stands at its origin's head.
+- Every clean repository that was behind stands at its origin's
+  newest commit.
 - New tags of the origin are in your clone.
-- Repositories that were up to date, ahead, without upstream, without origin or not under git are as they were.
-- Nothing was merged, answered on GitHub or fixed.
+- Repositories with unsaved or diverged work are unchanged, each with
+  its offer.
+- Nothing is merged, answered or fixed on GitHub's side of the look.
 
 ## If something goes wrong
 
-- **"has unsaved changes"**: the repository is not touched. Bare `/pull` skips it and goes on. `/pull <slug>` stops with "Run scripts/forge-save.py first, then pull." Run `/save`, then pull again.
-- **"local and remote history diverged; nothing pulled"**: your commits and the origin's both moved. Merge by hand, or run `/save`, which rebases your commits onto the remote. If that save meets a conflict, see [Settle a conflict](settle-a-conflict.md).
-- **"unreachable"**: the origin could not be reached, and nothing is pulled there. The run ends with an error naming every repository it could not reach: "Mend git's way to the origin (network, proxy, access) and pull again." The others are pulled as usual.
-- **"no origin - skipped"**: the project has no origin. Bare `/pull` skips it; `/pull <slug>` fails with this message.
-- **"no upstream"**: the origin has no such branch, so there is nothing to pull. This is no error.
-- **"Pull failed ... though its origin was reached"**: the branch was behind and the forward move still failed. Nothing is pulled; git says why above the message.
-- **"tags not all fetched"**: a tag the origin has elsewhere than your clone is left; git's reason follows.
-- **No "github" line content**: where GitHub cannot be read (no `gh` tool, an origin that is not GitHub, no login, no network), one line says so. The pull itself is not affected.
+- **"has unsaved changes"**: the repository is skipped when you ran
+  `/pull` bare, and refused when you named it. Run `/save` first, then
+  pull.
+- **"diverged"**: nothing is pulled, and the run stops with "local and
+  remote history diverged". Merge by hand, or run `/save`, which
+  rebases your commits onto the remote. If the save meets a conflict,
+  see [Settle a conflict](settle-a-conflict.md).
+- **"unreachable"**: the origin could not be reached. The repository is
+  named with git's reason and nothing is pulled there, while the others
+  are pulled as if it were not there. The run ends with an error naming
+  every repository it could not reach. Mend git's way to the origin
+  (network, proxy, access) and pull again.
+- **"no origin - skipped"**: the repository has no origin. A bare
+  `/pull` skips it, and a named one is refused.
+- **"no upstream"**: the origin has no such branch, so there is nothing
+  to pull. This is no error.
+- **"Pull failed ... though its origin was reached"**: the repository
+  was behind and clean, but the fast-forward did not go through. The
+  message says "nothing pulled", and git says why above it.
+- **"tags not all fetched"**: a tag the origin has elsewhere was left,
+  with git's reason. The pull itself is not undone.
+- **The GitHub line says it could not read**: gh (GitHub's command-line
+  tool) is missing or not logged in, the origin is not GitHub, or there
+  is no network. The state against the origin is still reported.
 
 ## A worked example
 
-You have the engine and one project, `my-project`, with origins. You type:
+You keep a project `my-project` with an origin, and a colleague has
+published new commits.
+
+You type:
 
 ```
-/pull
+/pull my-project
 ```
 
-Claude reports the engine as behind and `my-project` as up to date. Under the engine it says that one issue is open and that GitHub's runs on the origin's head passed. The engine is clean, so the script moves it forward:
-
-```
-pulled a1b2c3d -> e4f5a6b
-   before: a1b2c3d <subject>
-   after:  e4f5a6b <subject>
-   commits between:
-    <subject>
-    release <version>
-```
-
-It also prints "tags fetched" with the new tag. Claude reads the release notes, shows the Action required line of the release the pull crossed, and offers `/check light my-project` and `/check project my-project`. The line names no migration, so no `/migrate` is offered. You answer on the checks; nothing runs before that.
+Claude reports the project as behind, with its clean state, and lists
+one open pull request and one unanswered discussion under the GitHub
+line. It runs the pull script, which prints that `my-project` was
+pulled from one commit to another and lists the three commits between
+them. No tag is new. Claude then closes with the two numbers of the
+waiting items and says that `/github <number>` takes either up. You
+decide whether to do so.
 
 ## See also
 
 - [Upgrade the engine](upgrade-the-engine.md): what to do after a pull of the engine.
 - [Migrate a project](migrate-a-project.md): the migration a release may ask for.
-- [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md): `/github`, which takes up an issue or a discussion the look lists.
+- [Take up what a visitor wrote on GitHub](take-up-what-a-visitor-wrote.md): `/github`, which takes up an issue, a discussion or a pull request the look lists.
 - [Save your work](save-your-work.md): the save that must come first on unsaved work.
 - [Settle a conflict](settle-a-conflict.md): what to do when the save of a diverged repository meets a conflict.
 - [Persistence in git](../about/persistence-in-git.md): why the forge looks at the remote and offers.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

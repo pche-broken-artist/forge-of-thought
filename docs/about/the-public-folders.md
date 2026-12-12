@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 380a2dc64acba829
+inputs-hash: d868a118864f38d2
 inputs:
   - .claude/reference/development.md#The files of the public repository
   - projects/forge/10-intent.md#POS.1540
@@ -10,161 +10,181 @@ inputs:
   - projects/forge/40-solution-design.md#SOL.1040
   - .claude/skills/work/SKILL.md
   - .claude/skills/man/SKILL.md
+  - .claude/skills/render/SKILL.md
 ---
 
 # The public folders of the engine
 
-The public folders of the engine are two folders, `docs/videos/` and
-`docs/articles/`, into which a project may send a file it wants to
-show in public. This page explains what the two folders are, how a
-file reaches them, what stays behind in the project and why. It is
-for anyone who uses the forge, extends it or weighs it up.
+The public folders of the engine are two folders of its `docs/`,
+`docs/videos/` and `docs/articles/`, where a project puts the files
+it shows in public. This page explains what may go out into them,
+how a file gets there, what stays behind in the project and why the
+engine hosts these files at all. It is for anyone who uses the
+forge, extends it or weighs it.
 
 ## What it is
 
-The engine is the repository of the forge itself, the one a user
-clones. It is public on GitHub and served by GitHub Pages from its
-`docs/` folder. That makes it the one public place of an instance
-(one installation of the forge).
+The engine is the repository a user clones: the forge's own files,
+with every project kept in a repository of its own beside it. One
+installation of the forge is an instance. The person whose thinking
+is forged is the principal.
 
-A project is different. It stays where its sources require, which
-may be a private repository or a company's own code host. So when a
-project wants to show a file in public, it sends that file out of
-the project into the engine's repository by an `output:` path.
+A project may send a file of its own out of the project into the
+engine's repository. It does so by an `output:` path:
 
-Two kinds of file go out this way:
+- a recipe (the versioned file a render is made from) names in its
+  `output:` the file its Format makes, or the picture it draws;
+- a work specification (the file that says what a work product is
+  and how it is made) names in its `output:` the file of the work
+  product.
 
-- a teaching video: a [recipe](../reference/glossary.md) (the
-  versioned file that says how a render is made) sends its player
-  file into `docs/videos/`; what a teaching video is made of is
-  explained in [The screenplay and its player](the-screenplay-and-its-player.md);
-- an article: a work specification sends its file into
-  `docs/articles/`; the file is the output of a
-  [work product](the-work-product.md).
+Where the file goes depends on what it is:
 
-A video kept for the company names no `output:` and stays in the
-project.
+- a video's file goes into `docs/videos/`;
+- any other file goes into `docs/articles/`, a picture a recipe
+  draws among them.
+
+Without an `output:` the file stays in the project.
+
+The engine is public on GitHub and served by GitHub Pages from
+`docs/`. It is the one public place of an instance. The project that
+made the file stays where its sources require it to stay, for
+example a private repository.
 
 ## How it works
 
 ### The engine carries the file only
 
-Only the file itself goes out. Everything it is made from stays in
-the project:
+Everything else stays in the project:
 
-- its recipe or its work specification;
-- its render;
+- the recipe or the specification;
+- the render;
 - its provenance;
 - its history.
 
-Whoever has the project can make the file again.
+Whoever has the project makes the file again.
 
-```
-  the project (private, where its sources require)     the engine (public)
-  ------------------------------------------------     -------------------
-  recipe or work specification                         docs/videos/<file>
-  render, provenance, history     -- output: path -->  docs/articles/<file>
-```
+Of a recipe, only the file its Format makes or the picture it draws
+may go out. The Markdown render always stays in the project's
+`renders/`. How a render is made is on
+[Render an output](../use/render-an-output.md).
 
-### What goes out, and how it is cleared
+### What goes out is chosen file by file
 
-What goes out is chosen in the recipe or in the work specification,
-file by file. Nothing leaves a project without a line that names it.
+The choice is made in the recipe or in the specification, file by
+file. A video kept for the company names no `output:` and stays in
+the project.
 
-An article is copied into `docs/articles/` as it lies, when its work
-product is made. The copy is then scanned for instance facts (the
-facts of one installation, such as names and accounts, which must
-not reach a public file). A hit is said aloud, and the principal
-(the person whose thinking is forged, with final authority on all
-content) judges it.
+When a work specification names an `output:` path into
+`docs/articles/`, Claude copies the file there as it lies, when it
+makes the file. The copy is then scanned for instance facts, as a
+render is. A hit is said aloud and judged by the principal. The file
+an article is, and how it is made, is explained on
+[The work product](the-work-product.md), and the steps are on
+[Work a work product](../use/work-a-work-product.md).
 
 The principal reads the file before the engine is saved. That
-reading is the clearing of a public version, and it is one step.
+reading is the clearing of a public version, in one step.
 
 ### The documentation leaves both folders alone
 
-Neither folder belongs to [the documentation](the-documentation.md).
-The documentation run and its checks generate and verify the pages
-around the two folders and leave the folders themselves alone. Both
-folders are flat.
+Neither folder belongs to the documentation. The run that generates
+the documentation, and its checks, generate and verify the pages
+around the two folders and leave them alone. What the documentation
+is, is explained on [The documentation](the-documentation.md).
 
 ### The folder of videos
 
 The files of `docs/videos/` stand in the order of their names. One
 page of the folder plays them. The forge keeps that page current
-with the folder, and nobody edits it by hand. The page is written
-anew from its template whenever a file is written into the folder,
-with the list of files embedded in it.
+with the folder, never by hand. What a teaching video is made of and
+how its page plays it is explained on
+[The screenplay and its player](the-screenplay-and-its-player.md),
+and sending a player file out is on
+[Make a teaching video from a recipe](../use/make-a-video-from-a-recipe.md).
 
-Video files themselves never enter the tree of the repository. They
-go out as assets of a release.
+Video files never enter the tree. They go out as assets of a
+release.
 
 ### The folder of articles
 
-An article is listed in the documentation's index with its title,
-linked, and its opening paragraph as its line.
+An article is listed in the documentation's index, in a section of
+its own. Each entry gives the article's title, linked, and its
+opening paragraph as its line.
 
-The manual of the forge can read an article too. Asked a question
-with `--deep`, it reads the one article it names: its headings
-first, then the part or parts that answer, never the whole.
+The manual of the forge (the command `/man`) reads an article when
+it is asked with `--deep`. It reads the one article it names, and
+from nowhere else. It reads the article's headings first, then only
+the part or parts that answer the question. How to ask the manual
+is on
+[Look up a command, or ask how to do something](../use/look-up-a-command.md).
 
 ### GitHub Pages
 
-GitHub Pages is switched on by the principal once, by hand, on
-`main` and `/docs`. The files are served as they lie. The
-documentation keeps being read in the repository view.
+The principal switches GitHub Pages on once, by hand. The files are
+served as they lie.
 
 ## Why
 
-The engine hosts the public files because it is the one public place
-of an instance. A project often cannot be public, because its sources
-require it to stay where they are. The engine gives the project a
-public window without moving the project.
+**Why the engine hosts the files.** The engine is public, while a
+project stays where its sources require. The engine is therefore the
+one public place of an instance, and a file the project wants to show
+goes there.
 
-The engine carries the file and nothing else. Because the recipe or
-the specification, the render, the provenance and the history stay
-in the project, whoever has the project can make the file again.
+**Why only the file goes out.** The reason is not recorded beyond
+this: whoever has the project makes the file again from it.
 
-An article is kept as it lies rather than given a generated page of
-the documentation. A generated page would only retell the article.
-
-The articles have a folder of their own beside the videos rather
-than sharing `docs/videos/`. The player page lists every file of its
-own folder.
-
-The page of the folder of videos carries its list of files embedded.
-GitHub Pages cannot list a folder, so the list must be in the page.
-
-Why the clearing is one step, why the documentation leaves the two
-folders alone and why GitHub Pages is switched on by hand: the
+**Why the choice is made file by file and cleared in one step.** The
 reason is not recorded.
 
-Why video files stay out of the tree and go out as release assets:
-the reason is not recorded.
+**Why the documentation leaves the folders alone.** The reason is
+not recorded.
+
+**Why the video player is one page with the list built in.** GitHub
+Pages cannot list a folder, so the list of files is embedded in the
+page. The page is a single file because one file is one thing to
+serve and to copy.
+
+**Why an article is kept as it lies.** A generated page of the
+article would retell it. The article is therefore published as it
+lies, rather than turned into a page of the documentation.
+
+**Why the articles have a folder of their own.** The player page
+lists every file of its own folder. An article in `docs/videos/`
+would be listed by the player, so the articles stand in a folder
+beside it.
+
+**Why video files stay out of the tree.** The reason is not
+recorded.
+
+**Why GitHub Pages is switched on by hand.** The reason is not
+recorded.
 
 ## A worked example
 
-A project has a work product whose file is a short article. The
-principal wants it public.
+A project has a work specification for a short article,
+`<slug>`, that it wants to show in public. Its `## Making` section
+carries one line:
 
-1. The work specification's `## Making` carries one `output:` line
-   with a path into the engine's folder of articles:
+```
+output: docs/articles/<slug>.md
+```
 
-   ```
-   output: docs/articles/<slug>.md
-   ```
+When the work product is made:
 
-2. When the work product is made, its file is copied as it lies to
-   `docs/articles/<slug>.md` in the engine.
-3. The copy is scanned for instance facts. Any hit is said aloud,
-   and the principal judges it.
-4. The documentation's index is renewed. The article appears in it
-   with its title and its opening paragraph.
-5. The principal reads the file before the engine is saved. This
-   clears the public version.
+1. Claude makes the file in the project, as for any work product.
+2. Claude copies it, as it lies, to `docs/articles/<slug>.md` in the
+   engine.
+3. The copy is scanned for instance facts. Any hit is said aloud and
+   the principal judges it.
+4. The documentation's index is renewed, and the article appears in
+   its section of articles with its title and opening paragraph.
+5. The principal reads the file before the engine is saved. That
+   reading clears it for public view.
 
-The specification, the history of the work product and everything
-else it is made from stay in the project.
+The specification, its history and everything else about the article
+stay in the project. Without the `output:` line, the file would have
+stayed in the project too.
 
 ## See also
 
@@ -178,10 +198,12 @@ else it is made from stay in the project.
   sending a player file out.
 - [Work a work product](../use/work-a-work-product.md): sending an
   article out.
+- [Render an output](../use/render-an-output.md): the render, whose
+  picture may go out by the recipe's `output:`.
 - [Look up a command, or ask how to do something](../use/look-up-a-command.md):
   the manual, whose `--deep` answer reads an article.
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

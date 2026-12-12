@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: b21e6e1c985a94e9
+inputs-hash: 2f239226a8c3c45f
 inputs:
   - CLAUDE.md#ID scheme
   - CLAUDE.md#Versioning & status
@@ -16,176 +16,181 @@ inputs:
 
 # Stable IDs
 
-A stable ID is the address every item of a forge document carries: a
-prefix and a number that the item keeps for good. This page explains
-why the numbers are never changed and what happens in the one case
-where they are: two items that ended up with the same number. It is
-for anyone who uses the forge, extends it or weighs it. The prefixes
-themselves and the numbering rules in short stand on the
-[ID scheme](../reference/id-scheme.md) page.
+A stable ID is the address every item of a document carries, such as
+`REQ.0140`, which is given once and never changed. This page explains
+why items carry such IDs, how they are numbered, and what happens in
+the one case where an ID does change: two items that ended up with
+the same number. It is written for anyone who uses the forge, extends
+it or evaluates it.
 
 ## What it is
 
-Every item has an ID of the form `PREFIX.NNNN`.
+Every item carries an ID of the form `PREFIX.NNNN`.
 
-- The prefix has two or three letters, such as `REQ` or `US`.
-- The number has four digits as long as it fits, such as `REQ.0010`.
-- A fifth digit is added only beyond 9999, such as `REQ.10000`.
-- No zero is ever added to an ID that already exists.
+- The prefix has two or three letters and says what kind of item it
+  is.
+- The number has four digits as long as it fits. A fifth digit is
+  taken only beyond 9999, as in `POS.10000`.
+- No zero is ever added to an existing ID.
 
-Items are numbered in tens (`REQ.0010`, `REQ.0020`). Each new group of
-items starts at the next hundred (`REQ.0100`, `REQ.0110`). Where a
-group runs out of room, the next free number anywhere is taken. A
-group is a plain heading: it has no ID, no metadata and no lifecycle,
-and the depth is at most two levels. An item may move from one group
-to another without changing its ID.
+IDs are global and stable. An item keeps its ID for its whole life,
+and it is never renumbered. An item may move from one group to
+another without its ID changing. Groups are plain headings with no
+IDs, no metadata and no lifecycle, at most two levels deep.
 
-IDs are global and stable. Once given, an ID is never renumbered, with
-the one exception described below. Every sorting of IDs is numeric,
-by prefix and then by number, so that `REQ.10000` sorts after
-`REQ.9990` and not before it.
-
-Within one project the IDs form one sequence. A number is taken at
-the moment the item is written. There are no blocks of numbers set
-aside for an author or a branch.
+The prefixes, each with what it means and where its items live, and
+the numbering rules in full are listed in
+[ID scheme](../reference/id-scheme.md). Every term used here has its
+line in the [Glossary](../reference/glossary.md).
 
 ## How it works
 
-### The one exception: a number taken twice
+### Numbering
 
-Two items of one project can end up with the same number. It does not
-matter how they came to it: a merge of two branches, an edit by hand,
-or documents that were made apart from each other. After a merge is
-where it usually shows up; the
-[Settle a conflict](../use/settle-a-conflict.md) page covers that
-moment. Every such clash is settled the same way.
+Items are numbered in tens: `REQ.0010`, `REQ.0020`. Each new group
+starts at the next hundred: `REQ.0100`, `REQ.0110`. When a group
+overflows, the item takes the next free number anywhere. Every
+sorting of IDs is numeric, first by prefix and then by number.
 
-1. The ledger script reports the clash. The ledger is the file that
-   holds the state of a project, rebuilt from the documents each time
-   it is read. The script writes nothing.
-2. The older item keeps its number. The older is the one whose
-   `created` record is the earlier. At a merge, the item of the branch
-   merged second is the younger. Where the histories do not decide,
-   the principal (the person whose thinking is being forged) says
-   which is which.
-3. The younger item takes a new number. At a merge, that is the next
-   free number of the merged state.
-4. A `changed` record is written for it. Its reason names the clash,
-   and its `Was` gives the old number.
-5. Every citation of the younger item is corrected to the new number.
-   A thread (a matter set aside to be taken up later) has its file
-   renamed with it.
+IDs form one sequence per project. A number is taken at the moment
+the item is written. There are no blocks of numbers reserved per
+author, and nothing reads the other branches to find a free number.
 
-The renumbering is a write into the documents. Claude does it with
-the principal, in a walkthrough (a list of items worked one per
-message, each settled by the principal's verdict). Claude never does
-it alone.
+### When two items share one number
 
-### A clashing finding or challenge
+Two items can end up with the same number in one project. This can
+happen in several ways:
 
-A finding (the result of a reviewer) or a challenge also carries an
-ID, and two of them can clash too. Reports, records and decisions are
-otherwise never edited once made. Here alone they are, and only in
-the places where the ledger reads the state of the item:
+- a merge of two branches, where each branch took the same next
+  number;
+- an edit by hand;
+- documents that were born apart and later brought together.
 
-- the heading of every report that names it;
-- the subject of its `closed` record;
-- the ID of its Verdict line, and of a line that settles several
-  items, only its ID.
+However the clash came about, it is settled the same way.
 
-Nothing but the number changes. The same `changed` record, with `Was`,
-says that it did.
+1. The ledger script finds the clash and reports it. The ledger is
+   the file that holds the state of a project, built from the
+   documents each time it is read. The script writes nothing to fix
+   the clash.
+2. The older item keeps its number. The older one is the item whose
+   `created` record is the earlier. At a merge, the item from the
+   branch merged second takes the next free number of the merged
+   state. Where the histories do not decide, the principal decides.
+   The principal is the person whose thinking is being forged, and
+   the final authority on all content.
+3. The younger item takes a new number. A `changed` record is
+   written into its history. The record's reason names the clash,
+   and its `Was` holds the old number.
+4. Every citation of the younger item is corrected to the new
+   number. For a thread (an open line of thought in the intent), its
+   file is renamed with it.
+
+The renumbering is a write into the documents. Claude does it
+together with the principal, in a walkthrough (a list of decisions
+worked one item per message, each settled by the principal's
+verdict). Claude never renumbers alone.
+
+### When the clash is a finding or a challenge
+
+A finding (the result of a reviewer) or a challenge lives in an
+immutable report. Reports, records and decisions are otherwise never
+edited. A finding or a challenge that clashes is the one exception.
+It is renumbered everywhere the ledger reads its state:
+
+- in the heading of every report that names it;
+- in the subject of its `closed` record;
+- in the ID of its Verdict line (the line that records the
+  principal's decision on it). Where one Verdict line settles several
+  items, only the clashing ID changes.
+
+Nothing but the number changes. The same `changed` record says so,
+with the old number as its `Was`.
 
 ## Why
 
-**Why items with IDs at all.** An item with a stable ID can be cited,
-reviewed, traced into the layer below and changed one at a time.
-Prose cannot be pointed at.
+### Why structure with stable IDs
 
-**Why never renumbered.** Every citation, record and report points at
-an item by its ID. Because of that, a number that moved would leave
-them pointing at the wrong item or at none.
+An item with a stable ID can be cited, reviewed, traced into the
+layer below and changed one at a time. Prose cannot be pointed at.
+This is why the forge writes items, even at a very high level of
+abstraction, and confines narrative to the purpose and context and
+the objective of a document.
 
-**Why a clashing finding is renumbered inside its reports.** The
-ledger finds the state of a finding or a challenge by its number
-alone. A `closed` record or a Verdict left under the old number would
-therefore settle the other item, which may still be open. A record
-that only restated the matter could not give that other item its
-state back.
+Workstreams with their own IDs and lifecycle were considered and
+rejected as structure for its own sake. Plain heading groups together
+with stable global IDs achieve the same at lower cost.
 
-**Why detection and not blocks of numbers.** A clash happens a few
-times a year on a project of one or two people. Detecting it and
-settling it with the remedy that already exists costs nothing.
-Blocks of IDs per author and an allocation of numbers across the
-local branches were considered and rejected: they would have cost
-the most code of the whole plan.
+### Why the prefixes look as they do
 
-**Why a fifth digit.** A prefix has 99 hundreds. Because items are
-numbered in tens and every new group takes a new hundred, a prefix
-can outgrow four digits through use alone. Widening only the numbers
-that need it costs nothing for the IDs already given.
+Single-letter and hyphenated prefixes, such as `R-001` or `P-01`,
+were rejected. They were replaced by the dotted form `PREFIX.NNNN`,
+aligned with a company standard for requirements documents. No
+universal standard for prefixes exists, so the prefixes are a house
+convention.
 
-**Why two letters beside three.** Some prefixes of an existing
-requirements standard have two letters (`BR`, `UC`), and `US` for the
-user stories joined them.
+Two letters are allowed beside three because some layers use
+two-letter prefixes: `BR` and `UC` in the business requirements
+document, and `US` in the user stories.
 
-**Why a fact, a position and a thread have prefixes of their own.**
+### Why a fact, a position and a thread have prefixes of their own
 
-- A fact is what is the case, stated by the principal on his word or
-  by a source cited to its file. A position is what the principal
-  holds or wants. Without a prefix of its own, a fact would have
-  passed for a position.
-- A thread carries its origin: the principal's word, a document, or
-  Claude's own synthesis. That way a hypothesis of Claude's stays
-  visibly Claude's until the principal takes it up. Why the thread
-  needs a prefix of its own for this, beyond carrying its origin, is
-  not recorded.
+A fact is what is the case, stated by the principal or by a source
+cited to its file. A position is what the principal holds or wants.
+Without a prefix of its own, a fact would have passed for a position.
 
-**Directions that were rejected.**
+A thread carries where it came from: the principal's word, a
+document, or Claude's own synthesis. Because of this, a hypothesis
+of Claude's stays visibly Claude's until the principal takes it up.
+What Claude has worked out is never a fact, because a fact is the
+principal's word or a source's.
 
-- Single-letter and hyphenated IDs such as `R-001` or `P-01` were
-  replaced by the dotted `PREFIX.NNNN`. The reason recorded is
-  alignment with an existing requirements standard.
-- Workstreams as entities of their own, with their own IDs and
-  lifecycle, were rejected as structure for its own sake. Plain
-  heading groups with stable global IDs achieve the same at lower
-  cost.
-- Blocks of IDs and an allocation of numbers over branches were
-  rejected in favour of detection, for the reason given above.
+### Why a fifth digit
+
+A prefix has 99 hundreds. With items in tens and a new group at each
+hundred, a prefix can outgrow four digits through use alone. The
+widening costs nothing of what is already kept.
+
+### Why one exception to "never renumbered"
+
+The ledger finds the state of an item by its number alone. If two
+items share a number, a `closed` record or a Verdict left under that
+number would settle the other item too, and that item may still be
+open. A record that only restated the matter could not give the
+other item its state back. This is why the clashing finding or
+challenge is renumbered even inside an immutable report.
+
+### Why detection rather than reserved numbers
+
+A clash happens a few times a year on a project of one or two
+people. Detecting it and settling it by the existing remedy costs
+nothing. Reserving blocks of IDs, or allocating numbers by reading
+over the local branches, is a rejected direction. It would have cost
+the most code of the plan.
 
 ## A worked example
 
-A project `example-project` has requirements up to `REQ.0040`. Two
-people work on two branches. Each adds one requirement, and each
-takes the next number, `REQ.0050`. Branch `a` is merged first, branch
-`b` second.
+A project `example-project` has requirements up to `REQ.0130`. Two
+contributors work on two branches, and each adds a new requirement
+as `REQ.0140`.
 
-```
-branch a:  REQ.0050  Export the report as a file.
-branch b:  REQ.0050  Notify the owner on change.
-```
+1. The branches are merged. A number taken twice usually shows up
+   here, after a merge (see
+   [Settle a conflict](../use/settle-a-conflict.md)).
+2. The ledger script reports that `REQ.0140` is taken twice, and
+   writes nothing.
+3. In a walkthrough, Claude proposes the settlement to the principal.
+   The requirement from the branch merged first keeps `REQ.0140`.
+   The one from the branch merged second takes the next free number
+   of the merged state, say `REQ.0150`.
+4. On the principal's word, Claude writes the change. The moved
+   requirement's history gains a `changed` record whose reason names
+   the clash, with `REQ.0140` as its `Was`. Every place that cited
+   that requirement as `REQ.0140` now cites `REQ.0150`.
 
-After the merge, the ledger script reports that `REQ.0050` is taken
-twice and writes nothing. In a walkthrough with the principal, Claude
-proposes the settlement:
-
-- The item of branch `a` was merged first, so it keeps `REQ.0050`.
-- The item of branch `b` takes the next free number of the merged
-  state, `REQ.0060`.
-- A `changed` record for `REQ.0060` names the clash, with `Was`
-  `REQ.0050`.
-- Every place that cited the second item as `REQ.0050` now cites
-  `REQ.0060`.
-
-```
-REQ.0050  Export the report as a file.
-REQ.0060  Notify the owner on change.
-```
-
-The principal accepts, and the change is written. Had the clash been
-between two findings, the same number would also have been corrected
-in the heading of each report that names the younger one, in the
-subject of its `closed` record and in its Verdict line.
+If the clashing items had been two findings, the same step would
+also change the younger one's number in the heading of each report
+naming it, in its `closed` record and in its Verdict line, and
+nothing else in those files.
 
 ## See also
 
@@ -193,8 +198,8 @@ subject of its `closed` record and in its Verdict line.
   numbering rules.
 - [Settle a conflict](../use/settle-a-conflict.md): where a number
   taken twice usually shows up, after a merge.
-- [Glossary](../reference/glossary.md): every term of the forge in one
-  line.
+- [Glossary](../reference/glossary.md): every term of the forge in
+  one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 8607d76d52e971bc
+inputs-hash: 228e3d063dc49a02
 inputs:
   - .claude/skills/forge/states/brd.md
   - templates/brd.md
@@ -22,337 +22,389 @@ inputs:
 
 # The BRD
 
-The BRD is the business requirements document of a project: one
-artefact of the chain (a versioned document the principal composes
-with Claude) that turns what is asked into rules, behaviour and
-qualities the stakeholders can review and the delivery can estimate.
-This page is for anyone who uses a BRD, extends the forge around it
-or judges whether it holds up. It explains what the BRD holds, how it
-starts, and why Claude names what it cannot know instead of writing
-it.
+The BRD (business requirements document) is the artefact of the
+chain that turns an assignment, or an intent, into rules, behaviour
+and qualities that stakeholders can review and delivery teams can
+estimate. This page explains what a BRD holds, how it starts, when
+it is complete and why the forge names what it cannot know instead
+of writing it. It is for anyone who writes a BRD with the forge,
+anyone who extends the forge, and anyone who weighs whether the
+forge suits their work. The terms of the forge are each explained in
+one line in the [Glossary](../reference/glossary.md).
 
 ## What it is
 
 The BRD is the file `30-brd.md` of a project. It stands below
-[The assignment](the-assignment.md) and above the solution design.
-[The user stories](the-user-stories.md) may follow it as the next
-layer.
+[the assignment](the-assignment.md) and above the solution design.
+It holds the business requirements.
 
-The BRD breaks its parent into three kinds of content:
+It breaks its parent into three kinds of content:
 
-- rules: the business requirements, which the stakeholders of each
-  area review on their own;
+- rules: the stakeholders of each area review theirs on their own;
 - behaviour that must be agreed as a sequence: the use cases;
-- qualities: the non-functional requirements, with values the
-  stakeholders give.
+- qualities: each with a value the stakeholders give.
 
-Its purpose is that the delivery teams can estimate and the
-solution design can start. It admits the solution only as far as the
-stakeholders need to agree the ask. The how is left to the solution
-design. Where to stop is a judgement: detail stops when the teams can
-estimate, when more would not interest the stakeholders, or when the
-design would supersede it.
+The purpose is that the delivery can estimate and the solution
+design can start.
 
-The BRD is built on the standards of the field: ISO/IEC/IEEE 29148,
-BABOK and IREB.
+The BRD admits the solution only at the level the stakeholders need
+to agree the ask. The how is left to the solution design. Where to
+stop is a judgement. It is made when the teams can estimate, or
+when more detail would not interest the stakeholders, or when more
+detail would be superseded by design.
+
+Where the BRD stands in the chain:
+
+```mermaid
+flowchart TD
+    I[10-intent.md] --> A[20-assignment.md]
+    A --> B[30-brd.md]
+    I -. no assignment .-> B
+    B --> U[35-user-stories.md]
+    B --> S[solution design]
+    U --> S
+    F[a file someone else gave] -. yields .-> W[work product in work/]
+```
+
+[The user stories](the-user-stories.md), where a project has them,
+stand below the BRD and above the solution design.
 
 ## Who writes and reads it
 
-The BRD is written by an analyst working as the principal (the
-person whose thinking is forged, with final say on every content) of
-a project of his own. Claude is the partner. Claude does the recast:
+An analyst writes it, working as the principal (the person whose
+thinking is forged, with final authority on its content) of a
+project of his own. A project of this kind has one principal.
 
-- the whole drafted from the parent, through a provenance map;
-- groupings proposed so that every stakeholder finds theirs and
+Claude is the analyst's partner and does the recast:
+
+- the whole drawn from the parent with a provenance map (every item
+  of the parent listed, so that nothing is lost);
+- the groupings proposed so that every stakeholder finds theirs and
   nothing stands twice;
-- use cases drawn from the process view of the parent;
+- the use cases drawn from the parent's process view;
 - the touched areas of the enterprise raised one by one;
-- the wording kept to the Requirement style.
+- the wording kept in the Requirement style.
 
 The analyst decides the scope of the document, the groupings, which
 areas apply, the owner of every open question and every value.
 
-The stakeholders and the delivery teams read it. The stakeholders'
-sign-off is an act of the organisation outside the forge. The forge
-records only the principal's own approval, as an integer version.
-In the Stakeholders section it records the roles with their
-involvement, never names. Where the principal wants the sign-off
-kept, it is recorded as a decision in the project's `decisions.md`.
+The stakeholders and the delivery teams read it. The stakeholders
+review the rules of their area and approve the ask. The delivery
+teams estimate from it.
 
 ## Made from
 
-A BRD has one parent, named by the principal when he asks for it.
-There are two ways into the chain:
+A BRD has one parent, named by the principal when he asks for the
+BRD. There are two ways to a parent:
 
-- the assignment, read with the intent and the threads for the
-  reasons the assignment does not carry; the parent of each item is
-  a requirement of the assignment (`REQ`);
-- the intent with its threads, where the project has no assignment;
-  the parent of each item is a position of the intent (`POS`), and no
+- the assignment, read with the intent and its threads for the
+  reasons the assignment does not carry; each item then cites a REQ
+  of the assignment;
+- the intent alone, with its threads, where the project has no
+  assignment; each item then cites a position of the intent, and no
   assignment is invented for it.
 
-A file someone else gave (a transcript, an offer, a document of
-someone else) is a third way in. It is registered as a source and
-cited by path. It never yields the artefact `30-brd.md`. It yields a
-draft BRD as [The work product](the-work-product.md), in the
-project's `work/` folder. Each item of that draft cites its place in
-the source. Where the principal wants that BRD in the chain, an
-intent is handed over from the same file first, and the BRD is then
+A file the principal puts in (a transcript, an offer, a document of
+someone else) is a third way in. It is not a parent of the chain.
+It is registered as a source and cited by path. It yields a draft
+BRD that is always [a work product](the-work-product.md) in
+`work/`, never `30-brd.md`. The reason is that what someone said
+does not become the principal's position by being run through a
+command; [Sources and research](sources-and-research.md) explains
+this rule. Where the principal wants that BRD in the chain, an
+intent is first handed over from the same file and the BRD is then
 re-parented on it.
 
 Around the parent, Claude reads:
 
-- `decisions.md`, the principal's decisions with their reasons;
-- the ledger (the single record of a project's state, built from its
-  documents when read);
-- the deliverables of an assignment, as the list of what the BRD is
-  asked to bring back;
+- `decisions.md`;
+- the ledger (the state of the project, built from its documents
+  when it is read);
+- the deliverables an assignment names, as the list of what the BRD
+  is asked to bring back;
+- the roster of the instance (one installation of the forge): a
+  library document, cited by path, that names the areas of the
+  enterprise a BRD must consider and which of them are mandatory;
+- the standard of the instance's organisation, where it has one,
+  also a library document;
 - the resource indexes of the project and of every library it
-  depends on, always, so that a standard, a regulation or a report
-  the forge already holds is cited and never called unknown;
-- sources and research, as the principal directs;
-- the roster of the instance (one installation of the forge).
+  depends on, always;
+- sources and research, as the principal directs.
 
-The roster is a document in the instance's library, cited by path.
-It names the areas of the enterprise a BRD must consider and which of
-them are mandatory. A library is a project of its own where an
-instance keeps such content: see
-[Projects and the engine](projects-and-the-engine.md). A project
-with no enterprise around it has no roster and writes `Roster: none`.
-Where the instance has a standard of its own for BRDs, it is a
-library document likewise.
+A library is a project of its own where an instance keeps what it
+shares across projects ([Projects and the
+engine](projects-and-the-engine.md)). A project with no enterprise
+around it has no roster. Its BRD says `Roster: none` and walks the
+touched areas against nothing.
 
 ## What it holds
 
-The sections of the template are:
-
-- Purpose & Context and Objective, in prose;
-- Stakeholders: a table of roles and their involvement, never names;
-- Scope: in scope, out of scope, the scope of the document (what
-  this BRD does not cover that a reader would expect, and where it is
-  covered), and the impacted systems;
-- Dependencies and Assumptions;
-- Use cases;
-- Business requirements, in groups by capability or process;
-- Touched areas of the enterprise, walked against the roster;
-- Qualities, one item per category that applies;
-- Transition, where the change replaces something;
-- Phasing, always stated, even as "all in the first version";
-- Success criteria;
-- Open questions, with the list of what must be supplied from
-  outside;
-- Terms, every capitalised term defined;
-- an appendix of traceability, compiled by Claude at every write.
-
-The header names the parent with `parent:`, either
-`20-assignment.md` or `10-intent.md`.
-
-The items carry IDs. Four prefixes are the BRD's own:
+The BRD has four prefixes of its own:
 
 - **BR**: a business requirement;
 - **UC**: a use case at user-goal level;
-- **DEP**: a dependency on what the BRD relies on outside itself;
+- **DEP**: a dependency on something the BRD relies on outside
+  itself;
 - **NFR**: a non-functional requirement, that is a quality by
-  category whose value the stakeholders give.
+  category, whose value is the stakeholders'.
 
-Four more are reused from the rest of the chain:
+It reuses four others:
 
 - **OOS**: out of scope;
 - **ASM**: an assumption;
 - **TBC**: an open question;
 - **SCR**: a success criterion.
 
-Every BR and UC cites its parent. An NFR cites the item it follows
-from where there is one. Otherwise it cites its category of the
-template, because the qualities are asked of every ask whether the
-parent named them or not.
+The sections of the template, in order:
 
-An open question is defined once, in Open questions. It carries its
-owner and its mark: `blocker: yes` where it blocks estimation,
-`blocker: no` where it does not. The owner is a role of the roster or
-of the stakeholders wherever one fits. Where none fits, the owner is
-`unassigned`, which is a valid open state. A BR or an NFR whose rule
-is not known cites the open question in brackets, as it cites its
-parent. An assumption never settles an open question. How an open
-question is written and what its mark is for is explained in
-[Open questions](open-questions.md).
+- Purpose & Context, and Objective;
+- Stakeholders: roles with their involvement (responsible,
+  approves, reviews, consulted, informed), never names;
+- Scope: in scope, out of scope, the scope of the document (what
+  this BRD does not cover that a reader would expect, and where it
+  is covered), and the impacted systems;
+- Dependencies and Assumptions;
+- Use cases: actor, trigger, preconditions, success outcome,
+  minimal guarantee, the parent it carries, the BRs it exercises,
+  the steps and the exceptions;
+- Business requirements, in groups by capability or process;
+- Touched areas of the enterprise: the roster cited by path or
+  `Roster: none`, and each area found or not applicable with the
+  reason;
+- Qualities: one NFR per category that applies;
+- Transition: data to migrate, people to train, the cut-over, where
+  the change replaces something;
+- Phasing: always stated, even as "all in the first version";
+- Success criteria;
+- Open questions, with the list of what must be supplied from
+  outside;
+- Terms: every capitalised term defined;
+- Appendix: traceability, each parent item with the items that
+  carry it.
 
-The Requirement style of the BRD is the assignment's, made stricter
-(see [Requirement style and Story style](../reference/requirement-style.md)):
+The front-matter names the parent in `parent:`, either
+`20-assignment.md` or `10-intent.md`.
 
-- every BR and NFR is testable: it can be shown met or not;
-- one idea per item, with a short list inside an item allowed where
-  it is one rule;
+Every BR and UC cites its parent. An NFR cites the item of the
+parent it follows from where there is one. Otherwise it cites its
+category of the template. The reason is that the qualities are
+asked of every ask, whether the parent named them or not.
+
+An open question is defined once, in Open questions
+([Open questions](open-questions.md) explains how one is written).
+It carries its owner and its mark: `blocker: yes` where it blocks
+estimation, `blocker: no` where it does not. A BR or an NFR whose
+rule is not known cites the open question in brackets, as it cites
+its parent. The owner is a role of the roster or of the
+stakeholders wherever one fits. It is `unassigned` only where none
+does.
+
+The Requirement style of the BRD is that of the assignment, made
+stricter ([Requirement style and Story
+style](../reference/requirement-style.md)):
+
+- every BR and NFR can be shown met or not;
+- one idea per item, with a list of two to nine members allowed
+  where they are one rule;
 - a note after an item is allowed and carries no requirement;
 - an item may name the role that owns it;
 - no value that no stakeholder gave;
-- a BR and an NFR are worded with `shall` or `shall not`;
-- the steps of a use case are in the active voice, present tense,
+- a BR and an NFR are worded with `shall` / `shall not`;
+- the steps of a UC are written in the active voice, present tense,
   as a scenario and not as a rule;
-- in a draft from a source, a rule cites only the principal's side;
-  what another party said is cited by a DEP or a note.
+- in a work product from a source, a rule cites only a turn of the
+  principal's side; what any other party said is cited only by a
+  DEP or by a note after an item.
+
+A type is never told by a number. The prefix says what an item is,
+and the group says where it belongs.
 
 ### A worked example
 
-A generic business requirement with its parent, a quality whose
-value is not yet known, and the open question that holds its place:
+A business requirement with its parent:
 
 ```markdown
-- **BR.0010** The Customer shall receive a confirmation of every
-  order placed. (REQ.0020)
-
-- **NFR.0010** Reliability (service hours, availability, fault
-  tolerance, recovery point, recovery time): The order service shall
-  meet the service hours, availability and recovery the stakeholders
-  set (TBC.0010). (category: reliability)
-
-- **TBC.0010** (owner: Operations lead; blocker: yes) The service
-  hours, availability and recovery time of the order service.
+### Ordering
+- **BR.0010** The Customer shall be able to cancel an order until it
+  is shipped. (REQ.0120)
 ```
 
-The BR cites the requirement of the assignment it carries. The NFR
-cites its category, since the parent named no quality, and cites the
-open question in place of a figure. Because the open question blocks
-estimation, the BRD is not complete until it is answered.
+A quality whose value no stakeholder has given yet, with the open
+question that holds its place:
+
+```markdown
+- **NFR.0010** Reliability (service hours, availability, fault
+  tolerance, recovery point, recovery time): The ordering service
+  shall meet the availability the stakeholders set (TBC.0010).
+  (category: reliability)
+
+## Open questions
+- **TBC.0010** (owner: Operations Lead; blocker: yes) What
+  availability must the ordering service reach during service hours?
+```
+
+No figure stands in the NFR. The value comes from the stakeholders.
+Until it does, the TBC holds the place with an owner.
 
 ## Complete when
 
 A BRD is complete when three things hold:
 
-- nothing of the parent is left out in silence: an item delegated,
-  phased later or open with an owner counts as carried, an item left
-  silent does not;
+- nothing of the parent is left out in silence: what is delegated,
+  phased later or open with an owner counts as complete, and what
+  is silent does not;
 - every matter that must come from outside the forge is named with
   its owner;
 - no open question that blocks estimation remains.
 
-When this is reached, Claude offers the principal's approval.
+When that is reached, Claude offers the approval. The approval is
+the principal's and is recorded as an integer version. The
+stakeholders' sign-off is the organisation's act outside the forge.
+It is recorded where the instance records it, and in `decisions.md`
+where the principal wants it kept. The forge itself records only the
+stakeholders' roles and involvement in the Stakeholders section.
 
 ## How it is found
 
-A BRD is found in one of two ways, as the principal chooses:
+A BRD is worked with `/forge brd` ([Write a
+BRD](../use/write-a-brd.md)). With no BRD yet, there are two ways:
 
-- found together: questions first on the stakeholders, the scope of
-  the document and the phasing, which the parent does not answer;
-  then the recast; then a walkthrough (a list of items put to the
-  principal one per message for his verdict) group by group, the
-  touched areas one per item;
-- drafted automatically, on the principal's word: Claude builds the
-  provenance map first, walks what the BRD must cover alone, writes
-  the items from the map, and asks nothing.
+- **Found together.** Questions come first on what the parent does
+  not answer: the stakeholders, the scope of the document and the
+  phasing. Claude then makes the recast with the provenance map. A
+  walkthrough follows (the principal decides each proposal in turn,
+  one per message), by group, with the touched areas walked one per
+  item.
+- **Drafted automatically,** on the principal's word. Claude first
+  builds the provenance map from the parent: every item of the
+  parent listed as an ask, a question or an agreement. It then walks
+  the Map of the definition alone and writes the items from the
+  provenance map, so that nothing of the parent is lost in silence.
+  What the parent does not answer it leaves as a TBC or as an ASM.
+  It asks nothing. A step or a guarantee that no place of the parent
+  gives is marked as Claude's reading. It returns the draft with the
+  provenance map, the list of what it assumed and the list of what
+  must be supplied from outside. Nothing is derived from the draft
+  before the principal has judged it.
 
-The provenance map lists every item of the parent (in a source,
-every turn of the principal's side) as an ask, a question or an
-agreement, before any item of the BRD is written. In an automatic
-draft, what the parent does not answer is left as an open question
-or an assumption. A step or a guarantee that no place of the parent
-gives is marked as Claude's reading. The draft comes back with the
-provenance map, the list of what Claude assumed and the list of what
-must come from outside. Nothing is derived from it before the
-principal has judged it.
-
-Where the result lands is the principal's word: in the chain as
-`30-brd.md`, or as a work product in `work/` where it is a quick
-look. A draft from someone else's file always lands in `work/`.
-
-How to iterate a BRD with `/forge brd` is the job of
-[Write a BRD](../use/write-a-brd.md).
+Either result lands where the principal says: in the chain as
+`30-brd.md`, or as a work product in `work/` for a quick look.
 
 ### What the forge cannot know, it names
 
-Much of a BRD is not in the intent or the assignment at all. It lies
-in places the analyst must bring from outside:
+Much of a BRD is not in the intent or the assignment at all. It is
+in the documentation of the supplier and of the systems touched, in
+the standards and the regulation that apply, and in what the
+operations know. The analyst brings it from outside.
 
-- the documentation of the supplier and of the systems touched;
-- the standards and the regulation that apply;
-- what the operations know.
+Claude writes none of it from imagination:
 
-Claude writes none of it from imagination. It gives no value of a
-quality the stakeholders have not given. It describes no behaviour
-of a system it has not read. It states no rule of a standard it has
-not been shown. In its place stands a DEP or a TBC with an owner.
+- no value of a quality the stakeholders have not given;
+- no behaviour of a system it has not read;
+- no rule of a standard it has not been shown.
 
+A DEP or a TBC with an owner stands in its place. An assumption
+never settles an open question: what a TBC asks, no ASM answers.
 The pass ends with the list of what must be supplied from outside,
-said plainly as the analyst's work. The list is in two parts: what
-the forge already holds, by path, and what must be fetched.
+said plainly as the analyst's work and divided in two:
+
+- what the forge already holds, by path;
+- what must be fetched.
+
+Claude also copies nothing of the parent and invents no requirement
+the parent does not carry. What it finds missing in the parent it
+raises as a question. A change of substance goes to the intent
+first.
 
 ### The reviewers
 
-The BRD has no critic lens of its own. Its reviewers are:
+The BRD has no critic lens of its own:
 
-- the `clarity` lens, which reads it with the BRD's Requirement
-  style, as it reads an assignment;
-- the `essence` lens, which compares it with its parent;
-- the challenger persona `business-analyst`, which hunts what only
-  someone who knows the business and its world would see, such as a
-  standard that applies and is missing, a silent quality, or the
-  inside written as if a system had been consulted (see
-  [Challenger personas](../reference/challenger-personas.md));
-- the check `brd`, which verifies the mechanics: traceability both
-  ways, a parent on every item, the sections that may not be silent,
-  terms, links and leftovers of the template (see
-  [Checks](../reference/checks.md)).
+- the `clarity` lens reads it with the BRD's Requirement style, as
+  it reads an assignment;
+- the `essence` lens compares it with its parent.
+
+The challenger persona `business-analyst` hunts what belongs to the
+world outside the parent ([Challenger
+personas](../reference/challenger-personas.md)). It looks for:
+
+- the inside written as if the system or the regulation had been
+  consulted;
+- the standard that applies and is missing;
+- the quality that is silent;
+- the process that already exists;
+- the stakeholder not in the room;
+- solving in the wrong layer;
+- the assumption that is a decision;
+- what cannot be known here.
+
+It reads the resource indexes first.
+
+The check `brd` verifies the mechanics ([Checks](../reference/checks.md)):
+
+- traceability both ways;
+- a parent on every item;
+- the sections that may not be silent;
+- terms and links;
+- skeleton residue.
 
 ## Why
 
-**Why the analyst is the principal of his own project.** A project
-of a subject has one principal.
+**Why a BRD at all.** It lets stakeholders review the rules of their
+own area, lets the delivery estimate, and lets the solution design
+start. It is built on the standards of the field: ISO/IEC/IEEE
+29148, BABOK and IREB, and the standard of the instance's
+organisation where it has one.
 
-**Why a file someone else gave yields a work product.** What someone
-said does not become the principal's position by being run through a
-command. The trunk of the chain is the intent. The way into the
-chain from such a file is therefore an intent handed over from it
-first. Why what someone said is never silently the principal's
-position is explained in [Sources and research](sources-and-research.md).
-
-**Why an automatic draft exists, and why the map comes first.** A
-BRD pulled fast out of a document shows what the document holds.
-Items written before the provenance map lose what the parent asks.
-
-**Why the forge names what it cannot know.** A draft that does not
-read what the forge holds calls it unknown. A draft written without
-the outside world lets a source's answers leak into rules and use
-cases.
+**Why the analyst is the principal of a project of his own.** A
+subject project has one principal.
 
 **Why the company's content lives in the instance's library.** The
-roster of areas, the roles, the systems and the publishing
-convention belong to the organisation, and the engine carries a
-generic description of what a BRD must cover. The reason is not
-recorded.
+roster of areas and which are mandatory, the roles, the systems and
+the publishing convention live in the library of the instance. The
+engine carries a generic Map. The reason is not recorded.
+
+**Why a BRD from someone else's file is a work product.** The trunk
+of the chain is the intent. What someone said in a meeting does not
+become the principal's position by being run through a command. The
+way into the chain is an intent handed over from the same file.
+
+**Why an automatic draft, and why the provenance map first.** The
+automatic draft serves a way of working where a BRD is pulled fast
+out of a document to see what it shows. The provenance map comes
+first because items written before it lose what the parent asks.
+
+**Why the forge names what it cannot know.** A draft that does not
+read what the forge holds calls it unknown. Without the rule, a
+source's answers leak into rules and use cases.
 
 **Why these prefixes.** The standards agree on the shape of a
-requirement and know no prefix. What was proposed beyond them was
-rejected:
+requirement and know no prefix. Three additions were rejected:
 
-- no prefix `REF` for a related document, because the forge cites a
-  document by its path, an item carries no link, and related
-  documents are a list without IDs;
-- no range of numbers set aside for the qualities, because a type is
-  never told by a number: NFR is a prefix, and groups take the next
-  hundred by the ID scheme;
-- no prefix `FR` beside BR and NFR, because a BR carries the
-  functional substance at the business level, a functional
-  specification is the next stage's, and the line between a BR and an
-  FR would be drawn at every item without ground in the content.
+- No prefix REF for a related document. The forge cites a document
+  by its path, an item carries no link, and related documents are a
+  list without IDs.
+- No range of numbers for the qualities. A type is never told by a
+  number: NFR is a prefix instead, and groups take the next hundred
+  as every ID does.
+- No FR beside BR and NFR. A BR carries the functional substance at
+  the business level, and a functional specification belongs to the
+  stage below the BRD. The line between a BR and an FR would be
+  drawn at every item without ground in the content.
 
-**Why no lens of its own.** The `clarity` and `essence` lenses read
-a BRD as they read an assignment. The mechanics belong to a check
-and the substance to a persona. A fourth kind of reviewer would say
-the same things in different words.
+**Why no critic lens of its own.** The clarity and the essence
+lenses read a BRD as they read an assignment. The mechanics belong
+to a check and the substance to a persona. A fourth kind of reviewer
+would say the same things in different words. One critic would do
+three jobs, and the forge has three places for them.
 
-**Why no BRD of the chain from someone else's file.** As above: the
-trunk of the chain is the intent, and the file yields a work
-product.
-
-**Why the stakeholders' sign-off is outside the forge.** The reason
-is not recorded.
-
-Every term of the forge is defined in one line in the
-[Glossary](../reference/glossary.md).
+**Why the sign-off is outside the forge.** The reason is not
+recorded.
 
 ## See also
 
-- [Write a BRD](../use/write-a-brd.md): iterating it with `/forge brd`.
+- [Write a BRD](../use/write-a-brd.md): iterating it with
+  `/forge brd`.
 - [The assignment](the-assignment.md): the usual parent of a BRD.
 - [The user stories](the-user-stories.md): the layer that may follow
   a BRD.
@@ -362,9 +414,8 @@ Every term of the forge is defined in one line in the
   else's file becomes.
 - [Sources and research](sources-and-research.md): why what someone
   said is never silently the principal's position.
-- [Projects and the engine](projects-and-the-engine.md): the
-  library, a project of its own, where an instance keeps its roster
-  of areas.
+- [Projects and the engine](projects-and-the-engine.md): the library,
+  a project of its own, where an instance keeps its roster of areas.
 - [Requirement style and Story style](../reference/requirement-style.md):
   the rule set of its items.
 - [Challenger personas](../reference/challenger-personas.md): the
@@ -373,5 +424,5 @@ Every term of the forge is defined in one line in the
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

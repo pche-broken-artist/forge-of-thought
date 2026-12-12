@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: 2552174813b072b1
+inputs-hash: 1d71105e0c1b75cb
 inputs:
   - templates/check-definition.md
   - .claude/skills/check-contract/SKILL.md
@@ -13,47 +13,88 @@ inputs:
 
 # Add a check
 
-This page says what a new check consists of: one agent file that names one concern and holds its own Lens section. It is for the extender who adds a check to the forge. A check is a subagent (an isolated Claude run that sees nothing of the conversation) that verifies mechanical conformance with the conventions and returns a report.
+This page says what a new check consists of: one agent file that
+verifies one concern of conformance, written for the person who
+extends the forge. A check is a read-only reviewer that tests whether
+files follow the conventions of the engine and never judges substance
+or quality.
 
 ## Before you start
 
-The command `/new-reviewer check <name>` adds a check. Its course, and everything that stands around the file, is described in [Add a reviewer](add-a-reviewer.md). This page gives only what is the check's own.
+The command `/new-reviewer check <name>` adds a check. What stands
+around the file, and the course of the command, is described in
+[Add a reviewer](add-a-reviewer.md). This page gives only what is the
+check's own.
 
-The addition is recorded and released as any change of the forge: see [Make a change to the forge](how-a-change-is-made.md).
+A new check comes only by the decision of the principal, the person
+whose thinking is forged, and only where what it finds differs from
+what the existing checks find. The roster of checks that exist is in
+[Checks](../reference/checks.md).
 
-Add a check only where what it finds genuinely differs from the checks that exist (see [Checks](../reference/checks.md)), and only on the decision of the principal (the person whose thinking is being forged). A check owns one concern and none another's.
+The addition is recorded and released as any other change of the
+forge: see [Make a change to the forge](how-a-change-is-made.md).
+
+A check runs as an isolated subagent: an agent that sees nothing of
+the conversation and reads every input from disk in its own run. What
+the shared behaviour of a check is stays in its contract, described
+in [The check](../about/the-check.md). The check file does not repeat
+it.
 
 ## The files
 
-One file: `.claude/agents/check-<name>.md`. It is made from the skeleton `templates/check-definition.md`. The name of the check is the suffix of the agent name.
-
-The file holds two things and nothing else.
+A check is one file: `.claude/agents/check-<name>.md`. It is made
+from the skeleton `templates/check-definition.md`. The file has two
+parts and nothing else.
 
 Front-matter:
 
 - `name`: `check-<name>`.
-- `description`: what the check verifies and when it fits, in one line. The roster that bare `/check` prints is made of these descriptions.
-- `tools`: read-only, `Read, Glob, Grep`.
-- `model`: `inherit`, so that the check runs on the session model.
-- `skills`: `check-contract`, the one skill every check shares.
+- `description`: what the check verifies and when it fits, in one
+  line. It ends by saying the check verifies conformance with the
+  conventions and is neither a critic of documents nor a challenger of
+  thinking.
+- `tools`: `Read, Glob, Grep`. The check is read-only.
+- `model`: `inherit`, so that the check runs on the model of the
+  session.
+- `skills`: the one entry `check-contract`, which loads the shared
+  behaviour into the agent.
 
-A Lens section, in the three parts the skeleton gives:
+A description that contains a colon followed by a space is put whole
+into single quotes, with an apostrophe inside doubled. Otherwise the
+agent does not register.
 
-1. What the check reads: a project, every project or the engine; how the target narrows it; what a library reduces it to.
-2. What it verifies: the rules, each with its owner (a section of `CLAUDE.md`, a template, a position of the intent) cited and never restated, and what is a fact and not a finding.
-3. Cost: the scope it reads, named files or the whole, said honestly.
+The Lens section, the check's own part, in the three parts the
+skeleton gives:
 
-Two things the file does not hold. The shared behaviour (subject, way of working, shape of the report) belongs to the contract and is not copied into the Lens. The check writes nothing: it returns its report in its final message, and the `/check` command files it.
-
-If the description contains a colon followed by a space, put the whole description in single quotes, and double any apostrophe inside it. Otherwise the agent does not register.
+1. What you read: a project, every project or the engine; how the
+   target narrows it; what a library reduces it to.
+2. What you verify: the rules, each cited with its owner (a section of
+   `CLAUDE.md`, a template, a position of the intent) and never
+   restated; and which states are a fact and not a finding.
+3. Cost: the scope the check reads, as named files or as the whole,
+   honestly.
 
 ## Steps
 
-1. Run `/new-reviewer check <name>`, or copy the skeleton to `.claude/agents/check-<name>.md`.
-2. Replace `<name>` in the front-matter and write the description: what the check verifies, and when it fits.
-3. Delete the comments of the skeleton from the file.
-4. Write the three parts of the Lens section. Cite the owner of each rule, and state which target the check takes and what a missing or an added project slug means to it.
-5. Leave the question of who runs the check to the callers. Whether a save or a release runs it is said in the definition of that command, not in the check.
+1. Choose the one concern the check owns. A check has one concern and
+   takes none that belongs to another check. Checks never call each
+   other; combining them is the business of the caller.
+2. Run `/new-reviewer check <name>`, or copy the skeleton to
+   `.claude/agents/check-<name>.md`.
+3. Fill the front-matter. Write the description so that someone
+   reading the roster knows when the check fits.
+4. Write the Lens section in its three parts. Name the owner of every
+   rule you verify. The check reads the rule at its owner in every
+   run.
+5. Delete the comments of the skeleton. Keep none of them in the
+   check file.
+6. Leave out of the file everything the contract owns: the way of
+   working, the report shape and the handling of known findings.
+
+The check writes nothing. It returns its report, and the `/check`
+procedure files the report. Whether a save or a release runs the
+check is said by the definition of that caller, not by the check
+file.
 
 ## Prove it
 
@@ -63,38 +104,44 @@ Run the check on the engine:
 /check engine
 ```
 
-Then run a check of yours on a project, with the slug of a project you have:
+Replace `engine` with the name of your check where it takes the
+engine root, which is the target with no slug. A check that takes a
+project is run with its slug:
 
 ```
-/check <name> <slug>
+/check <name> <project-slug>
 ```
 
-Before the agent starts, `/check` remakes the ledger (the file the forge builds at read time as its single source of truth for state) of the target. The agent then reads only the target path. You should see a report that opens with one line, "conforms" or the number of findings. A report with findings is filed in the `reviews/` folder of the target project, and the command offers a walkthrough of them.
+Which of the two targets a check takes, and what a missing or an added
+slug means to it, is said by its Lens section. You should now see
+either the one line "conforms" or a ranked list of findings, each with
+a place, the rule it breaks with its owner, and one proposed fix. A
+report that says "conforms" is filed nowhere. A report with findings
+is filed in the target project and offered for a walkthrough.
 
 ## Record and release
 
-The new file is recorded and released like any other change of the forge. The steps are on [Make a change to the forge](how-a-change-is-made.md).
+Record the change and release it as any change of the forge, as
+[Make a change to the forge](how-a-change-is-made.md) describes. For
+the full list of terms used here, see the [Glossary](../reference/glossary.md).
 
 ## A worked example
 
-A check named `<name>` that verifies one concern of a project's files:
+You want a check named `<name>` that verifies one concern of a
+project.
 
-```
----
-name: check-<name>
-description: Check "<name>" - verifies <one concern> of a project's files. Verifies conformance with the conventions. Not a critic of the documents, not a challenger of the thinking.
-tools: Read, Glob, Grep
-model: inherit
-skills:
-  - check-contract
----
-
-## Lens
-
-<what it reads, what it verifies with the owner of each rule, its cost>
-```
-
-You should now see `/check` list it, with its description, when you type bare `/check`.
+1. Run `/new-reviewer check <name>`. The file
+   `.claude/agents/check-<name>.md` appears from the skeleton.
+2. Set the front-matter: `name: check-<name>`, a one-line description
+   that says what it verifies and when it fits, `tools: Read, Glob,
+   Grep`, `model: inherit`, and `skills` with the entry
+   `check-contract`.
+3. Write the Lens section. In part one, say that you read a project by
+   its path. In part two, list the rules, each with its owner. In part
+   three, say which files the check reads.
+4. Run `/check <name> <project-slug>`. You should now see a report in
+   the shape of the contract, with findings or the line "conforms".
+5. Record and release the change.
 
 ## See also
 
@@ -104,4 +151,4 @@ You should now see `/check` list it, with its description, when you type bare `/
 - [Checks](../reference/checks.md): the checks that exist.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: 9f89003e5566acef
+inputs-hash: 2a603d2607506d5a
 inputs:
   - templates/critic-definition.md
   - .claude/skills/critic-contract/SKILL.md
@@ -13,69 +13,85 @@ inputs:
 
 # Add a critic lens
 
-A critic lens is one agent file that makes a critic read the quality of a project's documents from one angle. This page is for the extender who adds a lens and gives only what is the lens's own; everything every lens shares stays in the contract.
+This page says what a new critic lens consists of: one agent file that reads the quality of a project's documents through one angle. It is written for the extender who adds a lens to the forge.
 
 ## Before you start
 
-A lens comes only by the decision of the principal (the person whose thinking is forged), and only where what it finds genuinely differs from what the lenses that exist find. The list of those is [Critic lenses](../reference/critic-lenses.md).
+A lens comes only by the principal's decision (the principal is whoever's thinking is being forged), and only where what it finds genuinely differs from what the existing lenses find. The lenses that exist are listed in [Critic lenses](../reference/critic-lenses.md).
 
-The command `/new-reviewer critic <lens>` adds the lens and everything that stands around the file; its course is the page [Add a reviewer](add-a-reviewer.md). How the change is proved, recorded and released is [Make a change to the forge](how-a-change-is-made.md). The addition is recorded and released as any change of the forge.
+The command `/new-reviewer critic <lens>` adds the lens. Its course, and everything that stands around the agent file, is described in [Add a reviewer](add-a-reviewer.md). This page gives only what belongs to the lens itself.
 
-What the contract owns is described in [The critic](../about/the-critic.md): the subject, the way of working and the shape of the report. A lens file does not restate any of it.
+The addition is recorded and released as any other change of the forge: see [Make a change to the forge](how-a-change-is-made.md).
+
+Everything every lens shares (its subject, its way of working, the shape of its report) belongs to the critic's contract and is not restated in a lens file. What the contract owns is described in [The critic](../about/the-critic.md). For the terms used here, see the [Glossary](../reference/glossary.md).
 
 ## The files
 
-One file: `.claude/agents/critic-<lens>.md`, made from the template `templates/critic-definition.md`. It has two parts and nothing else.
+One file is the lens: `.claude/agents/critic-<lens>.md`. It is made from the skeleton `templates/critic-definition.md`. The name of the lens is the suffix of the agent name.
 
-The front-matter:
+The file has two parts and nothing else: the front-matter and the Lens section.
+
+The front-matter has these fields:
 
 - `name`: `critic-<lens>`
-- `description`: the roster line of the lens
-- `tools`: `Read, Glob, Grep`
-- `model`: `inherit`
-- `skills`: the one entry `critic-contract`
+- `description`: the roster line of the lens (see below)
+- `tools`: `Read, Glob, Grep`, as the skeleton has it
+- `model`: `inherit`, so that the lens runs on the model of the session
+- `skills`: a list holding `critic-contract`, the contract that is loaded into the lens when it starts
 
-The Lens section, with the four parts the template gives.
+The `description` is the line that the roster shows. The skeleton gives its shape: it names the lens, says what the lens reads in one line, says that it reviews the quality of the documents, and says that it is not a challenger of the thinking. The bare `/critique` command recommends a lens from the fit that its description states, so the description has to say what the lens reads.
 
-The description is what the roster shows, so it says what the lens reads and when it fits. The template's line also says that the lens reviews the quality of the documents and that it is not a challenger of the thinking. A description that carries a colon followed by a space is put whole in single quotes, with an apostrophe inside doubled. Otherwise the agent does not register.
+A description that carries a colon followed by a space must be quoted whole in single quotes, and an apostrophe inside it is doubled. Otherwise the agent does not register.
+
+The Lens section is the lens's own and has four parts, in this order:
+
+1. What you read: each artefact on its own, or the chain as a whole, and how a target narrows the reading.
+2. What to go after: the defects this lens exists to find, as a list of concrete angles.
+3. Categories: the vocabulary of the `[category]` field of a finding.
+4. Own report sections: what the lens appends to the shared report shape, if anything.
+
+A Lens section specialises the contract. It may narrow what is read or make a shared rule stricter. It never renames, drops or duplicates a shared rule or a field of the report.
 
 ## Steps
 
-1. Copy the template to `.claude/agents/critic-<lens>.md` (or let `/new-reviewer critic <lens>` do it).
-2. Fill the front-matter. Replace `<lens>` in the name and write the description. Keep `tools`, `model: inherit` and `skills: critic-contract` as the template has them.
-3. Delete the template's comment from the lens file.
-4. Write the Lens section in its four parts:
-   - What you read: each artefact on its own, or the chain as a whole, and how a target narrows it.
-   - What to go after: the defects this lens exists to find, as a list of concrete angles.
-   - Categories: the vocabulary of the `[category]` field of a finding.
-   - Own report sections: what the lens appends to the shared report shape, if anything. A lens with nothing to append leaves the part out.
-5. Leave out anything the contract owns. A Lens section specialises the contract: it may narrow what is read or make a shared rule stricter. It never renames, drops or duplicates a shared rule or field.
+1. Get the principal's decision that the lens is wanted and that what it finds differs from the existing lenses.
+2. Run `/new-reviewer critic <lens>`, with a short lowercase name in place of `<lens>`.
+3. Open `.claude/agents/critic-<lens>.md` and check that the front-matter has the five fields above.
+4. Write the `description` as the roster line. Quote it whole if it holds a colon followed by a space.
+5. Write the four parts of the Lens section. Delete the comment of the skeleton, because the lens file does not keep it.
+6. Leave out of the file anything the contract already says.
 
 ## Prove it
 
-Check the engine against itself. The check verifies, among other things, that every skill an agent names in its front-matter exists:
+Run the check of the engine, which compares the agents with the skills they name and with the rest of the core:
 
 ```
 /check engine
 ```
 
-Then run the lens on a project, with a placeholder slug:
+Then run the lens on a project, with a target or without one:
 
 ```
-/critique <lens> <project-slug>
+/critique <lens> [artefact|path] [project-slug]
 ```
 
-You should now see the report of the lens with its delta summary, filed under `reviews/` by `/critique`. A bare `/critique` lists the roster, and the new lens should stand in it with its description.
+Without a target the lens reads everything it reads. The report is filed under `reviews/` in the project as `YYYY-MM-DD-critique-<lens>.md`.
 
 ## Record and release
 
-The change is recorded and released as any change of the forge; the steps are on [Make a change to the forge](how-a-change-is-made.md).
+The new file is recorded and released as any change of the forge. The steps are in [Make a change to the forge](how-a-change-is-made.md).
 
 ## A worked example
 
-A lens named `<lens>` is added. The file `.claude/agents/critic-<lens>.md` begins:
+The principal decides that a lens named `<lens>` is wanted. You type:
 
 ```
+/new-reviewer critic <lens>
+```
+
+The file `.claude/agents/critic-<lens>.md` then has this shape:
+
+```markdown
 ---
 name: critic-<lens>
 description: Critic lens "<lens>" — <what this lens reads, in one line>. Reviews the quality of the documents. Not a challenger of the thinking.
@@ -86,9 +102,17 @@ skills:
 ---
 
 ## Lens
+
+<what you read, and how a target narrows it>
+
+<what to go after: a list of concrete angles>
+
+<the categories of a finding>
+
+<own report sections, if any>
 ```
 
-This description has no colon followed by a space, so it stands as it is. If the wording gains one, the whole description is wrapped in single quotes, for example `description: 'Critic lens "<lens>" - reads X: its Y. Reviews the quality of the documents.'`. Under `## Lens` follow the four parts. Then `/check engine` and `/critique <lens> <project-slug>` prove the file.
+You fill the four parts of the Lens section, then run `/check engine` and `/critique <lens>` on a project. You should now see the lens in the roster of a bare `/critique`, and a report filed under `reviews/` after the run.
 
 ## See also
 
@@ -98,4 +122,4 @@ This description has no colon followed by a space, so it stands as it is. If the
 - [Critic lenses](../reference/critic-lenses.md): the lenses that exist.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.34 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

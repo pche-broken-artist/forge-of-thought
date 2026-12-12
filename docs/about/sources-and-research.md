@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 2a8341752ac40fda
+inputs-hash: 0561bb2c868464c2
 inputs:
   - CLAUDE.md#Document chain
   - .claude/reference/document-kinds.md
@@ -19,231 +19,215 @@ inputs:
 
 Sources and research are the two kinds of resource a project of the
 forge keeps beside its documents. A source is an external input as it
-arrived. A research note is a durable answer to one question. This
-page explains what each one is, why both are immutable, why
-registering a source does not make it part of the thinking, and what
-the index of each directory is for. It is written for anyone who uses
-the forge and for anyone who weighs whether its way of handling
-material can be trusted.
+arrived, and a research note is a durable answer to one question. This
+page explains why both are immutable, why registering a source is not
+the same as using it, and what an index of resources is for. It is
+written for the user who works a project and for the evaluator who
+wants to know how the forge treats outside material.
 
 ## What it is
 
-**A source** is an external input: a transcript, an offer, a document,
-a standard. Sources live in the `sources/` directory of a project,
-under plain slug filenames. A source is immutable once it is
-registered.
+A **source** is an external input: a transcript, an offer, a document,
+a standard. It lives in the project's `sources/` directory under a
+plain slug filename. It is immutable once registered.
 
-A set of related files is a **bundle**: a subdirectory
-`sources/<slug>/` that counts as one source with one entry in the
-index. Examples are a downloaded site with its index, or a document
-with its attachments. A file that stands alone stays directly in
-`sources/`.
+A source has one form:
 
-**A research note** is a durable answer to one question, made by
-Claude through the `/research` command and kept in `research/`. A
-research of several questions is a bundle too: the plan and the
-synthesis stand at its head, and below them one note per question per
-engine. A research note is immutable from the moment it is made.
+- text, such as an extract converted to Markdown, which then is the
+  source;
+- a functional binary, such as a deck template, a graphic or a logo,
+  kept as a thing that is used.
 
-**A resource index** is the file `00-INDEX.md` that every `sources/`
-and `research/` directory carries. It is a light catalogue of what the
-directory holds and what each resource is for.
+Keeping both forms of one source is the exception, and it happens only
+on the principal's explicit word. The principal is the person whose
+thinking is forged and who has the final word on all content.
 
-See the [Glossary](../reference/glossary.md) for every term of the
-forge in one line.
+A page behind a web address is taken the same way. The address the
+principal gives is his word for the download of that one page, and no
+link on it is followed. Its extract is the source, cut to the page's
+own content.
+
+A **bundle** is a set of related files kept as one source in a
+subdirectory `sources/<slug>/`, with one entry in the index. Examples
+are a downloaded site with its index, or a document with its
+attachments. A bundle is one of two things:
+
+- a whole that arrived at once, immutable as a whole from its
+  registration;
+- a stream of one origin that keeps arriving (the issues of a
+  repository, the minutes of a standing meeting), which grows by a new
+  file at a time, each file immutable from its own registration.
+
+What a visitor wrote on GitHub (an issue, a discussion or a pull
+request) may be registered as a source in such a growing bundle, as
+[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)
+shows.
+
+A **research** is a durable answer to one question, stored in the
+project's `research/` directory rather than left in the conversation.
+It is one of two shapes:
+
+- a single note, for one question;
+- a bundle, for several questions, with the plan and the synthesis at
+  its head and one note per question per engine.
+
+A research is immutable, like a source. A research is planned before
+it is searched, as [How a research is made](the-research.md) explains.
+
+Every `sources/` and `research/` directory carries an **index**, a
+file named `00-INDEX.md`. It is a light catalogue in fixed free-text
+fields, so that Claude and the principal know what resources exist and
+what they are for without re-reading them.
 
 ## How it works
 
-### One form per source
+### Registering a source
 
-A file in `sources/` is either text or a functional binary, never
-both by default.
+A source is registered by `/ingest`, which stores, registers and
+catalogues, and nothing more. The procedure is on
+[Register a source](../use/register-a-source.md). Extracts are made by
+one script of the forge, `scripts/doc2md.py`, never by ad-hoc parsing.
+At registration every binary file gets one question: convert it to
+Markdown or keep it as it is.
 
-When a binary file is registered (alone or inside a bundle), Claude
-asks one question: convert it to Markdown?
-
-- Yes: the forge's conversion script writes `sources/<slug>.md`. That
-  extract is the source, and the original is not copied into the
-  project.
-- No: the binary is the source as a functional thing, such as a deck
-  template, a graphic or a logo.
-
-Keeping both forms is the exception, and it happens only on the
-explicit word of the principal (the person whose thinking is being
-forged). Extracts are always made by that one script, never by
-parsing a file ad hoc.
-
-A page behind a web address is taken the same way. The address in
-the principal's command is his word to download that one page. No
-link on the page is followed. The extract is the source, and it is cut
-to the page's own content.
-
-How a source is registered step by step is on the page
-[Register a source](../use/register-a-source.md).
-
-### Personal matter stops the registration
-
-Before anything is stored, personal matter stops the command, and
-Claude asks the principal what to do. Personal matter means a named
-private person, an identifying detail, health, or anything of the
-kind. This holds for a file and for text pasted into the conversation
-alike.
+Before anything is stored, personal matter in the input stops the
+command and Claude asks. Personal matter means a named private person,
+an identifying detail, health, or anything of the kind.
 
 ### Registration is not intake
 
-Registering a source only stores it, records it and catalogues it.
-It does not make the source part of the principal's thinking.
+Registering a source does not mean using it. What a source is for is
+individual: a standard to verify against, inspiration, a
+counter-example, a meeting record, material to absorb. That purpose is
+the source's Role, a free-text field of its index entry.
 
-What a source is for differs from source to source. It may be a
-standard to verify against, an inspiration, a counter-example, a
-meeting record or material to absorb. This purpose is the source's
-**Role**, a free-text field of its index entry.
+The Role is the principal's word. Claude asks what the source is for
+before the entry is written, and never infers it unasked. The
+principal answers with the role, or tells Claude to infer it. An
+inferred role is written marked *(inferred)*.
 
-The Role is the principal's word. Before the entry is written, Claude
-always asks what the source is for. The principal answers with the
-role, or tells Claude to infer it. An inferred role is written marked
-*(inferred)*.
+The principal alone directs how and when a source is used. Source
+content enters the intent (the trunk document of a project's chain)
+only by his explicit act, cited with provenance to the file.
 
-The principal alone decides how and when a source is used. When
-content of a source does enter the intent (the trunk document of a
-project's chain), that is his explicit act. It is cited with
-provenance to the file it came from.
+### Immutability and newer states
 
-### Bundles: whole or growing
+A source and a research note are never edited. A newer state of the
+world is a new file:
 
-A bundle is one of two things:
+- a changed situation is a new source beside the old one;
+- an outdated research is a research run again;
+- a document that arrives in a new version is a further file of a
+  bundle of one origin, whose index says which file is the newest and
+  which it supersedes.
 
-- A whole that arrived at once: it is immutable as a whole from its
-  registration.
-- A stream of one origin that keeps arriving, such as the issues of a
-  repository or the minutes of a standing meeting: it grows, one new
-  file at a time, each added on the principal's word with its own
-  entry in the bundle's index, and each file immutable from its own
-  registration.
-
-The opening paragraph of the bundle's index says which of the two the
-bundle is. Provenance in the intent still cites single files of a
-bundle by their path, so no detail is lost by gathering them.
-
-What a visitor wrote on GitHub (an issue or a discussion) may be
-registered as a source in such a growing bundle, as the page
-[Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md)
-describes.
-
-### A newer state is a new file
-
-A source or a research note is never edited. When the world it
-recorded moves on, the newer state comes in as something new:
-
-- a new source is registered beside the old one;
-- a research is run again;
-- a document that arrives in a new version becomes a further file of
-  a bundle of one origin, whose index says which file is the newest
-  and which one it supersedes.
-
-What happens when a registered file is found changed depends on the
-kind of project. In a project of thought it is a breach of
-immutability, settled by a new source beside it, by restoring the
-original or by accepting the change knowingly. In a library project it
-is the normal case: the owner maintains the file, and its index entry
-is corrected and its date moved.
-
-### Research
-
-Claude researches current best practice for key topics instead of
-inventing. The durable findings are stored in `research/`, not left in
-the conversation. A research is planned before it is searched, as the
-page [How a research is made](the-research.md) explains. How to run
-one is on the page [Research a topic](../use/research-a-topic.md).
+Where a file in `sources/` changes after registration, `/ingest`
+reports it with a question. In a project of kind `thought` this is a
+breach of immutability to be settled. In a project of kind `library`
+it is the owner's normal maintenance: the index entry is corrected and
+its date moved.
 
 ### The index
 
-Every `sources/` and `research/` directory carries a `00-INDEX.md`
-made from the forge's index template. Each entry has fixed fields in
-free text.
+The index tracks nothing: no processing state and no positions. It is
+an automatic input of no command. A contradiction between the intent
+and a resource is therefore not a finding of a reviewer. Claude reaches
+for a file by its own judgement or when the principal asks.
 
-- A source entry has the fields What, Origin, Date, Form, Role and Use
-  for. The date, the origin and the form of a source are kept here.
-- The date is recorded on a best-effort basis, from the content, the
-  file or the day of registration, and it is never asked of the
-  principal.
-- A research entry has the fields Question, Answer in short and
-  Consult when.
+The index is freely rewritten, while the files under it stay
+immutable. A source entry carries these fields:
 
-A bundle keeps its own `00-INDEX.md` inside, and the top index shows
-the bundle as one entry pointing into it. There are two levels, never
-deeper, and the top index never repeats what the bundle holds.
+- **What:** what the resource is;
+- **Origin:** where it came from;
+- **Date:** best effort, from the content, the file or the ingest,
+  never asked;
+- **Form:** text, an extract of an original, or a binary;
+- **Role:** what the source is for, in the principal's word;
+- **Use for:** the questions it answers best.
 
-The index tracks nothing: no state of processing and no positions. It
-is an automatic input of no command. Claude reaches for a resource by
-its own judgement or when the principal asks for it. The index is
-freely rewritten, while the files it lists stay immutable.
+A research entry carries **Question**, **Answer in short** and
+**Consult when**.
+
+A bundle keeps its own `00-INDEX.md` inside and appears in the top
+index as one entry pointing into it. That makes two levels, never
+deeper, and the top index never repeats the bundle's contents. The
+bundle's index opens with a short paragraph on what the whole bundle
+is, why it entered the sources, and whether it arrived whole or grows.
+
+The ledger (the state of a project, made from its documents each time
+it is read) holds registration only: a table of sources and a table of
+research, with no content columns.
+
+How a research is run is on
+[Research a topic](../use/research-a-topic.md).
 
 ## Why
 
-**Why one form per source.** The repository carries what the forge
-works with, and that is text. A binary nobody reads from git is weight
-without use. A binary that is used as a thing is kept because it is
-used.
+**One form per source.** The repository carries what the forge works
+with, which is text. A binary nobody reads from git is weight without
+use. A binary that is used as a thing is kept because it is used.
 
-**Why a web page's extract is cut to the page's own content.** What a
-site puts around an article is not the source. It may also carry
-personal matter of people the article does not concern.
+**A web page cut to its own content.** What a site puts around an
+article is not the source. It may also carry personal matter of people
+the article does not concern.
 
-**Why personal matter stops the command before the store.** A source is
+**Personal matter stops the command before the store.** A source is
 immutable from its registration and travels into git. What has entered
 cannot be taken back, so the question must come before the store.
 
-**Why the Role is asked before the entry is written.** So that the
-entry carries its role from its birth, and no later hand changes it.
+**The Role asked before the entry is written.** The entry then carries
+its role from its birth, and no later hand changes it.
 
-**Why source content enters the intent only by the principal's
-explicit act.** So that what someone said, in a meeting for example,
-is never silently promoted to the principal's own position.
+**Source content enters only by the principal's act.** What someone
+said in a meeting is never silently promoted to the principal's own
+position.
 
-**Why a source and a research note are immutable.** They record a
-moment: a state of the world the forge did not make and has no
-business editing. A newer state is therefore a new file. That way
-every citation in the intent keeps pointing at the text it was made
-from.
+**Sources and research are immutable.** They record a moment, a state
+of the world the forge did not make and has no business editing. A
+newer state is a new file so that every citation of the intent keeps
+pointing at the text it was made from.
 
-**Why research is stored at all.** So that durable findings are kept
-in `research/` and not left in a conversation.
+**The index tracks nothing.** It is a working aid, not a record of
+thinking. A source may be a counter-example, a mere inspiration or a
+record of what someone else said, so a contradiction with it is no
+defect of the intent. The ledger holds registration only so that
+nothing is described in two places.
 
-**Why a bundle gathers related files.** The reason is not recorded.
+**One shape for every index.** Role and Use for are what an index is
+for, and a table does not carry them.
 
-**Why the index tracks nothing and feeds no command.** A contradiction
-between the intent and a source is not a finding. The source may be a
-counter-example, a mere inspiration or a record of what someone else
-said. The index exists so that Claude and the principal know what
-resources exist and what they are for without re-reading the files.
-
-**Why every index has one shape of free-text fields.** Role and Use
-for are what an index is for, and a table does not carry them.
+**Related files gathered in a bundle.** The inputs say that file-level
+detail is not lost in a bundle: provenance in the intent cites
+individual files by path. Why related files are gathered into one
+source rather than registered one by one, the reason is not recorded.
 
 ## A worked example
 
-A source entry in the index `sources/00-INDEX.md`, made from the
-template, for an imagined standard registered as a Markdown extract:
+A generic entry of a sources index, in the shape the template gives:
 
 ```markdown
-### `example-standard.md`
-- **What:** A published standard for writing requirements, converted from its PDF.
-- **Origin:** The standard's publisher, downloaded as a PDF.
-- **Date:** 2026-01-15, from the content
-- **Form:** extract of example-standard.pdf
-- **Role:** a standard to verify against
-- **Use for:** checking whether the wording of requirements follows the standard.
+### `<slug>.md`
+- **What:** Minutes of a planning meeting on the rollout, two pages.
+- **Origin:** <the meeting and who sent the minutes>
+- **Date:** YYYY-MM-DD, from the content
+- **Form:** extract of <slug>.docx
+- **Role:** a meeting record: what others said, not the principal's position
+- **Use for:** who raised which concern about the rollout dates
 ```
 
-The Role says the principal wants the intent checked against this
-standard. Registering it did not make it part of the intent. Had he
-answered "infer it", the Role would end with *(inferred)*.
+A generic entry of a research index:
+
+```markdown
+### `YYYY-MM-DD-<topic>.md`
+- **Question:** <what the note set out to answer>
+- **Answer in short:** <two or three lines of the conclusion>
+- **Consult when:** <the situations in which the note is worth opening>
+```
 
 ## See also
 
 - [Take up what a visitor wrote on GitHub](../use/take-up-what-a-visitor-wrote.md):
-  how an issue or a discussion becomes a source.
+  how an issue, a discussion or a pull request becomes a source.
 - [Register a source](../use/register-a-source.md): the ingest
   procedure.
 - [Research a topic](../use/research-a-topic.md): the research
@@ -253,5 +237,5 @@ answered "infer it", the Role would end with *(inferred)*.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-12-06 for version 7.34 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

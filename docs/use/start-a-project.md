@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-04
-version: 7.30
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: b00347733a876472
+inputs-hash: 7c31be3cafbaa607
 inputs:
   - .claude/skills/new-project/SKILL.md
   - templates/project.md
@@ -11,22 +11,23 @@ inputs:
 
 # Start a project
 
-This page shows how to scaffold a new project with `/new-project`,
-either a thought project (the chain of documents) or a library
-(shared material only). It is for the principal, the person whose
-thinking is forged, who starts a new piece of work.
+`/new-project <slug>` scaffolds a new project under `projects/<slug>/`:
+either a thought project, which carries the chain of documents, or a
+library, which holds material only. This page is for you when you begin
+a new piece of work and want its folder, its project file and its first
+documents in place. The command writes files only and never touches git.
+
+A word on terms. The principal is whoever's thinking is being forged,
+here you. The ledger is the file that lists the state of every document
+of a project; a script makes it. The [Glossary](../reference/glossary.md)
+has every other term of the forge in one line.
 
 ## When to use it
 
-Use it when you begin a new matter to think through, or when you want
-a place to keep material that several projects share. A thought project
-carries the chain from the founding brief onward. A library has no
-chain: it holds material only (see
-[Share material through a library](share-material-through-a-library.md)).
-
-Why a project is a repository of its own, and what its project file
-declares, is explained in
-[Projects and the engine](../about/projects-and-the-engine.md).
+Use it when a new idea, initiative or body of material needs a project
+of its own. Choose a thought project when the idea is to travel the
+chain. Choose a library when the material is to be shared across
+projects (see [Share material through a library](share-material-through-a-library.md)).
 
 ## The command
 
@@ -34,101 +35,100 @@ declares, is explained in
 /new-project <slug>
 ```
 
-The slug is lowercase, with hyphens and no spaces. A library takes the
-prefix `lib-`, for example `lib-<name>`.
+The slug is lowercase with hyphens and no spaces. A library takes the
+prefix `lib-`, as in `lib-<name>`.
+
+Two things are asked only where your words leave them open:
+
+- The kind: `thought` (the default) or `library`. Claude infers a
+  library from the `lib-` prefix or from your words, and asks when it
+  is unclear.
+- The language of the chain's documents: English unless you name
+  another. See [Languages](../about/languages.md) for why a project
+  declares one.
+
+Both answers are written once into the project file `project.md`.
 
 ## What happens
 
-1. Claude settles the kind. It takes `library` from the `lib-` prefix
-   or from your words, `thought` otherwise, and asks where your words
-   leave it open.
+1. Claude checks the slug. If `projects/<slug>/` already exists, it
+   stops and reports, and overwrites nothing.
 
-   You should now see the kind named, or one question about it.
+   You should now see a slug accepted, or a report that the folder
+   exists.
 
-2. Claude settles the language of the chain's artefacts. It is English
-   unless you name another, and Claude asks where your words leave it
-   open. Why a project declares one language is explained in
-   [Languages](../about/languages.md).
+2. Claude creates the files of every project: the project file
+   `project.md` (slug, kind, language), `.gitattributes` from its
+   template and `.gitignore` from its template. The `.gitignore` keeps
+   three things out of git: the ledger, the lock files of an open
+   Office document, and the files an operating system leaves in a
+   folder.
 
-   You should now see the language named, or one question about it.
+   You should now see `project.md`, `.gitattributes` and `.gitignore`
+   in `projects/<slug>/`.
 
-3. Claude checks the slug. If `projects/<slug>/` already exists, it
-   stops and reports; it never overwrites.
-
-   You should now see either a stop with a report or no complaint.
-
-4. Claude creates the files, and only files. The kind and the language
-   are written once into the project file `project.md`.
-
-   For every project:
-   - `project.md`, the project file (slug, kind, language)
-   - `.gitattributes`, made from its template
-   - `.gitignore`, made from its template; it keeps the ledger (the
-     file that holds the project's state, made at read time), the lock
-     files of an open Office document and the files an operating
-     system leaves in a folder out of git
-
-   For a thought project, beside them:
+3. For a thought project, Claude creates beside them:
    - `sources/`, `reviews/`, `challenges/`, `research/` and
-     `threads/`
-   - the two resource indexes, `sources/00-INDEX.md` and
-     `research/00-INDEX.md`
+     `threads/`, empty but for the two resource indexes,
+     `sources/00-INDEX.md` and `research/00-INDEX.md`
    - `decisions.md`
-   - the recipes `recipes/readme.md` and `recipes/release-notes.md`,
-     each with its history companion
+   - `recipes/readme.md` and `recipes/release-notes.md`, each with its
+     history companion `recipes/<recipe>.history.md`
 
-   For a library, beside the three files above, only:
-   - the two resource indexes
-   - the readme recipe, `recipes/readme.md`, with its history
-     companion
+   You should now see these folders and files, the indexes with a
+   header and no entries.
 
-   You should now see the new folder `projects/<slug>/` with these
-   files.
+4. For a library, Claude creates only the two indexes and the readme
+   recipe `recipes/readme.md` with its history companion. The library's
+   readme is its catalogue. A library has no brief, no decisions, no
+   reviews or challenges and no release notes. Claude finishes by
+   proposing `/ingest` for the first documents, and the steps below do
+   not apply.
 
-5. Thought project only: Claude asks for the founding brief at once and
-   hands it to the brief procedure. How the brief is composed is
-   described in [Write a brief](write-a-brief.md).
+   You should now see the indexes and the readme recipe, and nothing
+   of the chain.
 
-   You should now see the brief taken up, as that page describes.
+5. For a thought project, Claude asks you to paste or dictate the
+   founding brief at once and hands it to the brief procedure. How the
+   brief is composed is on [Write a brief](write-a-brief.md).
 
-6. Thought project only: Claude makes the ledger once, by its script.
+   You should now see the brief taken up by that procedure.
 
-   You should now see a `ledger.md` in the project, which git ignores.
+6. Claude does not create the intent or any layer below it. Each is
+   born at its first `/forge <state>`.
 
-7. Claude closes with the next step. For a thought project it proposes
-   `/forge intent`, which starts the elicitation interview. For a
-   library it proposes `/ingest` for the first documents.
+7. Claude makes the ledger once, by its script, and proposes the next
+   step: `/forge intent`, which starts the elicitation interview.
 
-   You should now see that proposal.
+   You should now see the ledger made and `/forge intent` proposed.
 
 ## What you have afterwards
 
-A folder `projects/<slug>/` with the files above. For a thought
-project, the intent and every layer below it do not exist yet: each is
-born at its first `/forge <state>`. `logo.png` is optional and yours to
-supply; Claude mentions it once and does not ask for it. The full list
-of files of each kind is in
-[Repository layout](../reference/repository-layout.md).
+- A thought project with the files above, the founding brief, and the
+  ledger, or a library with its indexes and readme recipe.
+- A project that is not yet under git. That is a property, not a
+  defect: a project is a repository of its own, which the engine does
+  not track (see [Projects and the engine](../about/projects-and-the-engine.md)).
+  Claude says so once at the end.
+- `logo.png` is optional and yours to supply. Claude mentions it once
+  and never asks for it.
 
-The project is not under git. The command never touches git. That is a
-property, not a defect.
+Every file of both kinds is listed on [Repository layout](../reference/repository-layout.md).
 
-## The one act that is yours
-
-Initialise the repository yourself, then add a remote if you want one:
+The one act that is yours is to initialise the repository, and then to
+add a remote if you want one:
 
 ```
 git -C projects/<slug> init -b main
 ```
 
-Claude reminds you of this once, at the end.
-
 ## If something goes wrong
 
-- The folder `projects/<slug>/` exists already: Claude stops and
-  reports, and changes nothing. Choose another slug.
-- Your words leave the kind or the language open: Claude asks; answer
-  it and the command goes on.
+- The slug is invalid (not lowercase with hyphens): Claude asks for a
+  valid one.
+- `projects/<slug>/` already exists: the command stops and reports.
+  Nothing is overwritten.
+- The kind is unclear from your words and the slug: Claude asks.
 
 ## A worked example
 
@@ -138,13 +138,17 @@ You type:
 /new-project <slug>
 ```
 
-Claude asks whether it is a thought project or a library; you say a
-thought project. It asks for the language; you say English. It creates
-`projects/<slug>/` with the project file, the two git files, the
-folders, the indexes, `decisions.md` and the two recipes. It asks for
-the founding brief; you paste it and the brief procedure takes it up.
-Claude makes the ledger and proposes `/forge intent`. You then run
-`git -C projects/<slug> init -b main` yourself.
+Claude asks whether this is a thought project or a library, and which
+language the documents are in. You answer "a thought project, English".
+Claude creates `projects/<slug>/` with the project file, the two git
+files, the five folders, the two indexes, `decisions.md` and the two
+recipes with their companions. It asks for the brief, and you paste it.
+The brief procedure takes it from there. Claude makes the ledger and
+proposes `/forge intent`. You then run the one act that is yours:
+
+```
+git -C projects/<slug> init -b main
+```
 
 ## See also
 
@@ -155,4 +159,4 @@ Claude makes the ledger and proposes `/forge intent`. You then run
 - [Repository layout](../reference/repository-layout.md): every file of a thought project and of a library.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-04 for version 7.30 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

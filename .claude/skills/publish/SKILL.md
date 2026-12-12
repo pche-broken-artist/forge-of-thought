@@ -19,11 +19,15 @@ anywhere.
    the principal's word (POS.1710).
 2. Read the recipe's `## Format` section (skeleton
    `templates/recipe.md`). A recipe without it ends at the Markdown:
-   say so and stop. An older recipe carrying `## Build instructions`
+   say so and stop. A Format of `png`, `video` or `html-player` has
+   no designed file (`/render` step 7; SOL.0940): say so and stop.
+   An older recipe carrying `## Build instructions`
    is read as Format (the alias: `templates/recipe.md`, Format);
    where it names no format, ask once, and offer to bring the recipe
    in line through `/recipe`.
-3. Find the render — `renders/$0.md`, or the recipe's `output:` path.
+3. Find the Markdown render — `renders/$0.md`, or the recipe's
+   `output:` where it names the Markdown file itself (`/render`
+   step 4).
    If it does not exist, say so and stop. Never render: what is
    published is the Markdown as it lies on disk, the text the
    principal has read.

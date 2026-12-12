@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: mirrored
-inputs-hash: bb122309aa87fc45
+inputs-hash: 32bb1dd7b8e644e6
 inputs:
   - templates/challenger-definition.md
   - .claude/skills/challenger-contract/SKILL.md
@@ -13,91 +13,94 @@ inputs:
 
 # Add a challenger persona
 
-A challenger persona is one isolated reviewer that challenges the substance of the principal's thinking from a vantage point of its own. This page is for the extender who adds a new one, and it says what the persona's agent file consists of. (The principal is whoever's thinking is being forged. A subagent is a reviewer that Claude starts in its own context, which sees nothing of the conversation.)
+A challenger persona is one agent file that gives the challenger a role of its own and a list of blind spots to hunt in the principal's thinking (the principal is whoever's thinking is being forged). This page is for the extender who adds a persona and says what in that file is the persona's own.
 
 ## Before you start
 
-A persona is added only by the principal's decision, and only where what it finds genuinely differs from what the existing personas find. The existing ones and what each hunts are listed in [Challenger personas](../reference/challenger-personas.md).
+A persona is added only by the principal's decision, and only where what it finds genuinely differs from the personas that exist. The list of those, with what each hunts, is [Challenger personas](../reference/challenger-personas.md).
 
-The command `/new-reviewer challenger <persona>` adds the persona. Its course, and everything that stands around the agent file, is in [Add a reviewer](add-a-reviewer.md). This page gives only what belongs to the persona itself.
+The command that adds a persona is `/new-reviewer`. Its course, and everything that stands around the file, is on [Add a reviewer](add-a-reviewer.md). This page gives only what is the persona's own.
 
 The addition is recorded and released as any change of the forge: see [Make a change to the forge](how-a-change-is-made.md).
 
+What the persona does not own is the behaviour every challenger shares (its subject, its way of working, the shape of its report). That belongs to the contract, described on [The challenger](../about/the-challenger.md). A persona file never restates it.
+
 ## The files
 
-A persona is one file:
+One file, made from the skeleton `templates/challenger-definition.md`:
 
-- `.claude/agents/challenger-<persona>.md`, made from the skeleton `templates/challenger-definition.md`.
+```
+.claude/agents/challenger-<persona>.md
+```
 
-The shared behaviour of every persona is owned by the contract skill `challenger-contract`, which the file names in its front-matter. What the contract owns is described in [The challenger](../about/the-challenger.md). The persona file never restates it: it holds the front-matter and the Lens section, and nothing else.
-
-The front-matter has these fields:
-
-- `name`: `challenger-<persona>`. The persona's name is the suffix.
-- `description`: `Challenger persona "<persona>"`, then who this is in one line, then that it challenges the substance of the principal's thinking and is not a document auditor.
-- `tools`: `Read, Glob, Grep, WebSearch, WebFetch`. The web tools are there because a challenger grounds a claim outside the documents.
-- `model`: `inherit`, so that the persona runs on the model of the session.
-- `skills`: the list holding `challenger-contract`.
-
-If the description contains a colon followed by a space, put the whole description in single quotes and double any apostrophe inside it. Otherwise the agent does not register.
-
-The Lens section has two parts:
-
-1. Who the persona is. This is a role of its own, such as a CTO or a strategist, never a mirror of the principal. It states the register and the vantage point from which the persona reviews the thinking as an equal, with no stake in the principal being right.
-2. What to go after. This is the blind spots the lens exists to find, as a list of concrete angles.
+The persona's name is the suffix of the file name. The roster is scanned from the files `.claude/agents/challenger-*.md`, so no list needs an edit.
 
 ## Steps
 
-1. Get the principal's decision that the persona is wanted, and what its blind spots are.
-2. Run `/new-reviewer challenger <persona>`, and follow [Add a reviewer](add-a-reviewer.md).
-3. Fill the front-matter as above.
-4. Write the Lens section in its two parts. Keep the angles to what differs from the other personas, and leave the shared rules to the contract.
-5. Delete the skeleton's comment from the persona file.
+1. Run the command. It makes the file from the skeleton.
 
-You do not register the persona anywhere else. The roster is the scan of the files `.claude/agents/challenger-*.md`, so a bare `/challenge` lists the new persona as soon as its file exists.
+   ```
+   /new-reviewer challenger <persona>
+   ```
+
+2. Fill the front-matter. It has these fields:
+
+   - `name`: `challenger-<persona>`.
+   - `description`: `Challenger persona "<persona>"`, then who this is in one line, then that it challenges the substance of the principal's thinking and is not a document auditor. This line is what the roster shows.
+   - `tools`: `Read, Glob, Grep, WebSearch, WebFetch`. Web search is part of the list because a persona grounds a claim externally.
+   - `model`: `inherit`.
+   - `skills`: one entry, `challenger-contract`.
+
+3. If the description holds a colon followed by a space, put the whole description in single quotes, and double any apostrophe inside it. Otherwise the agent does not register.
+
+4. Write the `## Lens` section, in the two parts the skeleton gives:
+
+   - **Who you are:** a role of its own (a CTO, a strategist), never a mirror of the principal. It states the register and the vantage point from which the persona reviews the thinking as an equal, with no stake in the principal being right.
+   - **What to go after:** the blind spots this lens exists to find, as a list of concrete angles.
+
+5. Delete the skeleton's comment from the file. Nothing else belongs in it: front-matter and Lens section only.
 
 ## Prove it
 
-Check the engine against itself. The check verifies, among other things, that every skill an agent names in its front-matter exists, because Claude Code skips a missing one silently:
+Check the engine against itself. The check confirms, among other things, that every skill an agent names in its front-matter exists.
 
 ```
 /check engine
 ```
 
-Then run the persona on a target of a project, to see that it registers and answers in its own register:
+Then run the persona on a target of a project:
 
 ```
 /challenge <persona> <artefact> <project-slug>
 ```
 
-You should now see the persona named in the roster of a bare `/challenge`, and a report from it with challenges ordered by severity.
+You should now see the persona in the bare roster (`/challenge` with no argument) and, after the run, its report filed under `challenges/` in the project.
 
 ## Record and release
 
-Record and release the change as any other, as [Make a change to the forge](how-a-change-is-made.md) describes.
+Record and release the file as any change of the forge, by the course on [Make a change to the forge](how-a-change-is-made.md).
 
 ## A worked example
 
-The principal decides that the forge needs a persona that reads a thought as a sceptical operator would. You run:
+You want a persona called `<persona>`, a role that looks at the thinking from a vantage point no existing persona takes.
 
-```
-/new-reviewer challenger <persona>
-```
+1. The principal decides it is needed.
+2. You run `/new-reviewer challenger <persona>`. The file `.claude/agents/challenger-<persona>.md` appears.
+3. The front-matter reads:
 
-You then open `.claude/agents/challenger-<persona>.md` and make its front-matter read:
+   ```
+   ---
+   name: challenger-<persona>
+   description: Challenger persona "<persona>" - <who this is, in one line>. Challenges the substance of the principal's thinking. Not a document auditor.
+   tools: Read, Glob, Grep, WebSearch, WebFetch
+   model: inherit
+   skills:
+     - challenger-contract
+   ---
+   ```
 
-```
----
-name: challenger-<persona>
-description: Challenger persona "<persona>" - a sceptical operator who asks what happens when the plan meets daily use. Challenges the substance of the principal's thinking. Not a document auditor.
-tools: Read, Glob, Grep, WebSearch, WebFetch
-model: inherit
-skills:
-  - challenger-contract
----
-```
-
-Under `## Lens` you write who the persona is, in a sentence or two of register and vantage point, and below it the list of angles it hunts. Then you run `/check engine`, and `/challenge <persona>` on a target.
+4. Under `## Lens` you write who the persona is, then the list of angles it hunts.
+5. `/check engine` passes, and `/challenge <persona> <artefact> <project-slug>` returns a report.
 
 ## See also
 
@@ -107,4 +110,4 @@ Under `## Lens` you write who the persona is, in a sentence or two of register a
 - [Challenger personas](../reference/challenger-personas.md): the personas that exist and what each hunts.
 - [Glossary](../reference/glossary.md): every term of the forge in one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the front-matter names; never edited by hand.
+Generated on 2026-12-12 for version 7.41 from the files the front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 711fbcabc7fb6548
+inputs-hash: dc58a7c83f89b3e3
 inputs:
   - CLAUDE.md#Ledger
   - templates/ledger.md
@@ -18,218 +18,183 @@ inputs:
 
 # The ledger, made from the records
 
-The ledger is the one file that says where a project stands: its
-briefs, documents, renders, published files, work products, sources,
-research, dependencies, findings, challenges and what waits on the
-principal (the person whose thinking the project forges). This page
+The ledger is the one file that shows where a project stands: its
+briefs, its documents, its outputs and everything that waits on the
+principal (the person whose thinking is being forged). This page
 explains what the ledger is, where the state it shows really lives
-and why it is made afresh each time it is read. It is for anyone who
-uses the forge, extends it or weighs it up.
+and why it is made fresh each time it is read. It is written for
+anyone who uses the forge, extends it or evaluates it.
 
 ## What it is
 
-The ledger (`ledger.md` in a project) is the single source of truth
-for a project's state. It is made at read time by a script,
-`scripts/forge-ledger.py`, from the project's documents. It is never
-kept in git: the script writes it as an ignored file.
+The ledger is `ledger.md` in a project's folder. It is the single
+source of truth for the project's state. It shows, in tables of its
+own:
+
+- the briefs and how far the intent has absorbed each;
+- the documents of the chain, with version, status and date;
+- the renders (outputs generated from the chain) and the designed
+  files published from them;
+- the work products and whether each is current;
+- the sources, the research notes and the dependencies on other
+  projects' documents;
+- the findings of the critic and of the checks, and the challenges;
+- what waits on the principal.
+
+The ledger is made at read time. The script
+`scripts/forge-ledger.py` builds it from the project's documents
+whenever it is wanted. It is never kept in git: the file it writes
+is ignored by git.
 
 Nobody writes a row of the ledger. Every command that changes state
-makes the ledger afresh by the script. An unfinished conversation is
-not saved into the ledger either. It is saved into its thread (one
-matter of the project set aside to be taken up later).
-
-The ledger holds these tables, each described by its template
-(`templates/ledger.md`):
-
-- Briefs: each brief with its version, status and how far the intent
-  has absorbed it.
-- Documents: each layer of the chain below the briefs, with its
-  version, status and date.
-- Renders: each render with its audience, recipe, inputs and the day
-  it was generated.
-- Published: each designed file, and whether it is current or stale
-  against its render.
-- Work: each work product, and whether it is current, stale or kept
-  by hand.
-- Sources: each registered source with its date and form.
-- Dependencies: the documents of other projects that this project
-  cites.
-- Research: each research note or bundle with its date.
-- Findings: the findings of the critic and of the checks, with their
-  state.
-- Challenges: the challenges, with their state.
-- Waiting on principal: what needs the principal's answer.
-- Reports: what the merged files cannot say by themselves.
-
-The header carries the project's slug and the day the ledger was
-made. A project of the kind `library` keeps only Renders, Sources,
-Dependencies, Research and Waiting on principal. Its Findings table
-returns with a check's first finding. The exact columns and state
-words are on [Ledger](../reference/ledger.md). The kinds of document
-the ledger is made from are explained on
-[Documents and records](documents-and-records.md).
+makes the ledger afresh by the script. The tables, their columns and
+the state words are listed exactly on
+[Ledger](../reference/ledger.md). The map and `/ledger`, which read
+the ledger, are described on
+[See where a project stands](../use/see-where-a-project-stands.md).
 
 ## How it works
 
-### The script reads the documents
+### Where the state lives
 
-The script reads the project file, the headers of the artefacts, the
-histories, the decisions, the index of the sources, the research
-notes, the reviews and challenges, the provenance of the renders, the
-companions of the published files, the work specifications and the
-threads. It builds the ledger in the shape of the template and keeps
-the template's comments.
+Much of the state is said by the documents themselves. A document's
+version and status stand in its header, and the script reads them
+from there. The kinds of document it reads are described on
+[Documents and records](documents-and-records.md).
 
-```mermaid
-flowchart LR
-  H[histories] --> S[forge-ledger.py]
-  D[decisions] --> S
-  A[artefact headers] --> S
-  I[source index] --> S
-  P[published companions] --> S
-  R[reviews and challenges] --> S
-  T[threads] --> S
-  S --> L[ledger.md, not in git]
-```
+The state that a document's body does not say lives in records and
+fields, each where it belongs:
 
-The script does not write `ledger.md` where that file is kept by hand
-or tracked by git. There it prints the ledger to the screen, or to the
-file its `--out` option names, instead.
-
-### The state lives where it belongs
-
-The body of a document says its content. The state of a document that
-its body does not say lives in records and fields where it belongs,
-never in a header field:
-
-- The mining of a brief (how far the intent has absorbed it) is a
-  record in the intent's history, with the brief's file as subject.
-- A finding or a challenge settled is a `closed` record in the history
-  of the artefact whose version settled it. Where no version settled
-  it, the record stands in the intent's history.
-- A finding or a challenge rejected, parked or made obsolete is the
-  verdict line of the principal's decision, never a record of a
-  history.
-- A work product's state is a record in its specification's history.
-- A source's date and form are fields of its entry in the index of the
-  sources.
-- A published file's provenance is in its companion file.
+- **The mining of a brief:** a record in the intent's history, with
+  the brief's file as its subject, saying `pending`, `partial`,
+  `mined` or `dropped` and a note.
+- **A settled finding or challenge:** a `closed` record in the
+  history of the artefact whose version settled it, or of the intent
+  where no version did.
+- **A finding or challenge rejected, parked or obsolete:** the
+  Verdict line of a decision, never a record in a history.
+- **A work product's state:** a record in its specification's
+  history, saying `current`, `stale` or `by hand`.
+- **A source's date and form:** the fields of its entry in the
+  sources' index.
+- **A published file's provenance:** its companion file, which names
+  the render it was made from.
 
 A history is the append-only companion `<file>.history.md` beside a
-versioned document, one record per change. A record of state only
-carries the current version of its document and does not raise it.
-So a round that only closes findings after a check, and changes no
-content, is not a new version. A state record does not move the date
-of a document either: that date comes from the newest record of a
-change to the content. A state record does mark a render stale, as
-every raise of a version does.
+versioned document: one line per change, never rewritten.
 
-### Waiting on principal is a rule
+A record of state only carries the current version of its document
+and does not raise it. A round that only closes findings and changes
+no content is therefore not a new version. A record of state does not
+move the date the ledger shows for a document either: that date
+comes from the newest record of a change to the content. A record of
+state does mark a render made from the document as stale, as every
+raise of a version does.
 
-What waits on the principal is not a list anyone keeps. The script
-fills it by a rule, one line per matter, citing and never copying:
+### What waits on the principal
 
-- The open threads, those something waits on first, then by priority.
-  A thread's line is its first sentence and its last dated paragraph.
-- The open questions a document is not finished with. These are the
-  questions whose answer is the principal's own, the ones without an
-  owner and the ones the document marks as blocking, whoever owns
-  them. A question that has an owner and blocks nothing stays in its
-  document, which is complete with it. How such a question is written
-  is on [Open questions](open-questions.md).
-- The open findings of a critic and the open challenges, which wait
-  for the principal's verdict.
-- Under a heading of its own, Parked, the parked findings and
+The section "Waiting on principal" is made by a rule, not kept as a
+list. It holds:
+
+- the open threads (unfinished conversations of the intent), each by
+  its first sentence and its last dated paragraph;
+- the open questions a document is not finished with: the one whose
+  answer is the principal's own, the one with no owner and the one
+  its document marks as blocking, whoever owns it;
+- the open findings of a critic and the open challenges, which wait
+  for the principal's verdict;
+- under a heading of its own, Parked, the parked findings and
   challenges with their decision.
 
-The open findings of a check are not on the list. Claude mends them in
-a walkthrough (one item at a time, each closed by the principal's
-verdict). Free text without an ID has no place on the list.
+How an open question is written, and which of them wait on the
+principal, is described on [Open questions](open-questions.md).
 
-### Reports and unreadable files
+An open question that has an owner and blocks nothing stays in its
+document and has no line. The open findings of a check have no line
+either. The reason is that Claude mends them in a walkthrough (a
+list of items worked through with the principal one at a time).
+Parked items stand under their own heading. The reason is that no
+script can judge whether the event a parking waits for has come.
+Free text without an ID has no place in the section.
 
-The Reports section says what the merged files cannot say by
-themselves. It stands only when there is something to report. The
-template lists what it reports:
+### What the script reports
 
-- An ID defined twice.
-- A closed thread touched by a commit later than the one that closed
-  it.
-- A thread cited somewhere in the project with neither a thread file
-  nor a `closed` record.
+The section "Reports" says what the merged files cannot say by
+themselves. It stands only when there is something to report:
+
+- an ID defined twice;
+- a closed thread touched by a later commit;
+- a thread cited with neither a thread file nor a `closed` record.
 
 A file the script cannot read does not break the run. It is named in
-the header as a line `unparsed: <file>:<line>`, and its row drops. The
-script still ends with success, and a save still commits and pushes.
+the ledger's header, as a line `unparsed: <file>:<line>`, and its row
+drops. `/save` commits and pushes on regardless, since a check
+informs and the save is what keeps work from being lost.
 
 ### The archive of a migrated project
 
-A project that kept its ledger by hand before its migration keeps that
-ledger as `ledger.archive.md`, an immutable archive. Its rows of
-Briefs, Work, Findings and Challenges are read for every item that has
-no record of the new shape. A newer record overrides the archive. The
-reason the archive is kept immutable is not recorded. The migration
-itself is on [Upgrades and migration](upgrades-and-migration.md).
+A project that kept its ledger by hand before it was migrated keeps
+that ledger as `ledger.archive.md`. It is immutable: it stands as it
+was at the migration. Its rows of briefs, work, findings and
+challenges are read for every item that has no record of the new
+shape, and a newer record overrides them. The reason the archive is
+kept immutable is not recorded. The migration itself is described on
+[Upgrades and migration](upgrades-and-migration.md).
 
 ### The state on the remote
 
-Because the ledger is not in git, it is not on the remote. Where the
-state is wanted there, a release on the main line writes
+The ledger is not on the remote, because it is not in git. Where the
+state is wanted on the remote, a release on `main` writes
 `renders/state.md` from the script's output. That file is a tracked
-render like the README, made only on the main line. Committing the
-ledger itself at a release is not done, because nothing is added to
-git by force.
-
-How the ledger is read, through the state map and `/ledger`, is on
-[See where a project stands](../use/see-where-a-project-stands.md).
+render, like the README, made only on `main`. Nothing is added to git
+by force, so committing the ledger itself at a release is ruled out.
 
 ## Why
 
-The ledger is made at read time because it was the one file present
-at every collision of two people or two windows on one project. Every
-operation wrote it. Made at read time, it stops being a thing to
-merge, and merge requests on the server stop conflicting on it. The
-price is that the ledger is not on the remote, which the state render
-answers. More on this is on
-[Working together on one project](working-together.md).
+The ledger used to be written by every operation. It was therefore
+the one file present at every collision of two people, or two
+windows, working on one project. Made at read time, it stops existing
+as a thing to merge, and merge requests on the server stop
+conflicting on it. Why this keeps two people's work apart is
+described on [Working together on one project](working-together.md).
 
-What waits on the principal is a rule because a hand-kept list of it
-differed from any rule in both directions. The list says what a
-document still lacks, never who owes it. The reason is that the one
-who completes a document is the one who writes it.
+The price is that the ledger is not on the remote. The state render
+written at a release answers that where it is wanted.
 
-The parked findings and challenges stand under a heading of their own
-because no script can judge whether the event a parking waits for has
-come.
+"Waiting on principal" is a rule because the hand-kept list differed
+from any rule in both directions. The list says what a document still
+lacks, never who owes it. The reason is that the one who completes a
+document is the one who writes it.
 
-An unreadable file is named rather than allowed to stop the run
-because checks inform and do not block. The save is what keeps work
-from being lost.
+A file that cannot be read is named rather than stopping the run.
+The reason is that a check informs and does not block, and the save
+must not lose work.
 
 ## A worked example
 
-A finding of the critic is settled by version 0.3 of an artefact. In
-the same step as the change, a `closed` record is appended to that
-artefact's history:
+A critic's report has raised a finding, `FND.0010`, against the
+intent of a project `<slug>`. The principal settles it in a round
+that fixes the intent's wording at version 0.3. That round appends
+one record to `10-intent.md.history.md`:
 
 ```
 - YYYY-MM-DD | 0.3 | <author> | FND.0010 | closed | <what fixed it>
 ```
 
-The record carries the version 0.3 that the artefact already has, and
-it does not raise it. The next time the ledger is made, the script
-finds the record and the Findings table shows:
+The record carries the intent's current version, 0.3, and does not
+raise it. The next time the ledger is made, the script finds the
+finding in its report, then the `closed` record as the newest word
+on it. The Findings table shows:
 
+```
 | ID | Severity | Category | State | Source review | Resolution |
 |---|---|---|---|---|---|
-| FND.0010 | <severity> | <category> | resolved | <the report that first named it> | <what fixed it> |
+| FND.0010 | <severity> | <category> | resolved | <the report> | <what fixed it> |
+```
 
-Severity and category come from the heading of the finding in its
-report. The state `resolved` and the resolution come from the
-`closed` record. The finding also leaves the list of what waits on the
-principal, because it is no longer open. Had the principal rejected
-it instead, the verdict line of his decision would give the state
-`rejected`.
+Nobody wrote that row. Had the principal parked the finding instead,
+the state would come from a decision's Verdict line, and the finding
+would stand under Parked in "Waiting on principal".
 
 ## See also
 
@@ -248,5 +213,5 @@ it instead, the verdict line of his decision would give the state
 - [Glossary](../reference/glossary.md): every term of the forge in
   one line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

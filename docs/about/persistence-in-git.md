@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.34
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: abad5b8b0c5db5c8
+inputs-hash: 29dbb31468810ba1
 inputs:
   - CLAUDE.md#Persistence (git)
   - CLAUDE.md#What this workspace is
@@ -33,308 +33,345 @@ inputs:
 
 # Persistence in git
 
-Persistence in git is how the forge keeps its documents in git: Claude
-reads git freely, but writes to it only through the forge's own
-scripts. This page explains that rule, the hook that holds it, the two
-ways a change reaches the remote (a save and a release), how the forge
-looks at the remote and why files made for a reader are made on `main`
-only. It is written for whoever uses the forge, extends it or
-evaluates it. The principal (the person whose thinking is forged, and
-the final authority on what is written) meets the rule only where
-Claude asks him to finish a conflict.
+Persistence in git is the way the forge keeps its work in git: the
+scripts of the forge are the one door through which Claude writes to
+git, and two commands, the save and the release, carry work to the
+remote at two speeds. This page explains how that door is held, how
+work travels out and in, how branches and merging fit, and why it is
+built so. It is for anyone who uses the forge, extends it or weighs
+it up.
 
 ## What it is
 
-The forge runs in Claude Code, Anthropic's agent for the command line.
-Its slash commands, skills, agents and hooks are mechanisms of Claude
-Code. A hook is a program Claude Code runs before a tool of Claude's
-is used, and which may allow, refuse or put to the principal what
-Claude is about to run.
+The engine (the repository that holds the forge's commands, skills,
+agents and scripts) is one git repository with a remote. Every
+project under `projects/` is a repository of its own. `main` is the
+released line.
 
-The engine (the forge's own repository of scripts, skills and
-templates) is one git repository with a remote. Every project under
-`projects/` is a repository of its own. `main` is the released line.
+The forge runs in Claude Code, Anthropic's agent for the command
+line. The slash commands, the skills, the agents and the hooks of
+Claude Code are the forge's mechanisms. A hook is a small program
+that Claude Code runs before a tool of Claude's does its work.
 
-The rule is one sentence: the scripts in `scripts/` are the door to a
-write of git. Nothing of Claude's own commits, pushes, pulls, merges,
-rebases, makes branches or tags, or touches a remote or a
-configuration except through a script. Reading git directly is open
-to Claude. A few commands that finish a conflict are the one
-exception: they run on the principal's yes.
+The rule of persistence has two halves:
+
+- Writing git goes through the scripts in `scripts/`. Nothing of
+  Claude's own commits, pushes, pulls, merges, tags or changes a
+  configuration except through a script.
+- Reading git is open. Claude may look at the status, the log or a
+  difference with git itself.
+
+There is one exception to the first half. The few commands that
+finish the step of a conflict are put to the principal (the person
+whose thinking is forged, and the final authority on its content)
+and run on his yes.
+
+The rule binds the forge, not the principal. His own git from his
+own shell is his.
 
 ## How it works
 
-### The hook that holds the line
+### The wall between reading and writing
 
 The line between reading and writing is held for Claude by a hook,
 `scripts/hook-git.py`, configured in the engine's settings
-(`.claude/settings.json`) on the Bash tool and on the PowerShell tool.
-Claude Code runs it before every command Claude sends to either tool.
-It gives one of three answers to a command that calls git:
+(`.claude/settings.json`). Claude Code runs it before every command
+Claude sends to the Bash tool or to the PowerShell tool. It gives
+one of three answers to every part of a command that calls git:
 
-- allow: a reading command, which changes nothing.
-- deny: every write, and anything the hook cannot read. The refusal
-  names the rule and the script of the forge to use instead, where
-  one exists.
-- ask: the few commands that finish the step of a conflict. Claude
-  Code puts the command to the principal, and it runs on his yes. The
-  ask holds in every permission mode of Claude Code.
+- **Allow:** a reading command runs.
+- **Ask:** one of the few commands that finish the step of a
+  conflict is put to the principal and runs on his yes. The ask
+  holds in every permission mode.
+- **Deny:** everything else is refused. The refusal names the
+  rule and the script of the forge to use instead, where one exists.
 
-A command that is not git is left to Claude Code's own permission
-rules.
+What the hook cannot read, it refuses.
 
-On the PowerShell tool the hook refuses any git, a reading one
-included. The refusal says that git runs through the Bash tool, so
-the next try goes there. git thus runs through the Bash tool alone.
-The Bash tool is the one the forge has on every system, Git Bash on
-Windows.
+git runs through the Bash tool alone. On the PowerShell tool any
+command that calls git is refused, a reading one included. The
+refusal says that git runs through the Bash tool. So there is one
+parser and one door, and the next try goes to the right place
+instead of guessing.
 
-The rule binds the forge, not the principal. The hook is for Claude's
-tools alone. The principal's own git, typed in his own shell, is his.
-
-### The commit
-
-A commit carries the message the principal confirmed, word for word.
-The settings switch Claude Code's attribution off, so Claude Code
-adds and proposes no `Co-Authored-By` or `Claude-Session` trailer.
-What the subject and the body of the message hold is said in
+The same settings switch the attribution of Claude Code off.
+Claude Code therefore adds and proposes no `Co-Authored-By` or
+`Claude-Session` line to a commit. A commit carries the message the
+principal confirmed, word for word. What the subject and the body
+of that message hold is explained in
 [The commit message](the-commit-message.md).
-
-The commit identity (the name and address a commit is signed with)
-is git's, not the forge's. It is resolved per git host by the
-principal's own git configuration, and the forge sets no identity
-anywhere. `/setup` offers to write that configuration and one global
-guard. With the guard, a commit in a repository on a host with no
-identity fails aloud instead of silently taking a default. A save
-commits nothing until git resolves an identity for the repository.
 
 ### Two doors, two speeds
 
-A change reaches the remote through one of two commands.
+Work leaves for the remote through two commands:
 
-- `/save` runs the light check, commits and pushes, on whatever branch
-  is checked out. It makes no render and takes seconds. After the
-  push it says how what GitHub ran on the pushed commit ended. See
-  [Save your work](../use/save-your-work.md).
-- `/release` runs on `main` only and refuses elsewhere, naming the
-  branch. See [Release a version](../use/release-a-version.md).
+- **`/save`** runs the `light` check (its meaning is in the
+  [Glossary](../reference/glossary.md)), commits and pushes, on
+  whatever branch is checked out. It makes no render and takes
+  seconds. See [Save your work](../use/save-your-work.md).
+- **`/release`** runs from `main` only and refuses on any other
+  branch, naming it. It runs its checks and settles their findings
+  with the principal. For the engine it runs the tests first. It
+  offers the documentation, makes the README and the release notes,
+  and ends with a save carrying the release message and the tag
+  `v<intent version>`, which every release gets, a major alike. That
+  closing save runs without a second `light` check, since the
+  release ran its checks already. For the engine, the release on
+  GitHub follows once the push has passed. See
+  [Release a version](../use/release-a-version.md).
 
-A release runs in a fixed order, by hand or run through:
+After every push, a save's and a release's alike, Claude waits for
+what GitHub runs on the pushed commit and says how it ended.
 
-1. For the engine, the tests. A red test stops the release.
-2. Its checks, with their walkthrough (one finding per message, each
-   settled by the principal's verdict).
-3. The documentation, which a release offers and never makes on its
-   own.
-4. The README and the release notes.
-5. The state render.
-6. The save, with the release message and the tag
-   `v<intent version>`, at every release. This closing save runs
-   without a second light check, since the release ran its checks
-   already.
-7. For the engine, its release on GitHub, once the push and what
-   GitHub ran on it have passed (see
-   [What the forge reads on GitHub, and what it posts](what-the-forge-reads-on-github.md)).
-
-In the commands of git (`/save`, `/pull`, the branch script and
+In the commands of git (`/save`, `/pull`, `forge-branch` and
 `/release`) the word `forge` names the whole: the engine and the
-forge's own project cloned beside it, each its own commit. See
+forge's own project cloned beside it, each with its own commit. Why
+it does is explained in
 [Projects and the engine](projects-and-the-engine.md).
 
 ### The door inward
 
 `/pull` is the door inward. The forge looks at the remote and says
-the state of the branch against its origin as a fact:
+the state of the branch against it as a fact:
 
-- up to date
-- behind
-- ahead
-- diverged
-- no upstream (the origin was reached and has no such branch)
+- up to date;
+- behind;
+- ahead;
+- diverged;
+- no upstream (the origin was reached and has no such branch);
 - unreachable (the origin itself could not be reached, said with
-  git's own reason)
-- no origin
+  git's own reason);
+- no origin.
 
-A state is said only of an origin the forge has just seen. Beside
-the state the forge says what waits on GitHub outside git, and after
-a push a save says how what GitHub ran ended (see
-[What the forge reads on GitHub, and what it posts](what-the-forge-reads-on-github.md)).
-`/pull` pulls only a clean repository that is behind. The forge never
-pulls or merges on its own judgement. See
+A state is said only of an origin the forge has just seen. Where git
+could not reach it, nothing is said of the branch against it.
+
+Beside the state, the forge says what waits on GitHub outside git
+and how the last run on the origin's head ended. What it reads there
+is explained in
+[What the forge reads on GitHub, and what it posts](what-the-forge-reads-on-github.md).
+
+`/pull` pulls only a clean repository that is behind. Each other
+state gets an offer, never an action: ahead or no upstream, a save;
+behind with unsaved work, a save first; unreachable, to mend git's
+way to the origin and look again. At diverged, the principal merges
+the remote into his branch by his own hand or lets `/save` rebase
+his own commits onto the remote. The forge never pulls or merges on
+its own judgement. See
 [Pull from the remote](../use/pull-from-the-remote.md).
 
 ### Branches and merging
 
-Branches are voluntary. Whoever does not use them works on `main`
-and sees none of this; see [Work on a branch](../use/work-on-a-branch.md).
-A merge is git's. The integrator (whoever merges a branch) makes it
-on his own clone with git itself, by hand or by a merge request,
-outside the forge's scripts. What git leaves standing is settled in
-the step of a conflict: Claude lays both sides out, the principal
-decides, and the finishing commands run on the hook's ask (see
-[Settle a conflict](../use/settle-a-conflict.md)).
+Branches are voluntary and left to git. Whoever does not use them
+works on `main` and sees none of this. See
+[Work on a branch](../use/work-on-a-branch.md).
+
+Merging belongs to git, by hand or by a merge request. The
+integrator (the person who brings a branch into `main`) merges on
+his own clone with git itself, outside the forge's scripts.
+
+What git leaves standing in conflict is settled in the step of a
+conflict. The conflict is left standing, not aborted. Claude lays
+both sides out as a walkthrough (one item per message, each closed
+by the principal's verdict), the principal decides, Claude writes the
+chosen wording, and the finishing commands run on the hook's ask.
+Then the save runs again. See
+[Settle a conflict](../use/settle-a-conflict.md).
 
 Every file of a project has one of three ways of merging, and the
-forge tells git which one; see
+forge tells git which one. The three ways, and what the forge
+promises two people on one project, are explained in
 [Working together on one project](working-together.md).
 
-### Files made for a reader, made on `main`
+### Derived files are made on main
 
 The files made for a reader (the renders, the README, the release
-notes, the documentation, the state render, the published
-companions) are made only on `main`. At a merge they are taken as
-`ours` and made again. So whatever makes such a file or migrates a
-project runs on `main` only:
+notes, the documentation and the like) are made only on `main`. At a
+merge they are taken as `ours`: the local side wins, and the file is
+made again.
 
-- `/release`
-- `/publish`
-- `/document`
-- `/migrate`
+Whatever makes a derived file or migrates a project (`/release`,
+`/publish`, `/document` and `/migrate`) therefore runs on `main`
+only. It refuses a repository that is behind or diverged from its
+origin and offers `/pull`.
 
-Each refuses a repository that is behind or diverged and offers
-`/pull`. Each also refuses one whose origin could not be reached.
-`/publish` is the exception: there it says so, with git's reason, and
+It also refuses a repository whose origin could not be reached. The
+exception is `/publish`, which then says so, with git's reason, and
 goes on only on the principal's word.
 
 `ours` is a merge driver that git does not have built in. `/setup`
-registers it once per machine, with the settings of git it needs.
-The status script says when the registration is missing.
+registers it once per machine, on the principal's word, together
+with the git settings it needs. The status script says when the
+registration is missing.
 
-### What is not in git, and what git does not guard
+### What git does not carry
 
-The ledger (the one source of truth for state, built from the
-documents by a script) is not in git at all. It is made whenever it
-is read; see [The ledger, made from the records](the-ledger.md).
+- **The ledger.** The ledger (the table of the state of every
+  document of a project) is not in git at all. It is made from the
+  documents whenever it is read. See
+  [The ledger, made from the records](the-ledger.md).
+- **The commit identity.** Who a commit is by is decided by git,
+  resolved per git host by the principal's own git configuration.
+  The forge sets no identity anywhere. `/setup` offers to write that
+  configuration and one global guard. With the guard, a commit in a
+  repository whose host has no identity fails aloud instead of
+  taking a default. A save commits nothing until git resolves an
+  identity for the repository.
+- **Immutability.** That some documents are never edited is a rule
+  of the process, kept by convention. git does not enforce it.
 
-Immutability of documents (reviews, challenges, sources, research) is
-a process rule, kept by convention. Git does not enforce it.
+### Portability
 
-### The scripts and where they run
+The scripts are Python. `python` on PATH is their one prerequisite;
+a system that has only `python3` gives it that name. They are
+written to run unchanged on Linux and macOS, and `scripts/` is the
+only layer bound to a platform.
 
-The scripts are Python, and `python` on PATH is their one
-prerequisite. A system that has only `python3` gives it that name.
-They are written to run unchanged on Linux and macOS, `scripts/` being
-the only part of the forge bound to a platform. What has been proved
-by a run, and what is a writing rule only:
+How far that is proved differs:
 
 - The engine's tests run in CI on Linux and Windows at every push.
-  The git scripts, the ledger, the light check and the git hook's
+  The git scripts, the ledger, the `light` check and the git hook's
   judgement are among them.
-- The conversions are tested only for how they fail without their
-  tool.
-- The per-prompt hook stays a writing rule until a run says
-  otherwise.
+- The conversions of documents are tested only for their failure
+  when the conversion tool is missing.
+- The per-prompt hook is a writing rule, not a claim, until a run
+  says otherwise.
 - Nothing has run on macOS. There the whole set is the writing rule
   alone.
 
-The tests themselves are described in [The tests](the-tests.md), and
-the scripts in [Scripts](../reference/scripts.md).
+The tests themselves are explained in [The tests](the-tests.md). The
+scripts are listed in [Scripts](../reference/scripts.md).
 
 ## Why
 
-**One door for writing.** Reading stays open. This is because reading
-changes nothing, and the scripts would otherwise have had to copy git
-verb by verb to serve it. A write outside the scripts is refused, not
-merely discouraged, on every way Claude can reach git, so that there
-is one door.
+**Why reading is open.** Reading changes nothing. Serving it through
+the scripts would have meant copying git verb by verb.
 
-**A hook, not deny rules.** Claude Code's permission system offers
-deny rules, but a prefix rule matches only the text usually typed,
-and a write spelled another way passes it. A deny rule cannot be
-carved out by an allow rule and is not overridden by a hook. Two
-walls with one hole read worse than one. The cost of the hook is a
-parser of the shell that is a heuristic. So what it cannot read, it
-refuses. A sandbox of the operating system was set aside, because it
-is unavailable on Windows, where enforcing it meant no shell at all.
+**Why a hook and not rules.** A write of git outside the scripts is
+refused, not merely discouraged, on every way Claude can reach git.
+The hook was chosen over deny rules in the settings for several
+reasons:
 
-**One shell for git.** git runs through the Bash tool alone so that
-there is one parser and one door. One shell is also the same
-experience on every system. A refusal on the PowerShell tool names
-the way to go, so that it never leaves the next try to guess.
+- A rule on a prefix matches only the text usually typed, and a
+  slightly different spelling of the same write passes it.
+- A deny rule cannot be carved out by an allow rule and is not
+  overridden by a hook.
+- Two walls with one hole read worse than one.
 
-**The rule binds the forge, not the principal.** The reason is not
+The price is a parser of the shell that is a heuristic. That is why
+what it cannot read, it refuses. A sandbox of the operating system
+was dropped. It is not available on Windows, where enforcing it
+meant no shell at all.
+
+**Why git runs in one shell.** One shell gives the same experience on
+every system. On the PowerShell tool, a refusal that names the way to
+go replaced a deny rule whose refusal named none and left the next
+try to guess.
+
+**Why the rule binds the forge and not the principal.** The reason is
+not recorded.
+
+**Why a commit carries no attribution line.** The commit message is
+the one the principal confirmed, word for word. No further reason is
 recorded.
 
-**No attribution line.** A commit carries no trailer because its
-message is the one the principal confirmed, word for word.
+**Why two doors.** The renders cost minutes and tokens beyond reason
+at every save. With the renders at the release only, the README on
+`main` is current at every release. In between it is stale visibly,
+in the `/forge` map, never silently.
 
-**The identity is git's.** An identity kept by the forge would
-duplicate what the principal's own git configuration already
-resolves. The guard is there so that a missing identity fails aloud
-instead of silently taking a default.
+**Why not one door that renders only what went stale.** A save that
+regenerated only the renders whose recipe or input had moved was
+considered and rejected. It would add a state of staleness that
+`/save`, `/forge` and `/check` must all read alike. The two commands
+save everything that shape would save and add nothing.
 
-**Two doors, not one.** The renders cost minutes and tokens beyond
-reason at every save. With the renders made at the release only, the
-README on `main` is current at every release. In between it is stale
-visibly, on the map, never silently. A single save that would
-regenerate only the renders whose inputs moved was rejected. It would
-add a staleness state that `/save`, `/forge` and `/check` must all
-read alike, while the two commands save everything and add nothing.
+**Why branches stay voluntary.** A fixed working branch, with a
+switch of the forge that merges it into `main` at the release, was
+rejected. It would be the first step towards a wrapper of git that
+the principal does not want: merge and conflict logic in the forge's
+hands, and two branches a non-developer must understand. It would
+also force a branch on those who do not need one.
 
-**Merging is git's.** A fixed working branch with a switch of the
-forge that merges was rejected. It would put merge and conflict logic
-in the forge's hands, as a first step towards a wrapper of git the
-principal does not want. It would also force a branch on those who
-do not need one.
+**Why the forge looks but never pulls on its own.** The principal
+works on more than one machine. A clone behind its origin is
+therefore the normal case, and a map drawn from it is a map of the
+wrong state. An origin that was not seen and is read as up to date is
+the same map of the wrong state. A pull or a merge made on Claude's
+judgement would be work done without the principal's word.
 
-**A state only of an origin just seen.** The principal works on more
-than one machine, so a clone behind its origin is the normal case. A
-map drawn from it is a map of the wrong state. An origin that was not
-seen and is read as up to date is that same map of the wrong state.
-The forge never pulls or merges on its own, because a pull or a merge
-made on Claude's judgement would be work done without the principal's
-word.
+**Why derived files are made on main, and the refusals.** A save
+rebases one's own commits onto the remote where both sides moved on,
+and in that rebase `ours` turns round. A fresh README would then
+silently lose to an older one, and the tag of a major would mark a
+wrong state.
 
-**Files for a reader on `main` only.** In the rebase of a save,
-`ours` turns round. A fresh README would then silently lose to an
-older one, and a major's tag would mark a wrong state. A release
-refuses an unreachable origin as well. It ends with the push and the
-tag and cannot finish without the origin, and what it made meanwhile
-would stand on a `main` nobody compared. The documentation refuses it
-too, because its pages made on a `main` nobody compared would
-silently lose to older ones at a merge. A migration refuses it,
-because it is one large change that runs once, on one clone, and a
-clone that cannot see the origin cannot know it is the one.
+A release also refuses an unreachable origin. It ends with the push
+and the tag and cannot finish without the origin. What it made
+meanwhile would stand on a `main` nobody compared.
 
-**`/publish` goes on.** A published file is made to be handed over
-now. Its binary conflicts aloud and is never merged silently. A file
-made from an older render is shown as stale once the origin is seen
-again.
+The documentation refuses it too. Its pages are taken as `ours` at a
+merge. Made on a `main` nobody compared, they would silently lose to
+older ones.
 
-**The registration of `ours`.** The status script says when it is
-missing, because an unregistered clone silently falls back to a
-conflict.
+A migration refuses it as well. It is one large change that runs
+once, on one clone. A clone that cannot see the origin cannot know it
+is that clone.
 
-**The ledger out of git.** The ledger was the one file present at
-every collision of two people or two windows on one project, since
+A publish does not refuse it. A published file is made to be handed
+over now. Its file conflicts aloud and is never merged silently. A
+file made from an older render is shown as stale once the origin is
+seen again.
+
+**Why the registration is checked.** A clone where `ours` is not
+registered silently falls back to a conflict on the derived files.
+One registration per machine was chosen over one per repository,
+which a migration must not touch.
+
+**Why the ledger is out of git.** The ledger was the one file present
+at every collision of two people or two windows on one project, since
 every operation wrote it. Made at read time, it stops existing as a
 thing to merge.
 
-**Immutability as a process rule.** Git protects nothing from a
-commit that rewrites a file. The rule costs nothing, and a mechanism
-would be one more layer to maintain that still would not stop a hand
-edit.
+**Why the identity is left to git.** An identity kept by the forge
+duplicated what the principal's own git configuration already
+resolved, and every repository carried the same identity twice.
 
-**Portability proved by a run.** That portability is verified by a
-run is stated. The reason for it is not recorded.
+**Why immutability is a process rule.** git protects nothing from a
+commit that rewrites a file. The rule costs nothing. A mechanism
+would be one more layer to maintain, and it still would not stop an
+edit by hand.
+
+**Why portability is proved by a run.** The reason is not recorded.
 
 ## A worked example
 
-The principal works on a project `my-project` on two machines.
+A principal works on a project `<slug>` on a branch `<branch>`.
 
-1. On the second machine, `/pull` looks at the origin and says the
-   branch is behind. The repository is clean, so it pulls.
-2. The principal and Claude work a round, and Claude is about to
-   commit through git directly. The hook refuses the command and
+1. Claude reads the log of the project with git itself. The hook
+   allows it.
+2. Claude reaches for git to commit directly. The hook refuses and
    names `/save` as the door.
-3. `/save my-project` runs the light check, commits with the message
-   the principal confirmed, and pushes. It then says that what GitHub
-   ran on the commit passed.
-4. Later, on `main`, `/release my-project` runs its checks, makes the
-   README and the release notes, and closes with a save that tags the
-   release `v<intent version>`.
-5. Had the origin been unreachable at step 4, the release would have
-   refused and said so, and nothing would have been made.
+3. The principal runs `/save <slug>`. The `light` check runs, the
+   principal confirms the drafted message, and the save commits and
+   pushes the branch. It then says that the run GitHub started on
+   the commit passed.
+4. The integrator merges `<branch>` into `main` on his own clone,
+   with git. Git leaves one sentence of the intent in conflict. In
+   the step of a conflict, Claude lays both sides out, the
+   principal picks one, Claude writes it, and the finishing commands
+   run on the principal's yes. The save runs again.
+5. On another machine, the principal opens the forge. `/pull` says
+   that `main` is behind its origin and the repository is clean, and
+   pulls.
+6. The principal runs `/release <slug>` on `main`. The release runs
+   its checks and settles their findings with him, makes the README
+   and the release notes, and ends with a save carrying the release
+   message and the tag `v<intent version>`.
+
+Had the principal run `/release <slug>` on `<branch>`, it would have
+refused and named the branch. Had `main` been behind, it would have
+refused and offered `/pull`.
 
 ## See also
 
@@ -361,5 +398,5 @@ The principal works on a project `my-project` on two machines.
 - [Glossary](../reference/glossary.md): every term of the forge in one
   line.
 
-Generated on 2026-12-06 for version 7.34 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

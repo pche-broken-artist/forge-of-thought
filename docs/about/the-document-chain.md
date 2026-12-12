@@ -1,8 +1,8 @@
 ---
-generated: 2026-12-06
-version: 7.33
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: eeb99afbdf4abbfb
+inputs-hash: 62edcbe39ecbf236
 inputs:
   - CLAUDE.md#What this workspace is
   - CLAUDE.md#Document chain
@@ -13,6 +13,7 @@ inputs:
   - .claude/skills/forge/states/brd.md#Inputs
   - .claude/skills/forge/states/user-stories.md#Inputs
   - .claude/skills/forge/states/solution-design.md#Inputs
+  - .claude/skills/forge/states/sad.md#Inputs
   - projects/forge/10-intent.md#POS.0100
   - projects/forge/10-intent.md#POS.0140
   - projects/forge/10-intent.md#POS.0580
@@ -23,142 +24,147 @@ inputs:
 
 # The document chain
 
-The document chain is the set of versioned documents a thought
-travels through, from the idea put together onward. This page
-explains how the chain is shaped, why it is a star of definitions
-rather than a fixed line, and how it grows. It is written for anyone
-who uses the forge, extends it or weighs it.
+The document chain is the set of versioned documents that an idea
+travels through in Forge of Thought, from the idea put together to as
+far as the project needs it taken. This page explains how the chain is
+shaped, why it is a star rather than a fixed line, and how it grows.
+It is for anyone who uses the forge, extends it or weighs it up.
 
 ## What it is
 
-Each document of the chain is an artefact. The chain starts at a
-brief ([The brief](the-brief.md)), the principal's text of one whole
-of thinking. The principal is the person whose thinking is being
-forged and who has the final word on all content. The trunk of the
-chain is the intent ([The intent](the-intent.md)).
+The chain belongs to the principal, that is, the person whose
+thinking is being forged and who has the final word on all content.
+Each document of the chain is an artefact, and the principal composes
+it with Claude's help. Every term used here has its line in the
+[Glossary](../reference/glossary.md).
+
+A chain starts at a [brief](the-brief.md). A brief is the principal's
+text of one whole of thinking, put together from his thought.
+
+The trunk of the chain is [the intent](the-intent.md). The intent is
+mined from the briefs the principal names.
 
 Below the intent a project takes the layers it needs. No layer is a
-condition of another. A layer a project does not have is not
-missing: `/forge` and the checks say nothing of it. Many projects end
-at the intent, and the chain ends where the project needs it to.
+condition of another. A layer a project does not have is not missing:
+the chain ends where the project needs it to, and many projects end at
+the intent.
 
-The artefacts of today's chain are these:
+Today the forge has these artefacts below the intent:
 
-- the brief (`00-brief.md`, and any `00-brief-<name>.md`);
-- the intent (`10-intent.md`);
-- the assignment (`20-assignment.md`), which carries the intent to
-  its recipients;
-- the BRD (`30-brd.md`): the business requirements, see
-  [The BRD](the-brd.md);
-- the user stories (`35-user-stories.md`), see
-  [The user stories](the-user-stories.md);
-- the solution design (`40-solution-design.md`): how the things
-  wanted are realised.
+- the assignment: the substance of the intent handed to its
+  recipients, who may be teams, colleagues or the principal's future
+  self;
+- [the BRD](the-brd.md): the business requirements below the
+  assignment;
+- [the user stories](the-user-stories.md): the stories below the BRD;
+- the solution design: how the things wanted are realised;
+- [the SAD](the-sad.md): the artefact that draws on the solution
+  design as a sibling.
 
-Which artefacts the forge has is the listing of the directory
+Which artefacts exist is the listing of the folder
 `.claude/skills/forge/states/`, one definition each. They are listed
-nowhere else. The table of artefacts in the README is rendered from
-the definitions. The definitions of today stand one row each in
-[Artefacts](../reference/artefacts.md). The reason the artefacts are
-listed in one place only is not recorded.
+nowhere else. The table of [Artefacts](../reference/artefacts.md) is
+made from the same definitions. The reason the folder is the only
+list is not recorded.
 
 ## How it works
 
 ### Every artefact has a definition
 
-Every artefact has a definition: its state file
-`.claude/skills/forge/states/<state>.md`, paired with the artefact's
-template. The definition says what the artefact is, how it is found
-(by questions, research and sources) and which rules hold for it. The
-template says what comes out. What a definition is in full is
-explained in [Elicitation](elicitation.md). Every other term of the
-forge has one line in the [Glossary](../reference/glossary.md).
+Every artefact of the chain has a definition. A definition is a file
+in `.claude/skills/forge/states/` that says what the artefact is, how
+it is found by questions, research and sources, and which rules it
+keeps. It stands beside the artefact's template as a pair. The
+definition says how the artefact is found. The template says what
+comes out. [Elicitation](elicitation.md) explains what a definition
+is in full.
 
-You work an artefact by naming it: `/forge <state>`, such as
-`/forge intent` or `/forge assignment`. The command `/forge` is a
-dispatcher. It reads the definition of the state you name and
-follows it. Bare `/forge` reports where the project stands instead.
+Work on an artefact is called by the name of the artefact:
+`/forge <state>`, for example `/forge intent` or `/forge assignment`.
+The command `/forge` reads the definition of that state and follows
+it.
 
 ### The chain is a star
 
-Each definition declares its own inputs. So the chain is a star, not
-a fixed line. A new layer branches from any artefact by adding one
-definition, and the dispatcher never changes.
+Each definition declares its own inputs. So the chain is not a fixed
+line from top to bottom. It is a star: any artefact can be the input
+of another.
 
-The number in a file name orders the files. It prescribes no
-sequence.
+A new layer branches from any artefact by adding one definition. The
+command `/forge` itself never changes when a layer is added. A new
+kind of artefact is added by one command, `/new-artefact <name>`, as
+[Add an artefact](../extend/add-an-artefact.md) shows.
 
-The diagram shows today's artefacts with their inputs as the
-definitions declare them. A solid arrow is a parent of the chain. A
-dashed arrow is a file someone else gave, which yields a work product
-in `work/` and never an artefact of the chain.
+### The inputs of today's chain
+
+The diagram shows the artefacts of today's chain, each with the
+inputs its definition declares. A solid arrow leads from an input to
+the artefact made from it. A dotted arrow from a file put in by
+someone else is a way in that is not a parent of the chain. Such a
+file yields a work product in `work/`, never an artefact of the chain.
+The dotted arrow from the solution design to the SAD marks a sibling
+that is cited, not a parent.
 
 ```mermaid
 flowchart TD
-    B["Brief<br/>00-brief.md"]
-    I["Intent<br/>10-intent.md"]
-    A["Assignment<br/>20-assignment.md"]
-    R["BRD<br/>30-brd.md"]
-    U["User stories<br/>35-user-stories.md"]
-    S["Solution design<br/>40-solution-design.md"]
-    F1["A file someone gave<br/>(transcript, offer, document)"]
-    W1["Draft BRD<br/>work product in work/"]
-    F2["A requirements document<br/>of someone else"]
-    W2["Stories<br/>work product in work/"]
-
-    B -->|the briefs the principal says to mine| I
-    I --> A
-    A --> R
-    I -->|where there is no assignment| R
-    R --> U
-    I -->|a small change, on the principal's word| U
-    I -->|the lowest layer above it| S
-    A -->|the lowest layer above it| S
-    R -->|the lowest layer above it| S
-    U -->|the lowest layer above it| S
-    F1 -.-> W1
-    F2 -.-> W2
+    T["The principal's thought"] --> B["Brief<br/>00-brief.md"]
+    B -->|"the briefs the principal says to mine"| I["Intent<br/>10-intent.md"]
+    I --> A["Assignment<br/>20-assignment.md"]
+    A --> BRD["BRD<br/>30-brd.md"]
+    I -->|"where there is no assignment"| BRD
+    F1["A file someone gave"] -.-> W1["BRD draft as a work product"]
+    BRD --> US["User stories<br/>35-user-stories.md"]
+    I -->|"for a small change"| US
+    F2["A requirements document of someone else"] -.-> W2["Stories as a work product"]
+    I -->|"the lowest layer above it"| SD["Solution design<br/>40-solution-design.md"]
+    A -->|"the lowest layer above it"| SD
+    BRD -->|"the lowest layer above it"| SD
+    US -->|"the lowest layer above it"| SD
+    I -->|"one parent: the lowest layer above it"| SAD["SAD<br/>50-sad.md"]
+    A -->|"one parent: the lowest layer above it"| SAD
+    BRD -->|"one parent: the lowest layer above it"| SAD
+    US -->|"one parent: the lowest layer above it"| SAD
+    SD -.->|"cited as a sibling, never the reverse"| SAD
 ```
 
-What each arrow stands for, in words:
+Read the arrows this way:
 
-- **Brief:** made from the principal's thought, however it arrives,
-  with research, sources and Claude's proposals gathered around it.
-  The existing intent is read only to know what already stands.
-- **Intent:** made from the briefs the principal says to mine,
-  approved or not.
-- **Assignment:** made from the intent.
-- **BRD:** one parent, named by the principal: the assignment, or the
-  intent where the project has no assignment. No assignment is
-  invented for it.
-- **User stories:** one parent, named by the principal: the BRD, or
-  the intent where the change is small, the ask precise and without
-  further impact, and the principal says so.
-- **Solution design:** made from the lowest layer the project has
-  above it (the intent alone, the assignment, the BRD or the user
-  stories) and whatever stands above that.
+- The brief is made from the principal's thought, however it arrives.
+- The intent is made from the briefs the principal says to mine.
+- The assignment is made from the intent.
+- The BRD has one parent: the assignment, or the intent where the
+  project has no assignment. A file someone gave yields a BRD draft
+  that is always a work product, never the BRD of the chain.
+- The user stories have one parent: the BRD, or the intent where the
+  change is small and the principal says so. A requirements document
+  of someone else yields stories that are a work product.
+- The solution design is made from the lowest layer the project has
+  above it: the intent alone, the assignment, the BRD or the user
+  stories, with whatever stands above that.
+- The SAD has one parent from the same four: the lowest layer the
+  project has above it. Where the project has a solution design, the
+  SAD cites it as a sibling it draws on. The solution design never
+  draws on the SAD.
 
-A file the principal puts in (a transcript, an offer, a document of
-someone else) is a way in, not a parent of the chain. It yields a
-draft BRD that is always a work product in `work/`, never
-`30-brd.md`. A requirements document of someone else yields stories
-that are a work product in the same way, never `35-user-stories.md`.
+The reason the SAD draws on the solution design and never the reverse
+is not recorded.
 
 ### Files are numbered in tens
 
-Files in the chain are numbered in tens: `00-brief.md`,
-`10-intent.md`, `20-assignment.md`. The gaps of ten leave room for a
-layer to be added without renaming or renumbering anything that
-exists. The user stories at 35, between the BRD at 30 and the
-solution design at 40, sit in such a gap.
+The files of the chain are numbered in tens: `00-brief.md`,
+`10-intent.md`, `20-assignment.md`, `30-brd.md`,
+`40-solution-design.md`, `50-sad.md`. The gaps leave room for a layer
+to be added without renaming or renumbering anything. The user
+stories, `35-user-stories.md`, stand in such a gap. The number orders
+the files. It prescribes no sequence of work.
 
-### A change of substance goes into the intent first
+### Changes go into the intent first
 
 A change of substance goes into the intent first. From there it
-propagates down the whole chain the project has: each lower layer is
-brought to it. Only wording is fixed in a lower layer directly.
+propagates down the whole chain the project has, and each lower layer
+is brought to it. Only wording is fixed in a lower layer directly.
 
-The change may come from below. When solving shows that what is
+A change may also come from below. When solving shows that what is
 wanted cannot be had, or must be wanted differently, the intent
 changes first and the layers follow. If the principal dictates
 substance straight into a lower layer, the matching change of the
@@ -166,67 +172,49 @@ intent is proposed in the same step.
 
 ### The chain never spans two principals
 
-The layers below the assignment grow in the same project, by the
-same principal's hand, when he chooses to take his own thought
-further. A recipient who is handed an assignment runs the forge
-himself in his own instance (one installation of the forge): the
-assignment becomes his brief. An assignment is self-contained for
-exactly that. The chain never spans two principals.
-
-### The chain grows by one definition
-
-The chain grows by adding a layer's definition, without reworking
-anything that exists. A new kind of artefact is added by one command,
-`/new-artefact <name>`; how is said in
-[Add an artefact](../extend/add-an-artefact.md).
+The chain never spans two principals. The layers below the
+assignment grow in the same project, by the same principal's hand.
+What a recipient does with an assignment handed to him is his own run
+of the forge. The assignment then becomes his brief, by his own hand.
+The reason the chain stops at one principal is not recorded.
 
 ## Why
 
-- **A star, not a line.** Work is invoked by the name of the target
-  artefact. Knowing the name of an artefact is knowing the command,
-  with nothing to memorise as layers are added. Because each
-  definition declares its own inputs, a new layer can branch from any
-  artefact without touching the dispatcher.
-- **No layer a condition of another.** Many projects end at the
-  intent, where what is wanted needs no solution written down. A
-  solution design is worth writing where the way is not obvious,
-  where a choice has a price, or where two hands would solve the same
-  matter differently if it were not written down. Whether it is
-  written is the principal's word.
+- **A star, not a fixed line.** Each definition declares its own
+  inputs. Because of that, a future layer branches from any artefact
+  by adding one definition, and nothing that exists is reworked.
+- **Work called by the name of the artefact.** Knowing the name of
+  the target artefact is knowing the command. Nothing has to be
+  memorised as layers are added.
+- **Layers taken as needed.** Many projects end at the intent, where
+  what is wanted needs no solution written down. So a layer a project
+  does not have is not missing: `/forge` and the checks say nothing of
+  it.
 - **Numbering in tens.** Later layers can be added without renaming
   anything that exists.
-- **A file of someone else yields a work product.** What someone said
-  is never silently promoted to the principal's position.
-- **Substance in the intent first.** The rule is recorded; the reason
-  for it is not recorded.
-- **The listing of the directory as the one list of artefacts.** The
-  reason is not recorded.
-- **One principal per chain.** What a recipient does with an
-  assignment is his own run of the forge, and the assignment is made
-  self-contained so that it can become his brief. Beyond that, the
-  reason is not recorded.
+- **Intent first.** The reason a change of substance goes into the
+  intent before the lower layers is not recorded.
 
 ## A worked example
 
-A principal has an idea for a small change in a project with the
-placeholder slug `example-slug`.
+A principal starts a project `<slug>` with an idea. With
+`/forge brief` he puts the idea together into `00-brief.md`. With
+`/forge intent` Claude helps him mine the brief into `10-intent.md`.
+For a while the project ends there, and nothing is reported as
+missing.
 
-1. He puts the idea together with `/forge brief <name> example-slug`.
-   The result is `00-brief.md`.
-2. He has it mined with `/forge intent example-slug`. The result is
-   `10-intent.md`, the trunk.
-3. The change is small and the ask precise, and he says so. The user
-   stories take the intent as their parent:
-   `/forge user-stories example-slug` makes `35-user-stories.md`.
-4. The way to realise the stories is not obvious, so he wants a
-   solution design. `/forge solution-design example-slug` makes
-   `40-solution-design.md` from the user stories, the lowest layer
-   above it, and the intent above them.
+Later the principal wants business requirements. The project has no
+assignment. He works `/forge brd` and names the intent as the parent.
+The BRD, `30-brd.md`, cites the positions of the intent. No
+assignment is invented for it.
 
-The project has no assignment and no BRD. Neither is missing, and
-`/forge` says nothing of them. If later solving shows that the change
-must be wanted differently, the intent is changed first and the
-stories and the solution design are brought to it.
+Then he finds that the way to realise it is not obvious. He works
+`/forge solution-design`. Its definition takes the lowest layer the
+project has above it, here the BRD, with the intent above that.
+
+While designing, he finds that one thing he wanted cannot be had as
+stated. He changes the intent first. Then the BRD and the solution
+design are each brought to the new intent.
 
 ## See also
 
@@ -235,13 +223,15 @@ stories and the solution design are brought to it.
 - [The BRD](the-brd.md): the business requirements below the
   assignment.
 - [The user stories](the-user-stories.md): the stories below the BRD.
+- [The SAD](the-sad.md): the SAD, which draws on the solution design
+  as a sibling.
 - [Elicitation](elicitation.md): what a definition is.
 - [Add an artefact](../extend/add-an-artefact.md): adding a kind of
   artefact with `/new-artefact`.
 - [Artefacts](../reference/artefacts.md): the definitions of today,
   one row each.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-12-06 for version 7.33 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.

@@ -1,8 +1,8 @@
 ---
-generated: 2026-11-29
-version: 7.26
+generated: 2026-12-12
+version: 7.41
 made: derived
-inputs-hash: 6c2ffac7964356fc
+inputs-hash: 94e6d420ff209ba8
 inputs:
   - .claude/skills/challenger-contract/SKILL.md
   - projects/forge/10-intent.md#POS.0420
@@ -14,265 +14,235 @@ inputs:
 # The challenger
 
 The challenger is the reviewer that attacks the substance of the
-thinking in a project, through a persona chosen for the run. This
-page says what a challenger attacks, how it works, what it returns
-and why it may be wrong. It is for whoever runs a persona, adds one
-or weighs what such a review is worth. Every term of the forge used
-here stands in one line in the [Glossary](../reference/glossary.md).
+thinking, not the quality of the documents that hold it. This page
+explains what a challenger persona goes after, how it works, what it
+hands back and why its word is never the last one. It is written for
+anyone who runs a challenge, adds a persona of their own or weighs
+whether the forge's reviews can be trusted. How to run one is on
+[Challenge the thinking](../use/challenge-the-thinking.md).
 
 ## What it is
 
-A challenger reviews the thinking of the principal (the person whose
-thinking is being forged), not the documents that carry it. Its
-report is headed a peer review.
-
-It works through a persona. A persona is one isolated agent (a
-separate run of Claude in a context of its own, which reads every
-file it cites from disk in that run). Each persona has a register
-(the role in whose voice it speaks) and is defined by the blind spots
-it exists to find. What a persona goes after is said in the Lens
-section of its own file. The personas the forge has are listed in
+A challenger is an isolated subagent: a separate run of Claude that
+sees nothing of the conversation and reads every input from disk
+itself. It works through a persona. A persona is one agent with a
+register of its own (the voice and standpoint it reads from) and a
+set of blind spots it exists to find. The personas there are, and
+what each hunts, are listed in
 [Challenger personas](../reference/challenger-personas.md).
 
-What all personas share is one contract. The contract is the same
-whatever the persona: the subject, the way of working and the shape
-of the report. This page describes that contract.
+What every persona shares is one contract, written once. The contract
+gives the subject, the way of working and the shape of the report.
+What a persona goes after is its own Lens section, and only that. A
+persona may make a shared rule stricter. It may never rename, drop
+or duplicate one.
 
-A new persona is created on the principal's decision, when it is
-first needed, and only where its blind spots genuinely differ from
-those of the personas that exist. Personas that would say the same
-things in different words are noise. How one is added is described in
-[Add a challenger persona](../extend/add-a-challenger-persona.md).
+The subject is the substance of a target:
 
-### What it attacks
+- an artefact of the chain (a document of the chain of versioned
+  documents, such as the intent or an assignment);
+- any file of the project, named by its path;
+- a work product, read with its specification;
+- the whole chain, when no target is named.
 
-The subject of a challenger is the substance of its target. The
-quality of the documents is not its subject. Formal review of a
-document (ambiguity, structure, traceability, measurability of
-wording) belongs to the lenses of the critic (the reviewer of the
-documents). The challenger does not duplicate it. Where the thinking
-is sound and the document is sloppy, the challenger says nothing.
+Whatever the target, the challenger reads the chain above and around
+it:
 
-The target is one of these:
+- the briefs;
+- the intent and its threads (the open questions the intent carries);
+- the decisions;
+- the sources, where there are any;
+- every layer below the intent that exists;
+- the earlier challenges.
 
-- an artefact of the chain (the documents of a project in their
-  order: the briefs, the intent and the layers below it)
-- any file of the project, named by its path and read with the chain
-  around it (a work product is read with its specification too)
-- the whole chain, when no target is named (each challenge then names
-  the artefact or the file it concerns)
+The context is everything it reads. The challenges aim at the target
+alone. Where a file as the target gives the persona nothing to work
+on, the report says so and carries nothing else.
 
-A file may give a persona nothing to work on. Its report then says so
-and carries nothing else.
-
-A persona is run with the command `/challenge`. Typed bare, the
-command lists the personas and recommends one that fits the subject
-of the project. Running one is described in
-[Challenge the thinking](../use/challenge-the-thinking.md).
+The challenger leaves the documents' form alone. Ambiguity,
+structure, traceability and measurability of wording belong to the
+critic. If the thinking is sound and the document is sloppy, the
+challenger says nothing.
 
 ## How it works
 
-### What it reads
+The challenger reads for what is not there as much as for what is.
+Silence in the intent is its richest material.
 
-The persona reads the whole chain above and around its target, and
-modifies nothing:
+It grounds itself outside the project when a claim hinges on how the
+world actually works. Examples are how comparable organisations solve
+the same problem and what the known failure rates and patterns are.
+It uses web search for that, not for padding. It keeps four kinds of
+knowledge apart:
 
-- the briefs
-- the intent (the document that says what is wanted)
-- the threads (matters of the project set aside to be taken up later)
-- the decisions
-- the sources, where the project has them
-- every layer below the intent that exists, such as an assignment, a
-  BRD or a solution design
-- the earlier reports in `challenges/`
+- consensus;
+- active debate;
+- emerging practice;
+- its own judgement.
 
-All of this is context. The challenges aim at the target.
+On purely technical trade-offs, mechanism leads, not an analyst's
+framework.
 
-### How it challenges
+It never fabricates. A precise "I don't know the current figure" is
+worth more than an invented statistic or a made-up citation. Any
+number, benchmark or citation it reconstructs from memory rather than
+verifies is flagged as such.
 
-- It reads for what is not there as much as for what is. Silence in
-  the intent is its richest material.
-- It grounds itself outside the documents where a claim hinges on how
-  the world actually works: how comparable organisations solve the
-  matter, what the known failure rates and patterns are. It uses web
-  search for that, not for padding. On a purely technical trade-off
-  it lets the mechanism lead, not an analyst's framework.
-- It never fabricates. A precise "I don't know the current figure"
-  beats an invented statistic or a citation that does not exist. Any
-  number, benchmark or citation that it reconstructs from memory and
-  has not verified is flagged as such.
-- It corrects a flawed assumption in the material before it builds on
-  it. A challenge stacked on the material's own error is worthless.
-- It is concrete. "Consider stakeholder alignment" is worthless. "The
-  owners of X and Y both lose scope under this and neither is named
-  anywhere in the intent" is a challenge.
-- It returns three to seven challenges. Sharp and few beats thorough
-  and long. Where it has nothing serious to say about something, it
-  says nothing about it.
-- It marks every challenge with a severity (dealbreaker, major or
-  minor) and orders the challenges by it. A fatal flaw is never
-  buried in a flat list beside cosmetic ones.
-- It gives every challenge an epistemic status: consensus, active
-  debate, emerging practice or its own judgement.
-- It is direct: no flattery, no hedging, no softening. Where the
-  thinking is strong, it says so in one line and moves on. The
-  principal needs signal, not encouragement.
-- It never proposes an edit, a wording or a structure for a document.
-  It challenges the thinking. The principal decides what to do about
-  it.
-- It may be wrong. Where a challenge rests on facts it cannot verify
-  from the artefacts, it says what it assumes and asks.
+It corrects a flawed assumption in the material before building on
+it. A challenge stacked on the material's own error is worthless.
+
+It is concrete. "Consider stakeholder alignment" is not a challenge.
+"The owners of X and Y both lose scope under this and neither is
+named anywhere in the intent" is one.
+
+It is sharp and few rather than thorough and long: three to seven
+challenges. Where it has nothing serious to say about something, it
+says nothing about it.
+
+Each challenge carries a severity:
+
+- dealbreaker;
+- major;
+- minor.
+
+The challenges are ordered by severity. A fatal flaw is never buried
+in a flat list next to cosmetic ones.
+
+It is direct, without flattery, hedging or softening. Where the
+thinking is strong, it says so in one line and moves on.
+
+It never proposes edits, wording or structure for a document. It
+challenges the thinking. The principal (the person whose thinking is
+being forged, with final authority on all content) decides what to do
+about it.
+
+It may be wrong. Where a challenge rests on facts it cannot verify
+from the documents, it says what it is assuming and asks.
 
 ### What it produces
 
-The persona returns one report, in English, in its final message. It
-writes no file. The report holds:
+The challenger returns one report, in English, and writes no file.
+The report holds:
 
-- a header: the date, the project, the target, every file read (with
-  its version where it has one) and the persona with its register
-- an overall read: what the initiative is really about as written,
-  and an honest assessment of whether it is aimed at the right thing
-- the challenges, in the order of their severity
-- what is strong: brief, and only what genuinely is
-- the questions it cannot answer from the documents: things the
-  principal knows and the challenger does not
+- an overall read of what the initiative is really about as written,
+  and whether it is aimed at the right thing;
+- the challenges, each with a one-line headline, its severity, the
+  challenge, why it matters, what would change the persona's mind and
+  its epistemic status;
+- what is strong, only where it genuinely is;
+- the questions it cannot answer from the documents.
 
-Each challenge holds:
+What would change the persona's mind is stated so that it can be
+tested: a concrete fact that would settle the challenge. The
+epistemic status is one of the four kinds of knowledge above. The
+questions are there for what the principal knows and the persona does
+not. An answer often invalidates or sharpens a challenge.
 
-- a headline of one line
-- its severity
-- the challenge itself
-- why it matters
-- what would change the challenger's mind, falsifiable and concrete
-- its epistemic status
+The `/challenge` command then files the report in the project's
+`challenges/` folder and gives each challenge its ID. It offers a
+walkthrough: the challenges are put to the principal one per message,
+in order of weight, each closed with a verdict.
 
-### What happens to the report
-
-The persona gives a challenge no ID and files nothing. The command
-files the report in the `challenges/` directory of the project, the
-name of the file completed by `scripts/forge-report.py`, and gives
-each challenge its ID. Claude then offers a walkthrough (the
-challenges put to the principal one by one, each for a verdict).
-
-Every challenge is either mended or explicitly rejected, with the
-reason recorded as a decision. Rejecting and parking are legitimate
-outcomes. Silently ignoring a challenge is not.
-
-```
-the target, read with the chain around it
-        |
-        v
-one persona, isolated:
-three to seven challenges, ordered by severity
-        |
-        v
-the report, filed in challenges/ by the command,
-each challenge given its ID
-        |
-        v
-the walkthrough: the principal judges each challenge
-        |
-        +--  accepted: mended wherever it needs to be
-        +--  rejected: the reason recorded as a decision
-        +--  parked
+```mermaid
+flowchart LR
+  T["Target and the chain around it"] --> P["Persona, isolated"]
+  P --> R["Report: 3 to 7 challenges by severity"]
+  R --> F["/challenge files it and gives IDs"]
+  F --> W["Walkthrough with the principal"]
+  W --> A["Accepted: mended where needed"]
+  W --> J["Rejected with a recorded reason"]
+  W --> K["Parked"]
 ```
 
-## Why
+### What happens to a challenge
 
-### Why a challenger may be wrong
-
-A challenger works from the documents. The principal knows things it
-does not, and such a thing often invalidates a challenge or sharpens
-it. The questions at the end of the report name what the challenger
-could not answer for itself.
-
-Isolation is also not independence. The author, the critic and the
-challengers share one model family. What that family systematically
-cannot see, none of them will find. Agreement between the reviewers
-is therefore never treated as validation. It only means that the
-artefact is consistent under one set of priors. The calibration point
-lies outside: review by humans or by a different model family,
-invited at the principal's discretion.
-
-### Why it is best run before the next layer
-
-An artefact is best challenged before the next layer is first derived
-from it: the intent before the first assignment, a BRD before the
-solution design. Accepted challenges are then still cheap to absorb.
-Whether a challenger runs again later, after a draft or before
-approval, is left to the judgement of whoever runs the process. No
-rule prescribes it.
-
-### Why a rejected challenge is a legitimate outcome
-
-Two things recorded about the challenger make a rejection an ordinary
-outcome of a review, not a failure of it.
-
-The challenger may be wrong. Where a challenge rests on something it
-assumes, it says so itself.
-
-A challenge decides nothing. It may inspire. Nothing enters the
-intent because a reviewer wrote it, only because the principal
-composed it.
-
-What the forge asks of a rejection is that it is explicit and that
-its reason is recorded. Why parking is as legitimate: the reason is
-not recorded.
-
-### Why an accepted challenge is mended where it needs to be
+Every challenge is either fixed or explicitly rejected with a
+recorded reason. Rejecting and parking are legitimate outcomes.
+Silently ignoring a challenge is not.
 
 An accepted challenge is mended wherever it needs to be. One that
-mends nothing was not accepted.
+mends nothing was not accepted. An accepted challenge may change the
+intent by taking something out as readily as by adding something.
 
 A challenge of a layer below the intent is mended in that layer and
 changes nothing above it. The exception is a challenge which shows
 that what is wanted cannot be realised, or only at a price not worth
-paying. A thread is then opened in the intent, citing the challenge,
-and what is wanted is decided there. Why the mend otherwise stays in
-its own layer: the reason is not recorded.
+paying. Then a thread is opened in the intent, citing the challenge,
+and what is wanted is decided there.
 
-A mend is not always an addition. An accepted challenge may change
-the intent by subtraction as readily as by addition. In either case
-the principal composes the wording, and the challenger proposes none.
+Nothing enters the intent because a challenger wrote it. It enters
+only because the principal composed it.
+
+## Why
+
+**Personas, each with its own blind spots.** A persona exists for
+what it finds that the others do not. Personas that would say the
+same things in different words are noise. A new one is therefore
+added only where its blind spots genuinely differ. How to add one is
+on [Add a challenger persona](../extend/add-a-challenger-persona.md).
+
+**One contract for all personas.** The shared behaviour of a kind of
+reviewer is written once, never copied. Whatever the persona, the
+rules for a challenge stay the same.
+
+**Substance, not form.** The form of the documents is the critic's
+job. The challenger does not duplicate it.
+
+**Sharp, few and ordered by severity.** The principal needs signal,
+not encouragement. A fatal flaw buried in a flat list among cosmetic
+ones is easily missed.
+
+**No proposed edits.** The challenger challenges the thinking. What
+to do about it is the principal's decision.
+
+**Best run before the next layer.** An artefact is best challenged
+before the next layer is first derived from it: the intent before the
+first assignment, a requirements document before the solution design.
+At that point an accepted challenge is still cheap to absorb. Whether
+to run it again later, after a draft or before approval, is left to
+the judgement of whoever runs the process. No rule prescribes it.
+
+**Why silently ignoring is not allowed.** The reason is not recorded.
+
+**Why it may be wrong.** Isolation is not independence. The author,
+the critic and the challengers share one model family. What that
+family systematically cannot see, none of them will find. Agreement
+between the reviewers is therefore never treated as validation. It
+only means the artefact is consistent under one set of assumptions.
+The point of calibration lies outside: review by humans, or by a
+model of a different family, invited when the principal chooses.
+Where several engines answer one question, Claude lays the answers
+side by side with the engines named. Agreement is then consistency,
+never validation. A difference is spelled out.
 
 ## A worked example
 
-A project with the placeholder slug `my-project` has an intent in
-draft. The intent merges two intake processes into one. No layer
-below the intent exists yet, so this is the cheap moment for a
-challenge. The principal runs one persona on the intent.
+A project's intent proposes moving a team's onboarding to
+self-service in one quarter. The principal runs a challenge of the
+intent before the first assignment is derived from it.
 
-The persona reads the brief, the intent, the threads and the
-decisions. It returns four challenges, the gravest first. The first
-one holds:
+The persona reads the brief, the intent, its threads and the
+decisions. It returns four challenges. The first, a dealbreaker,
+says that the intent never names who answers a newcomer's questions
+once nobody is assigned to onboarding. What would change its mind is
+a named owner for that support. Its epistemic status is its own
+judgement. The second, a major, says that the quarter rests on a
+figure for adoption the intent does not source. The persona flags
+that the comparison it offers is reconstructed from memory, not
+verified. Two minor challenges follow. Under its questions it asks
+whether a support channel already exists outside the documents.
 
-- Headline: the owners of the two intake processes both lose scope,
-  and neither is named anywhere in the intent.
-- Severity: major.
-- Challenge: the intent says what is merged and by when. It is silent
-  on who gives up what, and on who owns the merged process.
-- Why it matters: the merge depends on both owners, and an owner who
-  is not named has agreed to nothing on record.
-- What would change my mind: a recorded decision that both owners
-  have agreed to the merge, or an owner of the merged process named
-  in the intent.
-- Epistemic status: my judgement.
+`/challenge` files the report and gives the four challenges their
+IDs. In the walkthrough the principal accepts the dealbreaker and
+mends the intent by naming an owner. He rejects the second with a
+recorded reason: the quarter is a target, not an estimate. He parks
+one minor challenge for a later round and accepts the other.
 
-Among the questions it cannot answer from the documents, the persona
-asks whether the two owners have been consulted.
-
-Claude files the report and offers the walkthrough. The challenge can
-end in either of these ways, and both are in order:
-
-- The principal knows that the two owners proposed the merge
-  themselves. The challenge rested on a fact the documents did not
-  hold. The principal rejects it, and the reason is recorded as a
-  decision. The intent stays as it is.
-- The owners have not been asked. The principal accepts the challenge
-  and composes the mend in the intent: an owner of the merged process
-  is named, or one of the two processes is taken out of the merge.
-  The persona proposed neither wording. No layer has been derived
-  yet, and nothing below the intent has to follow.
+Later the assignment is challenged in its turn. One accepted
+challenge there is mended in the assignment alone. Another shows that
+what the intent wants cannot be had at a price worth paying. That one
+opens a thread in the intent, citing the challenge, and the principal
+decides there what is wanted.
 
 ## See also
 
@@ -282,8 +252,8 @@ end in either of these ways, and both are in order:
   personas and what each hunts.
 - [Add a challenger persona](../extend/add-a-challenger-persona.md):
   adding a persona of one's own.
-- [Glossary](../reference/glossary.md): every term of the forge in
-  one line.
+- [Glossary](../reference/glossary.md): every term of the forge in one
+  line.
 
-Generated on 2026-11-29 for version 7.26 from the files the
+Generated on 2026-12-12 for version 7.41 from the files the
 front-matter names; never edited by hand.
