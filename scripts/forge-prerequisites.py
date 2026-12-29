@@ -37,6 +37,12 @@ WHAT IT DOES
     (forge-scripts.py <name>). A tool that is there and did not give
     a version is `found` with that said.
 
+    What it cannot see it says in a last line: the document skills of
+    /publish, for Word and PowerPoint, are skills of Claude Code and
+    lie on no PATH; the session says whether it has them, from its
+    own list of skills (forge_tools.py, its header, names them and
+    how the plugin is installed).
+
     A tool is found as the scripts find it: on PATH. One installed in
     a virtual environment is found while that environment is active
     and missing otherwise; doc2md also takes its path by
@@ -171,6 +177,8 @@ def main(argv):
     print("Everything the forge uses is here." if not missing
           else "Not here or too old: " + ", ".join(missing)
                + ". A notice: the forge installs nothing, and each is needed only for what its row says.")
+    print("Not seen from here: the document skills of /publish, for Word and PowerPoint. They are "
+          "skills of Claude Code; the session says whether it has them (forge_tools.py, its header).")
     return 0
 
 

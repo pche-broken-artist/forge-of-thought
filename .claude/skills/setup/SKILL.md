@@ -21,6 +21,20 @@ and the row names where its installing is described. The same script
 is run at any later moment a tool is in doubt or the user asks what
 is installed.
 
+Then the two document skills `/publish` needs, which the script
+cannot see: look in the session's own list of skills for the Word and
+the PowerPoint skill, under either of their names
+(`scripts/forge_tools.py`, its header), and say in one line whether
+each is there. Where one is missing, say that `/publish` makes no
+designed file of that format without it, the plain file of `/render`
+is made all the same, and ask whether the user wants it installed. On
+his yes show the two commands the header names, one after the other,
+for him to type into the session: they are commands of Claude Code,
+which only the user types, so this command installs nothing itself.
+When he has, look in the list of skills again and say whether the
+skill is there; where it is not yet, say that it may show only in a
+new session. On his no, go on.
+
 1. **`CLAUDE.local.md`** at the engine root.
    - If it already exists: report briefly what it holds, touch
      nothing it has, and offer the lines the template has and the

@@ -14,6 +14,7 @@ def test_it_prints_a_row_for_everything_and_ends_green(run_script):
     lines = r.stdout.splitlines()
     for name in NAMES:
         assert any(line.split()[:1] == [name] for line in lines), name
+    assert "Not seen from here: the document skills of /publish" in r.stdout
 
 
 def test_a_missing_tool_is_said_with_what_does_not_work_and_exit_stays_0(load_script, monkeypatch,
