@@ -17,13 +17,14 @@ synopsis and what it does, is printed by
 | `forge-check.py` | the mechanical clauses of a check, run as a program instead of a model: what the files fully determine, verified by reading them |
 | `forge-ci.py` | say how what GitHub ran on the head of a repository's origin ended, waiting for it where asked |
 | `forge-cite.py` | check that every web address a research note cites opens, before the note is filed, or measure how far the notes of two engines in a research bundle are independent |
-| `forge-clone.py` | bring an existing project into the Forge - clone its repository into projects/ |
-| `forge-config.py` | show or set the global git configuration the forge needs, through git alone: the registration of the merge driver ours, the guard against a guessed identity, and the identity per host |
+| `forge-clone.py` | bring an existing project into the Forge - clone its repository into projects/, or list the repositories the GitHub account reaches |
+| `forge-config.py` | show or set the global git configuration the forge needs, through git alone: the registration of the merge driver ours, the guard against a guessed identity, and the identity per git server |
 | `forge-engine.py` | run one packet on a model of another family and bring its answer back as a note |
 | `forge-github.py` | read one issue, discussion or pull request of a repository on GitHub with its comments, post one reply to it, or make the GitHub release of a tag with its announcement; nothing else on GitHub |
 | `forge-history.py` | the history of one item of a project, by its ID, gathered from the history logs, their archives and the places that cite it, printed as one timeline |
 | `forge-ledger.py` | make the ledger of a project at read time from its documents (SOL.0680 of the forge solution design; POS.1600 to POS.1640) |
 | `forge-migrate.py` | bring one project to the shape today's engine reads, a dry run unless --apply and taken back by --undo; --comments and --blocker are two later steps of the same kind, for the templates' comments and for the blocking mark of a TBC |
+| `forge-prerequisites.py` | say what the forge needs of this machine and what of it is there: each tool with what it serves, found with its version and path or missing with what does not work without it; run by /setup, and whenever a tool is in doubt or the user asks what is installed |
 | `forge-pull.py` | pull the latest Forge from its remotes - the engine (its upgrade channel) and every project that has an origin |
 | `forge-record.py` | append one record to a history companion, or one decision to a project's decisions.md, at the end of the file and nowhere else |
 | `forge-report.py` | give a reviewer's report its unique name, renaming the file in place |

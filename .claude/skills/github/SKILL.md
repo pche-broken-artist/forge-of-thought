@@ -15,7 +15,8 @@ release of the engine there is `/release`'s (POS.2060).
 
 **Bare.** Say what waits: `python scripts/forge-status.py [slug]
 --remote`, the `github:` lines as the script prints them. Nothing is
-written.
+written. Where the line says gh is missing or not logged in, lead the
+login by `.claude/reference/git-login.md`, GitHub.
 
 **With a number: the item taken up.**
 1. Read it: `python scripts/forge-github.py read <number> [--project
@@ -35,7 +36,9 @@ written.
    registered there as `/ingest` registers a file of a growing bundle
    (`.claude/skills/ingest/SKILL.md`). The file is the item as it
    stood that day; what is said later is read from GitHub again,
-   never written into it.
+   never written into it. On an instance without `projects/forge` an
+   item of the engine's repository is read and answered, not
+   registered (CLAUDE.md, The system's own project).
 3. A thread, when he says so: `/thread`, its origin the path of the
    file (`.claude/skills/thread/SKILL.md`).
 4. A reply, when he says so. Claude drafts it in the language of the

@@ -511,7 +511,12 @@ portability of its scripts, the files of its public repository and
 its own project, `projects/forge/` — is
 `.claude/reference/development.md`, read before a script, a test, a
 skill, an agent or a template of the engine is changed and when the
-forge's own project is worked. A process change is complete only
+forge's own project is worked. Where `projects/forge` is not cloned
+the instance only uses the forge: a command that needs the project
+says that this cannot be done here, only by a developer of the forge,
+stops at the step that needs it and does what it can without it, and
+Claude never offers to clone it (POS.1980). A process change is
+complete only
 once the intent of that project is updated and the README
 re-rendered.
 

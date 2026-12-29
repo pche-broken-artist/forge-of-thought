@@ -32,7 +32,10 @@ GitHub go through `gh` from one module, `forge_repos.py` (`gh_graphql`,
 issues, discussions and pull requests read and answered, the release
 of the engine),
 `forge-ci.py` and `forge-status.py` (how a run on GitHub ended, what
-waits there).
+waits there), and by `forge-config.py` and `forge-clone.py` (the
+account gh is logged in to, its right in a repository, its
+repositories: `github_account`, `github_permission`,
+`github_repositories`).
 
 Every release of the engine gets a release on GitHub, made by
 `/release` step 7 (`.claude/skills/release/SKILL.md`) through

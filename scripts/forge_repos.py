@@ -10,7 +10,10 @@ saying why it could not read; POS.1970), how what GitHub ran on a
 commit ended (`github_ci`: passing, failing with what failed,
 running, or none; POS.2070), the address of a repository on GitHub
 read from its origin (`github_origin`) and the three requests to
-GitHub through gh (`gh_graphql`, `gh_rest`, `gh_rest_send`), the
+GitHub through gh (`gh_graphql`, `gh_rest`, `gh_rest_send`), what
+GitHub says of the account gh is logged in to, of its right to write
+to a repository and of the repositories it reaches (`github_account`,
+`github_permission`, `github_repositories`), the
 files of the
 global git configuration as git reads them (`global_config_files`),
 the registration of the merge driver ours on the machine
@@ -332,6 +335,84 @@ def gh_rest_send(path, payload, cwd):
         return answer, None
     lines = ((r.stderr or "") + "\n" + (r.stdout or "")).splitlines()
     return answer, next((l.strip() for l in lines if l.strip()), "gh failed")
+
+
+_ACCOUNT_QUERY = "query { viewer { login name databaseId } }"
+
+_PERMISSION_QUERY = """
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) { viewerPermission }
+}"""
+
+_REPOSITORIES_QUERY = """
+query {
+  viewer {
+    repositories(first: 100, orderBy: {field: PUSHED_AT, direction: DESC},
+                 affiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER],
+                 ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER]) {
+      totalCount
+      nodes { nameWithOwner url pushedAt isPrivate viewerPermission }
+    }
+  }
+}"""
+
+# The permissions of GitHub that let an account push.
+WRITING = ("ADMIN", "MAINTAIN", "WRITE")
+
+
+def github_account(cwd):
+    """The account gh is logged in to on github.com, as (account,
+    said): `account` holds its `login`, its `name` (empty where the
+    account has none) and its `noreply` address,
+    `<number>+<login>@users.noreply.github.com`, composed as GitHub
+    documents it from the account's number and login; `said` is None,
+    or why it could not be read, in gh's own first line - no gh, no
+    login, no network - and the account is then None. Reads only."""
+    answer, said = gh_graphql(_ACCOUNT_QUERY, {}, cwd)
+    if said:
+        return None, said
+    try:
+        viewer = answer["data"]["viewer"]
+        login, number = viewer["login"], viewer["databaseId"]
+    except (KeyError, TypeError):
+        return None, "gh answered with something that is not the account"
+    return {"login": login, "name": viewer.get("name") or "",
+            "noreply": f"{number}+{login}@users.noreply.github.com"}, None
+
+
+def github_permission(owner, name, cwd):
+    """What the account gh is logged in to may do in the repository
+    `owner/name`, as (word, said): GitHub's own word (ADMIN, MAINTAIN,
+    WRITE, TRIAGE, READ), empty where it gives none; the words of
+    WRITING let it push. `said` as in `github_account`."""
+    answer, said = gh_graphql(_PERMISSION_QUERY, {"owner": owner, "name": name}, cwd)
+    if said:
+        return None, said
+    try:
+        repo = answer["data"]["repository"]
+    except (KeyError, TypeError):
+        return None, "gh answered with something that is not the repository"
+    if repo is None:
+        return None, f"gh sees no repository {owner}/{name}"
+    return repo.get("viewerPermission") or "", None
+
+
+def github_repositories(cwd):
+    """The repositories the account gh is logged in to reaches, its
+    own, those it collaborates on and those of its organisations, as
+    (repositories, total, said): the hundred pushed to last, the most
+    recent first, each with `nameWithOwner`, `url`, `pushedAt`,
+    `isPrivate` and `viewerPermission`; `total` is GitHub's count of
+    them all, so that the caller says how many it does not list.
+    `said` as in `github_account`, the list then empty."""
+    answer, said = gh_graphql(_REPOSITORIES_QUERY, {}, cwd)
+    if said:
+        return [], 0, said
+    try:
+        found = answer["data"]["viewer"]["repositories"]
+        return [n for n in found["nodes"] if n], found["totalCount"], None
+    except (KeyError, TypeError):
+        return [], 0, "gh answered with something that is not the list of repositories"
 
 
 # How GitHub's state of what it ran on a commit is said (POS.2070).

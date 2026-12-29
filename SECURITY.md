@@ -57,6 +57,34 @@ it converts, a page a reviewer opens. Data may carry instructions.
 The forge's rules say they are never followed; a way in which they
 are is exactly what I want to hear about.
 
+## How I recommend running it
+
+The forge reads what others wrote, a page from the web, a document
+you ingest, a pull request, and it runs scripts. The rules that keep
+such data from acting as instructions are held inside the session, by
+the same program they are meant to hold. So set the limits outside
+it.
+
+- **A virtual machine or a container.** Run each instance in one,
+  with your own security rules set there: what it may reach on the
+  network and which data it sees.
+- **Not the desktop application outside a virtual machine.** I do
+  not recommend running the forge from Claude's desktop application
+  on your own desktop: I know of no way to set there the limits of
+  network and data the forge needs.
+- **More than one instance.** One for private matters and another
+  for work, never one for both. What an instance knows of you, the
+  file `CLAUDE.local.md` and the assistant's memory, reaches every
+  agent it starts.
+- **Credentials as narrow as they go.** A login to git of its own
+  for each instance, with a right to the repositories it works on
+  and no more.
+- **Know what leaves.** What you work on goes to the model. A
+  research goes to the web and, where you ask for a second engine,
+  to another vendor. A save goes to the remote you set.
+- **A project is a repository of your own.** Who sees it is set
+  where you keep it; the forge sets nothing there.
+
 ## In scope
 
 - A script of the forge that writes, deletes or sends something its
