@@ -46,7 +46,8 @@ When it returns:
    project's sequence, in tens, set at the head of each new finding,
    and at the head of a finding the report names as known the ID it
    has, so that the ledger reads a reopening;
-   then `python scripts/forge-report.py <path>`; the printed name is
+   then `python scripts/forge-report.py <path>`, which takes the
+   machine's part out of every path and completes the name; the printed name is
    the one the ledger cites. Then `python scripts/forge-ledger.py
    <slug>`: how the report becomes rows is `templates/ledger.md`'s
    (Findings). A library has no `reviews/` until its first finding:

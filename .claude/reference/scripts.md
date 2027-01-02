@@ -27,7 +27,7 @@ synopsis and what it does, is printed by
 | `forge-prerequisites.py` | say what the forge needs of this machine and what of it is there: each tool with what it serves, found with its version and path or missing with what does not work without it; run by /setup, and whenever a tool is in doubt or the user asks what is installed |
 | `forge-pull.py` | pull the latest Forge from its remotes - the engine (its upgrade channel) and every project that has an origin |
 | `forge-record.py` | append one record to a history companion, or one decision to a project's decisions.md, at the end of the file and nowhere else |
-| `forge-report.py` | give a reviewer's report its unique name, renaming the file in place |
+| `forge-report.py` | give a reviewer's report its unique name, renaming the file in place, and take the path of this machine out of its text |
 | `forge-save.py` | save the Forge to git: commit and push - the engine and every project that is a repository of its own |
 | `forge-scripts.py` | list the forge's scripts, each with what it is for, write the list as their index page, print the header of one, and say which headers are out of shape: the way to a script when a job is at hand (POS.2100, SOL.1050) |
 | `forge-status.py` | report the git state of the engine and every project: unsaved changes, the branch, the last commit; with --remote also the state against the origin, what waits on GitHub and how its runs ended |

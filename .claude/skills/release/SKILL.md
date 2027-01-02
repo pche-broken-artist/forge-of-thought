@@ -1,6 +1,6 @@
 ---
-description: Release one repository from main — its tests, its checks with walkthrough, the documentation, README and release notes, then /save with the release message and the tag of the version, and for the engine its release on GitHub; --auto asks at the start, stops once before the save and only at a serious thing besides
-argument-hint: '[project-slug] [-m "message"] [--tag name] [--auto]'
+description: Release one repository from main — its tests, its checks with walkthrough, the documentation, README and release notes, then /save with the release message and the tag of the version, and for the engine its release on GitHub; --auto asks at the start, stops once before the save and only at a serious thing besides; --major carries a major through its test and approval first
+argument-hint: '[project-slug] [-m "message"] [--tag name] [--auto] [--major]'
 ---
 
 Release one repository from `main` (POS.1100): the checks POS.1140
@@ -20,6 +20,43 @@ asked there, before anything runs, in one message: whether the
 documentation runs (step 4) and, where the intent's version is an
 integer, that the release is a major (step 6). The model and the
 size of every run of agents are said as information.
+
+`--major` carries a major of the intent through what POS.0300 of the
+forge intent asks of it (POS.1100, SOL.0530), for a project with an
+intent. After steps 1 and 1a, and in place of steps 2 and 3:
+
+- M1. Ask what the major closes, in the principal's words: the
+  package the approval names. Nothing runs before the answer.
+- M2. The parked items. Make the ledger (`python
+  scripts/forge-ledger.py <slug>`) and read its section "Parked, with
+  their decision". For each finding and challenge read the condition
+  its decision names and propose whether it has come, marked as
+  Claude's own reading, since no script can judge it (POS.1620); an
+  item that waits for no event, the principal's reasons for one, is
+  named by count. Those proposed as come are settled by walkthrough
+  (CLAUDE.md, Working methods): settled, parked again by a new
+  decision, or left; the verdicts are carried to the write of M4.
+- M3. The test of a major, launched at once and awaited together, the
+  model and the size said as information: through the `/check`
+  procedure (`.claude/skills/check/SKILL.md`) `engine`, `light`,
+  `project`, `single-source-of-truth` and `boundary`, each on what its
+  definition takes, for the engine as step 2 places them; through the
+  `/critique` procedure (`.claude/skills/critique/SKILL.md`) the
+  lenses `clarity` and `essence`; through the `/challenge` procedure
+  (`.claude/skills/challenge/SKILL.md`) the persona `cto`. The
+  principal's word for the runs is the flag.
+- M4. One walkthrough over all the findings and challenges, the
+  heaviest first, and one write of the round on the principal's word
+  (CLAUDE.md, prime directive 9): the fixes, the verdicts of M2 and
+  the approval, through the intent's definition
+  (`.claude/skills/forge/states/intent.md`) and
+  `scripts/forge-record.py`: the intent at the next integer with
+  `status: approved`, its paragraph saying what the major closes, what
+  it passed and what is carried on unsettled, and the record of kind
+  `approved`. The paragraph is shown before the write.
+
+Then the release goes on at step 4. With `--auto` beside it, steps M1
+to M4 stop as written and `--auto` holds from step 4 on.
 
 1. Determine the state from `python scripts/forge-status.py --remote`
    (the forge reads state by its script). A

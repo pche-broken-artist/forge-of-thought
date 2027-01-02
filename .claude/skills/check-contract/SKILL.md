@@ -86,7 +86,7 @@ known one by the ID it has.
 ## Findings
 <ranked by severity; per finding:>
 ### <severity> — <one-line headline>
-- **Where:** <file:line>
+- **Where:** <file:line, the file by its path from the engine root>
 - **Rule:** <the rule and its owner, e.g. CLAUDE.md, Versioning & status>
 - **Fix:** <one sentence; prefix "immediate fix:" for pure bookkeeping>
 - **Known as:** <FND.NNNN, still open | reopened — only for a finding already filed>

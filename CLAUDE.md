@@ -443,7 +443,8 @@ What holds for every isolated subagent of the forge, a reviewer, a
 renderer, a documentation agent or a research agent alike: it sees
 nothing of the conversation, reads every input from disk in its own
 run, since the copy of this file in its context may be older, and
-lets no instance fact into what it returns (POS.0950). A report is a
+lets no instance fact into what it returns, a path of the machine
+among them: a file is named from the engine root (POS.0950). A report is a
 public file, or may be quoted into one: the rule on instance facts
 holds even where a fact would explain a finding.
 
@@ -461,8 +462,10 @@ command's (`.claude/skills/critique/SKILL.md`,
 `.claude/skills/challenge/SKILL.md`, `.claude/skills/check/SKILL.md`)
 and its contract's. All are invoked by hand and settled by
 walkthrough, their reports immutable and dated. No reviewer runs on
-Claude's own judgement; what a save and a release run is theirs to
-say (`.claude/skills/save/SKILL.md`,
+Claude's own judgement: a run costs tokens and what is spent is the
+principal's to decide, so his word, given directly or once in a
+command's definition, is all it takes (POS.0400); what a save and a
+release run is theirs to say (`.claude/skills/save/SKILL.md`,
 `.claude/skills/release/SKILL.md`).
 
 A filed finding is reported under the ID it has, still open,
